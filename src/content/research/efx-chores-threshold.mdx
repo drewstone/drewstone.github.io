@@ -10,6 +10,8 @@ replay_ids: ['cold-verify-efx-chores-2n-plus-2-20261214a', 'efx-chores-2n-plus-1
 order: 9
 ---
 import EfxFourAgentsCheck from '../../components/EfxFourAgentsCheck.astro'
+import EfxPuzzle from '../../components/EfxPuzzle.astro'
+import EfxThreshold from '../../components/EfxThreshold.astro'
 import ResearchBibliography from '../../components/ResearchBibliography.astro'
 
 Kobayashi, Mahara and Sakamoto proved in 2023 that $n$ agents with additive costs can always split $m \le 2n$ indivisible chores so that the allocation is EFX [[1]](#ref-1).
@@ -64,6 +66,8 @@ Before 14 December:
 The lower bounds are the theorem of [[1]](#ref-1) and, for $n = 3$, Zhang's.
 The upper bounds came from the size of He and Tao's instance, $n + 1 + 4\lceil n/2 \rceil$ chores, and for $n = 4$ from the ten-chore instance of Qin, Fang, Li, Liu and Chen [[3]](#ref-3).
 Earlier the same day the lanes had shown that $2n + 2$ chores can fail for every $n \ge 4$, which left only $2n + 1$.
+
+<EfxThreshold />
 
 The number $2n$ is a threshold in the full sense, because a counterexample with integer costs extends to every larger number of chores.
 Add one chore $t$ that costs every agent $\tfrac12$, take an EFX allocation of the larger instance, and delete $t$ from its holder $k$.
@@ -214,6 +218,8 @@ For four agents it is this instance $F$:
 | agent 2 | 49 | 1 | 2 | 43 | 33 | 13 | 27 | 22 | 10 |
 | agent 3 | 49 | 2 | 1 | 43 | 33 | 13 | 22 | 27 | 10 |
 | agent 4 | 2 | 43 | 49 | 1 | 10 | 13 | 27 | 22 | 33 |
+
+<EfxPuzzle />
 
 None of its $4^9 = 262{,}144$ allocations is EFX.
 Remove any one chore and the remaining eight have EFX allocations, as [[1]](#ref-1) requires: 8, 8, 8, 8, 36, 40, 44, 44 and 36 of them for $e_1, \dots, e_9$.
