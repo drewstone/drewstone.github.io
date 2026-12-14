@@ -122,7 +122,8 @@
           block.style.left = pct(at)
           block.style.width = pct(w)
           block.title = `${kind} costs ${side.toUpperCase()} ${w}`
-          block.classList.toggle('narrow', (100 * w) / scale < 2.2)
+          // Hide the letter when the block is too thin to hold it, measured in pixels so phones and desktops agree.
+          block.classList.toggle('narrow', (track.clientWidth * w) / scale < 14)
           ;(starts[kind] ??= []).push(at)
           at += w
         }
