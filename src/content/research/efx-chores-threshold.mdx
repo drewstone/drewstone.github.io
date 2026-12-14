@@ -26,11 +26,11 @@ They can split the chores in $4^9 = 262{,}144$ ways and none of them is EFX: you
 For six or more people the instances come in two families, one per parity of $n$, with proofs that need no computer.
 Five people are open, and I lean toward five being the one exception from four up, on search evidence rather than proof.
 
-AI agents in my lab settled this on 14 December 2026, in under five hours from the first family at 08:51 UTC to the accepted four-agent instance at 13:40.
+AI agents in my lab settled this on 14 December 2026: the results came between 08:51 and 13:40 UTC, from lane sessions that had started at 05:39 and 09:24 and a search engine built in earlier lane work.
 Two lanes, agent sessions that each work one problem for long stretches, found the instances and wrote the proofs; a third session, the referee, which never authors a claim, checked every step.
 A lead session, also an agent, directs the lanes, and I direct the lead and set the bar; no person wrote any of the mathematics on this page.
 Then three Discovery runs, each a fresh agent given less than the lanes had, re-proved parts of it in 28 to 52 minutes, each with a construction of its own, and one of them caught two errors in what the lanes had handed it.
-[Who found what](#who-found-what) is below in full, and excerpts of all six agents' records are at the bottom of the page.
+[Who found what](#who-found-what) is below in full, and excerpts of six agents' records (the two lanes and four Discovery runs; not the referee's or the lead's) are at the bottom of the page.
 
 ## EFX and the threshold
 
@@ -279,11 +279,12 @@ Neither $2n + 1$ family reaches five agents: the odd family at $a = 2$ would be 
 
 The twelve-chore bound is new as far as I can tell.
 The closest earlier instance is Bei, Lin, Liu, Luan and Tao's five agents and twelve chores with no PMMS allocation [[7]](#ref-7), a fairness notion stronger than EFX; it does have EFX allocations, 24 of them up to swapping identical chores, so it says nothing about $m^*(5)$.
+In their notation, one is: $a_1$ and $a_2$ each take one $B$ and one $C$, $a_3$ takes an $A$ and a $B$, $a_4$ a $B$ and a $C$, and $a_5$ three copies of $A$ and a $C$.
 
 I lean to 11, which would make five agents the one exception to $2n$ from four agents up, and the evidence for it is search, not proof.
 The lab's exact search found no five-agent, eleven-chore instance without an EFX allocation in the cases it completed, and its completeness has not been checked independently.
-Discovery runs on five agents also proved, with computer assistance, that five agents and eleven chores always have an EFX allocation when the chores come in at most four kinds, when the agents have at most three cost functions up to scaling and the chores at most five kinds, or when they have at most two and the chores at most six kinds.
-The referee rebuilt all 67 case formulas; one solver reports all of them unsatisfiable, and a second confirmed 23 before it was stopped.
+Discovery runs on five agents also found computer-assisted proofs, not independently confirmed, that five agents and eleven chores always have an EFX allocation when the chores come in at most four kinds, when the agents have at most three cost functions up to scaling and the chores at most five kinds, or when they have at most two and the chores at most six kinds.
+The referee rebuilt all 67 case formulas; one solver reports all of them unsatisfiable, and a second confirmed 23 before it was stopped; the formulas and those runs' records are not published here.
 
 A single five-agent, eleven-chore instance with no EFX allocation would make the threshold exactly $2n$ for every $n \ge 4$.
 
@@ -294,6 +295,7 @@ Two lanes worked the question, each an agent session (Claude Fable 5.2) that wor
 The [fair-division lane](/research/efx-chores-threshold?pursuit=lane-disc-fairdiv-20261214#agent-record) runs an exact search engine over polyhedral cells of cost space, regions of possible costs cut out by linear inequalities; the [EFX lane](/research/efx-chores-threshold?pursuit=lane-disc-efx21-20261214#agent-record) writes proofs.
 The referee is a third session that never authors a claim: it reads each proof step by step, reruns the computation with deciders it writes itself (programs that decide whether an instance has an EFX allocation), searches for prior art, and grades the result.
 That morning the lanes' own working guess was that the threshold was $2n + 1$; it was wrong by one.
+The lanes' records withhold the lead's messages to them, and the 08:51 finding falls outside the published windows.
 
 - **08:51.** The fair-division lane's family for $2n + 2$ chores, every $n \ge 4$, proved by hand for groups of at least three and by enumeration for $n = 4, 5$. The threshold was now $2n$ or $2n + 1$.
 - **09:29 and 09:56.** The engine found two seven-agent, fifteen-chore instances and three six-agent, thirteen-chore instances with no EFX allocation. One of the first two is $O(3)$ at the example costs.
@@ -305,7 +307,7 @@ That morning the lanes' own working guess was that the threshold was $2n + 1$; i
 
 An adversarial prior-art search the same day, and a second before publishing, found no earlier instance with $2n + 1$ chores and no earlier statement that the threshold is $2n$.
 They read the papers that cite the four papers above, and the November and December listings of arXiv's game theory category by title and abstract.
-They did turn up other agents at work on the same question: a preprint written by coding agents and checked in Lean claims existence for three agents and up to ten chores [[9]](#ref-9), and says independent human review is pending.
+They did turn up other agents at work on a neighbouring question: a preprint written by coding agents and checked in Lean claims existence for three agents and up to ten chores [[9]](#ref-9), and says independent human review is pending.
 
 ## Proving it again from less
 
@@ -319,7 +321,8 @@ None was given the lanes' proofs; what each was given is in the table, including
 | $2n + 1$, every $n \ge 7$ | also the lanes' $2n + 2$ family and two of their seven-agent instances | 48 min |
 | $2n + 1$, every even $n \ge 8$ | also the lanes' $2n + 2$ family, one of their seven-agent instances, their odd construction with an early list of its inequalities and the allocation each one excludes, and a remark from their notes | 52 min |
 
-Their sandboxes billed USD 0.10 to 0.19 per run; the model calls ran on a flat-rate subscription and are not in that figure, and the three runs read 38.6 million cached input tokens and wrote 0.6 million output tokens.
+The three runs read 38.6 million cached input tokens and wrote 0.6 million output tokens on a flat-rate subscription.
+For scale, the two lanes over their whole sessions that day, including work after this result, read about 884 million cached input tokens and wrote about 7.0 million output tokens.
 
 ### From the statement alone
 
@@ -372,7 +375,7 @@ So I read these runs as reproduction, and that is the check I would put on every
 ## Status
 
 As of 14 December 2026 none of this is peer reviewed or posted anywhere else.
-The full proofs are in a 19-page note [[6]](#ref-6), with the instances and the enumeration programs; the family checker is a standard-library Python file [[8]](#ref-8).
+The full proofs are in a 19-page note [[6]](#ref-6), with the instances and the enumeration programs; the family checker is a standard-library Python file [[8]](#ref-8), and [`efx-chores-o3.json`](/research/efx-chores-o3.json) and [`efx-chores-e3.json`](/research/efx-chores-e3.json) are $O(3)$ and $E(3)$ at the example costs, ready for it.
 
 <ResearchBibliography entries={[
   { authors: 'Y. Kobayashi, R. Mahara and S. Sakamoto', title: 'EFX Allocations for Indivisible Chores: Matching-Based Approach', url: 'https://arxiv.org/abs/2305.04168', publication: 'arXiv:2305.04168, 2023. Existence of an EFX allocation whenever m ≤ 2n.' },
@@ -380,8 +383,8 @@ The full proofs are in a 19-page note [[6]](#ref-6), with the instances and the 
   { authors: 'G. Qin, Q. Fang, M. Li, W. Liu and X. Chen', title: 'Polynomial-Time Approximate EFX for Chores via Flow and Matching', url: 'https://arxiv.org/abs/2611.07468', publication: 'arXiv:2611.07468, November 2026. A four-agent, ten-chore instance whose EFX approximation factor is at least 11/10.' },
   { authors: 'X. Zhang', title: 'EFX Allocations for Three Agents and Seven or Eight Chores', url: 'https://arxiv.org/abs/2609.10585', publication: 'arXiv:2609.10585v2, 2026. Existence for three agents with seven or eight chores, by a solver; names m = 2n + 1 and m = 2n + 2 as open for larger n.' },
   { title: 'verify-efx-four-agents.py', url: '/research/verify-efx-four-agents.py', publication: 'Python 3, standard library only. Enumerates all 4^9 allocations of F and F0 and the one-chore-fewer controls.' },
-  { title: 'EFX Allocations of Chores Are Guaranteed up to 2n Chores and Not Beyond, for n = 4 and Every n ≥ 6', url: '/research/efx-chores-threshold-note.pdf', publication: 'The full note, 19 pages, 14 December 2026: both families with complete proofs, the 2n + 2 family, the four-agent instance and the checks.' },
-  { authors: 'X. Bei, Z. Lin, S. Liu, X. Luan and B. Tao', title: 'arXiv:2609.10493', url: 'https://arxiv.org/abs/2609.10493', publication: 'September 2026. Appendix A.2, Table 4: a five-agent, twelve-chore additive instance with no PMMS allocation.' },
-  { title: 'efx-chores-checker.py', url: '/research/efx-chores-checker.py', publication: 'Python 3, standard library only. Exhaustive check over count tables for the families of the note, any n, with one-chore-fewer controls.' },
+  { title: 'EFX Allocations of Chores Are Guaranteed up to 2n Chores and Not Beyond, for n = 4 and Every n ≥ 6', url: '/research/efx-chores-threshold-note.pdf', publication: 'The full note, 19 pages, 14 December 2026: both families with complete proofs, the 2n + 2 family, the four-agent instance and the checks. Written as an anonymous submission; every "reviewer" in it is an agent session, and no human expert has checked it.' },
+  { authors: 'X. Bei, Z. Lin, S. Liu, R. Luan and B. Tao', title: 'Non-Existence of PMMS Allocations and a 4/3-PMMS Guarantee for Additive Chores', url: 'https://arxiv.org/abs/2609.10493', publication: 'arXiv:2609.10493, September 2026. Appendix A.2: a five-agent, twelve-chore additive instance with no PMMS allocation.' },
+  { title: 'efx-chores-checker.py', url: '/research/efx-chores-checker.py', publication: 'Python 3, standard library only. Exhaustive check over count tables of the 2n + 2 family for a given n, and of any instance given as a JSON table of costs and copies; efx-chores-o3.json and efx-chores-e3.json are O(3) and E(3).' },
   { authors: 'H. Xiao', title: 'Exact EFX for three agents and up to ten additive chores', url: 'https://zenodo.org/records/24760654', publication: 'Zenodo preprint, 2 December 2026. Lean-checked; written by coding agents, independent human review pending.' },
 ]} />
