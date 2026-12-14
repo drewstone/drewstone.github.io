@@ -1,0 +1,283 @@
+---
+// For n = 3..10 agents and m = 1..32 chores: was an EFX allocation known to exist, known to fail, or unknown?
+// Toggles between what was known before 14 December 2026 and after. Data and sources live in src/lib/efx-threshold.ts.
+import {
+  agentsShown,
+  choresShown,
+  describe,
+  status,
+  thresholdLabel,
+  unknownCount,
+  type Era,
+} from '../lib/efx-threshold'
+
+const ms = Array.from({ length: choresShown }, (_, i) => i + 1)
+const eras: Era[] = ['before', 'after']
+const cellStatus = (n: number, m: number) => Object.fromEntries(eras.map((era) => [`data-${era}`, status(n, m, era)]))
+const unknown = { before: unknownCount('before'), after: unknownCount('after') }
+---
+
+<figure class="efx-threshold" data-era="before" aria-labelledby="efx-threshold-title">
+  <div class="top">
+    <p class="eyebrow" id="efx-threshold-title">Where EFX allocations of chores are guaranteed</p>
+    <div class="ui-tabs" role="tablist" aria-label="Show what was known">
+      <button type="button" role="tab" aria-selected="true" data-show="before">Before 14 Dec 2026</button>
+      <button type="button" role="tab" aria-selected="false" data-show="after">After</button>
+    </div>
+  </div>
+
+  <div class="grid" style={`--cols: ${choresShown}`} data-grid>
+    <span class="axis-corner">n \ m</span>
+    {ms.map((m) => (
+      <span class="m-label">{m % 5 === 0 || m === 1 ? m : ''}</span>
+    ))}
+    <span class="star-head">m*(n)</span>
+    {agentsShown.map((n) => (
+      <>
+        <span class="n-label">n = {n}</span>
+        {ms.map((m) => (
+          <span
+            class:list={['cell', { edge: m === 2 * n }]}
+            style={`--m: ${m}`}
+            data-n={n}
+            data-m={m}
+            data-describe={describe(n, m)}
+            {...cellStatus(n, m)}
+          ></span>
+        ))}
+        <span class="star">
+          <span class="was">{thresholdLabel(n, 'before')}</span>
+          <span class="now">{thresholdLabel(n, 'after')}</span>
+        </span>
+      </>
+    ))}
+  </div>
+
+  <div class="legend">
+    <span class="key"><span class="swatch exists"></span>EFX always exists</span>
+    <span class="key"><span class="swatch unknown"></span>unknown</span>
+    <span class="key"><span class="swatch fails"></span>some instance has none</span>
+    <span class="key"><span class="swatch edge"></span>m = 2n</span>
+  </div>
+
+  <p class="readout" data-readout aria-live="polite">
+    Point at or tap a cell to see its source.
+  </p>
+
+  <p class="tally">
+    <span class="big" data-tally-before>{unknown.before}</span>
+    <span class="big now-only" data-tally-after>{unknown.after}</span>
+    <span class="was-inline">
+      pairs (n, m) with 4 ≤ n ≤ 10 were undecided before 14 December. Three agents are open above eight chores; a preprint claims up to ten.
+    </span>
+    <span class="now-inline">
+      pair with 4 ≤ n ≤ 10 is still undecided: five agents and eleven chores. Three agents are still open above eight chores; a preprint claims up to ten.
+    </span>
+  </p>
+
+  <figcaption>
+    Each row is a number of agents n, each column a number of chores m, up to {choresShown}. A failure at m extends to every
+    larger m by the half-cost chore argument in the text, so each row is green, then grey, then red. The right column is
+    m*(n), the largest m that guarantees an EFX allocation. Existence up to 2n is Kobayashi, Mahara and Sakamoto [1]; the
+    red before 14 December is He and Tao [2] and, for four agents, Qin, Fang, Li, Liu and Chen [3].
+  </figcaption>
+</figure>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.efx-threshold')) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-show]')]
+    const readout = root.querySelector<HTMLElement>('[data-readout]')!
+    const show = (era: string) => {
+      root.dataset.era = era
+      for (const tab of tabs) tab.setAttribute('aria-selected', String(tab.dataset.show === era))
+    }
+    for (const tab of tabs) tab.addEventListener('click', () => show(tab.dataset.show!))
+    const grid = root.querySelector<HTMLElement>('[data-grid]')!
+    const point = (target: EventTarget | null) => {
+      const cell = (target as Element | null)?.closest<HTMLElement>('.cell')
+      if (!cell) return
+      for (const old of grid.querySelectorAll('.cell.pointed')) old.classList.remove('pointed')
+      cell.classList.add('pointed')
+      readout.textContent = cell.dataset.describe ?? ''
+    }
+    grid.addEventListener('pointerover', (e) => point(e.target))
+    grid.addEventListener('click', (e) => point(e.target))
+  }
+</script>
+
+<style>
+  /* On phones the figure keeps a 1rem gutter; on wide screens it breaks into the side margins. */
+  .efx-threshold {
+    margin: var(--space-xl) calc(1rem - var(--space-lg));
+    padding: 1rem 0 0.75rem;
+    border-block: 1px solid var(--border);
+  }
+  @media (min-width: 800px) {
+    .efx-threshold {
+      margin-left: -5rem;
+      margin-right: -5rem;
+    }
+  }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.8rem;
+  }
+  .eyebrow {
+    margin: 0;
+    font: 0.72rem var(--font-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .ui-tabs {
+    border-bottom: 0;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 3.4rem repeat(var(--cols), minmax(0, 1fr)) 4.6rem;
+    gap: 2px;
+    align-items: center;
+    font: 0.68rem var(--font-mono);
+    color: var(--fg-muted);
+  }
+  .axis-corner,
+  .n-label {
+    white-space: nowrap;
+  }
+  .axis-corner {
+    color: var(--fg-faint);
+  }
+  .m-label {
+    text-align: center;
+    overflow: visible;
+    white-space: nowrap;
+  }
+  .star-head,
+  .star {
+    padding-left: 0.5rem;
+    white-space: nowrap;
+  }
+  .star {
+    color: var(--fg);
+    font-variant-numeric: tabular-nums;
+  }
+  .cell {
+    height: 1.35rem;
+    border-radius: 2px;
+    background: var(--bg-alt);
+    transition: background-color 0.35s ease calc(var(--m) * 14ms);
+  }
+  .cell.edge {
+    box-shadow: inset -2px 0 var(--fg);
+  }
+  .cell.pointed {
+    outline: 2px solid var(--fg);
+    outline-offset: 1px;
+  }
+  /* Status colours per era: the cell carries both, the figure says which to show. */
+  [data-era='before'] .cell[data-before='exists'],
+  [data-era='after'] .cell[data-after='exists'],
+  .swatch.exists {
+    background-color: color-mix(in srgb, var(--c-ok) 70%, var(--bg));
+  }
+  [data-era='before'] .cell[data-before='fails'],
+  [data-era='after'] .cell[data-after='fails'],
+  .swatch.fails {
+    background-color: color-mix(in srgb, var(--c-fail) 70%, var(--bg));
+  }
+  [data-era='before'] .cell[data-before='unknown'],
+  [data-era='after'] .cell[data-after='unknown'],
+  .swatch.unknown {
+    background-color: var(--bg-alt);
+    background-image: repeating-linear-gradient(-45deg, var(--border-strong) 0 1px, transparent 1px 4px);
+  }
+  .was,
+  .now {
+    display: none;
+  }
+  [data-era='before'] .was,
+  [data-era='after'] .now {
+    display: inline;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    margin-top: 0.7rem;
+  }
+  .key {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font: 0.72rem var(--font-mono);
+    color: var(--fg-muted);
+  }
+  .swatch {
+    display: inline-block;
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 2px;
+  }
+  .swatch.edge {
+    width: 0.5rem;
+    background: var(--bg-alt);
+    box-shadow: inset -2px 0 var(--fg);
+  }
+  .readout {
+    min-height: 2.6rem;
+    margin: 0.6rem 0 0;
+    font-size: 0.88rem;
+    color: var(--fg);
+  }
+  .tally {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    margin: 0.4rem 0 0;
+    font-size: 0.88rem;
+    color: var(--fg-muted);
+  }
+  .big {
+    font: 600 2rem var(--font-mono);
+    color: var(--fg);
+    font-variant-numeric: tabular-nums;
+    min-width: 2.6rem;
+  }
+  .now-only,
+  .now-inline {
+    display: none;
+  }
+  [data-era='after'] .now-only,
+  [data-era='after'] .now-inline {
+    display: inline;
+  }
+  [data-era='after'] [data-tally-before],
+  [data-era='after'] .was-inline {
+    display: none;
+  }
+  figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--fg-muted);
+  }
+  @media (max-width: 520px) {
+    .grid {
+      grid-template-columns: 2.6rem repeat(var(--cols), minmax(0, 1fr)) 3.6rem;
+      gap: 1px;
+      font-size: 0.6rem;
+    }
+    .cell {
+      height: 1.1rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cell {
+      transition: none;
+    }
+  }
+</style>

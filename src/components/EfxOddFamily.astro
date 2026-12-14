@@ -1,0 +1,358 @@
+---
+// The architecture of O(a): n − 1 large chores A, the P-chores (D and the copies of B) cheap for X, the copies of C cheap
+// for Y. Each chore is a block as long as its cost to the chosen type; the dashed outlines are the comparisons (O2) to (O4).
+---
+
+<figure class="efx-odd" data-a="3" data-side="x" aria-labelledby="efx-odd-title">
+  <div class="top">
+    <p class="eyebrow" id="efx-odd-title">The shape of O(a), at the example costs</p>
+    <div class="ui-tabs" role="tablist" aria-label="Whose costs">
+      <button type="button" role="tab" aria-selected="true" data-side-tab="x">Costs to X</button>
+      <button type="button" role="tab" aria-selected="false" data-side-tab="y">Costs to Y</button>
+    </div>
+  </div>
+  <label class="slider">
+    <span>a</span>
+    <input type="range" min="2" max="6" step="1" value="3" data-a-input aria-label="Group size a" />
+    <output data-a-output>3</output>
+    <span class="size" data-size></span>
+  </label>
+
+  <div class="agents" data-agents aria-hidden="true"></div>
+
+  <div class="rows" data-rows></div>
+
+  <ul class="notes" data-notes aria-live="polite"></ul>
+
+  <ul class="conditions" data-conditions></ul>
+
+  <figcaption>
+    Every block is one chore, as long as its cost to the agents of the chosen type, on one scale for both types. Dashed
+    outlines are the comparisons that make the family work. Slide a down to 2 and (O6) fails; the text gives an EFX
+    allocation for that case.
+  </figcaption>
+  <noscript><p>This figure needs JavaScript; the table of kinds above gives the same instance.</p></noscript>
+</figure>
+
+<script>
+  import { oddFamily, type Kind, type Side } from '../lib/efx-odd-family'
+
+  const rowsSpec: { key: string; label: string; kinds: Kind[] }[] = [
+    { key: 'A', label: 'A', kinds: ['A'] },
+    { key: 'P', label: 'D, B', kinds: ['D', 'B'] },
+    { key: 'C', label: 'C', kinds: ['C'] },
+  ]
+
+  for (const root of document.querySelectorAll<HTMLElement>('.efx-odd')) {
+    const input = root.querySelector<HTMLInputElement>('[data-a-input]')!
+    const output = root.querySelector<HTMLOutputElement>('[data-a-output]')!
+    const size = root.querySelector<HTMLElement>('[data-size]')!
+    const agents = root.querySelector<HTMLElement>('[data-agents]')!
+    const rows = root.querySelector<HTMLElement>('[data-rows]')!
+    const notes = root.querySelector<HTMLElement>('[data-notes]')!
+    const conditions = root.querySelector<HTMLElement>('[data-conditions]')!
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-side-tab]')]
+    let side: Side = 'x'
+    let a = 3
+
+    const el = (tag: string, cls: string, text?: string) => {
+      const node = document.createElement(tag)
+      node.className = cls
+      if (text) node.textContent = text
+      return node
+    }
+
+    // Rebuild the blocks when a changes; restyle them in place when the side changes, so they animate.
+    const build = () => {
+      const fam = oddFamily(a)
+      output.textContent = String(a)
+      size.textContent = `${fam.n} agents (${a} of type X, ${a + 1} of type Y), ${fam.chores} chores`
+      agents.replaceChildren()
+      for (let i = 0; i < fam.n; i++) {
+        const type = i < a ? 'x' : 'y'
+        agents.append(el('span', `agent ${type}`, type.toUpperCase()))
+      }
+      rows.replaceChildren()
+      for (const spec of rowsSpec) {
+        const row = el('div', 'row')
+        const count = spec.kinds.reduce((s, k) => s + fam.copies[k], 0)
+        const label = el('span', 'row-label')
+        label.append(el('strong', '', spec.label), el('span', '', ` × ${count}`))
+        const track = el('div', 'track')
+        track.dataset.row = spec.key
+        for (const kind of spec.kinds) {
+          for (let c = 0; c < fam.copies[kind]; c++) {
+            const block = el('span', `block kind-${kind}`)
+            block.dataset.kind = kind
+            block.append(el('span', '', kind))
+            track.append(block)
+          }
+        }
+        row.append(label, track)
+        rows.append(row)
+      }
+      conditions.replaceChildren(
+        ...fam.conditions.map((c) => {
+          const li = el('li', c.holds ? 'holds' : 'broken')
+          li.append(el('strong', '', `(${c.id})`), el('span', '', ` ${c.text}`), el('span', 'mark', c.holds ? ' ✓' : ' ✗'))
+          return li
+        }),
+      )
+      draw()
+    }
+
+    const draw = () => {
+      const fam = oddFamily(a)
+      root.dataset.side = side
+      for (const tab of tabs) tab.setAttribute('aria-selected', String(tab.dataset.sideTab === side))
+      for (const agent of agents.children) agent.classList.toggle('active', agent.classList.contains(side))
+      // One scale for both sides, so switching sides shows the same chores growing and shrinking.
+      const total = (s: Side) =>
+        Math.max(...rowsSpec.map((spec) => spec.kinds.reduce((t, k) => t + fam.copies[k] * fam.cost[s][k], 0)))
+      const scale = Math.max(total('x'), total('y')) * 1.02
+      const pct = (v: number) => `${((100 * v) / scale).toFixed(3)}%`
+      const { p, q, h, L, g, hp, u, v } = fam.params
+      for (const track of rows.querySelectorAll<HTMLElement>('.track')) {
+        for (const ghost of track.querySelectorAll('.ghost')) ghost.remove()
+        let at = 0
+        const starts: Record<string, number[]> = {}
+        for (const block of track.querySelectorAll<HTMLElement>('.block')) {
+          const kind = block.dataset.kind as Kind
+          const w = fam.cost[side][kind]
+          block.style.left = pct(at)
+          block.style.width = pct(w)
+          block.title = `${kind} costs ${side.toUpperCase()} ${w}`
+          // Hide the letter when the block is too thin to hold it, measured in pixels so phones and desktops agree.
+          block.classList.toggle('narrow', (track.clientWidth * w) / scale < 14)
+          ;(starts[kind] ??= []).push(at)
+          at += w
+        }
+        const ghost = (left: number, width: number, text: string) => {
+          const box = el('span', 'ghost')
+          box.style.left = pct(left)
+          box.style.width = pct(width)
+          if (text) box.append(el('span', '', text))
+          track.append(box)
+        }
+        const row = track.dataset.row
+        if (side === 'x' && row === 'P') ghost(0, h, `one A = ${h}`)
+        if (side === 'x' && row === 'C') ghost(0, 2 * h, `two A = ${2 * h}`)
+        if (side === 'y' && row === 'C') ghost(0, hp, `one A = ${hp}`)
+        if (side === 'y' && row === 'P')
+          [...(starts.D ?? []), ...(starts.B ?? [])].forEach((s, i) => ghost(s, hp, i === 0 ? `one A = ${hp}` : ''))
+      }
+      const lines =
+        side === 'x'
+          ? [
+              `To X, all ${a + 1} P-chores together cost s = p + aq = ${p + a * q}, less than one A at ${h} (O2).`,
+              `One C costs X ${L}, just more than two copies of A at ${2 * h} (O3).`,
+            ]
+          : [
+              `To Y, all ${a + 2} copies of C together cost ${(a + 2) * g}, less than one A at ${hp} (O4).`,
+              `D costs Y ${hp + u} = h′ + u and each B ${hp + v} = h′ + v: each sticks out past one A, by u and by v.`,
+            ]
+      lines.push(
+        `${2 * a} copies of A for ${fam.n} agents: some bundle holds two, or exactly one agent holds none. The proof splits on which.`,
+      )
+      notes.replaceChildren(...lines.map((t) => el('li', '', t)))
+    }
+
+    input.addEventListener('input', () => {
+      a = Number(input.value)
+      build()
+    })
+    for (const tab of tabs)
+      tab.addEventListener('click', () => {
+        side = tab.dataset.sideTab as Side
+        draw()
+      })
+    build()
+  }
+</script>
+
+<style>
+  /* On phones the figure keeps a 1rem gutter; on wide screens it breaks into the side margins. */
+  .efx-odd {
+    margin: var(--space-xl) calc(1rem - var(--space-lg));
+    padding: 1rem 0 0.75rem;
+    border-block: 1px solid var(--border);
+  }
+  @media (min-width: 800px) {
+    .efx-odd {
+      margin-left: -5rem;
+      margin-right: -5rem;
+    }
+  }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+  .eyebrow {
+    margin: 0;
+    font: 0.72rem var(--font-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .ui-tabs {
+    border-bottom: 0;
+  }
+  .slider {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+    margin: 0.7rem 0 0.5rem;
+    font: 0.75rem var(--font-mono);
+  }
+  .slider input {
+    flex: 0 1 10rem;
+    accent-color: var(--c-info);
+  }
+  .size {
+    color: var(--fg-muted);
+  }
+  .agents {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0.4rem 0 0.8rem 4.6rem;
+  }
+  .agents :global(.agent) {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    font: 0.62rem var(--font-mono);
+    border: 1.5px solid var(--border-strong);
+    color: var(--fg-muted);
+    transition:
+      background 0.25s,
+      color 0.25s;
+  }
+  .agents :global(.agent.active) {
+    background: var(--fg);
+    border-color: var(--fg);
+    color: var(--bg);
+  }
+  .rows {
+    display: grid;
+    gap: 1.1rem;
+  }
+  .rows :global(.row) {
+    display: grid;
+    grid-template-columns: 4.6rem 1fr;
+    align-items: center;
+  }
+  .rows :global(.row-label) {
+    font: 0.75rem var(--font-mono);
+    color: var(--fg-muted);
+  }
+  .rows :global(.row-label strong) {
+    color: var(--fg);
+  }
+  .rows :global(.track) {
+    position: relative;
+    height: 2rem;
+    background: var(--bg-alt);
+    border-radius: 2px;
+  }
+  .rows :global(.block) {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    box-shadow: inset -2px 0 var(--bg);
+    font: 0.66rem var(--font-mono);
+    color: var(--bg);
+    transition:
+      left 0.45s ease,
+      width 0.45s ease;
+  }
+  .rows :global(.block.narrow span) {
+    visibility: hidden;
+  }
+  .rows :global(.kind-A) {
+    background: var(--fg);
+  }
+  .rows :global(.kind-D),
+  .rows :global(.kind-B) {
+    background: var(--c-info);
+  }
+  .rows :global(.kind-C) {
+    background: var(--c-run);
+  }
+  .rows :global(.ghost) {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    border: 1.5px dashed var(--fg);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+  .rows :global(.ghost span) {
+    position: absolute;
+    left: 0;
+    top: 100%;
+    margin-top: 1px;
+    font: 0.6rem var(--font-mono);
+    color: var(--fg);
+    white-space: nowrap;
+  }
+  .notes {
+    min-height: 4.6rem;
+    margin: 1.1rem 0 0.4rem;
+    padding-left: 1.1rem;
+    font-size: 0.9rem;
+  }
+  .conditions {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+    gap: 0.2rem 1rem;
+    margin: 0.4rem 0 0;
+    padding: 0;
+    list-style: none;
+    font: 0.72rem var(--font-mono);
+    color: var(--fg-muted);
+  }
+  .conditions :global(strong) {
+    color: var(--fg);
+    font-weight: 400;
+  }
+  .conditions :global(.holds .mark) {
+    color: var(--c-ok);
+  }
+  .conditions :global(.broken),
+  .conditions :global(.broken strong) {
+    color: var(--c-fail);
+  }
+  figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--fg-muted);
+  }
+  @media (max-width: 520px) {
+    .rows :global(.row) {
+      grid-template-columns: 3.6rem 1fr;
+    }
+    /* Stack the count under the kind so "D, B × 4" does not run into the blocks. */
+    .rows :global(.row-label span) {
+      display: block;
+    }
+    .agents {
+      margin-left: 3.6rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rows :global(.block) {
+      transition: none;
+    }
+  }
+</style>
