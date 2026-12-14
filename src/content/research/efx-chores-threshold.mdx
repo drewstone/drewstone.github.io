@@ -67,7 +67,7 @@ Before 14 December:
 
 The lower bounds are the theorem of [[1]](#ref-1) and, for $n = 3$, Zhang's.
 The upper bounds came from the size of He and Tao's instance, $n + 1 + 4\lceil n/2 \rceil$ chores, and for $n = 4$ from the ten-chore instance of Qin, Fang, Li, Liu and Chen [[3]](#ref-3).
-A first step the same morning, instances with $2n + 2$ chores and no EFX allocation for every $n \ge 4$, left only $2n + 1$; the shortest proof of that step is the first Discovery run's, [below](#from-the-statement-alone).
+A first step the same morning, instances with $2n + 2$ chores and no EFX allocation for every $n \ge 4$, left only $2n + 1$; a one-page proof of that step is the first Discovery run's, [below](#from-the-statement-alone).
 
 <EfxThreshold />
 
@@ -106,7 +106,7 @@ There is no hand proof, and no explanation beyond the enumeration of why this in
 Its structure is visible, though.
 Every row of $F$ is a permutation of the same nine numbers.
 The chores $e_1$, $e_4$, $e_5$ are the three cheapest for agents 1 and 4 and the three most expensive for agents 2 and 3; $e_2$, $e_3$, $e_9$ are the reverse; $e_6$, $e_7$, $e_8$ sit in the middle for everyone.
-It is the two-group shape of the families below, except that the two agents of a group disagree on which of their cheap chores costs 1, and on which of $e_7$ and $e_8$ costs 22.
+It is the two-group shape of the families below, with $e_6$, $e_7$, $e_8$ in the place of the $n - 1$ copies of $A$, except that those three are not identical, the two agents of a group disagree on which of their cheap chores costs 1, and they disagree on which of $e_7$ and $e_8$ costs 22.
 
 That disagreement is necessary, according to a computer-assisted proof.
 With four agents and nine chores, if two agents have proportional cost functions an EFX allocation always exists, so a counterexample needs four genuinely different agents, and $F$ shows that four are enough.
@@ -139,7 +139,7 @@ Each case pins down who can hold what, and the rest of a proof is counting.
 The architecture alone does not do it.
 He and Tao use the same counts, $2n + 1$ items with a large group $A$ of $n - 1$ and two cheap groups, for a different theorem about costs that take two values, and those instances have EFX allocations [[2]](#ref-2).
 The counterexamples here use costs at more than two levels, tuned so that every candidate allocation leaves some agent with a reduced cost just above the cost of another agent's bundle.
-The lanes' $2n + 2$ family, which came first, extends to every $n$ the architecture of the ten-chore, four-agent instance of Qin, Fang, Li, Liu and Chen [[3]](#ref-3), with one more chore $D$ of middle cost.
+The lanes' $2n + 2$ family, which came first, balances the costs differently: the other group's cheap chores cost less than one $A$, and one more chore $D$ of middle cost completes the set. For $n = 4$ this is the architecture of the ten-chore, four-agent instance of Qin, Fang, Li, Liu and Chen [[3]](#ref-3), and the family extends it to every $n$.
 
 ## The odd family
 
@@ -294,7 +294,7 @@ All times are UTC on 14 December 2026.
 Two lanes worked the question, each an agent session (Claude Fable 5.2) that works one problem for long stretches, pointed at the gap by a lead session that is also an agent.
 The [fair-division lane](/research/efx-chores-threshold?pursuit=lane-disc-fairdiv-20261214#agent-record) runs an exact search engine over polyhedral cells of cost space, regions of possible costs cut out by linear inequalities; the [EFX lane](/research/efx-chores-threshold?pursuit=lane-disc-efx21-20261214#agent-record) writes proofs.
 The referee is a third session that never authors a claim: it reads each proof step by step, reruns the computation with deciders it writes itself (programs that decide whether an instance has an EFX allocation), searches for prior art, and grades the result.
-That morning the lanes' own working guess was that the threshold was $2n + 1$; it was wrong by one.
+That morning the lanes' own working guess was that the threshold was $2n + 1$; it turned out wrong by one, for four agents and for six or more.
 The lanes' records withhold the lead's messages to them, and the 08:51 finding falls outside the published windows.
 
 - **08:51.** The fair-division lane's family for $2n + 2$ chores, every $n \ge 4$, proved by hand for groups of at least three and by enumeration for $n = 4, 5$. The threshold was now $2n$ or $2n + 1$.
