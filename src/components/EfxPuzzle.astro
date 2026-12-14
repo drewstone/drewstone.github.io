@@ -1,0 +1,590 @@
+---
+// "Try it yourself" for the instance F: the reader hands out the nine chores and watches every agent's envy live.
+// The build enumerates all 4^9 allocations once, refuses to ship if any is EFX, and embeds the histogram and the closest miss.
+import { costs } from '../lib/efx-four-agents'
+import { cheapestOwner, survey } from '../lib/efx-puzzle'
+
+const result = survey()
+if (result.efx !== 0) throw new Error(`EfxPuzzle: F has ${result.efx} EFX allocations, so the puzzle's claim is false`)
+const data = JSON.stringify({
+  total: result.total,
+  histogram: result.histogram,
+  closest: result.closest,
+  closestPairs: result.closestPairs,
+  closestCount: result.closestCount,
+  closestShortfall: result.closestShortfall,
+  start: cheapestOwner(),
+})
+const chores = costs[0].map((_, k) => k)
+const maxCost = Math.max(...costs.flat())
+---
+
+<figure class="efx-puzzle" data-survey={data} aria-labelledby="efx-puzzle-title">
+  <p class="eyebrow" id="efx-puzzle-title">Try it yourself: hand out the nine chores of F</p>
+  <div class="board-wrap">
+    <table class="board" data-board>
+      <caption class="sr-only">Cost of each chore to each agent. Press a cell to give that chore to that agent.</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="corner">agent</th>
+          {chores.map((k) => <th scope="col">e<sub>{k + 1}</sub></th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {costs.map((row, i) => (
+          <tr data-agent-row={i}>
+            <th scope="row">{i + 1}</th>
+            {row.map((c, k) => (
+              <td>
+                <button
+                  type="button"
+                  data-cell
+                  data-agent={i}
+                  data-chore={k}
+                  aria-pressed="false"
+                  aria-label={`Give e${k + 1} to agent ${i + 1}; it costs her ${c}`}
+                  style={`--w: ${(c / maxCost).toFixed(3)}`}
+                >
+                  {c}
+                </button>
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">Each cell is what that chore costs that agent. Press a cell to give the chore to her, or drag along a row to give her several.</p>
+
+  <div class="controls">
+    <button type="button" class="ui-button primary" data-closest>Show me the closest</button>
+    <button type="button" class="ui-button" data-shuffle>Shuffle</button>
+    <button type="button" class="ui-button" data-reset>Start over</button>
+    <span class="tried" data-tried></span>
+  </div>
+
+  <div class="verdict" data-verdict aria-live="polite"></div>
+
+  <div class="agents">
+    {costs.map((_, i) => (
+      <section class="agent" data-panel={i} aria-label={`Agent ${i + 1}`}>
+        <header>
+          <strong>Agent {i + 1}</strong>
+          <span data-summary></span>
+        </header>
+        <div class="bars">
+          {[i, ...costs.map((_, j) => j).filter((j) => j !== i)].map((j) => (
+            <div class={`bar-row${i === j ? ' own' : ''}`} data-row={j}>
+              <span class="who">{i === j ? 'her own' : `agent ${j + 1}`}</span>
+              <div class="track">
+                <div class="bar">
+                  {chores.map((k) => (
+                    <span class="seg" data-k={k}>
+                      <span>e{k + 1}</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <span class="num" data-num></span>
+            </div>
+          ))}
+          <div class="cut-layer" aria-hidden="true">
+            <div class="cut" data-cut><span data-cut-label></span></div>
+          </div>
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <div class="histogram-wrap">
+    <div class="histogram" data-histogram aria-hidden="true">
+      {result.histogram.map((count, k) => (
+        <div class={`col${k === 0 ? ' zero' : ''}`} data-col={k} title={`${count.toLocaleString('en-US')} allocations with ${k} envy pairs`}>
+          <div class="stick" style={`--h: ${count === 0 ? 0 : (Math.log10(count + 1) / Math.log10(Math.max(...result.histogram) + 1)).toFixed(3)}`}></div>
+          <span class="k">{k}</span>
+        </div>
+      ))}
+    </div>
+    <p class="histogram-caption">
+      All {result.total.toLocaleString('en-US')} allocations of F by number of envy pairs (logarithmic heights); the marked column is yours.
+      The column at 0, the EFX allocations, is empty.
+    </p>
+  </div>
+
+  <figcaption>
+    For each agent, the bars are the cost to her of every bundle, split into chores. Her own bundle's cheapest chore is hatched,
+    and the dashed line is her cost without it. A bundle whose bar ends left of the line is one she envies even after
+    dropping a chore, and turns red. EFX holds when no bar is red. It opens with each chore given to the agent who finds it
+    cheapest.
+  </figcaption>
+  <noscript><p>The puzzle needs JavaScript; the table above is the instance F, and the check below enumerates it.</p></noscript>
+</figure>
+
+<script>
+  import { costs } from '../lib/efx-four-agents'
+  import { agentCount, choreCount, encode, envyPairs, evaluate, shortfall, type AgentView } from '../lib/efx-puzzle'
+
+  interface SurveyData {
+    total: number
+    histogram: number[]
+    closest: number[]
+    closestPairs: number
+    closestCount: number
+    closestShortfall: number
+    start: number[]
+  }
+
+  const fmt = (n: number) => n.toLocaleString('en-US')
+  const chore = (k: number) => `e${k + 1}`
+  const plural = (n: number, one: string, many: string) => `${fmt(n)} ${n === 1 ? one : many}`
+
+  for (const root of document.querySelectorAll<HTMLElement>('.efx-puzzle')) {
+    const data = JSON.parse(root.dataset.survey ?? '{}') as SurveyData
+    const board = root.querySelector<HTMLTableElement>('[data-board]')!
+    const cells = [...root.querySelectorAll<HTMLButtonElement>('[data-cell]')]
+    const verdict = root.querySelector<HTMLElement>('[data-verdict]')!
+    const tried = root.querySelector<HTMLElement>('[data-tried]')!
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')]
+    const columns = [...root.querySelectorAll<HTMLElement>('[data-col]')]
+    let owner = [...data.start]
+    const seen = new Set<number>()
+    let fewest = Infinity
+    let revealed = false
+
+    const render = (note?: string) => {
+      const views = evaluate(owner)
+      const pairs = envyPairs(views)
+      seen.add(encode(owner))
+      fewest = Math.min(fewest, pairs)
+
+      for (const cell of cells) {
+        const on = owner[Number(cell.dataset.chore)] === Number(cell.dataset.agent)
+        cell.setAttribute('aria-pressed', String(on))
+      }
+
+      // One scale for all four panels, so bars compare across agents.
+      const top = Math.max(40, ...views.flatMap((v) => v.seen))
+      const scale = Math.ceil(top / 10) * 10
+      views.forEach((v, i) => drawPanel(panels[i], v, scale))
+
+      columns.forEach((col, k) => col.classList.toggle('current', k === pairs))
+      tried.textContent = `Tried ${plural(seen.size, 'allocation', 'allocations')}; fewest envy pairs so far: ${fewest}`
+      drawVerdict(views, pairs, note)
+      root.classList.toggle('solved', pairs === 0)
+    }
+
+    const drawPanel = (panel: HTMLElement, v: AgentView, scale: number) => {
+      const row = costs[v.agent]
+      const summary = panel.querySelector<HTMLElement>('[data-summary]')!
+      summary.textContent =
+        v.bundle.length === 0
+          ? 'holds nothing'
+          : `holds ${v.bundle.map(chore).join(' ')} · ${v.cost}, less ${chore(v.cheapest)} → ${v.reduced}`
+      panel.classList.toggle('envious', v.envies.length > 0)
+      for (const line of panel.querySelectorAll<HTMLElement>('[data-row]')) {
+        const j = Number(line.dataset.row)
+        const envied = v.envies.includes(j)
+        line.classList.toggle('envied', envied)
+        line.querySelector<HTMLElement>('[data-num]')!.textContent = String(v.seen[j])
+        for (const seg of line.querySelectorAll<HTMLElement>('.seg')) {
+          const k = Number(seg.dataset.k)
+          const width = owner[k] === j ? (100 * row[k]) / scale : 0
+          seg.style.flexBasis = `${width}%`
+          seg.classList.toggle('narrow', width < 7)
+          seg.classList.toggle('dropped', j === v.agent && k === v.cheapest)
+          seg.title = owner[k] === j ? `${chore(k)} costs agent ${v.agent + 1} ${row[k]}` : ''
+        }
+      }
+      const cut = panel.querySelector<HTMLElement>('[data-cut]')!
+      cut.style.left = `${(100 * v.reduced) / scale}%`
+      cut.querySelector('span')!.textContent = String(v.reduced)
+      cut.hidden = v.bundle.length === 0
+    }
+
+    const drawVerdict = (views: AgentView[], pairs: number, note?: string) => {
+      verdict.replaceChildren()
+      const head = document.createElement('p')
+      head.className = pairs === 0 ? 'ok' : 'fail'
+      head.textContent =
+        pairs === 0
+          ? 'EFX holds: after dropping her cheapest chore, nobody envies anybody.'
+          : `Not EFX: ${plural(pairs, 'envy pair', 'envy pairs')}.`
+      verdict.append(head)
+      const list = document.createElement('ul')
+      for (const v of views) {
+        for (const j of v.envies) {
+          const li = document.createElement('li')
+          li.textContent = `Agent ${v.agent + 1} envies agent ${j + 1}: her bundle less ${chore(v.cheapest)} costs her ${v.reduced}, agent ${j + 1}'s costs her ${v.seen[j]}.`
+          list.append(li)
+        }
+      }
+      if (list.childElementCount) verdict.append(list)
+      if (note) {
+        const p = document.createElement('p')
+        p.className = 'note'
+        p.textContent = note
+        verdict.append(p)
+      }
+    }
+
+    const assign = (cell: Element | null | undefined) => {
+      if (!(cell instanceof HTMLButtonElement) || !cell.matches('[data-cell]')) return
+      const k = Number(cell.dataset.chore)
+      const i = Number(cell.dataset.agent)
+      if (owner[k] === i) return
+      owner = owner.map((j, x) => (x === k ? i : j))
+      render()
+    }
+
+    // Press a cell, or drag across cells, to give chores to agents.
+    let painting = false
+    board.addEventListener('pointerdown', (e) => {
+      const cell = (e.target as Element).closest('[data-cell]')
+      if (!cell) return
+      painting = true
+      assign(cell)
+    })
+    board.addEventListener('pointermove', (e) => {
+      if (!painting) return
+      assign(document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-cell]'))
+    })
+    for (const end of ['pointerup', 'pointercancel']) window.addEventListener(end, () => (painting = false))
+    board.addEventListener('click', (e) => assign((e.target as Element).closest('[data-cell]')))
+
+    root.querySelector('[data-closest]')!.addEventListener('click', () => {
+      owner = [...data.closest]
+      revealed = true
+      const views = evaluate(owner)
+      const gap = shortfall(views)
+      render(
+        `Of all ${fmt(data.total)} allocations, the fewest envy pairs is ${data.closestPairs}, reached by ${plural(data.closestCount, 'allocation', 'allocations')}. ` +
+          `Among those, this one misses by the least: ${gap === 1 ? 'a single unit of cost' : `${gap} units of cost`}. ` +
+          'No allocation has fewer envy pairs, and none has zero.',
+      )
+    })
+    root.querySelector('[data-shuffle]')!.addEventListener('click', () => {
+      owner = Array.from({ length: choreCount }, () => Math.floor(Math.random() * agentCount))
+      render(revealed ? undefined : 'A random allocation. Keep going: can you reach zero?')
+    })
+    root.querySelector('[data-reset]')!.addEventListener('click', () => {
+      owner = [...data.start]
+      render()
+    })
+
+    render()
+  }
+</script>
+
+<style>
+  .efx-puzzle {
+    margin: var(--space-xl) calc(-1 * var(--space-lg));
+    padding: 1rem 0 0.75rem;
+    border-block: 1px solid var(--border);
+  }
+  @media (min-width: 800px) {
+    .efx-puzzle {
+      margin-left: -5rem;
+      margin-right: -5rem;
+    }
+  }
+  .eyebrow {
+    margin: 0 0 0.6rem;
+    font: 0.72rem var(--font-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .board-wrap {
+    overflow-x: auto;
+  }
+  .board {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 3px;
+    table-layout: fixed;
+    margin: 0;
+    font: 0.8rem var(--font-mono);
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .board th {
+    font-weight: 400;
+    color: var(--fg-muted);
+    text-align: center;
+    padding: 0.15rem 0;
+    border: 0;
+    background: none;
+  }
+  .board th.corner {
+    width: 3.2rem;
+    text-align: left;
+    font-size: 0.68rem;
+  }
+  .board tbody th {
+    text-align: left;
+    vertical-align: middle;
+    color: var(--fg);
+  }
+  .board td {
+    padding: 0;
+    border: 0;
+  }
+  .board [data-cell] {
+    width: 100%;
+    min-height: 2.4rem;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--fg) calc(var(--w) * 14%), var(--bg));
+    color: var(--fg-muted);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    transition:
+      background 0.15s,
+      color 0.15s;
+  }
+  .board [data-cell]:hover {
+    border-color: var(--border-strong);
+  }
+  .board [data-cell][aria-pressed='true'] {
+    background: var(--fg);
+    border-color: var(--fg);
+    color: var(--bg);
+    font-weight: 600;
+  }
+  .hint {
+    margin: 0.35rem 0 0;
+    font-size: 0.82rem;
+    color: var(--fg-muted);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.9rem 0 0.4rem;
+  }
+  .controls .primary {
+    border-color: var(--c-action-border);
+    background: var(--c-action-bg);
+  }
+  .tried {
+    font: 0.72rem var(--font-mono);
+    color: var(--fg-faint);
+    margin-left: auto;
+  }
+  .verdict {
+    min-height: 3.2rem;
+    font-size: 0.92rem;
+  }
+  .verdict :global(p) {
+    margin: 0.3rem 0;
+  }
+  .verdict :global(.fail) {
+    color: var(--c-fail);
+    font-weight: 600;
+  }
+  .verdict :global(.ok) {
+    color: var(--c-ok);
+    font-weight: 600;
+  }
+  .verdict :global(ul) {
+    margin: 0.2rem 0 0.4rem;
+    padding-left: 1.1rem;
+    font-size: 0.86rem;
+    color: var(--fg-muted);
+  }
+  .verdict :global(.note) {
+    padding: 0.5rem 0.7rem;
+    border-left: 2px solid var(--c-action-border);
+    background: var(--bg-alt);
+    font-size: 0.88rem;
+  }
+  .agents {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.9rem 1.5rem;
+    margin-top: 0.6rem;
+  }
+  @media (min-width: 640px) {
+    .agents {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .agent header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.6rem;
+    margin-bottom: 1.05rem;
+    font-size: 0.88rem;
+  }
+  .agent header span {
+    font: 0.72rem var(--font-mono);
+    color: var(--fg-muted);
+  }
+  .agent.envious header strong {
+    color: var(--c-fail);
+  }
+  .bars {
+    --label: 4rem;
+    --num: 2rem;
+    position: relative;
+    display: grid;
+    gap: 3px;
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: var(--label) 1fr var(--num);
+    align-items: center;
+    gap: 0;
+  }
+  .who,
+  .num {
+    font: 0.68rem var(--font-mono);
+    color: var(--fg-muted);
+  }
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .track {
+    height: 1.35rem;
+    margin-right: 0.35rem;
+    background: var(--bg-alt);
+    border-radius: 2px;
+  }
+  .bar {
+    display: flex;
+    height: 100%;
+  }
+  .seg {
+    flex: 0 0 0%;
+    min-width: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--fg-faint);
+    box-shadow: inset -1px 0 var(--bg);
+    color: var(--bg);
+    font: 0.6rem var(--font-mono);
+    white-space: nowrap;
+    transition:
+      flex-basis 0.28s ease,
+      background 0.2s;
+  }
+  .seg.narrow span {
+    visibility: hidden;
+  }
+  .own .seg {
+    background: var(--fg-muted);
+  }
+  .own .seg.dropped {
+    background: repeating-linear-gradient(-45deg, var(--fg-muted) 0 2px, transparent 2px 5px);
+    color: var(--fg);
+  }
+  .envied .seg {
+    background: var(--c-fail);
+  }
+  .envied .who,
+  .envied .num {
+    color: var(--c-fail);
+    font-weight: 600;
+  }
+  .cut-layer {
+    position: absolute;
+    top: -0.2rem;
+    bottom: -0.2rem;
+    left: var(--label);
+    right: calc(var(--num) + 0.35rem);
+    pointer-events: none;
+  }
+  .cut {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-left: 1.5px dashed var(--fg);
+    transition: left 0.28s ease;
+  }
+  .cut span {
+    position: absolute;
+    top: -0.95rem;
+    left: 0;
+    transform: translateX(-50%);
+    font: 0.6rem var(--font-mono);
+    color: var(--fg);
+    background: var(--bg);
+    padding: 0 0.15rem;
+  }
+  .histogram-wrap {
+    margin-top: 1.2rem;
+  }
+  .histogram {
+    display: grid;
+    grid-template-columns: repeat(13, 1fr);
+    align-items: end;
+    gap: 4px;
+    height: 5.5rem;
+  }
+  .col {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    height: 100%;
+    align-items: end;
+  }
+  .stick {
+    height: calc(var(--h) * 100%);
+    background: var(--border-strong);
+    border-radius: 2px 2px 0 0;
+    transition: background 0.2s;
+  }
+  .col.zero .stick {
+    height: 100%;
+    background: none;
+    border: 1.5px dashed var(--c-fail-border);
+    border-bottom: 0;
+  }
+  .col.current .stick {
+    background: var(--fg);
+  }
+  .col.zero.current .stick {
+    background: var(--c-ok-bg);
+  }
+  .k {
+    font: 0.62rem var(--font-mono);
+    color: var(--fg-muted);
+    text-align: center;
+    padding-top: 0.15rem;
+  }
+  .col.current .k {
+    color: var(--fg);
+    font-weight: 700;
+  }
+  .col.zero .k {
+    color: var(--c-fail);
+  }
+  .histogram-caption,
+  figcaption {
+    margin-top: 0.4rem;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--fg-muted);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .seg,
+    .cut,
+    .board [data-cell] {
+      transition: none;
+    }
+  }
+</style>

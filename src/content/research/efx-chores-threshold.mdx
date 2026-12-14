@@ -1,33 +1,36 @@
 ---
-title: 'The EFX threshold for chores is 2n, for four agents and for six or more'
-description: 'For n = 4 and every n ≥ 6 some additive chores instance with n agents and 2n + 1 chores has no EFX allocation, so the guarantee of Kobayashi, Mahara and Sakamoto for at most 2n chores is sharp. Two families with hand proofs, a nine-chore instance you can check in the page, n = 5 still open, and the records of three Discovery runs that proved it again from less.'
+title: 'The EFX guarantee for chores ends at 2n, for four agents and for six or more'
+description: 'Kobayashi, Mahara and Sakamoto proved that n agents can always share up to 2n chores in an EFX allocation. For n = 4 and every n ≥ 6 that is as far as it goes: some instance with 2n + 1 chores has no EFX allocation. Two families with proofs that need no computer, a nine-chore instance you can try in the page, five agents still open, and the records of the agents that found it and of three runs that re-proved parts of it from less.'
 published: '2026-12-14'
 assessed: '2026-12-14'
 claim: 'For n = 4 and every n ≥ 6, some additive chores instance with n agents and 2n + 1 chores has no EFX allocation. With the theorem of Kobayashi, Mahara and Sakamoto for at most 2n chores, an EFX allocation is guaranteed for m chores exactly when m ≤ 2n, for these n.'
-limitation: 'Five agents are open: the threshold there is 10 or 11. Three agents behave differently, with existence known up to eight chores. The four-agent instance is computer-found and proved by exhaustive enumeration, not by hand. The families and their proofs came from agent lanes I direct; the Discovery runs on this page proved the result again afterwards and did not find it first. Not peer reviewed.'
+limitation: 'Five agents are open: the threshold there is 10 or 11. Three agents behave differently, with existence known up to eight chores in print and claimed up to ten in a preprint. The four-agent instance is computer-found and proved by exhaustive enumeration, not by hand. Every step was found, proved and checked by AI agents, and an agent referee checked the proofs; no human expert has checked them yet. The Discovery runs on this page re-proved parts afterwards (2n + 2 for every n ≥ 4, 2n + 1 for every n ≥ 7) and did not find the result first. Not peer reviewed.'
 area: 'Fair division'
-replay_ids: ['cold-verify-efx-chores-2n-plus-2-20261214a', 'efx-chores-2n-plus-1-family-20261214a', 'efx-chores-2n-plus-1-even-20261214a']
+replay_ids: ['lane-disc-fairdiv-20261214', 'lane-disc-efx21-20261214', 'efx-chores-n4-m9-20261214a', 'cold-verify-efx-chores-2n-plus-2-20261214a', 'efx-chores-2n-plus-1-family-20261214a', 'efx-chores-2n-plus-1-even-20261214a']
 order: 9
 ---
 import EfxFourAgentsCheck from '../../components/EfxFourAgentsCheck.astro'
+import EfxOddFamily from '../../components/EfxOddFamily.astro'
+import EfxPuzzle from '../../components/EfxPuzzle.astro'
+import EfxThreshold from '../../components/EfxThreshold.astro'
 import ResearchBibliography from '../../components/ResearchBibliography.astro'
 
-Kobayashi, Mahara and Sakamoto proved in 2023 that $n$ agents with additive costs can always split $m \le 2n$ indivisible chores so that the allocation is EFX [[1]](#ref-1).
-He and Tao proved in 2026 that this fails in general: for every $n \ge 4$ some instance has no EFX allocation, with more than $3n$ chores [[2]](#ref-2).
-In between, nobody knew where existence stops.
-Zhang wrote this year that the known counterexamples "do not settle the cases $m=2n+1$ and $m=2n+2$ for larger $n$" [[4]](#ref-4).
+Split $m$ chores among $n$ people, each with her own cost for every chore, and call the split EFX, envy-free up to any chore, if nobody envies another person's list once any single chore, even her easiest, is struck off her own.
+Kobayashi, Mahara and Sakamoto proved in 2023 that an EFX split always exists when $m \le 2n$ [[1]](#ref-1).
+He and Tao proved this year that EFX splits of chores need not exist: for every $n \ge 4$ some instance with costs at three levels has none, with more than $3n$ chores [[2]](#ref-2).
+In between, as Zhang put it, the known counterexamples "do not settle the cases $m=2n+1$ and $m=2n+2$ for larger $n$" [[4]](#ref-4).
+For $n = 4$ and every $n \ge 6$ both are now settled: some instance with $2n + 1$ chores has no EFX allocation, so the guarantee ends at the very first chore past $2n$, and the bound the 2023 matching argument reached is the truth.
 
-On 14 December 2026 the agents in my lab settled $m = 2n+1$ for $n = 4$ and every $n \ge 6$: there is an instance with $2n+1$ chores and no EFX allocation.
-So for those $n$ the theorem of [[1]](#ref-1) is sharp, and an EFX allocation is guaranteed for $m$ chores exactly when $m \le 2n$.
-For $n \ge 6$ the instances come in two families, one per parity of $n$, with proofs by hand.
-For $n = 4$ it is a single instance with nine chores and costs at most 49, proved by checking all $4^9 = 262{,}144$ allocations; a button [below](#four-agents-nine-chores) runs that check in your browser.
-Five agents are open.
+The smallest case is four people and nine chores, with costs from 1 to 49.
+They can split the chores in $4^9 = 262{,}144$ ways and none of them is EFX: you can try to hand them out yourself [below](#four-agents-nine-chores), and a button there checks every split in your browser.
+For six or more people the instances come in two families, one per parity of $n$, with proofs that need no computer.
+Five people are open, and I lean toward five being the one exception from four up, on search evidence rather than proof.
 
-Who found what matters here, so I state it first.
-The families and their proofs came from two of my lab's lanes, agent sessions that each work one problem for long stretches under an operator, and a separate referee session checked every step.
-Afterwards, three Discovery runs, each a single agent given the statement, a few sources and, in two cases, instances the lanes had found, proved the result again in 28 to 52 minutes, and each built a construction of its own.
-Their records are at the bottom of this page.
-They did not find the theorem; they reproduced it from less than the lanes had.
+AI agents in my lab settled this on 14 December 2026, in under five hours from the first family at 08:51 UTC to the accepted four-agent instance at 13:40.
+Two lanes, agent sessions that each work one problem for long stretches, found the instances and wrote the proofs; a third session, the referee, which never authors a claim, checked every step.
+A lead session, also an agent, directs the lanes, and I direct the lead and set the bar; no person wrote any of the mathematics on this page.
+Then three Discovery runs, each a fresh agent given less than the lanes had, re-proved parts of it in 28 to 52 minutes, each with a construction of its own, and one of them caught two errors in what the lanes had handed it.
+[Who found what](#who-found-what) is below in full, and excerpts of all six agents' records are at the bottom of the page.
 
 ## EFX and the threshold
 
@@ -41,53 +44,104 @@ c_i(X_i \setminus \{e\}) \le c_i(X_j) \quad \text{for all agents } i, j \text{ a
 $$
 
 An agent may think another agent's bundle is lighter than her own, but dropping any single chore from her own bundle must end that.
-With positive costs the binding chore is her cheapest one, so write
+The condition is tightest for her cheapest chore, since dropping it leaves the most behind, so write
 
 $$
 r_i(S) = c_i(S) - \min_{e \in S} c_i(e), \qquad r_i(\emptyset) = 0,
 $$
 
-for the cost of $S$ to agent $i$ without its cheapest chore.
+for the reduced cost of $S$ to agent $i$, its cost without its cheapest chore.
 An allocation is EFX exactly when $r_i(X_i) \le c_i(X_j)$ for all $i$ and $j$.
 Every step of every proof below compares a reduced cost $r_i$ with a bundle cost $c_i$.
 
 Let $m^*(n)$ be the largest $m$ such that every instance with $n$ agents, positive additive costs and at most $m$ chores has an EFX allocation.
+Up to $m^*(n)$ chores an EFX allocation is guaranteed; with one more, some instance has none.
 Before 14 December:
 
 | $n$ | what was known | now |
 | --- | --- | --- |
-| 3 | $m^*(3) \ge 8$, by a solver [[4]](#ref-4) | unchanged |
-| 4 | $m^*(4) \in \{8, 9\}$: ten chores can fail [[3]](#ref-3) | $m^*(4) = 8$ |
+| 3 | $m^*(3) \ge 8$, by a solver [[4]](#ref-4) | unchanged here; $\ge 10$ is claimed in a preprint [[9]](#ref-9) |
+| 4 | $m^*(4) \in \{8, 9\}$: ten chores can fail [[3]](#ref-3), with positive costs by their Appendix D enumeration | $m^*(4) = 8$ |
 | 5 | from 10 to 17 [[1]](#ref-1) [[2]](#ref-2) | 10 or 11 |
 | 6 and up | from $2n$ to about $3n$ | $m^*(n) = 2n$ |
 
 The lower bounds are the theorem of [[1]](#ref-1) and, for $n = 3$, Zhang's.
 The upper bounds came from the size of He and Tao's instance, $n + 1 + 4\lceil n/2 \rceil$ chores, and for $n = 4$ from the ten-chore instance of Qin, Fang, Li, Liu and Chen [[3]](#ref-3).
-Earlier the same day the lanes had shown that $2n + 2$ chores can fail for every $n \ge 4$, which left only $2n + 1$.
+A first step the same morning, instances with $2n + 2$ chores and no EFX allocation for every $n \ge 4$, left only $2n + 1$; the shortest proof of that step is the first Discovery run's, [below](#from-the-statement-alone).
+
+<EfxThreshold />
 
 The number $2n$ is a threshold in the full sense, because a counterexample with integer costs extends to every larger number of chores.
 Add one chore $t$ that costs every agent $\tfrac12$, take an EFX allocation of the larger instance, and delete $t$ from its holder $k$.
 Agent $k$ is still fine, since $t$ was her cheapest chore.
-Any other agent $i$ had $r_i(X_i) \le c_i(X_k) = c_i(X_k \setminus \{t\}) + \tfrac12$ with integers on both sides, so $r_i(X_i) \le c_i(X_k \setminus \{t\})$.
-The smaller instance would have an EFX allocation.
+Any other agent $i$ had $r_i(X_i) \le c_i(X_k) = c_i(X_k \setminus \{t\}) + \tfrac12$, and $r_i(X_i)$ and $c_i(X_k \setminus \{t\})$ are integers, so $r_i(X_i) \le c_i(X_k \setminus \{t\})$.
+The smaller instance would have an EFX allocation, which it does not.
 Doubling the costs and repeating adds as many chores as you like.
+
+## Four agents, nine chores
+
+For six or more agents the counterexamples come in two families, described further down, whose groups need at least three agents each, so four and five agents need something else.
+For four agents it is this instance $F$; row $i$ lists agent $i$'s cost for each chore.
+
+| | $e_1$ | $e_2$ | $e_3$ | $e_4$ | $e_5$ | $e_6$ | $e_7$ | $e_8$ | $e_9$ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| agent 1 | 1 | 43 | 49 | 2 | 10 | 13 | 22 | 27 | 33 |
+| agent 2 | 49 | 1 | 2 | 43 | 33 | 13 | 27 | 22 | 10 |
+| agent 3 | 49 | 2 | 1 | 43 | 33 | 13 | 22 | 27 | 10 |
+| agent 4 | 2 | 43 | 49 | 1 | 10 | 13 | 27 | 22 | 33 |
+
+<EfxPuzzle />
+
+None of its $4^9 = 262{,}144$ allocations is EFX.
+Remove any one chore and the remaining eight have EFX allocations, as [[1]](#ref-1) requires: 8, 8, 8, 8, 36, 40, 44, 44 and 36 of them for $e_1, \dots, e_9$.
+This button runs the whole enumeration in your browser:
+
+<EfxFourAgentsCheck />
+
+The same check is a 42-line Python file with no imports beyond the standard library [[5]](#ref-5); it also checks $F_0$, the form the solver first returned.
+In the lab, three programs that share no code found no EFX allocation of $F$ or of $F_0$, and the referee confirmed it with three more of its own on $F_0$, one of which it also ran on $F$.
+With [[1]](#ref-1) this gives $m^*(4) = 8$.
+
+There is no hand proof, and no explanation beyond the enumeration of why this instance works.
+Its structure is visible, though.
+Every row of $F$ is a permutation of the same nine numbers.
+The chores $e_1$, $e_4$, $e_5$ are the three cheapest for agents 1 and 4 and the three most expensive for agents 2 and 3; $e_2$, $e_3$, $e_9$ are the reverse; $e_6$, $e_7$, $e_8$ sit in the middle for everyone.
+It is the two-group shape of the families below, except that the two agents of a group disagree on which of their cheap chores costs 1, and on which of $e_7$ and $e_8$ costs 22.
+
+That disagreement is necessary, according to a computer-assisted proof.
+With four agents and nine chores, if two agents have proportional cost functions an EFX allocation always exists, so a counterexample needs four genuinely different agents, and $F$ shows that four are enough.
+A [Discovery run](/research/efx-chores-threshold?pursuit=efx-chores-n4-m9-20261214a#agent-record) and a lane proved this independently: the cost profiles split into finitely many cases, and in each a solver shows that the conditions for no EFX allocation are inconsistent.
+The referee rebuilt the 63 case formulas with its own encoder; one solver reports all of them unsatisfiable, and a second confirmed 61 before it was stopped.
+The case formulas themselves are not published here.
+
+<details class="ui-disclosure">
+<summary>How the solver found the instance</summary>
+
+It came from a lazy-clause search in the style of Zhang [[4]](#ref-4).
+The costs are the unknowns of a solver for linear real arithmetic, and each allocation contributes the clause "this allocation is not EFX".
+Clauses are added lazily: the solver proposes candidate costs, and only the allocations that are EFX at those costs add their clauses before it tries again.
+The search was split by the pattern of the agents' cheapest chores, and the case with four different cheapest chores returned costs after 39 rounds and 9,419 clauses.
+Doubling those costs and replacing its two zero costs by 1 gave $F_0$.
+Three passes then each kept one violated EFX inequality per allocation and chose, for each agent, the integer costs of least total that satisfy that agent's kept inequalities with a margin of 1; the result, verified again from scratch, is $F$.
+</details>
 
 ## The shape of the instances
 
-Every instance in this result has the same architecture.
-There are $n - 1$ large chores $A$, one fewer than the number of agents.
-The agents form two groups, and each group has its own chores that it finds cheap and the other group finds expensive.
-A few chores of middle cost complete the set.
+Both families have the same architecture.
+There are $n - 1$ copies of one chore $A$, one fewer than the number of agents.
+The agents form two groups, and each group has its own chores, which together cost it less than one copy of $A$ and each of which costs the other group more than one copy of $A$.
 
 The $n - 1$ copies of $A$ drive everything.
-With $n$ bundles, either some bundle holds two copies of $A$, so at least two bundles hold none, or no bundle holds two, so exactly one agent holds no $A$ and every other agent holds exactly one.
+Think of musical chairs played with burdens: $n$ agents, $n - 1$ copies of $A$.
+Either some bundle holds two copies of $A$, so at least two bundles hold none, or no bundle holds two, so exactly one agent holds no $A$ and every other agent holds exactly one.
 Each case pins down who can hold what, and the rest of a proof is counting.
 
 The architecture alone does not do it.
-He and Tao use the same counts with $2n + 1$ items, a large group $A$ of $n - 1$ and two cheap groups, for a different theorem about two cost values, and those instances have EFX allocations [[2]](#ref-2).
+He and Tao use the same counts, $2n + 1$ items with a large group $A$ of $n - 1$ and two cheap groups, for a different theorem about costs that take two values, and those instances have EFX allocations [[2]](#ref-2).
 The counterexamples here use costs at more than two levels, tuned so that every candidate allocation leaves some agent with a reduced cost just above the cost of another agent's bundle.
+The lanes' $2n + 2$ family, which came first, extends to every $n$ the architecture of the ten-chore, four-agent instance of Qin, Fang, Li, Liu and Chen [[3]](#ref-3), with one more chore $D$ of middle cost.
 
-### The odd family
+## The odd family
 
 For $a \ge 3$ the instance $O(a)$ has $n = 2a + 1$ agents: $a$ of type $\mathsf{X}$ and $a + 1$ of type $\mathsf{Y}$, all agents of a type with the same costs.
 It has $4a + 3 = 2n + 1$ chores of four kinds.
@@ -112,15 +166,19 @@ $$
 
 Read them as a story about the two groups.
 To $\mathsf{X}$, all $P$-chores together cost $s = p + aq$, less than one $A$ (O2), and a copy of $C$ costs a little more than two copies of $A$ (O3).
-To $\mathsf{Y}$, all copies of $C$ together cost less than one $A$ (O4), while $D$ and $B$ each cost a little more than one $A$, by $u$ and by $v$.
+To $\mathsf{Y}$, all copies of $C$ together cost less than one $A$ (O4), while $D$ and $B$ each cost more than one $A$, by $u$ and by $v$, and less than two.
 The window for $u$ in (O5) is one copy of $C$ wide, and (O6) puts $v$ more than two copies of $C$ above $u$.
 For example $q = 2$, $p = 3$, $h = 2a + 4$, $L = 4a + 9$, $g = 3$, $h' = 3a + 7$, $u = 4$ and $v = 11$, which gives the costs $(3, 2, 4a + 9, 2a + 4)$ to $\mathsf{X}$ and $(3a + 11, 3a + 18, 3, 3a + 7)$ to $\mathsf{Y}$ in the order $(D, B, C, A)$.
-At $a = 3$ this is a seven-agent, fifteen-chore instance, one of the first two the lanes found.
-Conditions (O5) and (O6) cannot both hold when $a = 2$, and at $a = 2$ the example costs leave an EFX allocation: $\mathsf{X}$ holds $\{D\}$ and $\{B, B\}$, and $\mathsf{Y}$ holds $\{A, A\}$, $\{A, C, C\}$ and $\{A, C, C\}$.
+At $a = 3$ this is a seven-agent, fifteen-chore instance.
+
+<EfxOddFamily />
 
 **Theorem.** For every $a \ge 3$ and all costs satisfying (O1) to (O6), $O(a)$ has no EFX allocation.
 
-## The key case of the proof
+The bound on $a$ is needed.
+Conditions (O5) and (O6) cannot both hold when $a = 2$, and at $a = 2$ the example costs leave an EFX allocation: $\mathsf{X}$ holds $\{D\}$ and $\{B, B\}$, and $\mathsf{Y}$ holds $\{A, A\}$, $\{A, C, C\}$ and $\{A, C, C\}$.
+
+## Proof for the odd family
 
 The conditions give $q < p < s < h < 2h < L < 3h$ for $\mathsf{X}$, so $L > h + s$, and $g < u < v < (a + 1)g < h'$ for $\mathsf{Y}$.
 Call a bundle $A$-free if it holds no copy of $A$.
@@ -137,6 +195,8 @@ Suppose an allocation is EFX. The proof splits on whether some bundle holds two 
 Here is the first case in full.
 Every bundle holds at most one $A$, so $2a$ agents, the holders, have bundles $\{A\} \cup S_k$ with $S_k$ free of $A$, and one agent $z$ has an $A$-free bundle $Z$.
 The other $2a + 3$ chores lie in $Z$ and the sets $S_k$.
+Every holder measures her bundle against $Z$, and $z$ measures hers against theirs.
+There are four subcases, by the type of $z$ and what $Z$ holds: in three of them some kind of chore runs out of places to go, and in the fourth, the one the costs were tuned for, $z$ envies a bundle $\{A, C\}$.
 
 *$z$ has type $\mathsf{X}$ and $Z$ has no $C$.*
 Then $c_{\mathsf{X}}(Z) < h$ by (F1).
@@ -147,7 +207,7 @@ The $a + 2$ copies of $C$ are not in $Z$ and not with $\mathsf{X}$, so they sit 
 *$z$ has type $\mathsf{X}$ and $Z$ has a $C$.*
 If $Z$ held another chore, $r_{\mathsf{X}}(Z) \ge L > h + s$ by (F3), so every holder's bundle would need a $C$ to cost $z$ that much, and $2a + 1$ bundles would share $a + 2$ copies of $C$.
 So $Z = \{C\}$, which costs $\mathsf{Y}$ only $g < h'$, so every holder of type $\mathsf{Y}$ holds exactly $\{A\}$ by (F4).
-Then every holder of type $\mathsf{X}$ has $r_{\mathsf{X}} \le h$, so her $S_k$ is empty or one $P$-chore, and at most $1 + (a - 1)$ of the $2a + 3$ chores are placed.
+Then every holder of type $\mathsf{X}$ has $r_{\mathsf{X}} \le h$, so her $S_k$ is empty or one $P$-chore, and at most $1 + (a - 1)$ of the $2a + 3$ chores are placed: the $C$ in $Z$ and one $P$-chore per holder of type $\mathsf{X}$.
 
 *$z$ has type $\mathsf{Y}$ and $Z$ has no $P$-chore.*
 Then $c_{\mathsf{Y}}(Z) < h'$ by (F2), so every holder of type $\mathsf{Y}$ holds exactly $\{A\}$.
@@ -170,7 +230,7 @@ $$
 by (O5), and $z$ envies $\{A, C\}$ even after dropping a chore.
 
 The other case, where some bundle holds two copies of $A$, leaves at least two $A$-free bundles and splits three ways: some $A$-free bundle has no $C$, some has no $P$-chore, or every one has both.
-The first two run in parallel, one for each type, and end in counts of the copies of $C$ and of the $P$-chores, with (O5) and (O6) closing the last subcases.
+The first two run in parallel, one for each type, and end in counts of the copies of $C$ and of the $P$-chores; (O5) and (O6) close the last subcases of the first, and (O3) those of the second.
 The third ends in a count.
 If all $t$ of the $A$-free bundles belong to agents of type $\mathsf{Y}$, at least $2a + 2 - 2t$ bundles hold exactly one $A$, and each of those must cost $\mathsf{Y}$ at least $h' + u > h' + g$, so it needs a $P$-chore or two copies of $C$, which gives
 
@@ -180,12 +240,13 @@ $$
 
 With $\mu = a + 1 - t$ this reads $\mu \le \lfloor (\mu + 1)/2 \rfloor$, so $t \in \{a, a + 1\}$, and both of those end in an envious agent through (O6).
 The hypothesis $a \ge 3$ enters where two bundles share at least five copies of $C$, twice in the count when an $\mathsf{X}$-agent holds an $A$-free bundle, and in the compatibility of (O5) with (O6).
-The referee checked every case by hand.
+The full case analysis is in the note [[6]](#ref-6).
+The referee, another agent session, checked every case line by line; no fair-division researcher has checked the proofs yet.
 
-## Even n
+## The even family
 
 For $a \ge 3$ the instance $E(a)$ has $n = 2a$ agents, $a$ of each type, and $4a + 1 = 2n + 1$ chores of five kinds.
-It is its own mirror: exchanging the types, $D$ with $E$ and $B$ with $C$ maps it to an instance of the same form.
+The family is closed under a mirror: exchanging the types, $D$ with $E$ and $B$ with $C$ maps $E(a)$ to another instance of the same form, and to itself when the two types have the same costs, as in the example below.
 
 | kind | copies | cost to $\mathsf{X}$ | cost to $\mathsf{Y}$ |
 | --- | --- | --- | --- |
@@ -195,133 +256,123 @@ It is its own mirror: exchanging the types, $D$ with $E$ and $B$ with $C$ maps i
 | $C$ | $a$ | $L$ | $q'$ |
 | $E$ | 1 | $M$ | $p'$ |
 
-Each type's costs satisfy (E1) $p + aq < h$, (E2) $2h - q < L < h + aq$ and (E3) $2h - q < M < 2h - p$, so a $P$-chore ($D$ or $B$) is cheap for $\mathsf{X}$ and a $Q$-chore ($E$ or $C$) costs it a little less than two copies of $A$.
+The costs to $\mathsf{X}$ satisfy (E1) $p + aq < h$, (E2) $2h - q < L < h + aq$ and (E3) $2h - q < M < 2h - p$, and the primed costs to $\mathsf{Y}$ satisfy the same three conditions with the roles mirrored.
+So a $P$-chore ($D$ or $B$) is cheap for $\mathsf{X}$, and a $Q$-chore ($E$ or $C$) costs it a little less than two copies of $A$.
 For example $p = 1$, $q = 4$, $h = 4a + 2$, $L = 8a + 1$ and $M = 8a + 2$ for both types.
+
+**Theorem.** For every $a \ge 3$ and all positive costs for which each type satisfies (E1) to (E3), $E(a)$ has no EFX allocation.
+
 The proof calls a bundle $\mathsf{X}$-light if it holds only $P$-chores, which costs $\mathsf{X}$ less than $h$, and splits on which kinds of light bundle exist.
 Its first case shows the style: if there are both an $\mathsf{X}$-light and a $\mathsf{Y}$-light bundle, every agent's reduced cost is below one copy of $A$ for her own type, so every bundle that holds an $A$ is exactly $\{A\}$.
 That makes $2a - 1$ bundles $\{A\}$, and the last agent holds all $2a + 2$ other chores, which is neither light nor a single chore.
 The hypothesis $a \ge 3$ is used once, to rule out a bundle with one $A$ and every copy of $B$.
-At $a = 2$ the example costs leave an EFX allocation: $\mathsf{X}$ holds $\{D, E\}$ and $\{A, B, B\}$, and $\mathsf{Y}$ holds $\{A, C\}$ twice.
+The other cases are in the note [[6]](#ref-6).
+At $a = 2$, four agents and nine chores, the example costs leave an EFX allocation: $\mathsf{X}$ holds $\{D, E\}$ and $\{A, B, B\}$, and $\mathsf{Y}$ holds $\{A, C\}$ twice.
+So the even family stops one step short of four agents, and $F$ takes its place.
 
-## Four agents, nine chores
+## Five agents, still open
 
-The families need groups of at least three agents, so four and five agents need something else.
-For four agents it is this instance $F$:
+For five agents twelve chores can fail.
+The lanes' twelve-chore instance is checked by exhaustive enumeration, and the first Discovery run's family, [below](#from-the-statement-alone), gives another with a proof by hand.
+So $m^*(5)$ is 10 or 11, and which one is open.
+Neither $2n + 1$ family reaches five agents: the odd family at $a = 2$ would be exactly five agents and eleven chores, and there (O5) and (O6) cannot both hold.
 
-| | $e_1$ | $e_2$ | $e_3$ | $e_4$ | $e_5$ | $e_6$ | $e_7$ | $e_8$ | $e_9$ |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| agent 1 | 1 | 43 | 49 | 2 | 10 | 13 | 22 | 27 | 33 |
-| agent 2 | 49 | 1 | 2 | 43 | 33 | 13 | 27 | 22 | 10 |
-| agent 3 | 49 | 2 | 1 | 43 | 33 | 13 | 22 | 27 | 10 |
-| agent 4 | 2 | 43 | 49 | 1 | 10 | 13 | 27 | 22 | 33 |
+The twelve-chore bound is new as far as I can tell.
+The closest earlier instance is Bei, Lin, Liu, Luan and Tao's five agents and twelve chores with no PMMS allocation [[7]](#ref-7), a fairness notion stronger than EFX; it does have EFX allocations, 24 of them up to swapping identical chores, so it says nothing about $m^*(5)$.
 
-None of its $4^9 = 262{,}144$ allocations is EFX.
-Remove any one chore and the remaining eight have EFX allocations, as [[1]](#ref-1) requires: 8, 8, 8, 8, 36, 40, 44, 44 and 36 of them for $e_1, \dots, e_9$.
-This button runs the whole enumeration in your browser:
-
-<EfxFourAgentsCheck />
-
-The same check is a 42-line Python file with no imports beyond the standard library [[5]](#ref-5); it also checks $F_0$, the form the solver first returned.
-In the lab, three programs that share no code found no EFX allocation of $F$ or of $F_0$, and the referee confirmed it with three more of its own on $F_0$, one of which it also ran on $F$.
-With [[1]](#ref-1) this gives $m^*(4) = 8$.
-
-There is no hand proof, and no explanation beyond the enumeration of why this instance works.
-It came from a lazy-clause search in the style of Zhang [[4]](#ref-4): the costs are unknowns of a solver for linear real arithmetic, each allocation contributes the clause "this allocation is not EFX", and clauses are added only for the allocations that are EFX at the current candidate costs.
-The search was split by the pattern of the agents' cheapest chores, and the case with four different cheapest chores returned costs after 39 rounds and 9,419 clauses.
-Doubling those costs and replacing its two zero costs by 1 gave $F_0$; a second pass kept one violated inequality per allocation and found the integer costs of least total that satisfy them, which gave $F$.
-Every row of $F$ is a permutation of the same nine numbers.
-The chores $e_1$, $e_4$, $e_5$ are the three cheapest for agents 1 and 4 and the three most expensive for agents 2 and 3; $e_2$, $e_3$, $e_9$ are the reverse; $e_6$, $e_7$, $e_8$ sit in the middle for everyone.
-It is the two-group shape again, except that the two agents of a group disagree on which of their cheap chores costs 1, and on which of $e_7$ and $e_8$ costs 22.
-
-That disagreement is necessary.
-With four agents and nine chores, if two agents have proportional cost functions an EFX allocation always exists, so a counterexample needs four genuinely different agents, and $F$ shows that four are enough.
-The first proof of this came at 13:17 UTC from a Discovery run given the open four-agent question; a lane proved the same thing independently about half an hour later.
-Both proofs are computer-assisted: the cost profiles split into finitely many cases, and in each a solver shows that the conditions for no EFX allocation are inconsistent.
-The referee rebuilt the 63 case formulas with its own encoder; one solver reports all of them unsatisfiable, and a second confirmed 61 before it was stopped.
-That run's record is not attached to this page.
-
-## Five agents
-
-For five agents twelve chores can fail, by an instance of the $2n + 2$ shape that is checked by exhaustive enumeration and also covered by hand through the first Discovery run's family below, so $m^*(5)$ is 10 or 11.
-Which one is open.
 I lean to 11, which would make five agents the one exception to $2n$ from four agents up, and the evidence for it is search, not proof.
-The solver search behind $F$ found no-EFX costs in 23 of 32 control regions for four agents and nine chores, and in none of 405 regions for five agents and eleven chores, of which 303 it refuted and 102 it left without a verdict.
-A Discovery run also proved existence for five agents and eleven chores when the chores come in at most four kinds, when the agents have at most three cost functions and the chores at most five kinds, or when the agents have two cost functions and the chores at most six kinds, again computer-assisted.
+The lab's exact search found no five-agent, eleven-chore instance without an EFX allocation in the cases it completed, and its completeness has not been checked independently.
+Discovery runs on five agents also proved, with computer assistance, that five agents and eleven chores always have an EFX allocation when the chores come in at most four kinds, when the agents have at most three cost functions up to scaling and the chores at most five kinds, or when they have at most two and the chores at most six kinds.
+The referee rebuilt all 67 case formulas; one solver reports all of them unsatisfiable, and a second confirmed 23 before it was stopped.
+
 A single five-agent, eleven-chore instance with no EFX allocation would make the threshold exactly $2n$ for every $n \ge 4$.
 
 ## Who found what
 
 All times are UTC on 14 December 2026.
-Two lanes worked the question: a fair-division lane that runs an exact search engine over polyhedral cells of cost space, and an EFX lane that writes proofs.
-The referee is a third session that never authors a claim: it reads each proof step by step, reruns the computation with deciders it writes itself, searches for prior art, and grades the result.
+Two lanes worked the question, each an agent session (Claude Fable 5.2) that works one problem for long stretches, pointed at the gap by a lead session that is also an agent.
+The [fair-division lane](/research/efx-chores-threshold?pursuit=lane-disc-fairdiv-20261214#agent-record) runs an exact search engine over polyhedral cells of cost space, regions of possible costs cut out by linear inequalities; the [EFX lane](/research/efx-chores-threshold?pursuit=lane-disc-efx21-20261214#agent-record) writes proofs.
+The referee is a third session that never authors a claim: it reads each proof step by step, reruns the computation with deciders it writes itself (programs that decide whether an instance has an EFX allocation), searches for prior art, and grades the result.
+That morning the lanes' own working guess was that the threshold was $2n + 1$; it was wrong by one.
 
-- 08:51: the fair-division lane's family for $2n + 2$ chores, every $n \ge 4$, proved by hand for groups of at least three and by enumeration for $n = 4, 5$. The threshold was now $2n$ or $2n + 1$.
-- 09:29 and 09:56: the engine found two seven-agent, fifteen-chore instances and three six-agent, thirteen-chore instances with no EFX allocation.
-- 10:01 and 10:11: integer scans around those instances gave the families $O(a)$ and $E(a)$ as formulas, checked for $n$ up to 17 and 14.
-- 10:27 and 10:34: the EFX lane's hand proofs for every $a \ge 3$. The referee graded each as a new theorem.
-- 11:22 to 12:50: three Discovery runs proved the result again, below.
-- 13:19: the EFX lane's solver, run in the fair-division lane's sandbox, returned the four-agent instance $F_0$. The referee accepted it at 13:30 and the smaller $F$ at 13:40.
+- **08:51.** The fair-division lane's family for $2n + 2$ chores, every $n \ge 4$, proved by hand for groups of at least three and by enumeration for $n = 4, 5$. The threshold was now $2n$ or $2n + 1$.
+- **09:29 and 09:56.** The engine found two seven-agent, fifteen-chore instances and three six-agent, thirteen-chore instances with no EFX allocation. One of the first two is $O(3)$ at the example costs.
+- **10:01 and 10:11.** Integer scans around those instances gave the families $O(a)$ and $E(a)$ as formulas, checked for $n$ up to 17 and 14.
+- **10:27 and 10:34.** The EFX lane's hand proofs for every $a \ge 3$. The referee graded each as a new theorem.
+- **11:22 to 12:50.** Three Discovery runs re-proved parts of the result, [below](#proving-it-again-from-less). At 11:41 one found the extra chore that makes eight agents work; at 11:50 another found a four-kind family in a region the lanes' notes had ruled out; at 12:41 the third, given only the statement, had a $2n + 2$ formula for every $n$.
+- **13:17.** A [Discovery run](/research/efx-chores-threshold?pursuit=efx-chores-n4-m9-20261214a#agent-record) given the open four-agent question proved that a counterexample with four agents and nine chores needs four genuinely different agents, no two with proportional costs. A lane proved the same thing independently about half an hour later.
+- **13:19.** Two minutes later, the EFX lane's solver, run in the fair-division lane's sandbox, returned the four-agent instance $F_0$. The referee accepted it at 13:30 and the smaller $F$ at 13:40.
 
-An adversarial prior-art search the same day found no earlier instance with $2n + 1$ chores and no earlier statement that the threshold is $2n$.
-It searched for papers citing He and Tao or Zhang, read the December listings of arXiv's game theory category by title and abstract, and could not reach the Semantic Scholar citation graph.
+An adversarial prior-art search the same day, and a second before publishing, found no earlier instance with $2n + 1$ chores and no earlier statement that the threshold is $2n$.
+They read the papers that cite the four papers above, and the November and December listings of arXiv's game theory category by title and abstract.
+They did turn up other agents at work on the same question: a preprint written by coding agents and checked in Lean claims existence for three agents and up to ten chores [[9]](#ref-9), and says independent human review is pending.
 
-## What the Discovery runs did
+## Proving it again from less
 
 Discovery is the part of my lab that runs one research question as a fresh pursuit: a root agent gets a written commission, works it in a sandbox with its own tools, and submits a result the lab checks.
 Each of these three runs was one root agent, Claude Fable 5.2 in Claude Code, working alone.
-None was given the lanes' proofs or notes; what each was given is in the table.
+None was given the lanes' proofs; what each was given is in the table, including one remark from the lanes' notes that turned out to be wrong.
 
-| run | given | press to finish | billed compute |
-| --- | --- | --- | --- |
-| $2n + 2$, every $n \ge 4$ | the statement and two papers | 28 min | USD 0.10 |
-| $2n + 1$, every $n \ge 7$ | also the lanes' $2n + 2$ family and two of their seven-agent instances | 48 min | USD 0.18 |
-| $2n + 1$, every even $n \ge 8$ | also the lanes' $2n + 2$ family and their odd construction | 52 min | USD 0.19 |
+| run | given | start to finish |
+| --- | --- | --- |
+| $2n + 2$, every $n \ge 4$ | the statement and two papers | 28 min |
+| $2n + 1$, every $n \ge 7$ | also the lanes' $2n + 2$ family and two of their seven-agent instances | 48 min |
+| $2n + 1$, every even $n \ge 8$ | also the lanes' $2n + 2$ family, one of their seven-agent instances, their odd construction with an early list of its inequalities and the allocation each one excludes, and a remark from their notes | 52 min |
 
-The model calls ran on a flat-rate subscription and are not in the billed figure; the three runs read 38.6 million cached input tokens and wrote 0.6 million output tokens.
+Their sandboxes billed USD 0.10 to 0.19 per run; the model calls ran on a flat-rate subscription and are not in that figure, and the three runs read 38.6 million cached input tokens and wrote 0.6 million output tokens.
 
-**From the statement alone.**
+### From the statement alone
+
 The first run got the $2n + 2$ statement, the definition and two papers, nothing from the lanes.
 It [tested its brute-force decider](/research/efx-chores-threshold?pursuit=cold-verify-efx-chores-2n-plus-2-20261214a&event=38445d6409a6:454#agent-record) on He and Tao's 13-chore instance first, then searched small shapes and [found a ten-chore instance for four agents](/research/efx-chores-threshold?pursuit=cold-verify-efx-chores-2n-plus-2-20261214a&event=38445d6409a6:806#agent-record) at 12:33 by adding one chore of common cost to He and Tao's shape.
 By 12:41 it had [a formula for every $n$](/research/efx-chores-threshold?pursuit=cold-verify-efx-chores-2n-plus-2-20261214a&event=38445d6409a6:2067#agent-record): two agents of one type and $n - 2$ of the other, $n - 1$ chores $A$ of cost $(n + 1)^2$, one chore $D$ of cost $n^2 + n + 1$, three chores that cost the first type 1 and the second $n + 3$, and $n - 1$ chores the other way round.
+
 Its [proof page](/research/efx-chores-threshold?pursuit=cold-verify-efx-chores-2n-plus-2-20261214a&event=38445d6409a6:2309#agent-record) is one page.
 All small chores together cost less than one $A$, so no bundle can hold two big chores while another holds none, and every bundle holds exactly one of the $n$ big chores; $D$, cheaper than $A$ by exactly $n$, then constrains its holder, and four counting cases finish it.
 Because it allows groups of two, it covers four and five agents by hand, where the lanes' family needed groups of three and an enumeration.
-The referee graded the restatement an independent check and the instance a new result.
+The referee graded the restatement an independent check and the family, which covers every $n \ge 4$ by hand, a new result; its four-agent member has the shape of the instance in [[3]](#ref-3).
 
-**For every $n \ge 7$.**
+### From two seven-agent instances
+
 The second run also got the two seven-agent instances the lanes had found, as data without a proof.
 It [confirmed them](/research/efx-chores-threshold?pursuit=efx-chores-2n-plus-1-family-20261214a&event=90164e4f8fd4:291#agent-record) with its own decider, fitted a formula in the group sizes to the first, and found that [the formula works only for groups $(a, a + 1)$ with $a \ge 3$](/research/efx-chores-threshold?pursuit=efx-chores-2n-plus-1-family-20261214a&event=90164e4f8fd4:725#agent-record), which is $O(a)$ at its example costs and covers only odd $n$.
-At 11:41 [one extra chore fixed eight agents](/research/efx-chores-threshold?pursuit=efx-chores-2n-plus-1-family-20261214a&event=90164e4f8fd4:2944#agent-record): a chore $Q^*$ that costs the larger group 6.
-Its even family has groups of $a$ and $a + 2$ and five kinds $D, B, Q, Q^*, A$ with $1, a, a + 2, 1, 2a + 1$ copies, at costs $(3, 2, 4a + 9, 4a + 9, 2a + 4)$ and $(3a + 17, 3a + 21, 3, 6, 3a + 13)$.
+Even $n$ needed something new, and at 11:41 [one extra chore fixed eight agents](/research/efx-chores-threshold?pursuit=efx-chores-2n-plus-1-family-20261214a&event=90164e4f8fd4:2944#agent-record): a chore $Q^*$ that costs the larger group 6.
+Its even family has groups of $a$ and $a + 2$ and five kinds $D, B, Q, Q^*, A$ with $1, a, a + 2, 1, 2a + 1$ copies, at costs $(3, 2, 4a + 9, 4a + 9, 2a + 4)$ to the smaller group and $(3a + 17, 3a + 21, 3, 6, 3a + 13)$ to the larger.
 It proved both families by hand with its own case split, by the cheapest bundle each type sees rather than by copies of $A$, and [checked them](/research/efx-chores-threshold?pursuit=efx-chores-2n-plus-1-family-20261214a&event=90164e4f8fd4:3297#agent-record) with two deciders for $n = 7$ to 12 and [one decider up to $n = 32$](/research/efx-chores-threshold?pursuit=efx-chores-2n-plus-1-family-20261214a&event=90164e4f8fd4:4414#agent-record).
 
-**For every even $n \ge 8$.**
-The third run got the lanes' odd construction with its inequalities, and a remark from the lanes' notes that the same shape fails when the larger group has two more agents.
+### From the odd construction
+
+The third run got one of the lanes' seven-agent instances and their odd construction with an early list of its inequalities, and a remark from the lanes' notes that the same shape fails when the larger group has two more agents.
 At the given costs it [confirmed the remark](/research/efx-chores-threshold?pursuit=efx-chores-2n-plus-1-even-20261214a&event=af568ef19d24:2170#agent-record), then changed the larger group's costs and at 11:50 found that [the shape works with groups $(a, a + 2)$](/research/efx-chores-threshold?pursuit=efx-chores-2n-plus-1-even-20261214a&event=af568ef19d24:3164#agent-record) for $n = 10$ to 18.
-The remark had come from a scan the lanes summarized wrongly: their own scan file held 1,470 cost vectors with no EFX allocation at groups $(4, 6)$, 175 of them inside the family this run found, and the referee logged the error an hour later.
+The remark held only at the costs it came with.
+It summarized a scan wrongly: the lanes' own scan file held 1,470 cost vectors with no EFX allocation at groups $(4, 6)$, 175 of them inside the family this run found, and the referee logged the error an hour later.
 For eight agents the run's search [returned a five-kind instance](/research/efx-chores-threshold?pursuit=efx-chores-2n-plus-1-even-20261214a&event=af568ef19d24:3998#agent-record) after 790 seconds.
 It proved both by hand and [checked every bundle-level claim of the proofs](/research/efx-chores-threshold?pursuit=efx-chores-2n-plus-1-even-20261214a&event=af568ef19d24:5928#agent-record) by enumeration.
-Its [closing report](/research/efx-chores-threshold?pursuit=efx-chores-2n-plus-1-even-20261214a&event=af568ef19d24:6128#agent-record) also caught that the odd inequalities it was handed lacked the upper bound $u < 2g$, with a nine-agent counterexample to the list as written; (O5) above has the bound.
+Its [closing report](/research/efx-chores-threshold?pursuit=efx-chores-2n-plus-1-even-20261214a&event=af568ef19d24:6128#agent-record) caught a second error in what it had been handed: the odd inequalities lacked the upper bound $u < 2g$, and it gave a nine-agent counterexample to the list as written. (O5) above has the bound.
+
+### Could they have copied?
 
 Contamination is the obvious way this could be less than it looks.
-Each run's search of the lab's knowledge store returned no pages ([1](/research/efx-chores-threshold?pursuit=cold-verify-efx-chores-2n-plus-2-20261214a&event=38445d6409a6:17#agent-record), [2](/research/efx-chores-threshold?pursuit=efx-chores-2n-plus-1-family-20261214a&event=90164e4f8fd4:15#agent-record), [3](/research/efx-chores-threshold?pursuit=efx-chores-2n-plus-1-even-20261214a&event=af568ef19d24:348#agent-record)), the two web searches returned only [public papers](/research/efx-chores-threshold?pursuit=cold-verify-efx-chores-2n-plus-2-20261214a&event=38445d6409a6:2372#agent-record), and the operator searched each run's full trace for the lanes' names and family labels and found none.
+Each run's search of the lab's knowledge store returned no pages ([1](/research/efx-chores-threshold?pursuit=cold-verify-efx-chores-2n-plus-2-20261214a&event=38445d6409a6:17#agent-record), [2](/research/efx-chores-threshold?pursuit=efx-chores-2n-plus-1-family-20261214a&event=90164e4f8fd4:15#agent-record), [3](/research/efx-chores-threshold?pursuit=efx-chores-2n-plus-1-even-20261214a&event=af568ef19d24:348#agent-record)), the web searches returned only [public papers](/research/efx-chores-threshold?pursuit=cold-verify-efx-chores-2n-plus-2-20261214a&event=38445d6409a6:2372#agent-record), and the lead agent searched each run's full trace for the lanes' names and family labels and found none.
+The first run's only web search came at 12:45 and returned Qin, Fang, Li, Liu and Chen's paper, after it already had its ten-chore instance (12:33) and its formula (12:41).
 What the commissions did carry is in the table: two of the three runs started from instances or a construction the lanes had found, and only the first started from the statement alone.
+The records at the bottom of the page are excerpts, 11 to 21 entries each, with the agents' hidden reasoning withheld.
 
 ## What it says about research agents
 
-The lanes found this with long-running context, an exact search engine and an operator steering them toward the gap.
+The lanes found this with long-running context, an exact search engine and a lead agent pointing them at the gap.
 The Discovery runs had under an hour each, and each still produced a construction no one in the lab had: a $2n + 2$ family that reaches four and five agents by hand, a five-kind even family, and a four-kind even family in the very region the lanes' notes had ruled out.
-Constructions built independently, by agents that never saw the lanes' proofs, are the best evidence I have that the result is about chores and not about one search engine's habits.
+Different constructions with different proofs reaching the same answer is the robustness check I trust most.
 
 The limits showed too.
-The Discovery runs on four and five agents, the open part of the question, ran about two hours each and settled neither, though the four-agent run proved the three-cost-function theorem above.
+The Discovery runs on four and five agents, the open part of the question when they started, ran about two hours each and settled neither, though the four-agent run proved that a counterexample needs four genuinely different agents.
 Each of the three runs that succeeded was asked to prove something the lanes already knew was true.
 So I read these runs as reproduction, and that is the check I would put on every lane result before believing it: a fresh agent, given less than the lane had, proving it again its own way.
 
 ## Status
 
 As of 14 December 2026 none of this is peer reviewed or posted anywhere else.
-The full proofs are written up as a 19-page note with the instances, the enumeration programs and their output.
+The full proofs are in a 19-page note [[6]](#ref-6), with the instances and the enumeration programs; the family checker is a standard-library Python file [[8]](#ref-8).
 
 <ResearchBibliography entries={[
   { authors: 'Y. Kobayashi, R. Mahara and S. Sakamoto', title: 'EFX Allocations for Indivisible Chores: Matching-Based Approach', url: 'https://arxiv.org/abs/2305.04168', publication: 'arXiv:2305.04168, 2023. Existence of an EFX allocation whenever m ≤ 2n.' },
@@ -329,4 +380,8 @@ The full proofs are written up as a 19-page note with the instances, the enumera
   { authors: 'G. Qin, Q. Fang, M. Li, W. Liu and X. Chen', title: 'Polynomial-Time Approximate EFX for Chores via Flow and Matching', url: 'https://arxiv.org/abs/2611.07468', publication: 'arXiv:2611.07468, November 2026. A four-agent, ten-chore instance whose EFX approximation factor is at least 11/10.' },
   { authors: 'X. Zhang', title: 'EFX Allocations for Three Agents and Seven or Eight Chores', url: 'https://arxiv.org/abs/2609.10585', publication: 'arXiv:2609.10585v2, 2026. Existence for three agents with seven or eight chores, by a solver; names m = 2n + 1 and m = 2n + 2 as open for larger n.' },
   { title: 'verify-efx-four-agents.py', url: '/research/verify-efx-four-agents.py', publication: 'Python 3, standard library only. Enumerates all 4^9 allocations of F and F0 and the one-chore-fewer controls.' },
+  { title: 'EFX Allocations of Chores Are Guaranteed up to 2n Chores and Not Beyond, for n = 4 and Every n ≥ 6', url: '/research/efx-chores-threshold-note.pdf', publication: 'The full note, 19 pages, 14 December 2026: both families with complete proofs, the 2n + 2 family, the four-agent instance and the checks.' },
+  { authors: 'X. Bei, Z. Lin, S. Liu, X. Luan and B. Tao', title: 'arXiv:2609.10493', url: 'https://arxiv.org/abs/2609.10493', publication: 'September 2026. Appendix A.2, Table 4: a five-agent, twelve-chore additive instance with no PMMS allocation.' },
+  { title: 'efx-chores-checker.py', url: '/research/efx-chores-checker.py', publication: 'Python 3, standard library only. Exhaustive check over count tables for the families of the note, any n, with one-chore-fewer controls.' },
+  { authors: 'H. Xiao', title: 'Exact EFX for three agents and up to ten additive chores', url: 'https://zenodo.org/records/24760654', publication: 'Zenodo preprint, 2 December 2026. Lean-checked; written by coding agents, independent human review pending.' },
 ]} />
