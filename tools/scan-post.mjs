@@ -9,12 +9,14 @@
  *
  * Usage:
  *   node tools/scan-post.mjs <slug>        # scan your uncommitted changes
+ *   node tools/scan-post.mjs <research slug>   # a result under src/content/research, the same way
  *   node tools/scan-post.mjs <slug> --all  # scan the full body
  *   node tools/scan-post.mjs               # changed lines of every non-original post
  *
  * Zero hits exits 0; any hit prints file:line and exits 1.
  */
 import { execSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -105,8 +107,12 @@ async function main() {
   let files
   if (query) {
     const exact = locatePost(REPO, query)
+    // Research results are agent prose too; they live outside the posts and slop collections.
+    const research = `src/content/research/${query}.mdx`
     if (exact) {
       files = [exact]
+    } else if (existsSync(resolve(REPO, research))) {
+      files = [{ rel: research, abs: resolve(REPO, research) }]
     } else {
       const needle = query.toLowerCase()
       const fuzzy = listContentFiles(REPO).filter((f) => f.slug.includes(needle) || f.file.includes(needle))
