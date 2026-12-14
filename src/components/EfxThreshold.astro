@@ -61,7 +61,7 @@ const unknown = { before: unknownCount('before'), after: unknownCount('after') }
   </div>
 
   <p class="readout" data-readout aria-live="polite">
-    Point at a cell to see its source.
+    Point at or tap a cell to see its source.
   </p>
 
   <p class="tally">
@@ -106,8 +106,9 @@ const unknown = { before: unknownCount('before'), after: unknownCount('after') }
 </script>
 
 <style>
+  /* On phones the figure keeps a 1rem gutter; on wide screens it breaks into the side margins. */
   .efx-threshold {
-    margin: var(--space-xl) calc(-1 * var(--space-lg));
+    margin: var(--space-xl) calc(1rem - var(--space-lg));
     padding: 1rem 0 0.75rem;
     border-block: 1px solid var(--border);
   }

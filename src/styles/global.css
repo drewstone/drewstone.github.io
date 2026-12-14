@@ -341,7 +341,10 @@ pre code {
 }
 
 @media (max-width: 799px) {
+  /* position: relative makes the scrolling table the containing block of KaTeX's hidden MathML,
+     which is absolutely positioned; without it a formula in a wide table widens the whole page. */
   .prose table {
+    position: relative;
     display: block;
     width: 100%;
     max-width: 100%;

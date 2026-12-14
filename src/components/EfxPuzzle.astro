@@ -59,7 +59,7 @@ const maxCost = Math.max(...costs.flat())
   <div class="controls">
     <button type="button" class="ui-button primary" data-closest>Show me the closest</button>
     <button type="button" class="ui-button" data-shuffle>Shuffle</button>
-    <button type="button" class="ui-button" data-reset>Start over</button>
+    <button type="button" class="ui-button" data-reset>Reset</button>
     <span class="tried" data-tried></span>
   </div>
 
@@ -276,8 +276,9 @@ const maxCost = Math.max(...costs.flat())
 </script>
 
 <style>
+  /* On phones the figure keeps a 1rem gutter; on wide screens it breaks into the side margins. */
   .efx-puzzle {
-    margin: var(--space-xl) calc(-1 * var(--space-lg));
+    margin: var(--space-xl) calc(1rem - var(--space-lg));
     padding: 1rem 0 0.75rem;
     border-block: 1px solid var(--border);
   }
@@ -306,6 +307,7 @@ const maxCost = Math.max(...costs.flat())
     overflow-x: auto;
   }
   .board {
+    display: table;
     width: 100%;
     border-collapse: separate;
     border-spacing: 3px;
@@ -381,6 +383,15 @@ const maxCost = Math.max(...costs.flat())
     font: 0.72rem var(--font-mono);
     color: var(--fg-faint);
     margin-left: auto;
+  }
+  @media (max-width: 520px) {
+    .tried {
+      flex-basis: 100%;
+      margin-left: 0;
+    }
+    .board [data-cell] {
+      min-height: 2.6rem;
+    }
   }
   .verdict {
     min-height: 3.2rem;
