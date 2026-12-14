@@ -137,7 +137,8 @@
         if (side === 'x' && row === 'P') ghost(0, h, `one A = ${h}`)
         if (side === 'x' && row === 'C') ghost(0, 2 * h, `two A = ${2 * h}`)
         if (side === 'y' && row === 'C') ghost(0, hp, `one A = ${hp}`)
-        if (side === 'y' && row === 'P') for (const s of [...(starts.D ?? []), ...(starts.B ?? [])]) ghost(s, hp, '')
+        if (side === 'y' && row === 'P')
+          [...(starts.D ?? []), ...(starts.B ?? [])].forEach((s, i) => ghost(s, hp, i === 0 ? `one A = ${hp}` : ''))
       }
       const lines =
         side === 'x'
@@ -310,7 +311,7 @@
   }
   .conditions {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
     gap: 0.2rem 1rem;
     margin: 0.4rem 0 0;
     padding: 0;
