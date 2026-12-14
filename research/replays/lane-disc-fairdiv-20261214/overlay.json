@@ -1,0 +1,207 @@
+{
+  "schema": "publication.overlay.v1",
+  "recordId": "lane-disc-fairdiv-20261214",
+  "title": "Fair-division lane: the 2n + 1 instances, the family scans and the four-agent instance",
+  "assignment": {
+    "summary": {
+      "objective": "A standing lane session on additive chores: find instances with no EFX allocation near the threshold 2n, verify them, and write up the result. Two stretches of its session are shown: 09:23 to 10:36 UTC, when its search engine found the 2n + 1 instances and its scans gave the two families, and 13:01 to 13:41 UTC, when it ran another lane's solver that returned the four-agent instance, checked it and shrank it.",
+      "suppliedKnowledge": "The lane's own earlier work in the same session (its 2n + 2 family and its exact search engine), the published papers, and messages from the lead, the referee and the EFX lane. Those messages are withheld.",
+      "deliverables": "Instances with independent checks, cost-template scans, a note for the lead, and claims sent to the referee.",
+      "constraints": "One Claude Code session (Claude Fable 5.2), steered by the lead; heavy computation ran in sandboxes."
+    },
+    "source": null
+  },
+  "nodes": {
+    "claude-code:58ab6fb1-aada-4a7c-875f-6dd2dafdfa7c": {
+      "label": "fair-division lane",
+      "role": "Lane session (Claude Fable 5.2 in Claude Code)",
+      "assignment": "Ran the exact search engine that found the 2n + 1 instances, read the odd and even families off integer scans, checked instances with its own deciders, and ran the EFX lane's solver that returned the four-agent instance, which it then shrank to costs at most 49.",
+      "captureNote": "Two line windows of one long session; everything outside them is not part of this record."
+    }
+  },
+  "defaults": {
+    "metadata": "public",
+    "bodies": "withheld"
+  },
+  "events": {
+    "6a7b8a115fea:4683": {
+      "sourceSha256": "63a317c95cb7f7196d49423bc8eeb89cf732ca97c27bbc3f05738e5ad35deb69",
+      "mode": "full",
+      "text": "A 2n+1 search just reported counterexamples at n = 7 with fifteen chores; pulling the instances to verify them independently before believing it."
+    },
+    "6a7b8a115fea:4732": {
+      "sourceSha256": "913d60f7782d7031a8da2e261dee1d6346f03d1aa82e877f9cc1f7cb9c06a37f",
+      "mode": "full",
+      "text": "First pattern: the 15-chore counterexamples need the three-agent group's cheap chores at two cost levels; n = 6 (3+3) shows none. Waiting on the larger group sizes."
+    },
+    "6a7b8a115fea:4757": {
+      "sourceSha256": "7344b2648024735d51bb44c10671c30231c501dc5ab6733f7b63ca88e951f522",
+      "mode": "full",
+      "text": "Referee accepted the n = 7 instance (two independent deciders; graded N2 as a single threshold value). Now after the family in n, which is what lifts it."
+    },
+    "6a7b8a115fea:5059": {
+      "sourceSha256": "56436421176f9d1ebb5026fdba365293dc7d1fe8c204600280ab1a21843b3f6d",
+      "mode": "full",
+      "text": "Pattern emerging: the n = 7 shape also gives a no-EFX instance at n = 9 (groups 4+5); groups 3+5, 4+4, 3+6 show none with my guessed costs. Reading the rest."
+    },
+    "6a7b8a115fea:5119": {
+      "sourceSha256": "a56e18e977dfdea31d4ee0798346c750e98be21d6f99fcfce7c1eec711508a45",
+      "mode": "excerpt",
+      "text": "a=3 b=4 n=7 X=(3, 2, 21, 10) Y=(20, 27, 3, 16) mult=[1, 3, 5, 6]: 0 EFX count tables up to same-type permutation\na=3 b=5 n=8 X=(3, 2, 21, 10) Y=(23, 30, 3, 19) mult=[1, 3, 6, 7]: 8 EFX count tables up to same-type permutation … a=4 b=5 n=9 m=19 X=(3,2,25,12) Y=(23,30,3,19) engine: {\"poin complete tables reached, EFX allocations found: 0 RESULT: no EFX allocation exists  … a=5 b=6 n=11 m=23 X=(3,2,29,14) Y=(26,33,3,22) engine: {\"poi, 13671 complete tables reached, EFX allocations found: 0 RESULT: no EFX allocation exists ",
+      "note": "The odd family's costs at several group sizes: no EFX allocation exactly when the larger group has one more agent. The listed allocations at other sizes are withheld; the output lines were cut by the lane's own display."
+    },
+    "6a7b8a115fea:5138": {
+      "sourceSha256": "98a5f4fed1d3f9daad678af7c382b4db551dbe7d59f059588754da296b254422",
+      "mode": "full",
+      "text": "A search just reported a counterexample at n = 6 with thirteen chores (five kinds); extracting it to verify independently."
+    },
+    "6a7b8a115fea:5230": {
+      "sourceSha256": "1f033ad2844377dc922d5cd20a2f30c8dfd7e9be0c082b54a64073235ce4bf8b",
+      "mode": "full",
+      "text": "The general search found an n = 8 instance (17 chores, five kinds, groups 4+4), same symmetric shape as n = 6. Verifying it with the independent checker and reading the template region."
+    },
+    "6a7b8a115fea:5245": {
+      "sourceSha256": "da34483a39b9991caf0dd3b8fc4adc79daa1d4dbc97be05c7978e6620c4352fb",
+      "mode": "full",
+      "text": "n = 8 confirmed by the independent checker (0 EFX among 23.9 billion count tables). The scan suggests a one-line family for even n as well; testing it at n = 6 to 14."
+    },
+    "6a7b8a115fea:5247": {
+      "sourceSha256": "1d5726d77747270037985ab3e943e2e13b1195d640955c77ce89d4ed377c8f38",
+      "mode": "full",
+      "text": "1\npid 1402536\n10:01:35\na=3 n=6 m=13 X=(1,26,4,25,14) Y=(26,1,25,4,14) engine: {\"point\": {\"efxTables\": 0, \"capped\": false}}\na=3 n=6 checker(1s): count tables in all: 28449792 exhaustive search: 70047 partial tables placed, 1765 complete tables reached, EFX allocations found: 0 RESULT: no EFX allocation exists \na=4 n=8 m=17 X=(1,34,4,33,18) Y=(34,1,33,4,18) engine: {\"point\": {\"efxTables\": 0, \"capped\": false}}\na=4 n=8 checker(9s): count tables in all: 23919667200 exhaustive search: 573433 partial tables placed, 6161 complete tables reached, EFX allocations found: 0 RESULT: no EFX allocation exists \na=5 n=10 m=21 X=(1,42,4,41,22) Y=(42,1,41,4,22) engine: {\"point\": {\"efxTables\": 0, \"capped\": false}}\na=5 n=10 checker(57s): count tables in all: 19486915448000 exhaustive search: 3230023 partial tables placed, 17224 complete tables reached, EFX allocations found: 0 RESULT: no EFX allocation exists \na=6 n=12 m=25 X=(1,50,4,49,26) Y=(50,1,49,4,26) engine: {\"point\": {\"efxTables\": 0, \"capped\": false}}\na=5 b=6 n=11 m=23 X=(3,2,29,14) Y=(26,33,3,22) engine: {\"poi\na=6 b=7 n=13 m=27 X=(3,2,33,16) Y=(29,36,3,25) engine: {\"poi\na=7 b=8 n=15 m=31 X=(3,2,37,18) Y=(32,39,3,28) engine: {\"poi",
+      "note": "The even family's example costs for n = 6, 8 and 10: the search engine and the independent checker both find no EFX allocation."
+    },
+    "6a7b8a115fea:5321": {
+      "sourceSha256": "d7990a6219b09744eefc37fe566a84d0834df72967a944d8293e568cd7ac2852",
+      "mode": "full",
+      "text": "ok\n10:05:47\na=6 n=12 m=25 X=(1,50,4,49,26) Y=(50,1,49,4,26) engine: {\"point\": {\"efxTables\": 0, \"capped\": false}}\na=6 n=12 checker(255s): count tables in all: 15558877083230208 exhaustive search: 14046391 partial tables placed, 41249 complete tables reached, EFX allocations found: 0 RESULT: no EFX allocation exists \na3-b3 x-scan zero-templates=243 secs=207\na4-b3-1_1_3_4_6 n=7 secs=47 CEX [[6, 29, 40, 4, 23], [67, 6, 4, 42, 20]] [1, 1, 3, 4, 6]\na4-b4-1_1_4_4_7 n=8 secs=249 CEX [[1, 38, 4, 33, 18], [139, 2, 66, 8, 36]] [1, 1, 4, 4, 7]",
+      "note": "n = 12 by the checker, and two further instances the engine found for seven and eight agents."
+    },
+    "6a7b8a115fea:5328": {
+      "sourceSha256": "b033136c0bb5283ab66dc500bd52ebb59063f6edbff32d87c9574fd236f93d3b",
+      "mode": "full",
+      "text": "n = 12 confirmed by the checker (0 EFX; 41,249 complete tables reached). Compiling the revised note now."
+    },
+    "6a7b8a115fea:5808": {
+      "sourceSha256": "8a3e6a0b3b36af88cb295bac4cd4c9e6cd85dff97d4846eb7c776eff43e90799",
+      "mode": "excerpt",
+      "text": "a=7 n=14 m=29 X=(1,58,4,57,30) Y=(58,1,57,4,30) engine: {\"point\": {\"efxTables\": 0, \"capped\": false}}\na=7 n=14 checker(519s): count tables in all: 12250166554967040000 exhaustive search: 50501083 partial tables placed, 88242 complete tables reached, EFX allocations found: 0 RESULT: no EFX allocation exists ",
+      "note": "n = 14 by the checker."
+    },
+    "6a7b8a115fea:5659": {
+      "sourceSha256": "5ff812da85667465a40b06dbe621a15b5bee4701bb86f2516f2637abfc321eda",
+      "mode": "full",
+      "text": "I read the proof lane's even-family proof line by line; every case holds on my reading (the referee rules, not me). One side claim in it is too strong, which I am flagging to them."
+    },
+    "6a7b8a115fea:5973": {
+      "sourceSha256": "68550a43d91e12b6610fbcb582e8722e3bddb7dd67fd59b690128bc76f935817",
+      "mode": "full",
+      "text": "Both hand proofs are accepted (rows 45 and 46, N3), so the threshold is exactly 2n for every n ≥ 6. Note v2 is compiling; reading the new message while it builds."
+    },
+    "6a7b8a115fea:8073": {
+      "sourceSha256": "00aeabd303df9a0430dfdcb7bb339b42a0fd4a7ab6e22f0ac6fb0b1e32d0d5fe",
+      "mode": "excerpt",
+      "text": "13:19:35\n2026-12-14T13:19:31Z\nsat=2 verdicts=6 unsat=5 of 12\nLOG cg/k-A-13.log :: VERDICT N=4 M=9 types=1,1,1,1 pins=0,1,2,3 lemma=1 import_cuts=0 SAT iterations=39 clauses=9419 lemma_clauses=2909 atoms=13713 seconds=2218 cube=1:4>8,2:4>8,3:4<=8,1:5<=7 … SATLINE INSTANCE types=1,1,1,1 | 0 6288 12369 18 2027 2054 4072 4135 6072 ; 1441 0 8 815 612 212 420 408 199 ; 1787 4 1 702 532 186 359 368 176 ; 198219 7582409 10282681 8925 1893371 2268134 4377574 4020661 6094401",
+      "note": "13:19 UTC: the EFX lane's lazy-clause solver, running in this lane's sandbox, returns costs with no EFX allocation for case 13 (four different cheapest chores) after 39 rounds and 9,419 clauses. Doubling them and replacing the two zeros by 1 gives the instance F0. The other cases' progress lines are withheld."
+    },
+    "6a7b8a115fea:8086": {
+      "sourceSha256": "0e5ccef2fa65a9007a24cfd03c9bc2abf7b6ac9bd6c244aa714ca7bd07a5f774",
+      "mode": "full",
+      "text": "A solver run returned SAT with an INSTANCE line: a candidate instance with four agents and nine chores and no EFX allocation. Sending it to disc-efx21 at once, then checking it independently."
+    },
+    "6a7b8a115fea:8107": {
+      "sourceSha256": "2edb3996c1942370d6b1a1514025f893e0d2dfb470e25731ec004628211b124d",
+      "mode": "full",
+      "text": "Verified: the instance has no EFX allocation among all 262,144 allocations, by two programs that share no code with the solver. Saving the evidence and telling disc-efx21, the referee and the lead."
+    },
+    "6a7b8a115fea:8329": {
+      "sourceSha256": "485dbb2869f19e558e27b5b20efb0c33f5cfe39d8413fb76603c755fa596601d",
+      "mode": "full",
+      "text": "Starting a job to shrink the four-agent instance to small integers, and reading what the operator's Discovery-run watcher returned."
+    },
+    "6a7b8a115fea:8412": {
+      "sourceSha256": "84e06e0eeae0fb95dc6841a5942977e32ab377f04c0b7cd4b28cbda04bae4994",
+      "mode": "excerpt",
+      "text": "le128 small.json: COUNT 0\nle128 minus e1: COUNT 8\nle128 minus e2: COUNT 8\nle128 minus e3: COUNT 8\nle128 minus e4: COUNT 8\nle128 minus e5: COUNT 36\nle128 minus e6: COUNT 40\nle128 minus e7: COUNT 44\nle128 minus e8: COUNT 44\nle128 minus e9: COUNT 36",
+      "note": "The shrunken instance F, costs at most 49: no EFX allocation, and 8 to 44 with any one chore removed. The rest of the output is withheld."
+    },
+    "6a7b8a115fea:8480": {
+      "sourceSha256": "325ea2c0866b19b2d1fbb341236fadf03dad4f5bfa796301d361db4a3f153be7",
+      "mode": "excerpt",
+      "text": "Four agents are settled if the referee accepts it: disc-efx21's solver, running on my sandbox, returned an instance with four agents and nine chores that has no EFX allocation, and I confirmed it independently.\n\n**The four-agent instance**\n- **Found by:** disc-efx21's solver at 13:19Z; it sent the claim to the referee at 13:25Z. No verdict yet.\n- **My check:** a plain enumeration of all 262,144 allocations, written for this check, and the monitor's checker each find no EFX allocation. With any one chore removed there are 6 to 44.\n- **Small version, found by me:** the instance shrinks to costs at most 49, with every row a permutation of {1, 2, 10, 13, 22, 27, 33, 43, 49}. Three programs that share no code find no EFX allocation in it, and 8 to 44 with one chore removed.\n- **What it gives:** with the known guarantee up to 2n chores, the count for four agents is exactly 8. The threshold is then exactly 2n for n = 4 and every n ≥ 6, and five agents with eleven chores is the one open case.",
+      "note": "The lane's report to the lead. The rest names a sandbox and the lab's state directory and is withheld."
+    },
+    "6a7b8a115fea:8649": {
+      "sourceSha256": "8ea338a67d6db7db2cdd4930a4aba922a5e18b0dc63ffa9af137f2735cdd55e2",
+      "mode": "full",
+      "text": "The referee accepted the four-agent instance (row 55, N2). I am finishing note v4 now: first checking the one new citation against the paper's source in the packet, then build, push and send."
+    }
+  },
+  "withhold": [
+    {
+      "class": "hidden-thinking"
+    },
+    {
+      "recordType": "agent-name"
+    },
+    {
+      "recordType": "api-request"
+    },
+    {
+      "recordType": "api-request-blob"
+    },
+    {
+      "recordType": "api-request-route"
+    },
+    {
+      "recordType": "api-request-shape"
+    },
+    {
+      "recordType": "atis-latch"
+    },
+    {
+      "recordType": "attachment"
+    },
+    {
+      "recordType": "custom-title"
+    },
+    {
+      "recordType": "data-flow-records"
+    },
+    {
+      "recordType": "file-history-delta"
+    },
+    {
+      "recordType": "file-history-snapshot"
+    },
+    {
+      "recordType": "last-prompt"
+    },
+    {
+      "recordType": "mode"
+    },
+    {
+      "recordType": "permission-mode"
+    },
+    {
+      "recordType": "pr-link"
+    },
+    {
+      "recordType": "queue-operation"
+    }
+  ],
+  "redactionClasses": [
+    "hidden-thinking",
+    "lifecycle-prose",
+    "identity",
+    "private-path",
+    "private-host",
+    "fleet-id"
+  ],
+  "coverageText": "Published in the lane's own words and program output: 21 entries from two windows of its session. Its messages, its search engine's outputs and its checks are published where they hold no private path, host, account or fleet identifier; every message from the lead, the referee or another lane, every tool input, and every output that names the lab's state directory, a sandbox, a job or a fleet message is withheld. Hidden reasoning and the harness's bookkeeping records are withheld. Every event keeps its time and tool name.",
+  "reviewer": {
+    "by": "Claude Opus 5.5 in Claude Code, delegated by the operator",
+    "at": "2026-12-14T20:59:00Z",
+    "note": "Read every published body in full. Each excerpt piece occurs verbatim in its event, and each entry is bound to the sha256 of its source line in the session file."
+  }
+}
