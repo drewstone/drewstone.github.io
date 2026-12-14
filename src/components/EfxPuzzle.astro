@@ -73,7 +73,7 @@ const maxCost = Math.max(...costs.flat())
           <span data-summary></span>
         </header>
         <div class="bars">
-          {costs.map((_, j) => (
+          {[i, ...costs.map((_, j) => j).filter((j) => j !== i)].map((j) => (
             <div class={`bar-row${i === j ? ' own' : ''}`} data-row={j}>
               <span class="who">{i === j ? 'her own' : `agent ${j + 1}`}</span>
               <div class="track">
@@ -207,7 +207,7 @@ const maxCost = Math.max(...costs.flat())
       head.className = pairs === 0 ? 'ok' : 'fail'
       head.textContent =
         pairs === 0
-          ? 'EFX holds: nobody envies anybody, even before dropping a chore.'
+          ? 'EFX holds: after dropping her cheapest chore, nobody envies anybody.'
           : `Not EFX: ${plural(pairs, 'envy pair', 'envy pairs')}.`
       verdict.append(head)
       const list = document.createElement('ul')
@@ -258,8 +258,8 @@ const maxCost = Math.max(...costs.flat())
       const gap = shortfall(views)
       render(
         `Of all ${fmt(data.total)} allocations, the fewest envy pairs is ${data.closestPairs}, reached by ${plural(data.closestCount, 'allocation', 'allocations')}. ` +
-          `This one misses by the least: ${gap === 1 ? 'a single unit of cost' : `${gap} units of cost`}. ` +
-          'Move any chore and someone else starts to envy.',
+          `Among those, this one misses by the least: ${gap === 1 ? 'a single unit of cost' : `${gap} units of cost`}. ` +
+          'No allocation has fewer envy pairs, and none has zero.',
       )
     })
     root.querySelector('[data-shuffle]')!.addEventListener('click', () => {
@@ -331,6 +331,7 @@ const maxCost = Math.max(...costs.flat())
   }
   .board tbody th {
     text-align: left;
+    vertical-align: middle;
     color: var(--fg);
   }
   .board td {
@@ -424,7 +425,7 @@ const maxCost = Math.max(...costs.flat())
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0.2rem 0.6rem;
-    margin-bottom: 0.3rem;
+    margin-bottom: 1.05rem;
     font-size: 0.88rem;
   }
   .agent header span {
@@ -473,7 +474,7 @@ const maxCost = Math.max(...costs.flat())
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--border-strong);
+    background: var(--fg-faint);
     box-shadow: inset -1px 0 var(--bg);
     color: var(--bg);
     font: 0.6rem var(--font-mono);

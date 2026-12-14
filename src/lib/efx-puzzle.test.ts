@@ -6,7 +6,8 @@ import { cheapestOwner, decode, encode, envyPairs, evaluate, shortfall, survey }
 
 const result = survey()
 
-test('F has no EFX allocation among all 4^9', () => {
+test('F has no EFX allocation among all 4^9', (t) => {
+  t.diagnostic(JSON.stringify({ ...result, closest: result.closest.join('') }))
   assert.equal(result.total, 262_144)
   assert.equal(result.efx, 0)
   assert.equal(countEfx([0, 1, 2, 3, 4, 5, 6, 7, 8]), 0)
