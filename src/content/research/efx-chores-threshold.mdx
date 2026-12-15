@@ -376,12 +376,13 @@ So I read these runs as reproduction, and that is the check I would put on every
 ## Status
 
 As of 14 December 2026 none of this is peer reviewed or posted anywhere else.
-The full proofs are in a 19-page note [[6]](#ref-6), with the instances and the enumeration programs; the family checker is a standard-library Python file [[8]](#ref-8), and [`efx-chores-o3.json`](/research/efx-chores-o3.json) and [`efx-chores-e3.json`](/research/efx-chores-e3.json) are $O(3)$ and $E(3)$ at the example costs, ready for it.
+The full proofs are in a 21-page note [[6]](#ref-6), with the instances and the enumeration programs; the family checker is a standard-library Python file [[8]](#ref-8), and [`efx-chores-o3.json`](/research/efx-chores-o3.json) and [`efx-chores-e3.json`](/research/efx-chores-e3.json) are $O(3)$ and $E(3)$ at the example costs, ready for it.
 
 <PaperViewer
   src="/research/efx-chores-threshold-note.pdf"
+  tex="/research/efx-chores-threshold-note-src.tar.gz"
   title="EFX Allocations of Chores Are Guaranteed up to 2n Chores and Not Beyond, for n = 4 and Every n ≥ 6"
-  pages={19}
+  pages={21}
 />
 
 <ResearchBibliography entries={[
@@ -390,7 +391,7 @@ The full proofs are in a 19-page note [[6]](#ref-6), with the instances and the 
   { authors: 'G. Qin, Q. Fang, M. Li, W. Liu and X. Chen', title: 'Polynomial-Time Approximate EFX for Chores via Flow and Matching', url: 'https://arxiv.org/abs/2611.07468', publication: 'arXiv:2611.07468, November 2026. A four-agent, ten-chore instance whose EFX approximation factor is at least 11/10.' },
   { authors: 'X. Zhang', title: 'EFX Allocations for Three Agents and Seven or Eight Chores', url: 'https://arxiv.org/abs/2609.10585', publication: 'arXiv:2609.10585v2, 2026. Existence for three agents with seven or eight chores, by a solver; names m = 2n + 1 and m = 2n + 2 as open for larger n.' },
   { title: 'verify-efx-four-agents.py', url: '/research/verify-efx-four-agents.py', publication: 'Python 3, standard library only. Enumerates all 4^9 allocations of F and F0 and the one-chore-fewer controls.' },
-  { title: 'EFX Allocations of Chores Are Guaranteed up to 2n Chores and Not Beyond, for n = 4 and Every n ≥ 6', url: '#paper', publication: 'The full note, 19 pages, 14 December 2026: both families with complete proofs, the 2n + 2 family, the four-agent instance and the checks. Written as an anonymous submission; every "reviewer" in it is an agent session, and no human expert has checked it.' },
+  { title: 'EFX Allocations of Chores Are Guaranteed up to 2n Chores and Not Beyond, for n = 4 and Every n ≥ 6', url: '#paper', publication: 'The full note by Drew Stone, 21 pages, with its LaTeX source: both families with complete proofs, the 2n + 2 family, the four-agent instance and the checks. Every "reviewer" in it is an agent session, and no human expert has checked it.' },
   { authors: 'X. Bei, Z. Lin, S. Liu, R. Luan and B. Tao', title: 'Non-Existence of PMMS Allocations and a 4/3-PMMS Guarantee for Additive Chores', url: 'https://arxiv.org/abs/2609.10493', publication: 'arXiv:2609.10493, September 2026. Appendix A.2: a five-agent, twelve-chore additive instance with no PMMS allocation.' },
   { title: 'efx-chores-checker.py', url: '/research/efx-chores-checker.py', publication: 'Python 3, standard library only. Exhaustive check over count tables of the 2n + 2 family for a given n, and of any instance given as a JSON table of costs and copies; efx-chores-o3.json and efx-chores-e3.json are O(3) and E(3).' },
   { authors: 'H. Xiao', title: 'Exact EFX for three agents and up to ten additive chores', url: 'https://zenodo.org/records/24760654', publication: 'Zenodo preprint, 2 December 2026. Lean-checked; written by coding agents, independent human review pending.' },
