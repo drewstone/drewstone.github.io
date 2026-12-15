@@ -929,9 +929,20 @@ async function changedSinceBase() {
     const main = pkg.dependencies?.[CONVERTER] ?? ''
     return JSON.stringify([Object.entries(pkg.devDependencies ?? {}).filter(([name]) => name.startsWith(`${CONVERTER}-`)), pins.some((version) => version && main.includes(version)) ? main : ''])
   }
+  // pnpm-lock.yaml reaches a store gate only when the converter or one of its direct dependencies resolves to another
+  // version. Peer suffixes are dropped: a new viewer dependency renames the converter's lock entries without changing them.
+  const locked = async (tree) => {
+    const lock = await git('show', `${tree}:pnpm-lock.yaml`).catch(() => '')
+    const bare = (text) => {
+      for (let before; before !== text;) [before, text] = [text, text.replace(/\([^()]*\)/g, '')]
+      return text
+    }
+    return JSON.stringify(lock.split('\n\n').filter((entry) => entry.trimStart().startsWith(`'${CONVERTER}@`)).map(bare).sort())
+  }
   const listed = (await git('diff', '--name-only', base, 'HEAD', '--', ...GATED, POSTS_GATED)).split('\n').filter(Boolean)
   const pinsMoved = listed.includes('package.json') && (await converters(base)) !== (await converters('HEAD'))
-  const changed = listed.filter((path) => path !== 'package.json' || pinsMoved)
+  const lockMoved = listed.includes('pnpm-lock.yaml') && (await locked(base)) !== (await locked('HEAD'))
+  const changed = listed.filter((path) => (path !== 'package.json' || pinsMoved) && (path !== 'pnpm-lock.yaml' || lockMoved))
   if (changed.some((path) => !path.startsWith(POSTS_GATED))) return changed
   const idsAt = async (tree, file) => JSON.stringify(recordIdsOf(/^---\n([\s\S]*?)\n---/.exec((await git('show', `${tree}:${file}`).catch(() => '')))?.[1] ?? ''))
   return (await Promise.all(changed.map(async (file) => (await idsAt(base, file)) !== (await idsAt('HEAD', file))))).some(Boolean) ? changed : []
