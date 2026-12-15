@@ -30,7 +30,7 @@ No person checked any step.
 ## What was checked
 
 **Build.** At commit `0a7d702` the repository pins Lean v4.34.1 and Mathlib `d13f23b7` ([record](/research/eth-refutation-audit?pursuit=eth-refutation-audit-20261215a&event=05aeb140a60f:60#agent-record)).
-With those pins the theorem's import closure, 2,569 modules and 484,267 lines, built in [11,492 jobs with no error](/research/eth-refutation-audit?pursuit=eth-refutation-audit-20261215a&event=05aeb140a60f:1218#agent-record) and no source change, in 2 hours 12 minutes; one module, [killed by the memory limit](/research/eth-refutation-audit?pursuit=eth-refutation-audit-20261215a&event=05aeb140a60f:1169#agent-record), [compiled alone in 60 seconds](/research/eth-refutation-audit?pursuit=eth-refutation-audit-20261215a&event=05aeb140a60f:1215#agent-record).
+With those pins the theorem's import closure, 2,569 modules and 484,267 lines, built with [no error in 11,492 jobs](/research/eth-refutation-audit?pursuit=eth-refutation-audit-20261215a&event=05aeb140a60f:1218#agent-record) and no source change, taking 2 hours 12 minutes; one module, [killed by the memory limit](/research/eth-refutation-audit?pursuit=eth-refutation-audit-20261215a&event=05aeb140a60f:1169#agent-record), [compiled alone in 60 seconds](/research/eth-refutation-audit?pursuit=eth-refutation-audit-20261215a&event=05aeb140a60f:1215#agent-record).
 The timed build used a lakefile cut down to Mathlib, and OpenAI's own lakefile then [accepted every compiled module as up to date](/research/eth-refutation-audit?pursuit=eth-refutation-audit-20261215a&event=05aeb140a60f:1747#agent-record).
 
 **Kernel.** `#print axioms` reports Lean's three standard axioms, `propext`, `Classical.choice` and `Quot.sound`, and nothing else.
@@ -72,7 +72,8 @@ TODO, placeholder: the result of `eth-refutation-audit-20261215b` (Astra), what 
 
 ## Status
 
-As of 15 December 2026 this is an unreviewed check of OpenAI's result. The excerpts below are the run's own words and program output.
+As of 15 December 2026 this check of OpenAI's result is not peer reviewed.
+The excerpts below are the run's own words and program output.
 
 <ResearchBibliography entries={[
   { authors: 'OpenAI', title: 'Working with academic communities to build scientific understanding', url: 'https://openai.com/index/building-scientific-understanding-with-academic-communities/', publication: 'openai.com, 26 October 2026. The announcement: the result, its Lean formalization, and the group led by Russell Impagliazzo that will verify it.' },
