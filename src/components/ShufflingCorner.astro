@@ -1,0 +1,154 @@
+---
+// The one-step picture behind the proof, at e^eps0 = theta = 2. For an output z of one step, scale user 1's two possible
+// densities by the clone density c = max(f0, f1)/theta: the point (u, v) = (f0, f1)/c lies on the L from (theta, 1)
+// through the corner (theta, theta) to (1, theta). For an order t the step contributes u - t v. The slider moves t over
+// [1/theta, theta]; the corner's image theta(1 - t) always lies between the images of the two ends.
+const theta = 2
+const W = 400
+const H = 400
+// plane: u, v in [0, 2.3], drawn in the square [60, 340] x [20, 250]
+const px = (u: number) => 60 + (u / 2.3) * 280
+const py = (v: number) => 250 - (v / 2.3) * 230
+const t0 = 1.4
+---
+
+<figure class="corner" aria-labelledby="corner-title" data-theta={theta}>
+  <p class="eyebrow" id="corner-title">One step of the proof</p>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="The L-shaped curve of possible one-step points and their images on a number line">
+    <line class="axisline" x1={px(0)} y1={py(0)} x2={px(2.3)} y2={py(0)} />
+    <line class="axisline" x1={px(0)} y1={py(0)} x2={px(0)} y2={py(2.3)} />
+    <text class="tick" x={px(2.3)} y={py(0) + 16} text-anchor="end">u = f₀/c</text>
+    <text class="tick" x={px(0) - 6} y={py(2.3) + 4} text-anchor="end">v</text>
+    <polyline class="ell" points={`${px(theta)},${py(1)} ${px(theta)},${py(theta)} ${px(1)},${py(theta)}`} />
+    <circle class="end" cx={px(theta)} cy={py(1)} r="5" />
+    <circle class="end" cx={px(1)} cy={py(theta)} r="5" />
+    <circle class="mid" cx={px(theta)} cy={py(theta)} r="5" />
+    <circle class="zero" cx={px(0)} cy={py(0)} r="4" />
+    <text class="lab" x={px(theta) + 9} y={py(1) + 4}>(2, 1)</text>
+    <text class="lab" x={px(1) - 9} y={py(theta) - 8} text-anchor="end">(1, 2)</text>
+    <text class="lab" x={px(theta) + 6} y={py(theta) - 12} text-anchor="end">corner (2, 2)</text>
+    <text class="lab" x={px(0) + 8} y={py(0) - 8}>no clone</text>
+    <!-- number line for u - t v -->
+    <line class="axisline" x1="40" x2="360" y1="330" y2="330" />
+    <g data-line></g>
+    <text class="tick" x="200" y="388" text-anchor="middle" data-caption>u − t·v at t = {t0}</text>
+  </svg>
+  <label class="slider">
+    <span>order t</span>
+    <input type="range" min="0.5" max="2" step="0.01" value={t0} data-t aria-label="Order t" />
+    <output data-tval>{t0}</output>
+  </label>
+  <figcaption>
+    At e<sup>ε₀</sup> = 2, a step's output, scaled by the clone density, is a point on the L. Binary randomized response uses only the two ends;
+    outputs on which the two inputs are equally likely sit at the corner, and the original proof had to place them with a
+    coin. For each order t the corner's value 2(1 − t) lands between the values of the ends, 2 − t and 1 − 2t, and that
+    one-dimensional fact is all the proof needs.
+  </figcaption>
+</figure>
+
+<script>
+  for (const fig of document.querySelectorAll<HTMLElement>('.corner')) {
+    const g = fig.querySelector<SVGGElement>('[data-line]')
+    const input = fig.querySelector<HTMLInputElement>('[data-t]')
+    const out = fig.querySelector<HTMLOutputElement>('[data-tval]')
+    const cap = fig.querySelector<SVGTextElement>('[data-caption]')
+    if (!g || !input || !out || !cap) continue
+    const theta = Number(fig.dataset.theta)
+    const lx = (s: number) => 40 + ((s + 3) / 4.6) * 320
+    const draw = () => {
+      const t = Number(input.value)
+      const pts = [
+        { s: theta - t, cls: 'end', name: 'end (2, 1)' },
+        { s: 1 - t * theta, cls: 'end', name: 'end (1, 2)' },
+        { s: theta * (1 - t), cls: 'mid', name: 'corner' },
+        { s: 0, cls: 'zero', name: '0' },
+      ]
+      const lo = Math.min(pts[0].s, pts[1].s)
+      const hi = Math.max(pts[0].s, pts[1].s)
+      g.innerHTML =
+        `<line class="span" x1="${lx(lo)}" x2="${lx(hi)}" y1="330" y2="330"/>` +
+        pts
+          .map(
+            (p, i) =>
+              `<circle class="${p.cls}" cx="${lx(p.s).toFixed(1)}" cy="330" r="${p.cls === 'zero' ? 4 : 5}"/>` +
+              `<text class="lab" x="${lx(p.s).toFixed(1)}" y="${i % 2 ? 354 : 314}" text-anchor="middle">${p.s.toFixed(2)}</text>`,
+          )
+          .join('')
+      out.textContent = t.toFixed(2)
+      cap.textContent = `u − t·v at t = ${t.toFixed(2)}`
+    }
+    input.addEventListener('input', draw)
+    draw()
+  }
+</script>
+
+<style>
+  .corner {
+    margin: var(--space-xl) calc(1rem - var(--space-lg));
+    padding: 1rem 0 0.75rem;
+    border-block: 1px solid var(--border);
+    max-width: 34rem;
+  }
+  .eyebrow {
+    margin: 0 0 0.6rem;
+    font: 0.72rem var(--font-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .axisline {
+    stroke: var(--fg-faint);
+    stroke-width: 1;
+  }
+  .ell {
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 2.5;
+  }
+  svg :global(.span) {
+    stroke: var(--fg);
+    stroke-width: 3;
+  }
+  svg :global(.end),
+  .end {
+    fill: var(--fg);
+  }
+  svg :global(.mid),
+  .mid {
+    fill: var(--c-action);
+  }
+  svg :global(.zero),
+  .zero {
+    fill: var(--bg);
+    stroke: var(--fg-muted);
+    stroke-width: 1.5;
+  }
+  .tick,
+  svg :global(.lab),
+  .lab {
+    font: 13px var(--font-mono);
+    fill: var(--fg-muted);
+  }
+  .slider {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.4rem;
+    font: 0.8rem var(--font-mono);
+    color: var(--fg-muted);
+  }
+  .slider input {
+    flex: 1;
+    accent-color: var(--c-action);
+  }
+  figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.85rem;
+    color: var(--fg-muted);
+  }
+</style>
