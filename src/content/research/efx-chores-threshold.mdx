@@ -13,6 +13,7 @@ import EfxFourAgentsCheck from '../../components/EfxFourAgentsCheck.astro'
 import EfxOddFamily from '../../components/EfxOddFamily.astro'
 import EfxPuzzle from '../../components/EfxPuzzle.astro'
 import EfxThreshold from '../../components/EfxThreshold.astro'
+import PaperViewer from '../../components/PaperViewer.astro'
 import ResearchBibliography from '../../components/ResearchBibliography.astro'
 
 Split $m$ chores among $n$ people, each with her own cost for every chore, and call the split EFX, envy-free up to any chore, if nobody envies another person's list once any single chore, even her easiest, is struck off her own.
@@ -377,13 +378,19 @@ So I read these runs as reproduction, and that is the check I would put on every
 As of 14 December 2026 none of this is peer reviewed or posted anywhere else.
 The full proofs are in a 19-page note [[6]](#ref-6), with the instances and the enumeration programs; the family checker is a standard-library Python file [[8]](#ref-8), and [`efx-chores-o3.json`](/research/efx-chores-o3.json) and [`efx-chores-e3.json`](/research/efx-chores-e3.json) are $O(3)$ and $E(3)$ at the example costs, ready for it.
 
+<PaperViewer
+  src="/research/efx-chores-threshold-note.pdf"
+  title="EFX Allocations of Chores Are Guaranteed up to 2n Chores and Not Beyond, for n = 4 and Every n ≥ 6"
+  pages={19}
+/>
+
 <ResearchBibliography entries={[
   { authors: 'Y. Kobayashi, R. Mahara and S. Sakamoto', title: 'EFX Allocations for Indivisible Chores: Matching-Based Approach', url: 'https://arxiv.org/abs/2305.04168', publication: 'arXiv:2305.04168, 2023. Existence of an EFX allocation whenever m ≤ 2n.' },
   { authors: 'W. He and B. Tao', title: 'EFX for Additive Chores: Nonexistence, Pareto Incompatibility, and Bi-Valued Existence', url: 'https://arxiv.org/abs/2606.08872', publication: 'arXiv:2606.08872v3, 2026; accepted at SODA 2027. Nonexistence for every n ≥ 4 with three cost values; 13 chores for n = 4, n + 1 + 4⌈n/2⌉ in general.' },
   { authors: 'G. Qin, Q. Fang, M. Li, W. Liu and X. Chen', title: 'Polynomial-Time Approximate EFX for Chores via Flow and Matching', url: 'https://arxiv.org/abs/2611.07468', publication: 'arXiv:2611.07468, November 2026. A four-agent, ten-chore instance whose EFX approximation factor is at least 11/10.' },
   { authors: 'X. Zhang', title: 'EFX Allocations for Three Agents and Seven or Eight Chores', url: 'https://arxiv.org/abs/2609.10585', publication: 'arXiv:2609.10585v2, 2026. Existence for three agents with seven or eight chores, by a solver; names m = 2n + 1 and m = 2n + 2 as open for larger n.' },
   { title: 'verify-efx-four-agents.py', url: '/research/verify-efx-four-agents.py', publication: 'Python 3, standard library only. Enumerates all 4^9 allocations of F and F0 and the one-chore-fewer controls.' },
-  { title: 'EFX Allocations of Chores Are Guaranteed up to 2n Chores and Not Beyond, for n = 4 and Every n ≥ 6', url: '/research/efx-chores-threshold-note.pdf', publication: 'The full note, 19 pages, 14 December 2026: both families with complete proofs, the 2n + 2 family, the four-agent instance and the checks. Written as an anonymous submission; every "reviewer" in it is an agent session, and no human expert has checked it.' },
+  { title: 'EFX Allocations of Chores Are Guaranteed up to 2n Chores and Not Beyond, for n = 4 and Every n ≥ 6', url: '#paper', publication: 'The full note, 19 pages, 14 December 2026: both families with complete proofs, the 2n + 2 family, the four-agent instance and the checks. Written as an anonymous submission; every "reviewer" in it is an agent session, and no human expert has checked it.' },
   { authors: 'X. Bei, Z. Lin, S. Liu, R. Luan and B. Tao', title: 'Non-Existence of PMMS Allocations and a 4/3-PMMS Guarantee for Additive Chores', url: 'https://arxiv.org/abs/2609.10493', publication: 'arXiv:2609.10493, September 2026. Appendix A.2: a five-agent, twelve-chore additive instance with no PMMS allocation.' },
   { title: 'efx-chores-checker.py', url: '/research/efx-chores-checker.py', publication: 'Python 3, standard library only. Exhaustive check over count tables of the 2n + 2 family for a given n, and of any instance given as a JSON table of costs and copies; efx-chores-o3.json and efx-chores-e3.json are O(3) and E(3).' },
   { authors: 'H. Xiao', title: 'Exact EFX for three agents and up to ten additive chores', url: 'https://zenodo.org/records/24760654', publication: 'Zenodo preprint, 2 December 2026. Lean-checked; written by coding agents, independent human review pending.' },

@@ -1,0 +1,308 @@
+---
+// A paper's full PDF, readable in the page. The first page shows as a preview once the viewer nears the screen;
+// "Read the paper" unfolds the rest. pdf.js loads only then (src/lib/paper-viewer.ts), so the post's first load
+// stays as light as before. Without JavaScript, or if pdf.js fails, the viewer is a link to the PDF.
+//
+// <PaperViewer src="/research/<slug>/paper.pdf" tex="/research/<slug>/paper-src.tar.gz" title="..." pages={17} />
+interface Props {
+  /** The PDF, served from public/. */
+  src: string
+  /** The paper's title, as printed on it. */
+  title: string
+  /** Page count, shown before the PDF loads. */
+  pages?: number
+  /** The LaTeX source archive, when it is published. */
+  tex?: string
+  /** Anchor for links to the viewer. */
+  id?: string
+}
+const { src, title, pages, tex, id = 'paper' } = Astro.props
+const count = pages ? `${pages} pages` : 'PDF'
+---
+
+<figure class="paper-viewer" id={id} data-src={src} data-state="idle" data-open="false">
+  <figcaption class="pv-head">
+    <span class="pv-eyebrow">The paper · {count}</span>
+    <span class="pv-title">{title}</span>
+    <span class="pv-links">
+      <a href={src} download>Download PDF</a>
+      {tex && <a href={tex} download>LaTeX source</a>}
+      <a href={src} target="_blank" rel="noopener">Open PDF</a>
+    </span>
+  </figcaption>
+  <div class="pv-pages" data-pages>
+    <div class="pv-stack">
+      <div class="pv-first" data-first></div>
+      <div class="pv-rest" data-rest hidden="until-found"></div>
+    </div>
+  </div>
+  <div class="pv-fold">
+    <button type="button" class="pv-read" data-start>Read the paper{pages ? ` (${pages} pages)` : ''}</button>
+    <span class="pv-status">
+      <span class="pv-idle">Or <a href={src}>open the PDF</a>.</span>
+      <span class="pv-loading" aria-live="polite">Loading the paper…</span>
+      <span class="pv-failed">The pages could not be shown here. <a href={src}>Open the PDF</a> instead.</span>
+    </span>
+  </div>
+  <div class="pv-bar" role="toolbar" aria-label="Paper controls">
+    <span class="pv-count" data-counter aria-live="polite">{count}</span>
+    <span class="pv-zoom">
+      <button type="button" data-zoom="-1" aria-label="Zoom out" disabled>−</button>
+      <button type="button" data-zoom="0" data-zoom-label aria-label="Fit to width" disabled>Fit</button>
+      <button type="button" data-zoom="1" aria-label="Zoom in" disabled>+</button>
+    </span>
+    <button type="button" data-collapse>Close</button>
+  </div>
+</figure>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.paper-viewer')) {
+    let started = false
+    const start = () => {
+      if (started) return
+      started = true
+      observer?.disconnect()
+      root.dataset.state = 'loading'
+      import('../lib/paper-viewer')
+        .then(({ mount }) => mount(root))
+        .catch((error) => {
+          console.error('PaperViewer:', error)
+          if (root.dataset.state !== 'ready') root.dataset.state = 'failed'
+        })
+    }
+    const observer =
+      'IntersectionObserver' in window
+        ? new IntersectionObserver((entries) => entries.some((entry) => entry.isIntersecting) && start(), {
+            rootMargin: '400px 0px',
+          })
+        : null
+    observer?.observe(root)
+    root.querySelector('[data-start]')?.addEventListener('click', () => {
+      root.dataset.open = 'true'
+      start()
+    })
+  }
+</script>
+
+<style is:global>
+  /* Global because the pages, canvases and text layers are created by the script. */
+  .paper-viewer {
+    --pv-gap: 12px;
+    --pv-fold: min(62svh, 36rem);
+    position: relative;
+    margin: var(--space-2xl) calc(-1 * var(--space-lg));
+    border-block: 1px solid var(--border);
+  }
+  @media (min-width: 1040px) {
+    .paper-viewer {
+      margin-inline: -5rem;
+    }
+  }
+  .paper-viewer .pv-head {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.9rem var(--space-lg) 0.8rem;
+  }
+  .paper-viewer .pv-eyebrow {
+    font: 0.72rem var(--font-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .paper-viewer .pv-title {
+    font-family: var(--font-heading);
+    font-size: 1.05rem;
+    line-height: 1.35;
+  }
+  .paper-viewer .pv-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.2rem;
+    margin-top: 0.15rem;
+    font: 0.76rem var(--font-mono);
+  }
+
+  .paper-viewer .pv-pages {
+    position: relative;
+    padding: var(--pv-gap) 8px;
+    background: var(--bg-sink);
+    overflow: hidden;
+  }
+  @media (min-width: 700px) {
+    .paper-viewer .pv-pages {
+      padding-inline: 16px;
+    }
+  }
+  .paper-viewer[data-open='true'] .pv-pages {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  /* As wide as the widest page and at least the frame, so a zoomed page scrolls from its left edge. */
+  .paper-viewer .pv-stack {
+    width: max-content;
+    min-width: 100%;
+  }
+  .paper-viewer:not([data-open='true']) .pv-pages {
+    height: var(--pv-fold);
+  }
+  .paper-viewer:not([data-open='true']) .pv-pages::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 6rem;
+    background: linear-gradient(to bottom, transparent, var(--bg-sink));
+    pointer-events: none;
+  }
+  .paper-viewer .pv-page {
+    position: relative;
+    overflow: hidden;
+    margin: 0 auto var(--pv-gap);
+    background: #fff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
+  }
+  .paper-viewer .pv-page:last-child {
+    margin-bottom: 0;
+  }
+  .paper-viewer .pv-rest {
+    padding-top: var(--pv-gap);
+  }
+  .paper-viewer .pv-page canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .paper-viewer .pv-fold {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding: 0.7rem var(--space-lg);
+    font: 0.76rem var(--font-mono);
+    color: var(--fg-muted);
+  }
+  .paper-viewer[data-open='true'] .pv-fold {
+    display: none;
+  }
+  .paper-viewer .pv-read {
+    min-height: var(--control-height);
+    padding: var(--control-padding);
+    color: var(--bg);
+    background: var(--fg);
+    border-color: var(--fg);
+  }
+  .paper-viewer .pv-read:hover:not(:disabled) {
+    color: var(--bg);
+    background: var(--fg-muted);
+    border-color: var(--fg-muted);
+  }
+  .paper-viewer .pv-status > span {
+    display: none;
+  }
+  .paper-viewer[data-state='idle'] .pv-idle,
+  .paper-viewer[data-state='loading'] .pv-loading,
+  .paper-viewer[data-state='failed'] .pv-failed {
+    display: inline;
+  }
+  .paper-viewer[data-state='failed'] .pv-read {
+    display: none;
+  }
+
+  /* While the paper is open, its controls ride along the bottom of the screen. */
+  .paper-viewer .pv-bar {
+    display: none;
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.4rem var(--space-lg) calc(0.4rem + env(safe-area-inset-bottom));
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    font: 0.76rem var(--font-mono);
+  }
+  .paper-viewer[data-open='true'][data-state='ready'] .pv-bar {
+    display: flex;
+  }
+  .paper-viewer .pv-bar button {
+    min-height: 2.2rem;
+    min-width: 2.4rem;
+    padding: 0 0.7rem;
+  }
+  .paper-viewer .pv-zoom {
+    display: flex;
+    gap: 0.25rem;
+  }
+  .paper-viewer .pv-zoom [data-zoom-label] {
+    min-width: 4rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .paper-viewer .pv-count {
+    color: var(--fg-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* pdf.js text layer (from pdfjs-dist web/pdf_viewer.css): transparent text over the canvas for selection and find. */
+  .paper-viewer .textLayer {
+    position: absolute;
+    top: 0;
+    text-align: initial;
+    overflow: clip;
+    opacity: 1;
+    line-height: 1;
+    letter-spacing: normal;
+    word-spacing: normal;
+    -webkit-text-size-adjust: none;
+    text-size-adjust: none;
+    forced-color-adjust: none;
+    transform-origin: 0 0;
+    caret-color: CanvasText;
+    z-index: 0;
+    --min-font-size: 1;
+    --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+    --min-font-size-inv: calc(1 / var(--min-font-size));
+  }
+  .paper-viewer .textLayer :is(span, br) {
+    color: transparent;
+    position: absolute;
+    white-space: pre;
+    cursor: text;
+    transform-origin: 0% 0%;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  .paper-viewer .textLayer > :not(.markedContent),
+  .paper-viewer .textLayer .markedContent span:not(.markedContent) {
+    z-index: 1;
+    --font-height: 0;
+    font-size: calc(var(--text-scale-factor) * var(--font-height));
+    --scale-x: 1;
+    --rotate: 0deg;
+    transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+  }
+  .paper-viewer .textLayer .markedContent {
+    display: contents;
+  }
+  .paper-viewer .textLayer ::selection {
+    background: rgb(0 0 255 / 0.25);
+    color: transparent;
+  }
+  .paper-viewer .textLayer br::selection {
+    background: transparent;
+  }
+  .paper-viewer .textLayer .endOfContent {
+    display: block;
+    position: absolute;
+    inset: 100% 0 0;
+    z-index: 0;
+    cursor: default;
+    user-select: none;
+  }
+  .paper-viewer .textLayer.selecting .endOfContent {
+    top: 0;
+  }
+</style>
