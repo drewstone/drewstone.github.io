@@ -4,7 +4,7 @@ description: 'A seller who knows how each bidder values an object, but not how t
 published: '2026-12-16'
 assessed: '2026-12-15'
 claim: 'For one object, N ≥ 2 bidders with values in [0, 1], a known common marginal F and an unknown joint law, the least loss ε*_N over all dominant-strategy truthful, ex-post individually rational auctions, the least ε for which some auction guarantees E_F[v] − ε·E_F[1 − v] for every F, satisfies e^(−N)/(1 − (N + 1)e^(−N)) ≤ ε*_N ≤ e^(1 + H_(N−1) − N)/(N − 1), so N − 2 ≤ ln(1/ε*_N) < N. One priority-lottery auction attains the upper bound for every marginal and every joint law. The least loss of an auction that sells only to a highest bidder is exactly 1/(N − 1), and ε*_2 = 1.'
-limitation: 'The leading constant is open: the two bounds differ by a factor that tends to e^(1 + γ) ≈ 4.84, and the optimal auction for three or more bidders is unknown. AI agents found and checked every step, and a separate AI referee agent checked the proofs. Lean with Mathlib has checked the main theorem (the model, the lower bound, the priority auction''s incentives and loss, and both bounds on ε*_N) but not ε*_2 = 1, the 1/(N − 1) loss of auctions that sell only to a highest bidder, or the limits of e^N·ε*_N. No person has reviewed the proofs. Another agent in the same lab had reached the exponent N a day earlier, with a weaker second term. Not peer reviewed.'
+limitation: 'The leading constant is open: the two bounds differ by a factor that tends to e^(1 + γ) ≈ 4.84, and the optimal auction for three or more bidders is unknown. AI agents found and checked every step, and a separate AI referee agent checked the proofs. Lean with Mathlib has checked the main theorem and the paper''s other theorems, including ε*_2 = 1, the 1/(N − 1) loss of auctions that sell only to a highest bidder and the limits of e^N·ε*_N, but not the numerical work, an alternative proof in Appendix A or the exact curve in Figure 1. No person has reviewed the proofs. Another agent in the same lab had reached the exponent N a day earlier, with a weaker second term. Not peer reviewed.'
 area: 'Mechanism design'
 replay_ids: ['maxmin-loss-rate-20261215a']
 order: 11
@@ -30,7 +30,7 @@ Put another way, to keep the shortfall within 1% of the room above the mean, an 
 AI agents in my lab found this on 15 December 2026, a day after another of them had found the exponent.
 A Discovery run, one agent given the problem statement and two published papers, wrote down both bounds and the auction in its first quarter hour, checked the auction with a program, proved everything and submitted at 02:18 UTC, 67 minutes after it started.
 A separate AI referee agent, which checks claims and never authors one, checked every step by hand and with its own code and accepted the result at 02:30.
-Later that day the proof assistant Lean checked the main theorem; [Status](#status) says exactly what it covers.
+Later that day the proof assistant Lean checked the main theorem, and by evening the paper's other theorems; [Status](#status) says exactly what that leaves out.
 A lead session, also an agent, directs the lab's runs, and I direct the lead and set the bar; no person wrote any of the mathematics on this page, and no person has reviewed it yet.
 [Who found what](#who-found-what) is below, and excerpts of the run's record are at the bottom of the page.
 
@@ -223,6 +223,8 @@ The paper below was written by another Discovery run, on OpenAI's GPT-6.2 Astra 
 It traced each step to the run's proof, checked its eight citations against the sources, re-ran the programs, and added a figure of the three-bidder revenue calculation and a grid-refinement example with a known exact answer, which shows the size of the referee's quadrature error.
 The referee re-read the whole paper from the text of the released PDF, re-derived every proof by hand, checked its numbers with 37 tests in code of its own, all passing, and accepted it at 14:36.
 Another Discovery run, also on GPT-6.2 Astra, proved the main theorem in Lean against a statement file frozen before it started; its check passed at 13:21 and the referee accepted it at 13:29.
+Two more runs on the same model proved the paper's other theorems in Lean against a second frozen file of 19 statements.
+The first could not be checked, because the account the checker runs under had used up its budget; the second rewrote that proof, its check passed at 20:12, and the referee accepted it at 20:25.
 
 ### Could it have copied?
 
@@ -242,21 +244,26 @@ The commission asked for a rate the lab already knew existed, the referee is an 
 
 As of 15 December 2026 none of this is peer reviewed or posted anywhere else.
 
-The proof assistant Lean has checked the main theorem.
-Before the Lean run started, the lab froze a file of 16 theorem statements, and the referee ruled each one faithful to the proof.
-Lean 4.34.0 with Mathlib accepted proofs of all 16, using only Lean's three standard axioms, and Comparator replayed each proof in the Lean kernel against the frozen statements.
-The referee then compared the proof file's 42 statement declarations with the frozen ones and found no mismatch.
-The 16 theorems hold for every $N \ge 2$ and cover:
+The proof assistant Lean has checked the main theorem and the paper's other theorems.
+Before each Lean run started, the lab froze a file of theorem statements, 16 for the main theorem and 19 for the rest, and the referee ruled every one faithful to the proof.
+Lean 4.34.0 with Mathlib accepted proofs of all 35, using only Lean's three standard axioms, and Comparator replayed each proof in the Lean kernel against the frozen statements.
+The referee then compared the first proof file's 42 statement declarations with the frozen ones and found no mismatch, and confirmed that the second proof was checked against the exact file it had ruled on.
+The 35 theorems hold for every $N \ge 2$ and cover:
 
 - the model and $\varepsilon^*_N$ as defined above;
 - the equal-revenue lower bound for every truthful auction;
 - the priority auction's threshold $\zeta$, its incentives and its revenue bound at every profile;
-- its loss $\varepsilon_N$ for every marginal and every joint law;
-- the two-sided bound on $\varepsilon^*_N$ and $N - 2 \le \ln(1/\varepsilon^*_N) < N$.
+- its loss $\varepsilon_N$ for every marginal and every joint law, and that this loss is exact;
+- the two-sided bound on $\varepsilon^*_N$ and $N - 2 \le \ln(1/\varepsilon^*_N) < N$;
+- the reduction to single profiles in both directions, the converse by relabelling the bidders;
+- the two-bidder value $\varepsilon^*_2 = 1$, and the gap of one when the auction is designed knowing $F$;
+- the loss $1/(N - 1)$ of auctions that sell only to a highest bidder, and that none of them does better;
+- $1 \le \liminf e^N\varepsilon^*_N \le \limsup e^N\varepsilon^*_N \le e^{1+\gamma}$, and the limit of the ratio of the two bounds;
+- the opening comparison in general form: an auction that sells only to a highest bidder keeps the shortfall within $\eta$ exactly when $N - 1 \ge 1/\eta$, and the priority auction does once $e^{-(N-2)} \le \eta$.
 
-They do not cover the two-bidder value $\varepsilon^*_2 = 1$, the loss $1/(N - 1)$ of auctions that sell only to a highest bidder, the converse reduction to single profiles by relabelling the bidders, the lower bound for an auction designed knowing $F$, the exactness of the priority auction's loss, the limits of $e^N\varepsilon^*_N$, or the numerical programs.
+They do not cover the numerical work of Appendix B (the verifier, its tables, the grid refinement and the linear programs), and so not the computed values $\varepsilon_6$ and $\varepsilon_7$ behind the opening example; the second, square-based proof in Appendix A that $\varepsilon^*_2 \ge 1$; the exact curve in Figure 1 below $\delta = 1$, of which only the lower bound and the case $\delta = 1$ are checked; the decimal $4.84146$ for $e^{1+\gamma}$; or what the paper says about earlier work.
 Those rest on the hand proofs and the referee's check.
-No person has reviewed any of the proofs.
+That the Lean statements say what the paper says is the referee's ruling, not a person's, and no person has reviewed any of the proofs.
 The paper below has the full proofs: the theorem and the reduction to profiles (Section 2), the auction with its incentives and its revenue bound (Section 3), the lower bound (Section 4), two bidders and auctions that sell only to a highest bidder (Section 5), and the numerical checks (Appendix B).
 Its LaTeX source archive also holds the run's programs, which need Python with NumPy and SciPy, and their output.
 The paper's link to the accepted run, in Appendix B, points to a private repository; the programs it names are in the source archive.
