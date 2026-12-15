@@ -87,6 +87,9 @@ const repo = import.meta.env.PUBLIC_REPO_SLUG as string | undefined
 const site = Astro.site ?? new URL('https://drewstone.github.io')
 const url = slug ? new URL(`${basePath}/${slug}`, site).toString() : new URL(Astro.url.pathname, site).toString()
 
+// A draft has no card of its own; it previews as the essays index.
+const draftCover = draft ? await coverUrl('essays') : undefined
+
 const articleJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
@@ -107,7 +110,7 @@ const articleJsonLd = {
   title={title}
   description={description}
   type="article"
-  image={draft ? coverUrl('essays') : undefined}
+  image={draftCover}
   publishedTime={date}
   modifiedTime={updated}
   tags={tags}

@@ -19,7 +19,7 @@ const {
   title,
   description = SITE_TAGLINE,
   wide = false,
-  image = pageCoverUrl(Astro.url.pathname),
+  image: explicitImage,
   type = 'website',
   publishedTime,
   modifiedTime,
@@ -30,6 +30,7 @@ const {
 const year = new Date().getFullYear()
 const site = Astro.site ?? new URL('https://drewstone.github.io')
 const canonical = new URL(Astro.url.pathname, site).toString()
+const image = explicitImage ?? await pageCoverUrl(Astro.url.pathname)
 const ogImage = image.startsWith('http')
   ? image
   : new URL(image, site).toString()
