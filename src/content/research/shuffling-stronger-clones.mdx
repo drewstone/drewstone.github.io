@@ -119,7 +119,7 @@ Change $k$, $e^{\varepsilon_0}$ and $n$ below; every number is an exact fraction
 The reason is in the likelihood ratio.
 With the other users at value 3, each report contributes $1/\theta$ to the ratio's numerator and denominator if it is a 3 but $1$ if it is a 4, so the split of the other reports between 3 and the rest carries information, and the merged statistic keeps only their total.
 Because Theorem 5.2 was derived from the paper's Lemma 3.5 at $p = 1/(\theta + k - 1)$, and 4-ary randomized response meets that lemma's hypothesis, the lemma fails too at that $p$, which is below $1/(\theta + 1)$; in general only its case $p = 1/(\theta+1)$, Theorem 3.1, survives.
-The errata had already replaced Theorem 5.2 by a weaker bound; this shows the original cannot come back.
+The errata had already replaced Theorem 5.2 by a weaker bound; this shows the original cannot come back, and the paper below states it as Proposition 28 with the exact program in its appendix.
 One of the Discovery runs found a second witness against Lemma 3.5, a three-output randomizer outside the errata's class with excess $\tfrac2{125}$ at the same parameters, and the referee accepted it.
 
 ## One randomizer for everyone
@@ -133,13 +133,13 @@ J_*(\theta) = (\theta - 1)^2 \max\Bigl\{\frac1\theta,\ \frac{2}{\theta + 2}\Bigr
 $$
 
 attained by binary randomized response when $\varepsilon_0 \le \ln 2$ and by ternary randomized response (with the other users at the third value) when $\varepsilon_0 \ge \ln 2$.
-Two theorems pin it down.
+Two theorems pin it down, Theorems 24 and 26 of the paper below.
 To first order, the privacy curve of the shuffle is that of a Gaussian shift of size at most $\sqrt{J_*/n}$, up to an additive error of order $1/n$ that depends only on $\varepsilon_0$.
 At small $\delta$ the sharp constant is $\varepsilon \approx \sqrt{(2J_*/n)\ln(1/(\delta\sqrt n))}$, with a ratio to the truth that tends to 1 as $\ln(1/(\delta\sqrt n))$ grows, for $\delta$ down to $e^{-cn^{1/3}}$; at $\delta$ of order $1/\sqrt n$ that limit is false, and the run that proved the theorem again showed why.
 The restored clone pair has first-order variance $2(\theta-1)^2/(\theta+1)$, which exceeds $J_*$ by at most $4/3$, at $\varepsilon_0 = \ln 2$: within $2/\sqrt3$ in $\varepsilon$.
 
 What these do not give is a usable number at practical $n$: the constants are explicit but large, and at finite $n$ a mixed dataset can beat every homogeneous one, so no exact finite-$n$ worst case is claimed.
-For adaptive or user-dependent randomizers the restored Theorem 3.1 is still the best statement there is.
+For adaptive or user-dependent randomizers they say nothing; there the result of this page is the restored Theorem 3.1.
 The Gaussian limit for one fixed channel is not new: it is in Shvets [[12]](#ref-12), and a November preprint of his determines worst-case envelopes for channels under a Rényi budget without a pointwise cap, and the exact constant at $\delta$ of order $1/n$ for each fixed channel [[13]](#ref-13). What is added here is the frontier $J_*$ over the pure $\varepsilon_0$-DP class, with bounds uniform over that class.
 
 ## Who found what
@@ -176,13 +176,13 @@ Run B started at 08:02.
 Eleven minutes in it [wrote its exact checker before any proof](/research/shuffling-stronger-clones?pursuit=fmt-shuffle-errata-cold-b-20261214a&event=d518e83c8af8:2211#agent-record); by 08:19 it had [the proof file](/research/shuffling-stronger-clones?pursuit=fmt-shuffle-errata-cold-b-20261214a&event=d518e83c8af8:2787#agent-record), whose first section handles general measurable spaces, and at 08:24 its [first release](/research/shuffling-stronger-clones?pursuit=fmt-shuffle-errata-cold-b-20261214a&event=d518e83c8af8:3124#agent-record), 22 minutes after it started.
 At 08:25 it went one step past the commission and [found the Lemma 3.5 witness](/research/shuffling-stronger-clones?pursuit=fmt-shuffle-errata-cold-b-20261214a&event=d518e83c8af8:3237#agent-record), and at 08:28 it [re-read the lifting lemma](/research/shuffling-stronger-clones?pursuit=fmt-shuffle-errata-cold-b-20261214a&event=d518e83c8af8:3612#agent-record) that carries the kernel to an arbitrary space.
 The referee accepted its proof at 08:32 and the final version at 08:47.
-The proof in the paper below is run B's, rewritten; it is cleaner than the lane's, and it is the one that covers every output space.
+The proof in Section 3 of the paper below is run B's, rewritten; it is cleaner than the lane's, and it is the one that covers every output space.
 
 Run C [first answered UNKNOWN](/research/shuffling-stronger-clones?pursuit=fmt-shuffle-errata-cold-c-20261214a&event=165ae6933fa1:2172#agent-record) at 09:02, with the theorem reduced to a conjecture of its own, then found its way through and had [a proof](/research/shuffling-stronger-clones?pursuit=fmt-shuffle-errata-cold-c-20261214a&event=165ae6933fa1:3215#agent-record) seven minutes later.
 Run A [settled the case](/research/shuffling-stronger-clones?pursuit=fmt-shuffle-errata-cold-20261214a&event=66edcf2fa51b:2346#agent-record) where all other users hold the same value and said UNKNOWN for the rest.
 The first-order run's [proof](/research/shuffling-stronger-clones?pursuit=cold-verify-shuffle-first-order-20261214a&event=a142131c043e:952#agent-record) differs from the lane's in four places and has smaller constants, and its checker caught that one of the claims needs the other users at the third value for ternary randomized response.
 The small-$\delta$ run's [proof](/research/shuffling-stronger-clones?pursuit=cold-verify-shuffle-small-delta-20261214a&event=f1836a5ae847:4608#agent-record) replaces the lane's longest estimate, a moment bound on a remainder, with an exact swap-weight identity and one Chernoff bound.
-The paper below uses its proof and the first-order run's.
+The paper below does not use these two proofs: its Theorems 24 and 26 and Corollary 27 are the lane's, written out in full.
 
 ### Could they have copied?
 
@@ -206,14 +206,15 @@ Nobody outside the lab has read the proofs yet.
 ## Status
 
 As of 15 December 2026 none of this is peer reviewed or posted anywhere else.
-The paper has full proofs of the theorem for arbitrary measurable output spaces, the $k$-ary counterexample, the two constants for one randomizer, and the machine checks.
-Its three check programs use only the Python standard library: [`check_kary.py`](/research/shuffling-stronger-clones/check_kary.py) reproduces every number in the $k$-ary section exactly, [`check_adaptive.py`](/research/shuffling-stronger-clones/check_adaptive.py) tests the theorem on random adaptive randomizers in exact arithmetic, and [`gain.py`](/research/shuffling-stronger-clones/gain.py) computes the chart above.
+The paper below has full proofs of the theorem for arbitrary measurable output spaces (Theorem 1), the $k$-ary counterexample (Proposition 28), the two constants for one randomizer (Theorems 24 and 26 and Corollary 27), and the machine checks (Appendix A).
+A Discovery run wrote it on 15 December from the accepted proofs, and the referee accepted it as a paper after asking for three corrections and checking all three.
+Its own check programs are in the LaTeX source archive. Three more, from the first write-up of this result, use only the Python standard library: [`check_kary.py`](/research/shuffling-stronger-clones/check_kary.py) reproduces every number in its $k$-ary section exactly, [`check_adaptive.py`](/research/shuffling-stronger-clones/check_adaptive.py) tests the theorem on random adaptive randomizers in exact arithmetic, and [`gain.py`](/research/shuffling-stronger-clones/gain.py) computes the chart above.
 
 <PaperViewer
   src="/research/shuffling-stronger-clones/paper.pdf"
   tex="/research/shuffling-stronger-clones/paper-src.tar.gz"
-  title="The Stronger-Clone Bound for Privacy Amplification by Shuffling Holds for Every Local Randomizer"
-  pages={23}
+  title="The stronger clone bound for privacy amplification by shuffling holds for every local randomizer"
+  pages={33}
 />
 
 Links inside the PDF do not work in the page viewer yet; [open the PDF](/research/shuffling-stronger-clones/paper.pdf) to follow them.
@@ -221,7 +222,7 @@ Links inside the PDF do not work in the page viewer yet; [open the PDF](/researc
 <ResearchBibliography entries={[
   { authors: 'V. Feldman, A. McMillan and K. Talwar', title: 'Stronger Privacy Amplification by Shuffling for Rényi and Approximate Differential Privacy', url: 'https://arxiv.org/abs/2208.04591v1', publication: 'SODA 2023, pages 4966-4981; arXiv:2208.04591, version 1 of 9 August 2022. Theorem 3.1 (the reduction), Theorem 3.2, Corollary 4.3, Lemma 3.5, Theorems 5.2 and 5.3 (k-ary randomized response).', doi: '10.1137/1.9781611977554.ch181' },
   { authors: 'V. Feldman, A. McMillan and K. Talwar', title: 'Stronger Privacy Amplification by Shuffling for Rényi and Approximate Differential Privacy (with errata)', url: 'https://arxiv.org/abs/2208.04591v2', publication: 'arXiv:2208.04591, version 2 of 30 October 2023. The errata: the error in Lemma 3.5, the restricted class, and the conjecture.' },
-  { authors: 'V. Feldman, A. McMillan and K. Talwar', title: 'Hiding Among the Clones: A Simple and Nearly Optimal Analysis of Privacy Amplification by Shuffling', url: 'https://arxiv.org/abs/2012.12803', publication: 'FOCS 2021, pages 954-964. The clone reduction with clone probability e^-ε0, the best bound proved for every randomizer until now.', doi: '10.1109/FOCS52979.2021.00096' },
+  { authors: 'V. Feldman, A. McMillan and K. Talwar', title: 'Hiding Among the Clones: A Simple and Nearly Optimal Analysis of Privacy Amplification by Shuffling', url: 'https://arxiv.org/abs/2012.12803', publication: 'FOCS 2021, pages 954-964. The clone reduction with clone probability e^-ε0; until now it and the bound of Feldman and Shenfeld were the two proved for every randomizer, neither the smaller at every ε0.', doi: '10.1109/FOCS52979.2021.00096' },
   { authors: 'P. Su, H. Cheng and P. Wang', title: 'Decomposition-Based Optimal Bounds for Privacy Amplification via Shuffling', url: 'https://arxiv.org/abs/2504.07414', publication: 'IEEE S&P 2026, pages 2191-2210; arXiv:2504.07414v6. Section 3.3: "This technical problem is fundamental and remains unsolved."', doi: '10.1109/SP63933.2026.00151' },
   { authors: 'Ú. Erlingsson, V. Feldman, I. Mironov, A. Raghunathan, K. Talwar and A. Thakurta', title: 'Amplification by Shuffling: From Local to Central Differential Privacy via Anonymity', url: 'https://arxiv.org/abs/1811.12469', publication: 'SODA 2019, pages 2468-2479.', doi: '10.1137/1.9781611975482.151' },
   { authors: 'A. Cheu, A. Smith, J. Ullman, D. Zeber and M. Zhilyaev', title: 'Distributed Differential Privacy via Shuffling', url: 'https://arxiv.org/abs/1808.01394', publication: 'EUROCRYPT 2019, pages 375-403.', doi: '10.1007/978-3-030-17653-2_13' },
@@ -234,7 +235,7 @@ Links inside the PDF do not work in the page viewer yet; [open the PDF](/researc
   { authors: 'A. Shvets', title: 'Uniform Rényi Privacy Amplification by Shuffling', url: 'https://doi.org/10.5281/zenodo.24088069', publication: 'Zenodo preprint, version 2 of 9 November 2026. Worst-case envelopes for channels under a local Rényi budget, without a pointwise likelihood-ratio cap.' },
   { authors: 'S. Takagi and S. P. Liew', title: 'Analysis of Shuffling Beyond Pure Local Differential Privacy', url: 'https://arxiv.org/abs/2601.19154', publication: 'arXiv:2601.19154v4, 2026; accepted to PODS 2026. Per-mechanism asymptotics of the privacy blanket.' },
   { authors: 'V. Feldman and M. Shenfeld', title: 'Privacy Amplification by Shuffling via Random Allocation among Clones', url: 'https://arxiv.org/abs/2611.37850', publication: 'arXiv:2611.37850v1, 27 November 2026. Random allocation among clones with clone probability e^-ε0; for a generic pure-DP algorithm it compares with the 2021 bound.' },
-  { title: 'The Stronger-Clone Bound for Privacy Amplification by Shuffling Holds for Every Local Randomizer', url: '#paper', publication: 'The paper, 23 pages, 15 December 2026, with the LaTeX source and the three check programs. Every proof in it was found and checked by AI agents and an agent referee; no human expert has checked it.' },
+  { title: 'The stronger clone bound for privacy amplification by shuffling holds for every local randomizer', url: '#paper', publication: 'The paper, 33 pages, 15 December 2026, written by a Discovery run and accepted by the referee as a paper, with the LaTeX source and the check programs of the run. Every proof in it was found and checked by AI agents and an agent referee; no human expert has checked it.' },
   { title: 'check_kary.py', url: '/research/shuffling-stronger-clones/check_kary.py', publication: 'Python 3, standard library only, exact fractions: the 3/125 instance, the decomposition that meets Lemma 3.5, 64 rows of k-ary excess, and the second witness.' },
   { title: 'check_adaptive.py and gain.py', url: '/research/shuffling-stronger-clones/check_adaptive.py', publication: 'Python 3, standard library only: the theorem on 372 random adaptive instances in exact fractions (10,456 comparisons, no violation), and the central ε of each clone bound (gain.py, in the same folder).' },
 ]} />
