@@ -29,7 +29,7 @@ const ns = [2, 3, 4]
   <pre class="readout" data-readout aria-live="polite">{summary(initial).join('\n')}</pre>
   <figcaption>
     One user holds value 1 or 2, the other n − 1 hold value 3, and every user reports through k-ary randomized response.
-    The curve is the true hockey-stick divergence minus the bound the paper claimed, at every order a from 1 to
+    The curve is the true hockey-stick divergence of order a minus the bound the paper claimed, for a from 1 to
     e<sup>ε₀</sup>; where it is above zero (shaded) the claimed bound is wrong. Every number is an exact fraction,
     computed in your browser from the shuffled law.
   </figcaption>
@@ -146,7 +146,7 @@ const ns = [2, 3, 4]
   .plot :global(.kc-tick),
   .plot :global(.kc-note),
   .plot :global(.kc-axis) {
-    font: 12px var(--font-mono);
+    font: 20px var(--font-mono);
     fill: var(--fg-muted);
   }
   .plot :global(.kc-note) {

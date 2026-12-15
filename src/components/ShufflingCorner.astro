@@ -26,7 +26,7 @@ const t0 = 1.4
     <circle class="zero" cx={px(0)} cy={py(0)} r="4" />
     <text class="lab" x={px(theta) + 9} y={py(1) + 4}>(2, 1)</text>
     <text class="lab" x={px(1) - 9} y={py(theta) - 8} text-anchor="end">(1, 2)</text>
-    <text class="lab" x={px(theta) + 9} y={py(theta) - 6}>corner (2, 2)</text>
+    <text class="lab" x={px(theta) + 6} y={py(theta) - 12} text-anchor="end">corner (2, 2)</text>
     <text class="lab" x={px(0) + 8} y={py(0) - 8}>no clone</text>
     <!-- number line for u - t v -->
     <line class="axisline" x1="40" x2="360" y1="330" y2="330" />
@@ -75,7 +75,7 @@ const t0 = 1.4
           )
           .join('')
       out.textContent = t.toFixed(2)
-      cap.textContent = `u − t·v at t = ${t.toFixed(2)}: the corner lies between the ends`
+      cap.textContent = `u − t·v at t = ${t.toFixed(2)}`
     }
     input.addEventListener('input', draw)
     draw()

@@ -175,8 +175,8 @@ export const thetas: readonly { label: string; value: Frac }[] = [
  * private than the claimed bound says. Exact between breakpoints, since both curves are piecewise linear. */
 export function excessSvg(r: KaryResult): string {
   const W = 640
-  const H = 230
-  const m = { l: 58, r: 16, t: 14, b: 42 }
+  const H = 300
+  const m = { l: 92, r: 20, t: 34, b: 62 }
   const a0 = 1
   const a1 = toNumber(r.theta)
   const ys = r.curve.map((p) => p.excess)
@@ -205,16 +205,16 @@ export function excessSvg(r: KaryResult): string {
   const ticks = [0, top > 0 ? top : null, bottom < 0 ? bottom : null].filter((v): v is number => v !== null)
   const fmt = (v: number) => (v === 0 ? '0' : v.toFixed(Math.abs(v) < 0.01 ? 4 : 3))
   const star = r.excess.n > 0n ? `<circle class="kc-star" cx="${x(toNumber(r.at)).toFixed(1)}" cy="${y(toNumber(r.excess)).toFixed(1)}" r="4"/>` +
-    `<text class="kc-note" x="${x(toNumber(r.at)).toFixed(1)}" y="${(y(toNumber(r.excess)) - 9).toFixed(1)}" text-anchor="middle">a = ${show(r.at)}</text>` : ''
+    `<text class="kc-note" x="${x(toNumber(r.at)).toFixed(1)}" y="${(y(toNumber(r.excess)) - 12).toFixed(1)}" text-anchor="middle">a = ${show(r.at)}</text>` : ''
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Excess of the shuffled ${r.k}-ary randomized response over the claimed bound, for orders a from 1 to ${show(r.theta)}">
 <polygon class="kc-area" points="${area}"/>
 <line class="kc-zero" x1="${m.l}" x2="${W - m.r}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}"/>
 <polyline class="kc-line" points="${line}"/>
 ${star}
-${ticks.map((v) => `<text class="kc-tick" x="${m.l - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${fmt(v)}</text>`).join('')}
-<text class="kc-tick" x="${x(a0)}" y="${H - m.b + 16}" text-anchor="middle">1</text>
-<text class="kc-tick" x="${x(a1)}" y="${H - m.b + 16}" text-anchor="end">${show(r.theta)}</text>
-<text class="kc-axis" x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">order a of the hockey-stick divergence</text>
+${ticks.map((v) => `<text class="kc-tick" x="${m.l - 8}" y="${(y(v) + 6).toFixed(1)}" text-anchor="end">${fmt(v)}</text>`).join('')}
+<text class="kc-tick" x="${x(a0)}" y="${H - m.b + 26}" text-anchor="middle">1</text>
+<text class="kc-tick" x="${x(a1)}" y="${H - m.b + 26}" text-anchor="end">${show(r.theta)}</text>
+<text class="kc-axis" x="${(m.l + W - m.r) / 2}" y="${H - 8}" text-anchor="middle">order a</text>
 </svg>`
 }
 

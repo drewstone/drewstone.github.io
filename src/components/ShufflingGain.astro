@@ -11,8 +11,8 @@ const rows = [
   { e0: 5, old: 1.1519, now: 0.7421 },
 ]
 const W = 640
-const H = 280
-const m = { l: 52, r: 120, t: 16, b: 44 }
+const H = 320
+const m = { l: 62, r: 118, t: 20, b: 60 }
 const x = (e0: number) => m.l + ((e0 - 0) / 5) * (W - m.l - m.r)
 const y = (eps: number) => m.t + ((1.2 - eps) / 1.2) * (H - m.t - m.b)
 const path = (key: 'old' | 'now') => rows.map((r) => `${x(r.e0).toFixed(1)},${y(r[key]).toFixed(1)}`).join(' ')
@@ -27,11 +27,11 @@ const last = rows[rows.length - 1]
     {yTicks.map((v) => (
       <>
         <line class="grid" x1={m.l} x2={W - m.r} y1={y(v)} y2={y(v)} />
-        <text class="tick" x={m.l - 8} y={y(v) + 4} text-anchor="end">{v.toFixed(1)}</text>
+        <text class="tick" x={m.l - 10} y={y(v) + 6} text-anchor="end">{v.toFixed(1)}</text>
       </>
     ))}
-    {xTicks.map((v) => <text class="tick" x={x(v)} y={H - m.b + 18} text-anchor="middle">{v}</text>)}
-    <text class="axis" x={(m.l + W - m.r) / 2} y={H - 6} text-anchor="middle">ε₀ of each user's randomizer</text>
+    {xTicks.map((v) => <text class="tick" x={x(v)} y={H - m.b + 26} text-anchor="middle">{v}</text>)}
+    <text class="axis" x={(m.l + W - m.r) / 2} y={H - 8} text-anchor="middle">ε₀ of each randomizer</text>
     <polyline class="old" points={path('old')} />
     <polyline class="now" points={path('now')} />
     {rows.map((r) => (
@@ -40,8 +40,9 @@ const last = rows[rows.length - 1]
         <circle class="now-dot" cx={x(r.e0)} cy={y(r.now)} r="3.5" />
       </>
     ))}
-    <text class="label old-label" x={x(last.e0) + 10} y={y(last.old) + 4}>2021 clones</text>
-    <text class="label now-label" x={x(last.e0) + 10} y={y(last.now) + 4}>2023, restored</text>
+    <text class="label old-label" x={x(last.e0) + 12} y={y(last.old) + 6}>2021</text>
+    <text class="label now-label" x={x(last.e0) + 12} y={y(last.now) + 6}>2023,</text>
+    <text class="label now-label" x={x(last.e0) + 12} y={y(last.now) + 28}>restored</text>
   </svg>
   <figcaption>
     The smallest ε for which each reference pair certifies (ε, 10⁻⁶)-DP of the shuffled reports. Both now hold for every
@@ -81,7 +82,7 @@ const last = rows[rows.length - 1]
   .tick,
   .axis,
   .label {
-    font: 12px var(--font-mono);
+    font: 19px var(--font-mono);
     fill: var(--fg-muted);
   }
   .now-label {
