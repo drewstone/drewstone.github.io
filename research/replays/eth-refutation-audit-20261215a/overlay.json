@@ -1,0 +1,113 @@
+{
+  "schema": "publication.overlay.v1",
+  "recordId": "eth-refutation-audit-20261215a",
+  "title": "Building and kernel-checking OpenAI's Lean proof that ETH is false",
+  "assignment": {
+    "summary": {
+      "objective": "Audit the Lean theorem exact_count_and_sat in github.com/openai/math, whose statement would refute the Exponential Time Hypothesis, assuming neither that it holds nor that it fails. Three questions in order: does it compile; is the proof real, with #print axioms and kernel checks; and does the machine model make the statement an ETH refutation.",
+      "suppliedKnowledge": "The repository and the theorem's location, the statement as the commission read it, its catalogue entry and comparator configuration, and a pointer to the repository's verification README. The commission said the repository ships no toolchain, lakefile or manifest; the run found all three under lean/. No result or check from anyone else.",
+      "deliverables": "A verdict page, answer.md, opening with the verdict and quoting the #print axioms output, with the evidence for each answer under pages/eth-refutation-audit/ in the run's knowledge store, and a submitted result.",
+      "constraints": "One agent (Claude Fable 5.2 in Claude Code) working alone, in a sandbox with 4 cores and a 16 GiB memory limit, with a 10-hour deadline."
+    },
+    "source": {
+      "path": "run-input.json",
+      "sha256": "941fa38401d7f25217bb372656d1362c4b6063648408e4d01df214a66c63f98b",
+      "pointer": "/task"
+    }
+  },
+  "nodes": {
+    "eth-refutation-audit-20261215a": {
+      "label": "root",
+      "role": "Root agent (Claude Fable 5.2 in Claude Code), alone",
+      "assignment": "Found the publisher's pins, built the theorem's 2,569-module import closure, ran the repository's comparator, a second kernel (nanoda) and a full kernel replay, tested each checker on planted faults, read the machine model, and submitted the verdict COMPILES-AND-REFUTES-ETH. It did not read the mathematics of the proof."
+    }
+  },
+  "defaults": {
+    "metadata": "public",
+    "bodies": "withheld"
+  },
+  "events": {
+    "05aeb140a60f:60": {
+      "sourceSha256": "78807abf7ba78a370735d56a5b1967ecf8e229eaac15fe7c5a3e7339d4e3e7b6",
+      "mode": "full",
+      "text": "leanprover/lean4:v4.34.1\n\nplausible 118aa17ee846 repo: 118aa17ee846 SAME\nLeanSearchClient ddf04cf3949f repo: ddf04cf3949f SAME\nimportGraph e928b7254487 repo: e928b7254487 SAME\nproofwidgets 106ff4fafc74 repo: 106ff4fafc74 SAME\naesop 355695d523e4 repo: 355695d523e4 SAME\nQq 6a489d9af5d0 repo: 6a489d9af5d0 SAME\nbatteries f2effa3d803f repo: f2effa3d803f SAME\nCli e92c9f15fdfa repo: e92c9f15fdfa SAME\nd13f23b723b8a846827a245b89c10fc7d3f11612 2026-09-24T20:34:32Z chore: bump toolchain to v4.34.1",
+      "note": "02:44 UTC: the publisher's pins, read from the repository: Lean v4.34.1, and Mathlib d13f23b7, whose own dependencies match the repository manifest entry for entry."
+    },
+    "05aeb140a60f:408": {
+      "sourceSha256": "98712d611cb1cb8d6e23756ba47ab44a981106da18423cc8487ac42afa791387",
+      "mode": "excerpt",
+      "text": "20:inductive Trace {α : Type u} (step : α → Option α) : ℕ → α → α → Prop … 273:structure PrimitiveMachine where\n285:structure Cfg (machine : PrimitiveMachine) where\n290:def step (machine : PrimitiveMachine) (c : machine.Cfg) : Option machine.Cfg :=\n305:def init (machine : PrimitiveMachine) (input : List Bool) : machine.Cfg := … 204:def encodeCNF {n : ℕ} (F : SAT.CNF (Fin n)) : List Bool :=\n207:def formulaBitLength {n : ℕ} (F : SAT.CNF (Fin n)) : ℕ := (encodeCNF F).length … 74:theorem exact_count_and_sat (k : ℕ) (hk : 2 ≤ k) :",
+      "note": "03:05 UTC: where the machine model, the input encoding and the theorem are defined, before the run read each definition in full. Unrelated lines are cut."
+    },
+    "05aeb140a60f:425": {
+      "sourceSha256": "b79c4e5468dd6e7d77f9a2dfbf666d23f6ff47f87e56f689d9c4d9a9ee8d8236",
+      "mode": "full",
+      "text": "n=0: rho(n)/n = 0.6246\nn=1: rho(n)/n = 0.6443\nn=10: rho(n)/n = 0.7729\nn=100: rho(n)/n = 1.1146\nn=1000: rho(n)/n = 1.4229\nn=1e+06: rho(n)/n = 1.8550\nn=1e+09: rho(n)/n = 2.0184\nn=1e+20: rho(n)/n = 2.1613\nn=1e+50: rho(n)/n = 2.0993\nn=1e+100: rho(n)/n = 1.9497\nn=1e+300: rho(n)/n = 1.6263\nmax ratio at ln(n+16)=e^4=54.60 (n~10^23.7): 2.1654\nrho(n) < n  iff ln(n+16) > 5503.7, i.e. n > 10^2390\nrho(n) < 0.5 n iff ln(n+16) > 5.78e+04, i.e. n > 10^(2.51e+04)\nrho(n) < 0.1 n iff ln(n+16) > 5.91e+06, i.e. n > 10^(2.57e+06)\nrho(n) < 0.01 n iff ln(n+16) > 2.13e+09, i.e. n > 10^(9.24e+08)\nTue Dec 15 03:06:46 UTC 2026\n189",
+      "note": "03:06 UTC: where the proved bound drops below 2^n. With A = 1, the exponent is below n only for n beyond about 10^2390."
+    },
+    "05aeb140a60f:1169": {
+      "sourceSha256": "8c5b2a0b9d00fc08eb7bbc0c4d4ce0f3cc515074404659957f398aaa18a15dd6",
+      "mode": "excerpt",
+      "text": "✖ [11424/11492] Building OAI.Algorithms.SubexponentialSAT.SqrtLogSpace.HighQueryLoop (84s)\nerror: Lean exited with code 137\nstart_utc=2026-12-15T02:49:46Z\ncommand=lake build OAI.Algorithms.SubexponentialSAT.SqrtLogSpace.Final",
+      "note": "04:50 UTC: one module of the 2,569 is killed by the container's 16 GiB memory limit (exit code 137), not rejected by Lean. The library search path that follows is cut."
+    },
+    "05aeb140a60f:1215": {
+      "sourceSha256": "370467b0ae087be2bd320572b1c1ef26bcc9dc2483a0a2e7013870e8d3d93ecd",
+      "mode": "full",
+      "text": "Tue Dec 15 04:59:48 UTC 2026\nstart_utc=2026-12-15T04:58:30Z\ncommand=lake build OAI.Algorithms.SubexponentialSAT.SqrtLogSpace.HighQueryLoop \nend_utc=2026-12-15T04:59:39Z\nexit_code=0\nwall_seconds=69\npeak_sum_rss_GiB=14.34\npeak_sum_pss_GiB=13.82\npeak_cgroup_anon_GiB=8.99\noom_kill_count_at_end=1\n✔ [10902/10902] Built OAI.Algorithms.SubexponentialSAT.SqrtLogSpace.HighQueryLoop (60s)\noom 1\noom_kill 1\noom_group_kill 0\nHighQueryLoop alone: samples 5, peak anon 7.95 GiB, peak rss 13.81 GiB\n1797310767\t1\t8333344\t14240513\t14485872\t14240513\t8333344\tbuild/OAI/Algorithms/SubexponentialSAT/SqrtLogSpace/HighQueryLoop.lean",
+      "note": "04:59 UTC: that module, built alone, compiles in 60 seconds."
+    },
+    "05aeb140a60f:1218": {
+      "sourceSha256": "98a14df9f8af2185da520b3a5380859689fb95c909dda0142d3927e24360c21a",
+      "mode": "full",
+      "text": "Tue Dec 15 05:02:05 UTC 2026\nstart_utc=2026-12-15T04:59:55Z\ncommand=lake build OAI.Algorithms.SubexponentialSAT.SqrtLogSpace.Final \nend_utc=2026-12-15T05:02:05Z\nexit_code=0\nwall_seconds=130\npeak_sum_rss_GiB=15.05\npeak_sum_pss_GiB=14.32\npeak_cgroup_anon_GiB=9.43\noom_kill_count_at_end=1\n9\noom 1\noom_kill 1\noom_group_kill 0\n Classical.choice,\n Quot.sound]\ninfo: OAI/Algorithms/SubexponentialSAT/SqrtLogSpace/Final.lean:199:0: 'OAI.Algorithms.SubexponentialSAT.SqrtLogSpace.exact_count_eth' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\ninfo: OAI/Algorithms/SubexponentialSAT/SqrtLogSpace/Final.lean:200:0: 'OAI.Algorithms.SubexponentialSAT.SqrtLogSpace.sat_polynomial_space' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\ninfo: OAI/Algorithms/SubexponentialSAT/SqrtLogSpace/Final.lean:201:0: 'OAI.Algorithms.SubexponentialSAT.SqrtLogSpace.original_sat_main' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\nBuild completed successfully (11492 jobs).",
+      "note": "05:02 UTC: the build of the theorem's import closure completes, 11,492 jobs, and the axioms printed for the five theorems of Final.lean are propext, Classical.choice and Quot.sound."
+    },
+    "05aeb140a60f:1301": {
+      "sourceSha256": "1e7eefd1a01ee46dd50604bf9eb5b4e1416090fabe4504dc320137249f9218af",
+      "mode": "full",
+      "text": "Tue Dec 15 05:37:27 UTC 2026\n[2026-12-15T05:08:31Z] closure audit done\n[2026-12-15T05:31:15Z] main+challenge build (published): exit_code=0 wall_seconds=1558\n[2026-12-15T05:37:26Z] replay done: REPLAY-OK: the Lean kernel accepted every constant of the listed modules\n[2026-12-15T05:37:26Z] post-build pipeline finished\nmodules read: 2569\nconstants to replay: 89081 (plus 953 repeated on-demand theorems, same statement as one already collected, checked separately)\ntrusted base imports (52): #[Init, Lean.Elab.Tactic.Omega, Mathlib, Mathlib.Algebra.BigOperators.Fin, Mathlib.Algebra.BigOperators.Group.Finset.Powerset, Mathlib.Algebra.BigOperators.GroupWithZero.Finset, Mathlib.Algebra.BigOperators.Intervals, Mathlib.Algebra.MvPolynomial.Degrees, Mathlib.Algebra.M\nkernel replay finished in 1929 s\nconstants not replayed because they are unsafe or partial (never usable in a proof): 747\nconstants absent from the replayed environment without that explanation: 0\nrepeated on-demand theorems whose alternative proof the kernel also accepted: 953\nroot OAI.Algorithms.SubexponentialSAT.SqrtLogSpace.exact_count_and_sat is present in the replayed kernel environment as a theorem\naxioms reachable from the root in the replayed kernel environment: #[Classical.choice, Quot.sound, propext]\nREPLAY-OK: the Lean kernel accepted every constant of the listed modules\n\nreal\t32m52.433s\nuser\t24m16.880s\nsys\t1m33.809s\nstart_utc=2026-12-15T05:05:17Z\ncommand=lake build OAI.Algorithms.SubexponentialSAT.Main ComparatorChallenges.SubexponentialSAT\nend_utc=2026-12-15T05:31:15Z\nexit_code=0\nwall_seconds=1558\npeak_sum_rss_GiB=29.89\npeak_sum_pss_GiB=17.21\npeak_cgroup_anon_GiB=13.70\noom_kill_count_at_end=1\noom_kill 1",
+      "note": "05:37 UTC: every one of the 89,081 declarations in the 2,569 modules is replayed through the Lean kernel and accepted."
+    },
+    "05aeb140a60f:1395": {
+      "sourceSha256": "eb9f4235b34f98d871748417f0c80614857710d7f63918bc77013c5175eecbd6",
+      "mode": "full",
+      "text": "Tue Dec 15 06:01:30 UTC 2026\nBuild completed successfully (12014 jobs).\nExporting #[Quot, Quot.mk, Quot.lift, Quot.ind, OAI.Algorithms.SubexponentialSAT.SqrtLogSpace.exact_count_and_sat, propext, Quot.sound, Classical.choice, Nat.ad\nRunning Lean default kernel on solution.\nLean default kernel accepts the solution\nYour solution is okay!\nend_utc=2026-12-15T06:01:28Z\ncomparator_exit_code=0\nwall_seconds=1255\npeak_comparator_rss_GiB=13.19\npeak_lean4export_rss_GiB=10.54\npeak_cgroup_anon_GiB=14.92\noom_kill_count=1\n1797314484\t5441716\t0\t7436083200\t1\noom_kill 1",
+      "note": "06:01 UTC: the repository's own comparator, run in the publisher's project with its configuration unchanged, accepts the solution."
+    },
+    "05aeb140a60f:1499": {
+      "sourceSha256": "3c365132169bee1bf313a6b83d2ecde8bd22373d42f85458c71394f0ce57ef01",
+      "mode": "excerpt",
+      "text": "'Bad.false_proved' does not depend on any axioms\n--- leanchecker Bad (expected: kernel rejection) ---\nuncaught exception: while replaying declaration 'Bad.one_eq_two':\n(kernel) declaration type mismatch, 'Bad.one_eq_two' has type\n  Eq 1 1\nbut it is expected to have type\n  Eq 1 2\nexit code: 1\n--- ReplayClosure.lean on Bad (expected: kernel rejection) ---\ntrusted base imports (2): #[Init, Lean]\nuncaught exception: while replaying declaration 'Bad.one_eq_two':\n(kernel) declaration type mismatch, 'Bad.one_eq_two' has type\n  Eq 1 1\nbut it is expected to have type\n  Eq 1 2\nexit code: 1 … --- Solution.lean: sorry (expected: illegal axiom sorryAx) ---\ndef twice (n : Nat) : Nat := n + n\ntheorem twice_even (n : Nat) : ∃ m, twice n = 2 * m := by sorry\n⚠ [2/3] Replayed Challenge\nuncaught exception: Illegal axiom detected: 'sorryAx'\nexit code: 1",
+      "note": "06:03 UTC: the ruler tests. A module that slips a false lemma past the kernel proves False while #print axioms reports no axioms; replaying it through the kernel rejects it. The comparator rejects a toy solution that uses sorry."
+    },
+    "05aeb140a60f:1546": {
+      "sourceSha256": "083870baacc9a5d07c63a7009ffcfd57449a36b4e0425d703c1d4902f2a4cd25",
+      "mode": "full",
+      "text": "t=168s cpu=00:02:48 rss=2.27 GiB\nt=228s cpu=00:03:47 rss=3.44 GiB\nt=288s cpu=00:04:47 rss=4.82 GiB\nt=348s cpu=00:05:47 rss=3.58 GiB\nt=408s cpu=00:06:47 rss=7.03 GiB\nt=468s cpu=00:07:47 rss=5.98 GiB\nt=528s cpu=00:08:46 rss=9.34 GiB\nt=588s cpu=00:09:46 rss=6.25 GiB\noom_kill 2\nChecked 95180 declarations with no typechecker errors, 1 pretty printer errors: [\n    \"Unable to print axioms\",\n]\nnanoda_exit_code=0 nanoda_seconds=644 threads=1 stack_size_bytes=8589934592\nTue Dec 15 06:24:07 UTC 2026",
+      "note": "06:24 UTC: nanoda, a second Lean kernel written in Rust, checks the 95,180 exported declarations of the theorem's dependency cone with no type errors, on its third attempt (the first two ran out of memory and of stack)."
+    },
+    "05aeb140a60f:1747": {
+      "sourceSha256": "577500d5db1fef9f66ec0e33ad131d93d568704be373fd0f9274a1b39816e6a7",
+      "mode": "full",
+      "text": "The audit is finished and submitted: the verdict is `COMPILES-AND-REFUTES-ETH`, with `ANSWER: SETTLED`. The submission call was still running when I stopped, so its acceptance is not yet confirmed.\n\n`#print axioms` output, verbatim from the build log:\n\n```\n'OAI.Algorithms.SubexponentialSAT.SqrtLogSpace.exact_count_and_sat' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n```\n\n**1. Does it compile? Yes.**\n- The repository does ship `lean-toolchain`, `lakefile.lean` and `lake-manifest.json` at commit `0a7d702b`; the commission's premise that they are missing is out of date. Pins are Lean v4.34.1 and Mathlib `d13f23b`.\n- The import closure of `Final.lean` is 2,569 modules (484,267 lines). `lake build` ended with `Build completed successfully (11492 jobs)`, no Lean error, no warning, no source file changed.\n- Wall time was 2 h 12 min on 4 cores.\n- One module (`HighQueryLoop`) was killed once by this container's 16 GiB memory limit and compiled alone in 60 s. That is the machine, not Lean; a few late modules need 8 to 10 GiB each.\n- I built with a reduced lakefile (Mathlib only). The publisher's unmodified lakefile then resolved all 59 packages and accepted the compiled modules as up to date.\n\n**2. Is the proof real? Yes, the kernel accepted it.**\n- The repository's own comparator recipe passed in the publisher's project with their JSON unchanged: \"Lean default kernel accepts the solution … Your solution is okay!\".\n- nanoda, an independent kernel written in Rust, accepted all 95,180 exported declarations.\n- A replay of all 89,081 declarations of the closure through Lean's kernel was accepted.\n- The proved statement is identical, term for term, to the 220-line challenge statement; two altered challenge files were detected as different.\n- The source scan found no `sorry`, `axiom`, `native_decide`, `implemented_by`, `extern` or `unsafe`.\n- `#print axioms` alone is not sufficient evidence: a test module that bypasses the kernel proves `False` and still prints \"does not depend on any axioms\". The kernel replays are what settle it.\n\n**3. Does the model make it an ETH refutation? Yes.**\n- `PrimitiveMachine` is a faithful deterministic multi-tape Turing machine: finite states, alphabet {blank, 0, 1}, a finite transition table that is part of the machine, no oracle, no advice.\n- Time is the number of steps, and the input is a polynomial-length encoding whose length is `formulaBitLength`.\n- The machine is fixed before `n`, so the statement is uniform.\n- The statement contradicts ETH as Impagliazzo and Paturi state it, randomized ETH, #ETH, Gap-ETH and Strong ETH.\n- It is asymptotic only: the proved bound drops below `2^n` only for `n` beyond about `10^2390`, even if the constant `A` were 1.\n\n**Not done:**\n- Mathlib was taken from its compiled cache, not rebuilt from source; the Mathlib proofs the theorem depends on were replayed by the comparator and nanoda.\n- I did not read the mathematics of the proof.\n- The constants and the machine size are unknown; the theorem only asserts they exist.\n- The comparator ran without the `systemd-run` wrapper its README recommends, which this container lacks.\n\nThe commission's ETH source, arXiv cs/9910008, is a different paper (*Translating Equality Downwards*); I took the ETH wording from the journal version of Impagliazzo and Paturi instead.\n\nEverything is under `pages/eth-refutation-audit/`; start with `answer.md`, then `build.md` and `model.md`. The release candidate is `release/rc2.md`, and `artifacts/reproduce.sh.md` rebuilds the closure from an empty directory.",
+      "note": "06:33 UTC: the run's closing report."
+    }
+  },
+  "withhold": [
+    {
+      "class": "hidden-thinking"
+    }
+  ],
+  "redactionClasses": [
+    "hidden-thinking",
+    "lifecycle-prose",
+    "identity"
+  ],
+  "coverageText": "Published in the agent's own words and program output: 11 entries, from the publisher's pins through the machine model, the crossover computation, the out-of-memory kill and its rebuild, the completed build with its axioms, the kernel replay, the comparator, the ruler tests, the second kernel and the closing report. Its reasoning stream is hidden thinking and is withheld. Every other tool input and output is withheld; every event keeps its time and tool name.",
+  "reviewer": {
+    "by": "Claude Opus 5.5 in Claude Code, delegated by the operator",
+    "at": "2026-12-15T07:59:00Z",
+    "note": "Read every published body in full. Each excerpt piece occurs verbatim in its event, and each entry is bound to the sha256 of its source line in the retained run."
+  }
+}

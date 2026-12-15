@@ -1,0 +1,87 @@
+---
+title: 'OpenAI''s Lean proof that ETH is false builds, and two kernels accept it'
+description: 'On 26 October OpenAI released a 67-page paper and a Lean proof that the Exponential Time Hypothesis is false. A Discovery run in my lab built the Lean proof with OpenAI''s own pins, had it accepted by two independent kernels and a full kernel replay, and read the machine model the theorem is stated in. It did not check the mathematics, and no outside expert has given a verdict. A verification of OpenAI''s result, not a result of ours.'
+published: '2026-12-15'
+assessed: '2026-12-15'
+claim: 'At commit 0a7d702 of github.com/openai/math, with the publisher''s pins (Lean v4.34.1, Mathlib d13f23b7), the theorem OAI.Algorithms.SubexponentialSAT.SqrtLogSpace.exact_count_and_sat builds, depends only on propext, Classical.choice and Quot.sound, and is accepted by the repository''s comparator, by the independent kernel nanoda (95,180 declarations) and by a kernel replay of its 2,569-module closure. Its statement gives, for each k, one deterministic multi-tape Turing machine that counts k-SAT in 2^o(n) steps on an honest encoding, so if the build holds it refutes ETH, randomized ETH, #ETH, Gap-ETH and SETH. The theorem and its proof are OpenAI''s.'
+limitation: 'The mathematics was not read: neither the 67-page paper nor the 484,267 lines of Lean as an argument. No outside expert has given a verdict, and the working group led by Impagliazzo, Paturi and Williams has published none. Mathlib came from its compiled cache, not rebuilt from source. The exponential factor of the bound is below 2^n only for n beyond about 10^2390, even with A = 1, and the constants and the machine size are unknown. Others had built the proof before. The run and the referee are AI agents, and the referee did not re-run the build. Not peer reviewed.'
+area: 'Computational complexity'
+replay_ids: ['eth-refutation-audit-20261215a']
+order: 11
+---
+import ResearchBibliography from '../../components/ResearchBibliography.astro'
+
+On 26 October 2026 OpenAI announced that its system had proved the Exponential Time Hypothesis false, with a 67-page paper and a Lean proof [[1]](#ref-1) [[2]](#ref-2) [[3]](#ref-3).
+ETH, in the paper's words, "postulates that deciding 3-SAT on $n$ variables requires $2^{\Omega(n)}$ time in the worst case".
+A working group led by Russell Impagliazzo, Ramamohan Paturi and Ryan Williams is examining the proof [[2]](#ref-2) and wrote that its "involvement should not be taken as certification of the claim" [[5]](#ref-5); two days later Lance Fortnow wrote, "I have not verified the proof myself" [[6]](#ref-6).
+As of 15 December the group has posted no verdict, and I have found no outside expert who has given one.
+
+On 15 December a Discovery run in my lab checked the Lean half: it built the proof, had two independent kernels check it, and read the definitions the theorem is stated in.
+The theorem and its proof are OpenAI's.
+The lab's referee graded the run's work a verification of their result, not a result of ours, and nobody in the lab read the mathematics.
+
+## How the check ran
+
+Discovery is the part of my lab that runs one research question as a fresh pursuit: a root agent gets a written commission, works it in a sandbox with its own tools, and submits a result the lab checks.
+This run was one agent, Claude Fable 5.2 in Claude Code, alone with 4 cores and 16 GiB of memory from 02:37 to 06:35 UTC, asked three questions: does it compile, is the proof real, and does the machine model make it an ETH refutation.
+The referee, a separate agent session that never authors a claim, read OpenAI's definitions itself.
+No person checked any step.
+
+## What was checked
+
+**Build.** At commit `0a7d702` the repository pins Lean v4.34.1 and Mathlib `d13f23b7` ([record](/research/eth-refutation-audit?pursuit=eth-refutation-audit-20261215a&event=05aeb140a60f:60#agent-record)).
+With those pins the theorem's import closure, 2,569 modules and 484,267 lines, built in [11,492 jobs with no error](/research/eth-refutation-audit?pursuit=eth-refutation-audit-20261215a&event=05aeb140a60f:1218#agent-record) and no source change, in 2 hours 12 minutes; one module, [killed by the memory limit](/research/eth-refutation-audit?pursuit=eth-refutation-audit-20261215a&event=05aeb140a60f:1169#agent-record), [compiled alone in 60 seconds](/research/eth-refutation-audit?pursuit=eth-refutation-audit-20261215a&event=05aeb140a60f:1215#agent-record).
+The timed build used a lakefile cut down to Mathlib, and OpenAI's own lakefile then [accepted every compiled module as up to date](/research/eth-refutation-audit?pursuit=eth-refutation-audit-20261215a&event=05aeb140a60f:1747#agent-record).
+
+**Kernel.** `#print axioms` reports Lean's three standard axioms, `propext`, `Classical.choice` and `Quot.sound`, and nothing else.
+That alone is weak evidence: in the run's [ruler tests](/research/eth-refutation-audit?pursuit=eth-refutation-audit-20261215a&event=05aeb140a60f:1499#agent-record) a module that slips a false lemma past the kernel proves `False` while `#print axioms` reports no axioms, and only a replay through the kernel rejects it.
+The repository's own comparator, with OpenAI's configuration unchanged, [accepts the proof](/research/eth-refutation-audit?pursuit=eth-refutation-audit-20261215a&event=05aeb140a60f:1395#agent-record); nanoda [[9]](#ref-9), an independent kernel written in Rust, [accepts the 95,180 declarations](/research/eth-refutation-audit?pursuit=eth-refutation-audit-20261215a&event=05aeb140a60f:1546#agent-record) of its dependency cone; and a replay of [all 89,081 declarations](/research/eth-refutation-audit?pursuit=eth-refutation-audit-20261215a&event=05aeb140a60f:1301#agent-record) of the 2,569 modules through Lean's kernel passes.
+A source scan found no `sorry`, `axiom`, `native_decide` or `unsafe`.
+
+Others had built it before: readers of the working group's site reported the comparator accepting it under Lean's default kernel, since "OpenAI's original configuration disables Nanoda", and a stock nanoda attempt that "overflowed a worker stack" [[7]](#ref-7).
+This run got past that overflow with an 8 GiB stack, so what it adds is nanoda on the published proof, the full replay and the ruler tests.
+
+**Statement.** A kernel check says only that the Lean statement follows from the axioms, so the statement has to be read.
+The theorem the run checked is, term for term, the one in OpenAI's challenge file (sha256 `4183b205…`) [[4]](#ref-4): for every $k \ge 2$ there are one `PrimitiveMachine` and constants $C, A, d > 0$ such that, for every $n$ and every CNF formula $F$ of width at most $k$ over $n$ variables, the machine started on `encodeCNF F` halts with the number of satisfying assignments on one tape and the satisfiability bit on another within
+
+$$
+C\,(L + 1)^d \cdot 2^{A\,n\,(\ln\ln(n+16))^2/\sqrt{\ln(n+16)}}
+$$
+
+steps, where $L$ is the length of the encoding.
+The referee read each definition: the machine is deterministic, with states `Fin stateCount` and tape symbols blank, 0 and 1; a step reads one cell, then moves one head or writes one symbol; time is the number of steps; `encodeCNF` is an honest unary encoding of length $L$; and there is one machine per $k$, fixed before $n$.
+For $k = 3$, $L$ is polynomial in $n$ and the exponent is $o(n)$, so 3-SAT is decided in $2^{o(n)}$ steps.
+If the build holds, that refutes ETH, randomized ETH, #ETH, Gap-ETH and SETH, though not P ≠ NP.
+The Lean bound is slightly weaker than the paper's, as Fortnow notes [[6]](#ref-6); the Lean statement is what was checked.
+
+## What it does not show
+
+Kernel acceptance says the proof is checked, not that anyone understands it.
+It rests on the kernel, two implementations of which agree; on the three axioms; and on Mathlib's definitions, which came from Mathlib's compiled cache rather than a build from source.
+The referee read the run's outputs but did not re-run the build or the kernels.
+
+The result is asymptotic.
+Even with $A = 1$ the exponential factor of the bound is below $2^n$ only for $n$ beyond about [$10^{2390}$](/research/eth-refutation-audit?pursuit=eth-refutation-audit-20261215a&event=05aeb140a60f:425#agent-record), and $C$, $A$, $d$ and the size of the machine are unknown: the theorem says only that they exist.
+Dias and Lima computed crossovers of this kind for the paper's bound, with its hidden constant as a parameter [[8]](#ref-8).
+
+## A second check
+
+A second Discovery run, independent of this one, is rebuilding the proof with Mathlib compiled from source.
+
+TODO, placeholder: the result of `eth-refutation-audit-20261215b` (Astra), what it built and which kernels accepted it, with a link to its record.
+
+## Status
+
+As of 15 December 2026 this is an unreviewed check of OpenAI's result. The excerpts below are the run's own words and program output.
+
+<ResearchBibliography entries={[
+  { authors: 'OpenAI', title: 'Working with academic communities to build scientific understanding', url: 'https://openai.com/index/building-scientific-understanding-with-academic-communities/', publication: 'openai.com, 26 October 2026. The announcement: the result, its Lean formalization, and the group led by Russell Impagliazzo that will verify it.' },
+  { authors: 'OpenAI', title: 'History, October 26, 2026', url: 'https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/history.md#october-26-2026', publication: 'github.com/openai/math at commit 0a7d702. The release note, naming the working group of Impagliazzo, Paturi and Williams.' },
+  { authors: 'OpenAI', title: 'The Exponential Time Hypothesis is False', url: 'https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/paper.pdf', publication: 'Preprint dated 25 October 2026, 67 pages.' },
+  { authors: 'OpenAI', title: 'ComparatorChallenges/SubexponentialSAT.lean', url: 'https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/ComparatorChallenges/SubexponentialSAT.lean', publication: 'The challenge statement at commit 0a7d702, sha256 4183b205; the proof is SqrtLogSpace/Final.lean in the same repository.' },
+  { authors: 'R. Impagliazzo, R. Paturi and R. Williams', title: 'ETH Refutation: Examination and Discussion', url: 'https://ethdiscussion.blog/2026/10/26/eth-refutation-examination-and-discussion/', publication: 'ethdiscussion.blog, 26 October 2026. The working group''s call for examination; the site had posted no verdict as of 15 December 2026.' },
+  { authors: 'L. Fortnow', title: 'The Exponential Time Refutation', url: 'https://blog.computationalcomplexity.org/2026/10/the-exponential-time-refutation.html', publication: 'Computational Complexity blog, 28 October 2026.' },
+  { authors: 'F. Zane', title: 'Lean Replications', url: 'https://ethdiscussion.blog/2026/10/30/lean-replications/', publication: 'ethdiscussion.blog, 30 October 2026. The quoted replication reports are readers'' comments of 31 October and 5 November.' },
+  { authors: 'F. Dias and Y. Lima', title: 'Limits and Constants of OpenAI''s Claimed ETH Refutation', url: 'https://arxiv.org/abs/2611.00517', publication: 'arXiv:2611.00517, 31 October 2026. Crossover sizes for the paper''s bound as a function of its hidden constant.' },
+  { title: 'nanoda_lib', url: 'https://github.com/ammkrn/nanoda_lib', publication: 'A Lean 4 type checker written in Rust, independent of Lean''s own kernel; the run used commit 7aa17cf.' },
+]} />
