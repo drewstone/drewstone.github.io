@@ -1,0 +1,112 @@
+---
+// The priority auction for six bidders: what each value of its random draw U runs, and the override threshold zeta(U)
+// on a log scale. zeta(u) = exp(-sum_{k>m} c_k - c_m (m - N u)) on ((m-1)/N, m/N], c_m = (m-2)/(m-1); it rises in
+// straight pieces (slope N c_m in log) from a_N = exp(-(N-1-H_{N-1})) at U = 2/N to 1 at U = 1.
+const N = 6
+const c = (k: number) => (k - 2) / (k - 1)
+const tail = (k: number) => {
+  let s = 0
+  for (let j = k + 1; j <= N; j++) s += c(j)
+  return s
+}
+// zeta at each branch end m/N, and at the left end 2/N
+const knots = [{ u: 2 / N, z: Math.exp(-tail(2)) }, ...Array.from({ length: N - 2 }, (_, i) => ({ u: (i + 3) / N, z: Math.exp(-tail(i + 3)) }))]
+const aN = knots[0].z
+const W = 640
+const H = 330
+const m = { l: 70, r: 30, t: 24, b: 96 }
+const lo = Math.log10(0.05)
+const x = (u: number) => m.l + u * (W - m.l - m.r)
+const y = (z: number) => m.t + (Math.log10(z) / lo) * (H - m.t - m.b)
+const curve = knots.map((k) => `${x(k.u).toFixed(1)},${y(k.z).toFixed(1)}`).join(' ')
+const branches = [
+  { from: 0, to: 2 / N, label: 'second price' },
+  ...Array.from({ length: N - 2 }, (_, i) => ({ from: (i + 2) / N, to: (i + 3) / N, label: `m = ${i + 3}` })),
+]
+const yTicks = [1, 0.3, 0.1]
+const bottom = H - m.b
+---
+
+<figure class="markup" aria-labelledby="markup-title">
+  <p class="eyebrow" id="markup-title">Override threshold against the draw U, six bidders, log scale</p>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="For six bidders, draws of U up to one third run a second-price auction; above it the override threshold rises in straight pieces on a log scale from about 0.066 to 1">
+    {branches.map((b, i) => <rect class={i % 2 ? 'branch alt' : 'branch'} x={x(b.from)} y={m.t} width={x(b.to) - x(b.from)} height={bottom - m.t} />)}
+    {yTicks.map((v) => (
+      <>
+        <line class="grid" x1={m.l} x2={W - m.r} y1={y(v)} y2={y(v)} />
+        <text class="tick" x={m.l - 10} y={y(v) + 6} text-anchor="end">{v}</text>
+      </>
+    ))}
+    {[0, 2 / N, 1].map((u, i) => <text class="tick" x={x(u)} y={bottom + 26} text-anchor="middle">{['0', '1/3', '1'][i]}</text>)}
+    {branches.map((b) => <text class="branch-label" x={(x(b.from) + x(b.to)) / 2} y={bottom + 54} text-anchor="middle">{b.label}</text>)}
+    <text class="axis" x={(m.l + W - m.r) / 2} y={H - 8} text-anchor="middle">U, the auction's random draw</text>
+    <polyline class="zeta" points={curve} />
+    {knots.map((k) => <circle class="zeta-dot" cx={x(k.u)} cy={y(k.z)} r="3.5" />)}
+    <text class="label" x={x(knots[0].u) - 10} y={y(aN) + 6} text-anchor="end">{aN.toFixed(3)}</text>
+  </svg>
+  <figcaption>
+    A draw U up to 1/3 runs a second-price auction. A draw in ((m − 1)/6, m/6] runs a lottery among the m − 1 highest bidders, which the
+    leader overrides when her lead over the second bid is at least ζ(U) times the room 1 − v<sub>(2)</sub> above it. On a log scale ζ rises
+    in straight pieces from e<sup>−Λ<sub>6</sub></sup> ≈ 0.066 to 1, steeper in later branches, where the leader lacks priority more often.
+    A lead below 0.066 of that room never triggers the override, and that slice is the auction's whole loss.
+  </figcaption>
+</figure>
+
+<style>
+  .markup {
+    margin: var(--space-xl) calc(1rem - var(--space-lg));
+    padding: 1rem 0 0.75rem;
+    border-block: 1px solid var(--border);
+  }
+  @media (min-width: 800px) {
+    .markup {
+      margin-left: -3rem;
+      margin-right: -3rem;
+    }
+  }
+  .eyebrow {
+    margin: 0 0 0.6rem;
+    font: 0.72rem var(--font-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .branch {
+    fill: var(--bg-alt);
+  }
+  .branch.alt {
+    fill: var(--bg-sink);
+  }
+  .grid {
+    stroke: var(--border);
+    stroke-width: 1;
+  }
+  .tick,
+  .axis,
+  .label,
+  .branch-label {
+    font: 19px var(--font-mono);
+    fill: var(--fg-muted);
+  }
+  .branch-label {
+    font-size: 17px;
+  }
+  .zeta {
+    fill: none;
+    stroke: var(--c-ok);
+    stroke-width: 2.5;
+  }
+  .zeta-dot {
+    fill: var(--c-ok);
+  }
+  figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.85rem;
+    color: var(--fg-muted);
+  }
+</style>
