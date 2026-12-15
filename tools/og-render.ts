@@ -1,6 +1,8 @@
 import satori from 'satori'
 import { Resvg } from '@resvg/resvg-js'
 import { createElement as h, type CSSProperties, type ReactNode } from 'react'
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { renderOgArt, type OgArtKind } from './og-art'
@@ -22,6 +24,43 @@ export type OgInput = {
   art: OgArtKind
   original?: boolean
   figure?: string
+}
+
+/** Increment when the renderer or the art changes; a card's own inputs are hashed by coverVersion. */
+export const DESIGN_VERSION = '4'
+
+/** Cache key for one card's URL: changes whenever anything the card draws changes. */
+export function coverVersion(input: OgInput): string {
+  const hash = createHash('sha256')
+    .update(JSON.stringify([input.title, input.section, input.art, !!input.original, input.figure ?? null]))
+  if (input.figure) hash.update(readFileSync(join(process.cwd(), 'public', input.figure)))
+  return `${DESIGN_VERSION}-${hash.digest('hex').slice(0, 8)}`
+}
+
+const NBSP = '\u00a0'
+const OPERATOR = /^[-+−±×÷=≠≈≡<>≤≥]$/
+const MAX_OPERAND = 6
+const MAX_TAIL = 14
+
+/**
+ * Title text with no-break spaces where a wrap would split a short math
+ * expression ("2n + 1") or leave one word alone on the last line.
+ */
+export function cardTitle(title: string): string {
+  const words = title.split(' ').filter(Boolean)
+  const groups: string[] = []
+  for (let i = 0; i < words.length; i++) {
+    const left = groups.at(-1)?.split(NBSP).at(-1)
+    const right = words[i + 1]
+    if (OPERATOR.test(words[i]) && left && right && left.length <= MAX_OPERAND && right.length <= MAX_OPERAND) {
+      groups[groups.length - 1] += NBSP + words[i] + NBSP + right
+      i++
+    } else groups.push(words[i])
+  }
+  if (groups.length > 2 && groups.at(-2)!.length + groups.at(-1)!.length < MAX_TAIL) {
+    groups.push(groups.splice(-2, 2).join(NBSP))
+  }
+  return groups.join(' ')
 }
 
 const artCache = new Map<string, string>()
@@ -61,7 +100,7 @@ export async function renderOgPng(input: OgInput): Promise<Buffer> {
       box({ fontFamily: 'JetBrainsMono', fontSize: 17, color: quiet }, input.section),
     ),
     box({ flex: 1, alignItems: 'center', justifyContent: 'space-between', gap: 44 },
-      box({ width: 610, fontSize: size, fontWeight: 700, lineHeight: 1.04, letterSpacing: '-0.025em' }, input.title),
+      box({ width: 610, fontSize: size, fontWeight: 700, lineHeight: 1.04, letterSpacing: '-0.025em' }, cardTitle(input.title)),
       h('img', { src: art, width: 400, height: 400, style: { objectFit: 'contain' } }),
     ),
     box({ alignItems: 'center', justifyContent: 'space-between', fontFamily: 'JetBrainsMono', fontSize: 17, color: quiet },
