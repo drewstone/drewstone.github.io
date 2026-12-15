@@ -1,0 +1,122 @@
+---
+// The test set A_t of the coloured-tree law on a depth-2 tree with three children per node, at the fifth round
+// (leaf 22). A_t holds the right siblings of the current path (nodes 3 and 23) and the current leaf (22). Every later
+// leaf passes through one of them; no earlier leaf touched any of them, so their colours are still hidden.
+const W = 640
+const H = 300
+const rootY = 42
+const midY = 132
+const leafY = 222
+const mids = [
+  { id: '1', x: 120 },
+  { id: '2', x: 320 },
+  { id: '3', x: 520 },
+]
+const leaves = mids.flatMap((m) => [1, 2, 3].map((j, i) => ({ id: `${m.id}${j}`, px: m.x, x: m.x + (i - 1) * 64 })))
+const now = leaves.findIndex((l) => l.id === '22')
+const boxed = new Set(['3', '23', '22'])
+const path = new Set(['2', '22'])
+// Nodes on the paths of the earlier leaves 11, 12, 13 and 21: their colours have been seen.
+const seen = new Set(['1', '11', '12', '13', '2', '21'])
+const state = (id: string) => (boxed.has(id) ? 'boxed' : seen.has(id) ? 'past' : 'plain')
+---
+
+<figure class="test-set" aria-labelledby="test-set-title">
+  <p class="eyebrow" id="test-set-title">The test set at round five, depth two, three children per node</p>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="A depth-two tree with nine leaves visited left to right. At the fifth leaf, 22, the test set holds node 3, node 23 and leaf 22. Every later leaf, 23, 31, 32 and 33, passes through one of them; the earlier leaves 11, 12, 13 and 21 touch none of them.">
+    {mids.map((m) => <line class={path.has(m.id) ? 'edge on-path' : 'edge'} x1={W / 2} y1={rootY} x2={m.x} y2={midY} />)}
+    {leaves.map((l) => <line class={path.has(l.id) ? 'edge on-path' : 'edge'} x1={l.px} y1={midY} x2={l.x} y2={leafY} />)}
+    <circle class="node root" cx={W / 2} cy={rootY} r="12" />
+    {mids.map((m) => (
+      <>
+        <circle class={`node ${state(m.id)}`} cx={m.x} cy={midY} r="22" />
+        <text class={`label ${state(m.id)}`} x={m.x} y={midY + 7} text-anchor="middle">{m.id}</text>
+      </>
+    ))}
+    {leaves.map((l, i) => (
+      <>
+        <circle class={`node ${state(l.id)}`} cx={l.x} cy={leafY} r="22" />
+        <text class={`label ${state(l.id)}`} x={l.x} y={leafY + 7} text-anchor="middle">{l.id}</text>
+        <text class={i === now ? 'order now' : 'order'} x={l.x} y={leafY + 54} text-anchor="middle">{i + 1}</text>
+      </>
+    ))}
+  </svg>
+  <figcaption>
+    Leaves are visited left to right, one per round (the numbers below them), and the current leaf at round five is 22. The test set
+    (green) holds the right siblings on its path, nodes 3 and 23, and the leaf itself. Every later leaf, 23, 31, 32 and 33, passes through a
+    green node, so every later outcome puts mass 1/R = 1/2 on the test set. The grey nodes lay on the paths of earlier leaves and their
+    colours have been seen; no green node has, so the forecaster can name the tested coordinate in each block only by guessing one colour
+    in M.
+  </figcaption>
+</figure>
+
+<style>
+  .test-set {
+    margin: var(--space-xl) calc(1rem - var(--space-lg));
+    padding: 1rem 0 0.75rem;
+    border-block: 1px solid var(--border);
+  }
+  @media (min-width: 800px) {
+    .test-set {
+      margin-left: -3rem;
+      margin-right: -3rem;
+    }
+  }
+  .eyebrow {
+    margin: 0 0 0.6rem;
+    font: 0.72rem var(--font-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .edge {
+    stroke: var(--border-strong);
+    stroke-width: 1.5;
+  }
+  .edge.on-path {
+    stroke: var(--fg);
+    stroke-width: 2.5;
+  }
+  .node {
+    fill: var(--bg);
+    stroke: var(--fg-muted);
+    stroke-width: 1.5;
+  }
+  .node.root {
+    fill: var(--fg-muted);
+  }
+  .node.past {
+    fill: var(--bg-sink);
+    stroke: var(--fg-faint);
+  }
+  .node.boxed {
+    fill: var(--c-ok-bg);
+    stroke: var(--c-ok);
+    stroke-width: 3;
+  }
+  .label,
+  .order {
+    font: 19px var(--font-mono);
+    fill: var(--fg);
+  }
+  .label.past {
+    fill: var(--fg-faint);
+  }
+  .order {
+    fill: var(--fg-muted);
+  }
+  .order.now {
+    fill: var(--c-ok);
+    font-weight: 700;
+  }
+  figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.85rem;
+    color: var(--fg-muted);
+  }
+</style>
