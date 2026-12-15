@@ -1,0 +1,166 @@
+---
+// The k-ary randomized response bound of Feldman, McMillan and Talwar (their Theorem 5.2) against the truth, computed
+// exactly in the reader's browser for the datasets of their Theorem 5.3. The page renders the default case (k = 4,
+// e^eps0 = 2, n = 2) at build time, so it reads without JavaScript. The same check in Python is check_kary.py.
+import { compareKary, excessSvg, summary, thetas } from '../lib/shuffling-kary'
+
+const initial = compareKary(4, thetas[1].value, 2)
+const ks = [3, 4, 5, 6]
+const ns = [2, 3, 4]
+---
+
+<figure class="kary-check" aria-labelledby="kary-check-title">
+  <p class="eyebrow" id="kary-check-title">Check it: shuffled k-ary randomized response against the bound the paper claimed</p>
+  <div class="controls">
+    <div class="group" role="group" aria-label="Number of values k">
+      <span class="name">k</span>
+      {ks.map((k) => <button type="button" data-k={k} aria-pressed={k === initial.k ? 'true' : 'false'}>{k}</button>)}
+    </div>
+    <div class="group" role="group" aria-label="e to the epsilon zero">
+      <span class="name">e<sup>ε₀</sup></span>
+      {thetas.map((t, i) => <button type="button" data-theta={i} aria-pressed={i === 1 ? 'true' : 'false'}>{t.label}</button>)}
+    </div>
+    <div class="group" role="group" aria-label="Number of users n">
+      <span class="name">n</span>
+      {ns.map((n) => <button type="button" data-n={n} aria-pressed={n === initial.n ? 'true' : 'false'}>{n}</button>)}
+    </div>
+  </div>
+  <div class="plot" data-plot set:html={excessSvg(initial)} />
+  <pre class="readout" data-readout aria-live="polite">{summary(initial).join('\n')}</pre>
+  <figcaption>
+    One user holds value 1 or 2, the other n − 1 hold value 3, and every user reports through k-ary randomized response.
+    The curve is the true hockey-stick divergence minus the bound the paper claimed, at every order a from 1 to
+    e<sup>ε₀</sup>; where it is above zero (shaded) the claimed bound is wrong. Every number is an exact fraction,
+    computed in your browser from the shuffled law.
+  </figcaption>
+</figure>
+
+<script>
+  import { compareKary, excessSvg, summary, thetas } from '../lib/shuffling-kary'
+  for (const box of document.querySelectorAll<HTMLElement>('.kary-check')) {
+    const plot = box.querySelector<HTMLElement>('[data-plot]')
+    const readout = box.querySelector<HTMLElement>('[data-readout]')
+    if (!plot || !readout) continue
+    const state = { k: 4, theta: 1, n: 2 }
+    const render = () => {
+      const started = performance.now()
+      const r = compareKary(state.k, thetas[state.theta].value, state.n)
+      plot.innerHTML = excessSvg(r)
+      readout.textContent = [...summary(r), `(${(performance.now() - started).toFixed(0)} ms in your browser)`].join('\n')
+      for (const b of box.querySelectorAll<HTMLButtonElement>('button')) {
+        const on =
+          (b.dataset.k !== undefined && Number(b.dataset.k) === state.k) ||
+          (b.dataset.theta !== undefined && Number(b.dataset.theta) === state.theta) ||
+          (b.dataset.n !== undefined && Number(b.dataset.n) === state.n)
+        b.setAttribute('aria-pressed', on ? 'true' : 'false')
+      }
+    }
+    box.addEventListener('click', (event) => {
+      const b = (event.target as HTMLElement).closest<HTMLButtonElement>('button')
+      if (!b) return
+      if (b.dataset.k !== undefined) state.k = Number(b.dataset.k)
+      if (b.dataset.theta !== undefined) state.theta = Number(b.dataset.theta)
+      if (b.dataset.n !== undefined) state.n = Number(b.dataset.n)
+      render()
+    })
+  }
+</script>
+
+<style>
+  /* On phones the figure keeps a 1rem gutter; on wide screens it breaks into the side margins. */
+  .kary-check {
+    margin: var(--space-xl) calc(1rem - var(--space-lg));
+    padding: 1rem 0 0.75rem;
+    border-block: 1px solid var(--border);
+  }
+  @media (min-width: 800px) {
+    .kary-check {
+      margin-left: -3rem;
+      margin-right: -3rem;
+    }
+  }
+  .eyebrow {
+    margin: 0 0 0.8rem;
+    font: 0.72rem var(--font-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin-bottom: 0.6rem;
+  }
+  .group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .name {
+    font: 0.8rem var(--font-mono);
+    color: var(--fg-muted);
+    margin-right: 0.2rem;
+  }
+  button {
+    font: 0.8rem var(--font-mono);
+    min-width: 2.2rem;
+    padding: 0.3rem 0.55rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--fg);
+    cursor: pointer;
+  }
+  button:hover {
+    background: var(--bg-alt);
+  }
+  button[aria-pressed='true'] {
+    background: var(--bg-alt);
+    box-shadow: inset 0 -2px var(--fg);
+  }
+  button:focus-visible {
+    outline: 2px solid var(--c-action);
+    outline-offset: 2px;
+  }
+  .plot :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .plot :global(.kc-area) {
+    fill: color-mix(in srgb, var(--c-fail) 22%, transparent);
+  }
+  .plot :global(.kc-line) {
+    fill: none;
+    stroke: var(--c-fail);
+    stroke-width: 2;
+  }
+  .plot :global(.kc-zero) {
+    stroke: var(--fg-faint);
+    stroke-width: 1;
+  }
+  .plot :global(.kc-star) {
+    fill: var(--c-fail);
+  }
+  .plot :global(.kc-tick),
+  .plot :global(.kc-note),
+  .plot :global(.kc-axis) {
+    font: 12px var(--font-mono);
+    fill: var(--fg-muted);
+  }
+  .plot :global(.kc-note) {
+    fill: var(--fg);
+  }
+  .readout {
+    margin: 0.6rem 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 0.78rem;
+  }
+  figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.85rem;
+    color: var(--fg-muted);
+  }
+</style>
