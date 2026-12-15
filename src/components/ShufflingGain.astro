@@ -22,7 +22,7 @@ const last = rows[rows.length - 1]
 ---
 
 <figure class="gain" aria-labelledby="gain-title">
-  <p class="eyebrow" id="gain-title">What the restored bound is worth: central ε at δ = 10⁻⁶, n = 10,000 users</p>
+  <p class="eyebrow" id="gain-title">What the restored bound is worth, for 10,000 users</p>
   <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Central epsilon against eps0 for the 2021 clone bound and the restored 2023 bound">
     {yTicks.map((v) => (
       <>
@@ -45,7 +45,7 @@ const last = rows[rows.length - 1]
     <text class="label now-label" x={x(last.e0) + 12} y={y(last.now) + 28}>restored</text>
   </svg>
   <figcaption>
-    The smallest ε for which each reference pair certifies (ε, 10⁻⁶)-DP of the shuffled reports. Both now hold for every
+    The smallest central ε for which each reference pair certifies (ε, 10⁻⁶)-DP of the shuffled reports of n = 10,000 users. Both now hold for every
     adaptive sequence of ε₀-DP randomizers: the 2021 bound since 2021, the 2023 bound since the theorem on this page. At
     ε₀ = 3 the 2021 bound gives 0.321 and the restored one 0.226; at ε₀ = 5, 1.152 against 0.742.
   </figcaption>
