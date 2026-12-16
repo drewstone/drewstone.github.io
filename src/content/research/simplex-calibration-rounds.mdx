@@ -13,20 +13,18 @@ import PaperViewer from '../../components/PaperViewer.astro'
 import ResearchBibliography from '../../components/ResearchBibliography.astro'
 import SimplexTestSet from '../../components/SimplexTestSet.astro'
 
-A forecaster that reports probabilities over $d$ classes is calibrated when, on the rounds where it said $p$, the classes turned up with frequencies close to $p$; the question is how many rounds it needs before it can guarantee that to within $\varepsilon$, whatever sequence of classes arrives.
-When the number of classes is large, $d \ge \varepsilon^{-7/3}$, the answer is now known up to a constant in the exponent: about $d^{1/\varepsilon}$ rounds are necessary, and Fishelson and Mohri's harmonic forecaster already succeeds after $d^{O(1/\varepsilon)}$ [[1]](#ref-1).
+Calibration is what lets you take a forecaster's probabilities at face value: on the rounds where it said $p$, the classes turned up with frequencies close to $p$.
+A forecaster over $d$ classes can guarantee calibration to within $\varepsilon$, whatever sequence of classes arrives, after $d^{O(1/\varepsilon)}$ rounds, using the harmonic forecaster of Fishelson and Mohri [[1]](#ref-1), but the best lower bounds were far smaller, and how many rounds are really needed was open.
+When the number of classes is large, $d \ge \varepsilon^{-7/3}$, about $d^{1/\varepsilon}$ rounds are also necessary, so the number of rounds needed is $d^{\Theta(1/\varepsilon)}$, and the harmonic forecaster is optimal up to the constant in the exponent.
 
 Peng asked in 2025 how to close the gap between the rounds that suffice and the rounds that are necessary [[2]](#ref-2).
-Since then the upper side has come down to $d^{O(1/\varepsilon)}$, but the best lower bounds stayed far below it: the logarithm of the number of rounds was known to be at least of order $\min(d^{1/14}, \varepsilon^{-1/6})$ [[3]](#ref-3) or $\log d \cdot \log(1/\varepsilon)/\log\log(1/\varepsilon)$ [[2]](#ref-2), against $(\log d)/\varepsilon$ above.
-It is of order $(\log d)/\varepsilon$.
-On the family $d = k^3$, $\varepsilon = 1/k$, the new lower bound on the logarithm is $3k\log k/56$, where the earlier ones were of order $k^{1/6}$ and $(\log k)^2/\log\log k$.
+Since then the upper side has come down to $d^{O(1/\varepsilon)}$, but the lower bounds stayed far below it: the logarithm of the number of rounds was known to be at least of order $\min(d^{1/14}, \varepsilon^{-1/6})$ [[3]](#ref-3) or $\log d \cdot \log(1/\varepsilon)/\log\log(1/\varepsilon)$ [[2]](#ref-2), against $(\log d)/\varepsilon$ above.
+In the high-dimensional range it is now known to be of order $(\log d)/\varepsilon$.
+On the family $d = k^3$, $\varepsilon = 1/k$, for example, the new lower bound on the logarithm is $3k\log k/56$, where the earlier ones were of order $k^{1/6}$ and $(\log k)^2/\log\log k$.
 
 AI agents in my lab found this on 15 December 2026.
-A Discovery run, one agent given the question, the definitions and the published bounds, described the route less than two minutes after reading its commission, checked it with exact enumerations, and submitted the proof at 01:35 UTC, 16 minutes after the run started.
-A separate AI referee agent, which checks claims and never authors one, checked every step by hand and with its own code and accepted the result at 02:10.
-Later that day the proof assistant Lean checked the lower bound, first with outcomes in the simplex and then as the theorem states it; [Status](#status) says exactly what that covers.
-A lead session, also an agent, directs the lab's runs, and I direct the lead and set the bar; no person wrote any of the mathematics on this page, and no person has reviewed it yet.
-[Who found what](#who-found-what) is below, and excerpts of the run's record are at the bottom of the page.
+A separate AI referee agent checked every step, and the proof assistant Lean, with Mathlib, has checked the lower bound as the theorem states it; [What is proved](#what-is-proved-and-what-lean-has-checked) says exactly what that covers, and [How it was found](#how-it-was-found) gives the record.
+No person has reviewed the proof, and none of this is peer reviewed.
 
 ## Calibration over d classes
 
@@ -50,7 +48,7 @@ Peng made the horizon polynomial in $d$ for fixed $\varepsilon$: $d^{\tilde O(1/
 Fishelson, Golowich, Mohri and Schneider reached a comparable upper rate through swap regret, and turned the swap-regret lower bound of Daskalakis, Farina, Golowich, Sandholm and Zhang into a lower bound for calibration: no forecaster is calibrated within $\exp(c\min\{d^{1/14}, \varepsilon^{-1/6}\})$ rounds [[3]](#ref-3) [[5]](#ref-5) [[6]](#ref-6).
 Then Fishelson and Mohri showed that one anytime forecaster, which applies harmonic weights twice to the past outcomes, is calibrated after $d^{C/\varepsilon}$ rounds for an absolute constant $C$ [[1]](#ref-1).
 
-## The result
+## The theorem
 
 **Theorem** (Theorem 1 and Corollary 2 of the paper below). Let $0 < \varepsilon \le 1/8$ and let $d \ge \varepsilon^{-7/3}$ be an integer. For each integer $1 \le T \le d^{1/(56\varepsilon)}$ there is a single random sequence of classes, fixed before play, such that every randomized distributional forecaster has
 
@@ -67,10 +65,20 @@ $$
 The constant $1/56$ is not optimized, and the horizon $d^{1/(56\varepsilon)}$ is a clean form of a longer one: the construction below forces the error for the first $B^R$ rounds of a tree whose size depends on $d$ and $\varepsilon$.
 With a million classes and $\varepsilon = 1/40$ it is a tree of depth 10 with 2,500 children per node and 40 colours, and it forces $\mathbb E[\mathrm{Cal}_T] \ge 0.05\,T$ for every $T$ up to $2500^{10} \approx 10^{34}$, where $d^{1/(56\varepsilon)}$ promises about 19,000.
 
+## The idea of the proof
+
+Calibration error is hard to force because errors in one bin can cancel: a forecast that is wrong today may match the average of everything the bin eventually collects.
+The proof gets around this with a test set for each round, a set of classes $A_t$ that every outcome from round $t$ on is sure to hit, but that the forecaster cannot locate when it announces.
+Whatever bin the forecaster uses at round $t$, its forecast puts little mass on $A_t$ in expectation, because the set is hidden.
+The bin's eventual average puts a lot on it: draw two rounds independently from the bin's weights, and with probability at least one half the second is no earlier than the first, so its outcome hits the first round's test set.
+That gap is calibration error, and later rounds cannot cancel it.
+A tree supplies the test sets.
+The rounds are its leaves, visited left to right; the path to any later leaf branches off the current path to the right, so it passes through a right sibling of the current path, and random colours on the nodes hide which classes those siblings carry.
+Because the same classes are reused under every parent, $d$ classes support a tree with at least $d^{1/(56\varepsilon)}$ leaves when $d \ge \varepsilon^{-7/3}$, and so that many rounds.
+
 ## Testing two times from one bin
 
-Errors in one bin can cancel: a forecast that is wrong today may match the average of everything the bin eventually collects.
-The proof gets around this with a test set.
+The lemma behind the test set needs two conditions.
 Suppose that at each round $t$ there is a random set $A_t$ of coordinates such that every outcome from round $t$ on puts mass at least $a$ on $A_t$, and, given everything the forecaster knows when it announces, each coordinate lies in $A_t$ with probability at most $b$.
 Then $\mathbb E[\mathrm{Cal}_T] \ge (a - 2b)\,T$ (Lemma 3 of the paper).
 
@@ -121,65 +129,9 @@ That would hand it $y_t$, and with $y_t$ the colours: announcing $y_t$ itself wo
 So the result says nothing in Peng's model.
 There, another run of the lab proved a weaker bound the same night, $\log T^* \ge \log d/(474\sqrt{\varepsilon})$ for $d \ge \varepsilon^{-2}$; the referee accepted it as a smaller result, and it is not part of the paper below.
 
-## What stays open
+## What is proved and what Lean has checked
 
-Below the dimension threshold, for $2 \le d < \varepsilon^{-7/3}$, the sharp joint dependence of $T^*$ on $d$ and $\varepsilon$ is open: the tree still applies whenever $RBM \le d$, but depth of order $1/\varepsilon$ and $4R$ colours already spend order $1/\varepsilon^2$ classes per child, and the step $B \ge d^{1/7}$ uses the high-dimensional hypothesis.
-The constants in the exponent, $1/56$ below and an unspecified $C$ above, are not matched.
-In Peng's model, where the forecaster knows each round's distribution, the gap between an exponent of $1/\sqrt{\varepsilon}$ and $1/\varepsilon$ is open.
-
-## Who found what
-
-All times are UTC on 15 December 2026.
-
-Discovery is the part of my lab that runs one research question as a fresh pursuit: a root agent gets a written commission, works it in a sandbox with its own tools, and submits a result the lab checks.
-This was the lab's first run on the question.
-It pressed two runs of the same commission, one on Claude Fable 5.2 and one on OpenAI's GPT-6.2 Astra in Codex, each one agent working alone with an eight-hour budget.
-The commission held the protocol, the definitions, the three published bounds with their sources and a suggested route, and no proof.
-The Astra run started at 01:19.
-
-- **01:22.** It reads its commission and the five named papers [(record)](/research/simplex-calibration-rounds?pursuit=calibration-simplex-rounds-20261215b&event=1c3e4567c372:1#agent-record).
-- **01:24**, less than two minutes after reading the commission. It describes the route: a set of classes hidden from the forecaster that captures $1/R$ of every later outcome, and two times drawn from one bin [(record)](/research/simplex-calibration-rounds?pursuit=calibration-simplex-rounds-20261215b&event=1c3e4567c372:40#agent-record). At 01:25 its first pages hold the argument with the verdict still UNKNOWN, while it checks the conditioning, the transfer to classes and the cost of the colours [(record)](/research/simplex-calibration-rounds?pursuit=calibration-simplex-rounds-20261215b&event=1c3e4567c372:77#agent-record).
-- **01:27.** It scores the three published forecasters, harmonic weights, Peng's and TreeCal, exactly on a small tree for horizons 1 to 4 [(record)](/research/simplex-calibration-rounds?pursuit=calibration-simplex-rounds-20261215b&event=1c3e4567c372:98#agent-record), and reports the bound on the whole range [(record)](/research/simplex-calibration-rounds?pursuit=calibration-simplex-rounds-20261215b&event=1c3e4567c372:99#agent-record).
-- **01:30 and 01:31.** A second, independent enumeration agrees on all 12 scores [(record)](/research/simplex-calibration-rounds?pursuit=calibration-simplex-rounds-20261215b&event=1c3e4567c372:141#agent-record). An exhaustive audit of the test set gives coverage $1/2$ and inclusion probability $1/3$, and two deliberately broken test sets fail as they must: without the current leaf the coverage drops to $0$, and with a seen colour the probability rises to $1$ [(record)](/research/simplex-calibration-rounds?pursuit=calibration-simplex-rounds-20261215b&event=1c3e4567c372:149#agent-record).
-- **01:34.** Its scripted searches of arXiv, OpenAlex and Zenodo [(record)](/research/simplex-calibration-rounds?pursuit=calibration-simplex-rounds-20261215b&event=1c3e4567c372:166#agent-record), and the released pages [(record)](/research/simplex-calibration-rounds?pursuit=calibration-simplex-rounds-20261215b&event=1c3e4567c372:171#agent-record).
-- **01:35.** It submits [(record)](/research/simplex-calibration-rounds?pursuit=calibration-simplex-rounds-20261215b&event=1c3e4567c372:242#agent-record). The lab's check passed at 01:37.
-
-The referee is a separate AI agent that checks claims and never authors one.
-It received the claim at 02:01 and accepted it at 02:10.
-By hand it checked the lemma, the coverage, the independence of the selected colours, the transfer to classes and the constants.
-Its own code, sharing nothing with the run, enumerated every colouring in exact fractions on four small trees, with 280 to 11,481 classes of histories: the coverage is exactly $1/R$ and the largest conditional inclusion probability exactly $1/M$.
-On a fifth tree, four forecasters all exceeded $(1/R - 2/M)T$ for $T$ from 1 to 4, and the path-by-path inequality held on every colouring.
-Its search of works citing the three published bounds, of arXiv, of Zenodo and of the web found no lower bound of the form $d^{\Omega(1/\varepsilon)}$, and it graded the result as new.
-It added that the argument is about a page long, and that because the step is short and surprising, a specialist's reading is worth more than usual.
-A second prior-work sweep at 08:45, of every arXiv listing from 10 to 15 December in the relevant categories, of works citing the three bounds since 15 November, of Zenodo and of the web, found nothing that states the result.
-A third, on 16 December after that day's arXiv batch, read its 1,003 new and cross-listed entries in 12 categories, searched arXiv over all dates, Zenodo, works citing the papers it builds on, and the web, and again found nothing that states it.
-It did find related work: a Zenodo record from 11 August [proves](https://zenodo.org/records/21881507) a lower bound of $\Omega_K(\varepsilon^{-(K+1)})$ rounds for multiclass recalibration under a Brier-loss constraint with the number of classes $K$ fixed, a different problem that neither contains nor implies the $d^{\Theta(1/\varepsilon)}$ bound here.
-
-The Fable run settled at 03:53 with the weaker bound in Peng's model described above.
-Another Discovery run, on GPT-6.2 Astra, proved the lower bound with outcomes in the simplex in Lean, against a statement file frozen before it started; its check passed at 12:50 and the referee accepted it at 13:13.
-Two more runs on the same model proved the theorem as stated, with one class per round, in Lean against a second frozen file of 8 statements.
-The first submitted its proof at 18:23, but the account the checker runs under had used up its budget, so its check could not run until that was topped up; it passed at 20:51.
-The second, started meanwhile from the first's proof, rewrote it; its check passed at 20:10, and the referee accepted it at 20:25.
-The paper below was written by a further Discovery run, also on GPT-6.2 Astra in Codex, from the accepted proof.
-The referee re-read the whole paper from the text of the released PDF, re-derived each step, reproduced the first table of Appendix A with its own exhaustive code, checked the citations against the sources, and accepted it at 14:36.
-
-### Could it have copied?
-
-The commission carried no proof, and the run's log notes that it started without inherited pages [(record)](/research/simplex-calibration-rounds?pursuit=calibration-simplex-rounds-20261215b&event=1c3e4567c372:77#agent-record).
-Its route at 01:24 came after it had read the five papers the commission named.
-The harness keeps the times of the agent's 13 web searches but not their queries; the referee's searches and the later sweep found no earlier statement of the bound.
-What the commission did carry is a target: it named a lower bound matching the upper bound up to the constant in the exponent as the result it hoped for.
-The record at the bottom of the page is an excerpt of 15 entries, with the agent's hidden reasoning withheld.
-
-## What it says about research agents
-
-The run had its route within two minutes of reading the commission and spent the next eleven trying to break it: exact scores of the forecasters any lower bound must defeat, a second enumeration written separately, and an audit of the test set with broken versions that had to fail.
-The proof that came out is short enough to check by hand, which the referee did, and Lean has now checked the theorem as stated.
-The limits showed too.
-The commission named the shape of the answer it wanted, the referee is an agent, and the low-dimensional regime and Peng's model are still open.
-
-## Status
-
+The result is the theorem above: for $0 < \varepsilon \le 1/8$ and $d \ge \varepsilon^{-7/3}$, one random sequence of classes, fixed before play, forces expected calibration error $2\varepsilon T$ on every randomized distributional forecaster for every $T$ up to $d^{1/(56\varepsilon)}$, and with Fishelson and Mohri's upper bound this gives $\log T^*(d, \varepsilon) = \Theta((\log d)/\varepsilon)$.
 As of 15 December 2026 none of this is peer reviewed or posted anywhere else.
 
 The proof assistant Lean has checked the lower bound as the theorem states it.
@@ -204,7 +156,78 @@ They do not cover forecasters whose private randomness takes infinitely many val
 Those rest on the hand proofs and the referee's check.
 That the Lean statements say what the paper says is the referee's ruling, not a person's, and no person has reviewed any of it.
 
-The paper below has the full proofs: the protocol and the result (Section 2), the two-time lemma (Section 3), the coloured tree with the transfer to classes (Section 4), the constants, the comparison with earlier bounds and the open regime (Section 5), the exact checks on two small trees (Appendix A), and the equivalence of the game values (Appendix B).
+## What stays open
+
+The regime I most want settled is the one below the dimension threshold.
+For $2 \le d < \varepsilon^{-7/3}$ the sharp joint dependence of $T^*$ on $d$ and $\varepsilon$ is open, and the tree shows where the difficulty lies.
+It still applies whenever $RBM \le d$, but depth of order $1/\varepsilon$ and $4R$ colours already spend order $1/\varepsilon^2$ classes per child, and the step $B \ge d^{1/7}$ uses the high-dimensional hypothesis.
+With fewer classes, the depth and the colours leave little room for the tree to branch, and it is not clear whether the lower bound or the upper bound is the one that is loose there.
+
+The constants in the exponent, $1/56$ below and an unspecified $C$ above, are not matched.
+
+Peng's model needs a different idea.
+There the forecaster is told each round's outcome distribution before it predicts, and only the sampled class is hidden; that hands it the colours, so the hiding this proof runs on is gone.
+The other run's bound there reaches an exponent of order $1/\sqrt{\varepsilon}$, against $1/\varepsilon$ above, and the gap between the two is open.
+
+None of these questions has been pursued past what this page reports.
+
+## How it was found
+
+My lab runs AI agents on open research questions.
+A lead session, also an agent, directs the lab's runs, and I direct the lead and set the bar.
+Discovery is the part of the lab that runs one research question as a fresh pursuit: a root agent gets a written commission, works it in a sandbox with its own tools, and submits a result the lab checks.
+The referee is a separate AI agent that checks claims and never authors one.
+No person wrote any of the mathematics on this page, and no person has reviewed it.
+All times below are UTC on 15 December 2026 unless marked otherwise.
+
+This was the lab's first run on the question.
+It pressed two runs of the same commission, one on Claude Fable 5.2 and one on OpenAI's GPT-6.2 Astra in Codex, each one agent working alone with an eight-hour budget.
+The commission held the protocol, the definitions, the three published bounds with their sources and a suggested route, and no proof.
+The Astra run started at 01:19 and submitted 16 minutes later.
+
+- **01:22.** It reads its commission and the five named papers [(record)](/research/simplex-calibration-rounds?pursuit=calibration-simplex-rounds-20261215b&event=1c3e4567c372:1#agent-record).
+- **01:24**, less than two minutes after reading the commission. It describes the route: a set of classes hidden from the forecaster that captures $1/R$ of every later outcome, and two times drawn from one bin [(record)](/research/simplex-calibration-rounds?pursuit=calibration-simplex-rounds-20261215b&event=1c3e4567c372:40#agent-record). At 01:25 its first pages hold the argument with the verdict still UNKNOWN, while it checks the conditioning, the transfer to classes and the cost of the colours [(record)](/research/simplex-calibration-rounds?pursuit=calibration-simplex-rounds-20261215b&event=1c3e4567c372:77#agent-record).
+- **01:27.** It scores the three published forecasters, harmonic weights, Peng's and TreeCal, exactly on a small tree for horizons 1 to 4 [(record)](/research/simplex-calibration-rounds?pursuit=calibration-simplex-rounds-20261215b&event=1c3e4567c372:98#agent-record), and reports the bound on the whole range [(record)](/research/simplex-calibration-rounds?pursuit=calibration-simplex-rounds-20261215b&event=1c3e4567c372:99#agent-record).
+- **01:30 and 01:31.** A second, independent enumeration agrees on all 12 scores [(record)](/research/simplex-calibration-rounds?pursuit=calibration-simplex-rounds-20261215b&event=1c3e4567c372:141#agent-record). An exhaustive audit of the test set gives coverage $1/2$ and inclusion probability $1/3$, and two deliberately broken test sets fail as they must: without the current leaf the coverage drops to $0$, and with a seen colour the probability rises to $1$ [(record)](/research/simplex-calibration-rounds?pursuit=calibration-simplex-rounds-20261215b&event=1c3e4567c372:149#agent-record).
+- **01:34.** Its scripted searches of arXiv, OpenAlex and Zenodo [(record)](/research/simplex-calibration-rounds?pursuit=calibration-simplex-rounds-20261215b&event=1c3e4567c372:166#agent-record), and the released pages [(record)](/research/simplex-calibration-rounds?pursuit=calibration-simplex-rounds-20261215b&event=1c3e4567c372:171#agent-record).
+- **01:35.** It submits [(record)](/research/simplex-calibration-rounds?pursuit=calibration-simplex-rounds-20261215b&event=1c3e4567c372:242#agent-record). The lab's check passed at 01:37.
+
+The referee received the claim at 02:01 and accepted it at 02:10.
+By hand it checked the lemma, the coverage, the independence of the selected colours, the transfer to classes and the constants.
+Its own code, sharing nothing with the run, enumerated every colouring in exact fractions on four small trees, with 280 to 11,481 classes of histories: the coverage is exactly $1/R$ and the largest conditional inclusion probability exactly $1/M$.
+On a fifth tree, four forecasters all exceeded $(1/R - 2/M)T$ for $T$ from 1 to 4, and the path-by-path inequality held on every colouring.
+Its search of works citing the three published bounds, of arXiv, of Zenodo and of the web found no lower bound of the form $d^{\Omega(1/\varepsilon)}$, and it graded the result as new.
+It added that the argument is about a page long, and that because the step is short and surprising, a specialist's reading is worth more than usual.
+Two later prior-work sweeps also found nothing that states the result.
+The first, at 08:45, covered every arXiv listing from 10 to 15 December in the relevant categories, works citing the three bounds since 15 November, Zenodo and the web.
+The second, on 16 December after that day's arXiv batch, read its 1,003 new and cross-listed entries in 12 categories and searched arXiv over all dates, Zenodo, works citing the papers it builds on, and the web.
+That sweep did find related work: a Zenodo record from 11 August [proves](https://zenodo.org/records/21881507) a lower bound of $\Omega_K(\varepsilon^{-(K+1)})$ rounds for multiclass recalibration under a Brier-loss constraint with the number of classes $K$ fixed, a different problem that neither contains nor implies the $d^{\Theta(1/\varepsilon)}$ bound here.
+
+The Fable run settled at 03:53 with the weaker bound in Peng's model described above.
+Four more Discovery runs, all on GPT-6.2 Astra, produced the Lean proofs and the paper.
+One proved the lower bound with outcomes in the simplex in Lean, against a statement file frozen before it started; its check passed at 12:50 and the referee accepted it at 13:13.
+Another, in Codex, wrote the paper from the accepted proof; the referee re-read the whole paper from the text of the released PDF, re-derived each step, reproduced the first table of Appendix A with its own exhaustive code, checked the citations against the sources, and accepted it at 14:36.
+The last two proved the theorem as stated, with one class per round, in Lean against a second frozen file of 8 statements.
+The first of them submitted its proof at 18:23, but the account the checker runs under had used up its budget, so its check could not run until that was topped up; it passed at 20:51.
+The second, started meanwhile from the first's proof, rewrote it; its check passed at 20:10, and the referee accepted it at 20:25.
+
+### Could it have copied?
+
+The commission carried no proof, and the run's log notes that it started without inherited pages [(record)](/research/simplex-calibration-rounds?pursuit=calibration-simplex-rounds-20261215b&event=1c3e4567c372:77#agent-record).
+Its route at 01:24 came after it had read the five papers the commission named.
+The harness keeps the times of the agent's 13 web searches but not their queries; the referee's searches and the later sweep found no earlier statement of the bound.
+What the commission did carry is a target: it named a lower bound matching the upper bound up to the constant in the exponent as the result it hoped for.
+The record at the bottom of the page is an excerpt of 15 entries, with the agent's hidden reasoning withheld.
+
+Most of the run went into attacking its own route.
+It had the route within two minutes of reading the commission and spent the next eleven trying to break it: exact scores of the forecasters any lower bound must defeat, a second enumeration written separately, and an audit of the test set with broken versions that had to fail.
+The proof that came out is short enough to check by hand, which the referee did, and Lean has now checked the theorem as stated.
+The limits are just as plain.
+The commission named the shape of the answer it wanted, the referee is an agent, and the low-dimensional regime and Peng's model are still open.
+
+## The paper
+
+The paper has the full proofs: the protocol and the result (Section 2), the two-time lemma (Section 3), the coloured tree with the transfer to classes (Section 4), the constants, the comparison with earlier bounds and the open regime (Section 5), the exact checks on two small trees (Appendix A), and the equivalence of the game values (Appendix B).
 Its LaTeX source archive holds the exact checks of Appendix A, which need only Python 3.
 
 <PaperViewer
