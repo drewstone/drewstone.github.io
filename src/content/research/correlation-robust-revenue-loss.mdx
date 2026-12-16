@@ -2,7 +2,7 @@
 title: 'With N bidders and unknown correlation, an auction can give up exponentially little revenue'
 description: 'A seller who knows how each bidder values an object, but not how the values move together, can guarantee at most their mean. Auctions that sell only to a highest bidder fall short by exactly 1/(N − 1) of the room between the mean and the top value. A priority lottery that sometimes sells to a lower bidder falls short by at most e^(2 − N), and no auction falls short by less than e^(−N). With two bidders the coefficient is exactly one. With the record of the AI agent that found and proved it within 67 minutes of being given the problem.'
 published: '2026-12-16'
-assessed: '2026-12-15'
+assessed: '2026-12-16'
 claim: 'For one object, N ≥ 2 bidders with values in [0, 1], a known common marginal F and an unknown joint law, the least loss ε*_N over all dominant-strategy truthful, ex-post individually rational auctions, the least ε for which some auction guarantees E_F[v] − ε·E_F[1 − v] for every F, satisfies e^(−N)/(1 − (N + 1)e^(−N)) ≤ ε*_N ≤ e^(1 + H_(N−1) − N)/(N − 1), so N − 2 ≤ ln(1/ε*_N) < N. One priority-lottery auction attains the upper bound for every marginal and every joint law. The least loss of an auction that sells only to a highest bidder is exactly 1/(N − 1), and ε*_2 = 1.'
 limitation: 'The leading constant is open: the two bounds differ by a factor that tends to e^(1 + γ) ≈ 4.84, and the optimal auction for three or more bidders is unknown. AI agents found and checked every step, and a separate AI referee agent checked the proofs. Lean with Mathlib has checked the main theorem and the paper''s other theorems, including ε*_2 = 1, the 1/(N − 1) loss of auctions that sell only to a highest bidder and the limits of e^N·ε*_N, but not the numerical work, an alternative proof in Appendix A or the exact curve in Figure 1. No person has reviewed the proofs. Another agent in the same lab had reached the exponent N a day earlier, with a weaker second term. Not peer reviewed.'
 area: 'Mechanism design'
@@ -217,6 +217,7 @@ Its own code, written from the auction's definition alone, found the revenue bou
 Its search of 2026 works citing Zhang, He and Li, and Bei et al., and of Zenodo, arXiv and the web, found no exponential rate, and no auction that reaches one by selling to lower bidders.
 It graded the rate $N - O(1)$ with its auction as new, the lower bound as a known technique, and the two-bidder and top-bidder-only values as small additions.
 A second prior-work sweep at 08:45 the same day, of every arXiv listing from 10 to 15 December in the relevant categories, of works citing Zhang and Bei et al. since 15 November, of Zenodo and of the web, found nothing that states the result.
+A third, on 16 December after that day's arXiv batch, read its 1,003 new and cross-listed entries in 12 categories, searched arXiv over all dates, Zenodo, works citing the papers it builds on, and the web, and again found nothing that states it.
 
 A second Discovery run, with a team of agents and the same statement, proved the same two-sided bound by its own route at 06:31, and the referee accepted it at 06:37 as a second proof; its record is incomplete and is not published here.
 The paper below was written by another Discovery run, on OpenAI's GPT-6.2 Astra in Codex, from the accepted proofs and programs.
