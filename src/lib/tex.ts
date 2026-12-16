@@ -1,6 +1,7 @@
 import { createMarkdownProcessor, type MarkdownRenderer } from '@astrojs/markdown-remark'
 import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
+import { joinAfterFormula } from './rehype-math-punctuation'
 
 /**
  * Front-matter strings that state mathematics (research titles, claims and limitations) write it as TeX:
@@ -61,8 +62,13 @@ const escapeHtml = (text: string) =>
 
 /** HTML for a TeX-bearing string. `inline` sets displayed formulas in text style, for titles and list rows. */
 export async function texHtml(source: string, { inline = false } = {}): Promise<string> {
+  const segments = texSegments(source)
   const parts = await Promise.all(
-    texSegments(source).map((s) => (s.math ? katexHtml(s.tex, s.display && !inline) : escapeHtml(s.text))),
+    segments.map((s, k) => {
+      if (s.math) return katexHtml(s.tex, s.display && !inline)
+      const after = segments[k - 1]
+      return escapeHtml(after?.math && !(after.display && !inline) ? joinAfterFormula(s.text) : s.text)
+    }),
   )
   return parts.join('')
 }
