@@ -3,8 +3,9 @@
 /* KaTeX fonts loaded via <link> in Base.astro layout */
 
 :root {
+  /* 'Computer Modern Serif' is the family the web font in Base.astro registers; the other names match local installs. */
   --font-body:
-    'CMU Serif', 'Latin Modern Roman', 'Computer Modern', 'Georgia', serif;
+    'CMU Serif', 'Computer Modern Serif', 'Latin Modern Roman', 'Computer Modern', 'Georgia', serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', 'SF Mono', monospace;
   --font-heading: var(--font-body);
 
@@ -361,8 +362,9 @@ pre code {
   overflow-y: hidden;
 }
 
+/* Prose and KaTeX are both Computer Modern, so formulas set at the text size match it glyph for glyph. */
 .katex {
-  font-size: 1.1em;
+  font-size: 1em;
 }
 
 /* Footnotes */

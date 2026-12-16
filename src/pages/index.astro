@@ -2,11 +2,17 @@
 import Base from '../layouts/Base.astro'
 import { getCollection } from 'astro:content'
 import { byDateDesc, byPublishedDesc } from '../lib/ordering'
+import { texHtml } from '../lib/tex'
+// The homepage shows the newest few of each list; the full lists live on /research and /posts.
+const HOME_LIMIT = 6
 const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(byDateDesc)
-const latestResearch = (await getCollection('research'))
-  .sort(byPublishedDesc)
-  .slice(0, 8)
+const research = (await getCollection('research')).sort(byPublishedDesc)
+const latestResearch = await Promise.all(
+  research.slice(0, HOME_LIMIT).map(async (item) => ({ item, title: await texHtml(item.data.title, { inline: true }) })),
+)
 const originals = posts.filter((p) => p.data.original)
+const day = (date: Date) =>
+  date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
 ---
 
 <Base
@@ -30,43 +36,38 @@ const originals = posts.filter((p) => p.data.original)
       <a href="https://github.com/drewstone">Code</a>
     </p>
   </header>
-  <div class="home-columns">
-    <section>
-      <h2>
-        Latest proofs &amp; counterexamples
-      </h2>
-      <ol class="research-list">
-        {latestResearch.map((item) => (
-          <li>
-            <a href={`/research/${item.id}`}>
-              <strong>{item.data.title}</strong>
-              <span title={item.data.claim}>{item.data.claim}</span>
-            </a>
-          </li>
-        ))}
-      </ol>
-      <p><a href="/research">All proofs &amp; counterexamples</a></p>
-    </section>
-    <section>
-      <h2><a href="/posts">Blog</a></h2>
-      <ul class="essay-list">
-        {posts.slice(0, 8).map((post) => (
-          <li>
-            <a href={`/posts/${post.id}`}>{post.data.title}</a>
-            <time>
-              {post.data.date.toLocaleDateString('en-US', {
-                month: 'short',
-                year: 'numeric',
-              })}
-            </time>
-          </li>
-        ))}
-      </ul>
-      <p>
-        <a href="/posts">All posts</a>
-      </p>
-    </section>
-  </div>
+  <section class="latest" aria-labelledby="latest-research">
+    <h2 id="latest-research">Latest proofs &amp; counterexamples</h2>
+    <ol class="entries">
+      {latestResearch.map(({ item, title }) => (
+        <li>
+          <a href={`/research/${item.id}`}>
+            <span class="entry-title" set:html={title} />
+            <span class="entry-meta">
+              {item.data.area} · <time datetime={item.data.published.toISOString().slice(0, 10)}>{day(item.data.published)}</time>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <p class="more"><a href="/research">All {research.length} proofs &amp; counterexamples</a></p>
+  </section>
+  <section class="latest" aria-labelledby="latest-posts">
+    <h2 id="latest-posts">Blog</h2>
+    <ol class="entries">
+      {posts.slice(0, HOME_LIMIT).map((post) => (
+        <li>
+          <a href={`/posts/${post.id}`}>
+            <span class="entry-title">{post.data.title}</span>
+            <span class="entry-meta">
+              <time datetime={post.data.date.toISOString().slice(0, 10)}>{day(post.data.date)}</time>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <p class="more"><a href="/posts">All {posts.length} posts</a></p>
+  </section>
   <section class="authorship">
     <h2>Writing &amp; authorship</h2>
     <p>
@@ -85,9 +86,14 @@ const originals = posts.filter((p) => p.data.original)
   </section>
 </Base>
 <style>
-  .introduction {
+  /* One reading column for the introduction and both lists, wide enough that a result title stays on one line. */
+  .introduction,
+  .latest,
+  .authorship {
     max-width: 52rem;
-    margin-bottom: 1.2rem;
+  }
+  .introduction {
+    margin-bottom: 2.2rem;
   }
   .introduction h1 {
     font-size: 1.9rem;
@@ -99,64 +105,60 @@ const originals = posts.filter((p) => p.data.original)
   .quiet {
     color: var(--fg-muted);
   }
-  .home-columns {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 2.2rem;
-  }
   section {
-    margin-bottom: 1rem;
+    margin-bottom: 2.4rem;
   }
   h2 {
     font-size: 1.2rem;
-    margin: 0 0 0.6rem;
-    padding-bottom: 0.3rem;
-    border-bottom: 1px solid var(--border);
+    margin: 0 0 0.35rem;
   }
-  .research-list {
+  .entries {
     list-style: none;
     padding: 0;
+    margin: 0 0 0.5rem;
   }
-  .research-list a {
+  .entries li {
+    margin: 0;
+  }
+  /* The whole row is the link; the hover band runs past the text so the target reads as one block. */
+  .entries a {
     display: block;
-    padding: 0.35rem 0;
+    margin: 0 -0.7rem;
+    padding: 0.5rem 0.7rem 0.55rem;
+    border-radius: 3px;
     text-decoration: none;
   }
-  .research-list a:hover,
-  .essay-list li:hover {
+  .entries a:hover {
     background: var(--bg-alt);
   }
-  .research-list strong {
+  .entry-title {
     display: block;
-    font-size: 1rem;
-    font-weight: 400;
+    font-size: 1.02rem;
+    line-height: 1.35;
+    color: var(--fg);
+  }
+  .entries a:hover .entry-title {
     text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--fg-faint);
   }
-  .research-list span {
+  .entry-meta {
     display: block;
-    color: var(--fg-muted);
-    font-size: 0.86rem;
-    line-height: 1.45;
-    margin-top: 0.1rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .essay-list {
-    list-style: none;
-    padding: 0;
-  }
-  .essay-list li {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.2rem 0;
-  }
-  time {
-    white-space: nowrap;
-    font: 0.65rem var(--font-mono);
+    margin-top: 0.2rem;
+    font: 0.68rem/1.4 var(--font-mono);
+    letter-spacing: 0.02em;
     color: var(--fg-faint);
-    padding-top: 0.35rem;
+  }
+  .more {
+    font: 0.72rem var(--font-mono);
+    letter-spacing: 0.02em;
+  }
+  .more a {
+    color: var(--fg-muted);
+  }
+  .more a::after {
+    content: ' →';
   }
   .authorship {
     font-size: 0.85rem;
@@ -176,11 +178,13 @@ const originals = posts.filter((p) => p.data.original)
     font: 0.65rem var(--font-mono);
   }
   @media (max-width: 700px) {
-    .home-columns {
-      display: block;
-    }
     .introduction {
-      margin-bottom: 1rem;
+      margin-bottom: 1.6rem;
+    }
+    .entries a {
+      margin: 0 -0.5rem;
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
     }
   }
 </style>

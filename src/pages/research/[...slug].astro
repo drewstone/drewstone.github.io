@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro'
 import Figure from '../../components/Figure.astro'
 import EvidenceExplorer from '../../components/EvidenceExplorer.astro'
+import { texHtml, texPlain } from '../../lib/tex'
 import { getCollection, render } from 'astro:content'
 import { readFile } from 'node:fs/promises'
 import { parseRecord } from '@drewstone/agent-record/record'
@@ -14,6 +15,8 @@ export async function getStaticPaths() {
 }
 const { entry } = Astro.props
 const { Content, headings } = await render(entry)
+const title = await texHtml(entry.data.title, { inline: true })
+const claim = await texHtml(entry.data.claim)
 // Each record is the checked public projection of its manifest (tools/research-records.mjs check).
 const records = await Promise.all(
   entry.data.record_ids.map(async (id: string) =>
@@ -45,7 +48,7 @@ const sectionLinks = [
 ---
 
 <Base
-  title={entry.data.title}
+  title={texPlain(entry.data.title)}
   description={entry.data.description}
   type="article"
   wide
@@ -54,8 +57,11 @@ const sectionLinks = [
     <a href="/research">Research</a> / {entry.data.area}
   </p>
   <header class="research-header">
-    <h1>{entry.data.title}</h1>
-    <p class="claim">{entry.data.claim}</p>
+    <h1 set:html={title} />
+    <section class="result" aria-label="Result">
+      <p class="result-label">Result</p>
+      <p class="claim" set:html={claim} />
+    </section>
     <p class="date">
       Evidence assessed {entry.data.assessed.toISOString().slice(0, 10)} ·{' '}
       <a href="https://github.com/drewstone/drewstone.github.io/commits/main/src/content/research">
@@ -132,8 +138,24 @@ const sectionLinks = [
   h1 {
     font-size: clamp(1.55rem, 4vw, 1.9rem);
   }
+  /* The statement reads as a theorem: a metadata label, then the claim in the reading face, set off by space alone. */
+  .result {
+    margin: 1.15rem 0 0.9rem;
+  }
+  .result-label {
+    margin: 0 0 0.3rem;
+    font: 0.68rem var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--fg-faint);
+  }
   .claim {
+    margin: 0;
     font-size: 1rem;
+    line-height: 1.55;
+  }
+  .claim :global(.katex-display) {
+    margin: 0.55rem 0;
   }
   /* Sticky across the column's full width with the page background, so body text scrolls under it, not beside it. */
   .page-contents {
