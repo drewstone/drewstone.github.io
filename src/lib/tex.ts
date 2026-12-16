@@ -1,7 +1,7 @@
 import { createMarkdownProcessor, type MarkdownRenderer } from '@astrojs/markdown-remark'
 import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
-import { joinAfterFormula } from './rehype-math-punctuation'
+import { SHORT, splitTrailing } from './rehype-math-punctuation'
 
 /**
  * Front-matter strings that state mathematics (research titles, claims and limitations) write it as TeX:
@@ -62,15 +62,26 @@ const escapeHtml = (text: string) =>
 
 /** HTML for a TeX-bearing string. `inline` sets displayed formulas in text style, for titles and list rows. */
 export async function texHtml(source: string, { inline = false } = {}): Promise<string> {
-  const segments = texSegments(source)
-  const parts = await Promise.all(
-    segments.map((s, k) => {
-      if (s.math) return katexHtml(s.tex, s.display && !inline)
-      const after = segments[k - 1]
-      return escapeHtml(after?.math && !(after.display && !inline) ? joinAfterFormula(s.text) : s.text)
-    }),
-  )
-  return parts.join('')
+  let html = ''
+  let formula = '' // the last short inline formula, held until we know whether punctuation follows it
+  for (const s of texSegments(source)) {
+    if (s.math && s.display && !inline) {
+      html += formula + (await katexHtml(s.tex, true))
+      formula = ''
+    } else if (s.math) {
+      html += formula
+      formula = ''
+      if (s.tex.length <= SHORT) formula = await katexHtml(s.tex, false)
+      else html += await katexHtml(s.tex, false)
+    } else {
+      // As rehype-math-punctuation does for article bodies: punctuation after a formula stays on its line.
+      const [punctuation, rest] = formula ? splitTrailing(s.text) : ['', s.text]
+      html += punctuation ? `<span class="math-nobreak">${formula}${escapeHtml(punctuation)}</span>` : formula
+      html += escapeHtml(rest)
+      formula = ''
+    }
+  }
+  return html + formula
 }
 
 // Plain text for places that cannot show KaTeX: the document title, link previews and the social card.
