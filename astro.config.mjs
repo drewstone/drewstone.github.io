@@ -9,6 +9,7 @@ import { unified } from '@astrojs/markdown-remark'
 import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
 import rehypeParagraphIds from './src/lib/rehype-paragraph-ids.ts'
+import rehypeMathPunctuation from './src/lib/rehype-math-punctuation.ts'
 
 /** Old /posts/<slug> URLs for pieces that now live under /slop/. */
 function slopRedirects() {
@@ -36,7 +37,7 @@ export default defineConfig({
     // Astro 7 defaults to Satteri; the math and paragraph-id plugins need remark/rehype.
     processor: unified({
       remarkPlugins: [remarkMath],
-      rehypePlugins: [rehypeParagraphIds, rehypeKatex],
+      rehypePlugins: [rehypeParagraphIds, rehypeKatex, rehypeMathPunctuation],
     }),
     shikiConfig: {
       themes: {
