@@ -2,10 +2,11 @@
 import Base from '../layouts/Base.astro'
 import { getCollection } from 'astro:content'
 import { byDateDesc, byPublishedDesc } from '../lib/ordering'
+// The homepage shows the newest few of each list; the full lists live on /research and /posts.
+const HOME_LIMIT = 6
 const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(byDateDesc)
-const latestResearch = (await getCollection('research'))
-  .sort(byPublishedDesc)
-  .slice(0, 8)
+const research = (await getCollection('research')).sort(byPublishedDesc)
+const latestResearch = research.slice(0, HOME_LIMIT)
 const originals = posts.filter((p) => p.data.original)
 ---
 
@@ -45,12 +46,12 @@ const originals = posts.filter((p) => p.data.original)
           </li>
         ))}
       </ol>
-      <p><a href="/research">All proofs &amp; counterexamples</a></p>
+      <p><a href="/research">All {research.length} proofs &amp; counterexamples</a></p>
     </section>
     <section>
       <h2><a href="/posts">Blog</a></h2>
       <ul class="essay-list">
-        {posts.slice(0, 8).map((post) => (
+        {posts.slice(0, HOME_LIMIT).map((post) => (
           <li>
             <a href={`/posts/${post.id}`}>{post.data.title}</a>
             <time>
@@ -63,7 +64,7 @@ const originals = posts.filter((p) => p.data.original)
         ))}
       </ul>
       <p>
-        <a href="/posts">All posts</a>
+        <a href="/posts">All {posts.length} posts</a>
       </p>
     </section>
   </div>
