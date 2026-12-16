@@ -1,0 +1,145 @@
+---
+// The loss coefficient by number of bidders, log scale: the best auction that sells only to a highest bidder
+// (1/(N-1)), the priority auction (eps_N = e^(1+H_{N-1}-N)/(N-1)) and the lower bound every auction meets
+// (L_N = e^-N/(1-(N+1)e^-N)). The least possible coefficient eps*_N lies between the last two. Closed forms only.
+const harmonic = (k: number) => {
+  let s = 0
+  for (let j = 1; j <= k; j++) s += 1 / j
+  return s
+}
+const rows = Array.from({ length: 11 }, (_, i) => {
+  const N = i + 2
+  return {
+    N,
+    std: 1 / (N - 1),
+    eps: Math.exp(1 + harmonic(N - 1) - N) / (N - 1),
+    low: Math.exp(-N) / (1 - (N + 1) * Math.exp(-N)),
+  }
+})
+const W = 640
+const H = 360
+const m = { l: 70, r: 150, t: 20, b: 62 }
+const decades = 6
+const x = (n: number) => m.l + ((n - 2) / 10) * (W - m.l - m.r)
+const y = (v: number) => m.t + (-Math.log10(v) / decades) * (H - m.t - m.b)
+type Key = 'std' | 'eps' | 'low'
+const path = (key: Key) => rows.map((r) => `${x(r.N).toFixed(1)},${y(r[key]).toFixed(1)}`).join(' ')
+const band = [...rows.map((r) => `${x(r.N).toFixed(1)},${y(r.eps).toFixed(1)}`), ...[...rows].reverse().map((r) => `${x(r.N).toFixed(1)},${y(r.low).toFixed(1)}`)].join(' ')
+const yTicks = [
+  { v: 1, label: '1' },
+  { v: 1e-2, label: '10⁻²' },
+  { v: 1e-4, label: '10⁻⁴' },
+  { v: 1e-6, label: '10⁻⁶' },
+]
+const xTicks = [2, 4, 6, 8, 10, 12]
+const last = rows[rows.length - 1]
+---
+
+<figure class="loss-bounds" aria-labelledby="loss-bounds-title">
+  <p class="eyebrow" id="loss-bounds-title">Loss coefficient by number of bidders, log scale</p>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Loss coefficient against the number of bidders from 2 to 12: the second-price auction at 1/(N-1), the priority auction falling about like e to the minus N, and the lower bound for every auction a factor of about five below it">
+    {yTicks.map((t) => (
+      <>
+        <line class="grid" x1={m.l} x2={W - m.r} y1={y(t.v)} y2={y(t.v)} />
+        <text class="tick" x={m.l - 10} y={y(t.v) + 6} text-anchor="end">{t.label}</text>
+      </>
+    ))}
+    {xTicks.map((n) => <text class="tick" x={x(n)} y={H - m.b + 26} text-anchor="middle">{n}</text>)}
+    <text class="axis" x={(m.l + W - m.r) / 2} y={H - 8} text-anchor="middle">N, the number of bidders</text>
+    <polygon class="band" points={band} />
+    <polyline class="std" points={path('std')} />
+    <polyline class="low" points={path('low')} />
+    <polyline class="eps" points={path('eps')} />
+    {rows.map((r) => (
+      <>
+        <circle class="std-dot" cx={x(r.N)} cy={y(r.std)} r="3.5" />
+        <circle class="low-dot" cx={x(r.N)} cy={y(r.low)} r="3.5" />
+        <circle class="eps-dot" cx={x(r.N)} cy={y(r.eps)} r="3.5" />
+      </>
+    ))}
+    <text class="label" x={x(last.N) + 12} y={y(last.std) + 6}>second price</text>
+    <text class="label eps-label" x={x(last.N) + 12} y={y(last.eps) + 6}>priority</text>
+    <text class="label eps-label" x={x(last.N) + 12} y={y(last.eps) + 28}>auction</text>
+    <text class="label" x={x(last.N) + 12} y={y(last.low) + 20}>lower bound</text>
+  </svg>
+  <figcaption>
+    The coefficient ε that multiplies 1 − μ in the seller's worst-case shortfall. The second-price auction, the best auction that sells only to a
+    highest bidder, has 1/(N − 1). The priority auction has ε<sub>N</sub> = e<sup>1+H<sub>N−1</sub>−N</sup>/(N − 1). No auction gets below
+    L<sub>N</sub> = e<sup>−N</sup>/(1 − (N + 1)e<sup>−N</sup>), so the least possible coefficient lies in the shaded band. At ten bidders: 1/9
+    against 0.000233, with the floor at 0.0000454.
+  </figcaption>
+</figure>
+
+<style>
+  .loss-bounds {
+    margin: var(--space-xl) calc(1rem - var(--space-lg));
+    padding: 1rem 0 0.75rem;
+    border-block: 1px solid var(--border);
+  }
+  @media (min-width: 800px) {
+    .loss-bounds {
+      margin-left: -3rem;
+      margin-right: -3rem;
+    }
+  }
+  .eyebrow {
+    margin: 0 0 0.6rem;
+    font: 0.72rem var(--font-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .grid {
+    stroke: var(--border);
+    stroke-width: 1;
+  }
+  .tick,
+  .axis,
+  .label {
+    font: 19px var(--font-mono);
+    fill: var(--fg-muted);
+  }
+  .eps-label {
+    fill: var(--fg);
+  }
+  .band {
+    fill: var(--c-ok);
+    fill-opacity: 0.12;
+    stroke: none;
+  }
+  .std {
+    fill: none;
+    stroke: var(--fg-faint);
+    stroke-width: 2;
+    stroke-dasharray: 5 4;
+  }
+  .eps {
+    fill: none;
+    stroke: var(--c-ok);
+    stroke-width: 2.5;
+  }
+  .low {
+    fill: none;
+    stroke: var(--fg-muted);
+    stroke-width: 2;
+  }
+  .std-dot {
+    fill: var(--fg-faint);
+  }
+  .eps-dot {
+    fill: var(--c-ok);
+  }
+  .low-dot {
+    fill: var(--fg-muted);
+  }
+  figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.85rem;
+    color: var(--fg-muted);
+  }
+</style>

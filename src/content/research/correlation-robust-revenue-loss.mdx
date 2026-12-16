@@ -1,0 +1,291 @@
+---
+title: 'With N bidders and unknown correlation, an auction can give up exponentially little revenue'
+description: 'A seller who knows how each bidder values an object, but not how the values move together, can guarantee at most their mean. Auctions that sell only to a highest bidder fall short by exactly 1/(N − 1) of the room between the mean and the top value. A priority lottery that sometimes sells to a lower bidder falls short by at most e^(2 − N), and no auction falls short by less than e^(−N). With two bidders the coefficient is exactly one. With the record of the AI agent that found and proved it within 67 minutes of being given the problem.'
+published: '2026-12-16'
+assessed: '2026-12-16'
+claim: 'For one object, N ≥ 2 bidders with values in [0, 1], a known common marginal F and an unknown joint law, the least loss ε*_N over all dominant-strategy truthful, ex-post individually rational auctions, the least ε for which some auction guarantees E_F[v] − ε·E_F[1 − v] for every F, satisfies e^(−N)/(1 − (N + 1)e^(−N)) ≤ ε*_N ≤ e^(1 + H_(N−1) − N)/(N − 1), so N − 2 ≤ ln(1/ε*_N) < N. One priority-lottery auction attains the upper bound for every marginal and every joint law. The least loss of an auction that sells only to a highest bidder is exactly 1/(N − 1), and ε*_2 = 1.'
+limitation: 'The leading constant is open: the two bounds differ by a factor that tends to e^(1 + γ) ≈ 4.84, and the optimal auction for three or more bidders is unknown. AI agents found and checked every step, and a separate AI referee agent checked the proofs. Lean with Mathlib has checked the main theorem and the paper''s other theorems, including ε*_2 = 1, the 1/(N − 1) loss of auctions that sell only to a highest bidder and the limits of e^N·ε*_N, but not the numerical work, an alternative proof in Appendix A or the exact curve in Figure 1. No person has reviewed the proofs. Another agent in the same lab had reached the exponent N a day earlier, with a weaker second term. Not peer reviewed.'
+area: 'Mechanism design'
+replay_ids: ['maxmin-loss-rate-20261215a']
+order: 11
+---
+import MaxminLossBounds from '../../components/MaxminLossBounds.astro'
+import MaxminMarkup from '../../components/MaxminMarkup.astro'
+import PaperViewer from '../../components/PaperViewer.astro'
+import ResearchBibliography from '../../components/ResearchBibliography.astro'
+
+A seller auctioning one object to $N$ bidders often knows how each bidder's value is distributed but not how the values move together, and then the most any auction can guarantee is the mean value.
+The best auctions in print reach that mean with an error of order $1/N$; the right auction can get within an error that falls like $e^{-N}$, and nothing gets closer than that.
+
+The seller knows the distribution $F$ of each value, the same for every bidder, and wants a revenue guarantee that holds however the values are correlated.
+Nature may make all the values equal, and then the whole surplus is a single draw from $F$, so no auction can guarantee more than the mean $\mu$ of $F$.
+Zhang showed that a second-price auction with a random reserve comes within $O(1/N)$ of $\mu$ for every $F$ [[1]](#ref-1), He and Li that one without a reserve comes within $1/N$ when $F$ has a positive density [[2]](#ref-2), and Zhang left open which auction is best over all truthful auctions for three or more bidders.
+
+Measure the shortfall as a coefficient $\varepsilon$ on the room $1 - \mu$ above the mean.
+The least coefficient any truthful auction can achieve lies between $e^{-N}$ and $e^{2-N}$, and one auction, a lottery among the high bidders that sometimes sells to a bidder who did not bid highest, comes within a factor of about five of the floor for every $F$ and every correlation.
+An auction that sells only to a highest bidder cannot do better than exactly $1/(N - 1)$.
+At ten bidders that is $1/9$ against $0.000233$.
+Put another way, to keep the shortfall within 1% of the room above the mean, an auction that sells only to a highest bidder needs 101 bidders, and the priority auction needs 7.
+
+AI agents in my lab found this on 15 December 2026, a day after another of them had found the exponent.
+A Discovery run, one agent given the problem statement and two published papers, wrote down both bounds and the auction in its first quarter hour, checked the auction with a program, proved everything and submitted at 02:18 UTC, 67 minutes after it started.
+A separate AI referee agent, which checks claims and never authors one, checked every step by hand and with its own code and accepted the result at 02:30.
+Later that day the proof assistant Lean checked the main theorem, and by evening the paper's other theorems; [Status](#status) says exactly what that leaves out.
+A lead session, also an agent, directs the lab's runs, and I direct the lead and set the bar; no person wrote any of the mathematics on this page, and no person has reviewed it yet.
+[Who found what](#who-found-what) is below, and excerpts of the run's record are at the bottom of the page.
+
+## The seller's problem
+
+There is one object and $N \ge 2$ bidders with private values $v_i \in [0, 1]$.
+An auction may use randomness, and it is truthful in the strong sense used throughout: bidding your value is best whatever the others bid (dominant-strategy incentive compatibility), and a bidder who bids her value never pays more than the object is worth to her (ex-post individual rationality).
+Nature picks any joint law of the values whose marginals all equal $F$, and the guarantee of an auction at $F$ is its least expected revenue over those joint laws.
+An auction has loss $\varepsilon$ if, for every $F$ on $[0, 1]$,
+
+$$
+\text{guarantee}(F) \;\ge\; \mu_F - \varepsilon\,(1 - \mu_F), \qquad \mu_F = \mathbb E_F[v],
+$$
+
+and $\varepsilon^*_N$ is the least loss over all truthful auctions for $N$ bidders.
+Scaling the shortfall by $1 - \mu$ matters when values crowd near the top, where an additive error of $1/N$ would exceed the whole expected distance from a value to one.
+
+A uniform guarantee has to cover every marginal.
+Bei, Gravin, Lu and Tang showed that with identical marginals, sequential posted prices attain the best guarantee when the support has at most $N$ points [[3]](#ref-3); a uniform bound must also cover continuous distributions and arbitrarily large finite supports.
+
+One reduction makes the problem concrete.
+Under any joint law with marginals $F$, the expected average bid is $\mu_F$, so an auction has loss $\varepsilon$ as soon as its expected revenue at every profile of bids is at least $\bar v - \varepsilon(1 - \bar v)$, where $\bar v$ is the average bid.
+Conversely, relabelling the bidders at random turns any auction with loss $\varepsilon$ into one that meets this at every profile.
+So the question is about single profiles: how close can truthful revenue stay to the average bid?
+
+## Selling only to the top bidder loses 1/(N − 1)
+
+Take one bidder at $1$ and the other $N - 1$ at $y < 1$, with the leader chosen at random so that every bidder has the same marginal.
+A second-price auction collects $y$, while the average bid is $y + (1 - y)/N$: the seller misses exactly the leader's share of the mean above $y$.
+In general the second bid is at least $\bar v - (1 - \bar v)/(N - 1)$, so the second-price auction has loss $1/(N - 1)$.
+
+No auction that sells only to a highest bidder does better.
+With the other bids at $y$, such an auction must sell with high probability to a bidder who barely leads, or it falls short on profiles where all the bids are close; that same high probability hands a bidder with value one a large rent, and letting $y \to 1$ forces loss at least $1/(N - 1)$.
+Zhang bounded the shortfall of a second-price auction with a random reserve by order $1/N$ for every marginal, crediting He and Li with the comparison of rates within this class [[1]](#ref-1) [[2]](#ref-2); the exact coefficient on $1 - \mu$ is $1/(N - 1)$.
+
+The way out is to let another high bidder win sometimes.
+If a leader who falls just short of a markup can really lose the object, the seller can charge leaders for the right to win, even on profiles where every bid is close.
+
+## A priority lottery with a lead markup
+
+The auction draws $U$ uniformly from $(0, 1]$ and a uniformly random priority order of the bidders, both before it looks at the bids, and ranks the bids $v_{(1)} \ge v_{(2)} \ge \dots \ge v_{(N)}$.
+
+1. If $U \le 2/N$, it runs a second-price auction.
+2. If $U$ lies in $\bigl((m-1)/N,\ m/N\bigr]$ for some $m \ge 3$, the object goes to the bidder with the best priority among the $m - 1$ highest bidders, unless the leader's lead is large: she wins outright when $v_{(1)} - v_{(2)} \ge \zeta(U)\,(1 - v_{(2)})$.
+3. The winner pays the smallest bid with which she would still have won, holding the other bids and both random draws fixed. Nobody else pays.
+
+For every draw, raising a bid never turns a win into a loss, so bidding your value is best and the winner never pays more than her bid.
+Lotteries have appeared in robust auctions before: with independent values and a known support, the pooling auction of Anunrojwong, Balseiro and Besbes picks the winner uniformly among all bidders when the highest bid falls below a threshold [[4]](#ref-4).
+Here the lottery is among the highest ranks, and the price for displacing its winner depends on the second bid.
+
+Two prices do the work.
+To enter the lottery among the top $m - 1$, a bidder must beat the $m$-th highest bid, so whoever wins in branch $m$ pays at least $v_{(m)}$, even when the override changes the winner.
+Averaged over the branches, these floors collect
+
+$$
+\frac{2v_{(2)} + v_{(3)} + \dots + v_{(N)}}{N} \;=\; \bar v - \frac{v_{(1)} - v_{(2)}}{N},
+$$
+
+the whole average bid except the leader's lead over the second bid, divided by $N$.
+That missing term is what the second-price auction loses on the profile above.
+The override recovers it: a leader who would lose the lottery can still win by clearing the markup $v_{(2)} + \zeta(U)(1 - v_{(2)})$, and when she does, that is her price.
+The threshold rises with $U$:
+
+$$
+\zeta(u) = \exp\Bigl(-\sum_{k=m+1}^{N} c_k \;-\; c_m\,(m - Nu)\Bigr), \qquad c_m = \frac{m-2}{m-1}, \qquad \frac{m-1}{N} < u \le \frac{m}{N},
+$$
+
+from $a_N = e^{-\Lambda_N}$ just above $u = 2/N$ to $1$ at $u = 1$, where $\Lambda_N = c_3 + \dots + c_N = N - 1 - H_{N-1}$ and $H_k = 1 + 1/2 + \dots + 1/k$.
+
+<MaxminMarkup />
+
+Three bidders show the whole mechanism.
+Two thirds of the time it is a second-price auction.
+In the other third the two highest bidders each hold priority half the time, and $\zeta(u) = e^{-3(1-u)/2}$, which runs from $e^{-1/2} \approx 0.61$ to $1$.
+At bids $(0.8, 0.7, 0.6)$ the leader's lead is a third of the room above the second bid, below every threshold, so the second bidder wins with probability $1/6$.
+At $(1, y, y)$ the leader wins on every draw, but when she lacks priority she pays $y + \zeta(u)(1 - y)$ instead of $y$.
+The runner-up's real chance of winning raises the price even on a profile where the runner-up never gets the object.
+
+## Why the markup is spread on a log scale
+
+Write $\delta = (v_{(1)} - v_{(2)})/(1 - v_{(2)})$ for the leader's lead as a fraction of the room above the second bid.
+The floors already collect everything except $(1 - v_{(2)})\,\delta/N$.
+In branch $m$ the leader lacks priority for a fraction $c_m$ of the priority orders, and then she pays at least $z(1 - v_{(2)})$ above the floor whenever the threshold $z = \zeta(U)$ is at most $\delta$.
+To win back $1/N$ of every unit of lead, each small range $dz$ of thresholds should add $(1 - v_{(2)})\,dz/N$ to expected revenue, which needs $c_m\, z\, du = dz/N$, that is $d\log z = N c_m\, du$: within each branch the threshold is uniform on a log scale.
+Each branch has probability $1/N$ and so covers $c_m$ units of $\log z$, and together they cover $\Lambda_N$ units, from $a_N$ up to $1$.
+Integrating over the draws gives, at every profile,
+
+$$
+R(v) \;\ge\; \bar v - \frac{a_N}{N}\,(1 - v_{(2)}) \;\ge\; \bar v - \frac{a_N}{N-1}\,(1 - \bar v).
+$$
+
+Leads below $a_N$ of the room are the only ones the override never charges for.
+So the auction has loss
+
+$$
+\varepsilon_N = \frac{a_N}{N-1} = \frac{e^{1 + H_{N-1}}}{N-1}\, e^{-N},
+$$
+
+for every marginal and every joint law, and the bound is exact for this auction: with one bid at $1$, the other $N - 1$ at $y$ and the leader placed at random, the shortfall is exactly $\varepsilon_N(1 - \mu)$.
+A better upper bound needs a different auction.
+
+## No auction gets below e^−N
+
+The lower bound uses one marginal and independent values, which nature is free to choose.
+Let $V = \min(1, x/W)$ with $W$ uniform on $(0, 1]$: the equal-revenue law on $[x, 1]$, with $P(V \ge s) = x/s$ above $x$ and an atom of mass $x$ at $1$.
+Every posted price in $[x, 1]$ earns the same $x$ from one bidder, and the mean is $x(1 + \ln(1/x))$.
+Myerson's payment identity bounds what a bidder pays by the value of what she gets minus her rent [[5]](#ref-5).
+Under this law the two cancel everywhere except at the atom, so no truthful auction earns more than the probability that some bidder has value $1$:
+
+$$
+\mathbb E[R] \;\le\; 1 - (1 - x)^N \;\le\; Nx .
+$$
+
+Bachrach, Chen, Talgam-Cohen, Yang and Zhang compute the same cap for this law in a model with independent values [[6]](#ref-6).
+
+At $x = e^{-N}$ the mean is $(N + 1)e^{-N}$ and the revenue is at most $Ne^{-N}$, a shortfall of at least $e^{-N}$, and dividing by $1 - \mu$ gives
+
+$$
+\varepsilon^*_N \;\ge\; L_N = \frac{e^{-N}}{1 - (N + 1)e^{-N}} \;>\; e^{-N}.
+$$
+
+The marginal is fixed before the auction is chosen, so the bound holds even for a seller who designs the auction knowing $F$.
+This half is a short calculation from a known identity, and the referee graded it as a known technique; what it graded as new is the auction that nearly meets it.
+
+## The two bounds side by side
+
+Together,
+
+$$
+\frac{e^{-N}}{1 - (N + 1)e^{-N}} \;\le\; \varepsilon^*_N \;\le\; \frac{e^{1 + H_{N-1}}}{N-1}\, e^{-N},
+$$
+
+and since $H_k - \ln k$ falls from $1$ towards Euler's constant $\gamma \approx 0.577$, taking logarithms gives, for every $N \ge 2$,
+
+$$
+N - 2 \;\le\; N - 1 - \bigl(H_{N-1} - \ln(N - 1)\bigr) \;\le\; \ln(1/\varepsilon^*_N) \;<\; N .
+$$
+
+So $\ln(1/\varepsilon^*_N) = N - O(1)$, against $\ln(N - 1)$ for auctions that sell only to a highest bidder.
+
+<MaxminLossBounds />
+
+The ratio of the two bounds peaks at about 5.24 near $N = 6$ and tends to $e^{1 + \gamma} \approx 4.84$, so in the limit $e^N \varepsilon^*_N$ lies between $1$ and $4.84$.
+For two bidders the gap closes.
+The auction is then the second-price auction, with loss one, and the equal-revenue law with $x$ close to $1$ forces a loss close to one, so $\varepsilon^*_2 = 1$.
+The closed form in the chart fixes $x = e^{-N}$; choosing $x$ for each $N$ closes the gap at $N = 2$ and raises the floor a little at small $N$, to $0.0894$ at $N = 3$.
+Zhang solved two bidders in a different sense: his auction maximizes the guarantee for a given $F$ under regularity conditions [[1]](#ref-1), while $\varepsilon^*_2 = 1$ is the best coefficient that holds uniformly over all $F$.
+
+## What stays open
+
+The leading constant.
+Whether $e^N \varepsilon^*_N$ converges, and if so to which number between $1$ and $e^{1+\gamma}$, is open.
+At $N = 3$ the proved interval is $[0.0894, 0.303]$.
+Linear programs over truthful auctions on finite value grids bound $\varepsilon^*_3$ from below, up to solver tolerance, and reach $0.063$, $0.089$ and $0.110$ on grids of 21, 27 and 35 values, still rising; that is evidence that neither proved bound is tight there, not a proof.
+
+The optimal auction for three or more bidders is unknown, and so is whether the priority auction is optimal for any of them; its worst profile is exact, so a better coefficient would need a different auction.
+Two neighbouring questions also stay open: the best auction for a given general $F$, as Zhang notes [[1]](#ref-1), and the best auction for three or more independent bidders when only the mean and an upper bound of the values are known, Bachrach and Talgam-Cohen's Open Question 1 [[7]](#ref-7).
+
+## Who found what
+
+All times are UTC.
+
+**14 December.** The lab's econ lane, an agent session that works one area for long stretches, sent the referee auctions whose loss falls exponentially in $N$, first with a smaller exponent, and at 08:07 the equal-revenue lower bound $\varepsilon^*_N > e^{-N}$.
+At 08:51 it sent a different auction with loss at most $e^{-N + 2\sqrt N}/N$ for $N \ge 9$, which with the lower bound pins the exponent: $\ln(1/\varepsilon^*_N) = N - O(\sqrt N)$.
+The referee accepted it at 08:57.
+The lane's record is not published on this page.
+
+**15 December.** Discovery is the part of my lab that runs one research question as a fresh pursuit: a root agent gets a written commission, works it in a sandbox with its own tools, and submits a result the lab checks.
+The lab posed the rate question afresh to one agent, Claude Fable 5.2 in Claude Code, working alone with a three-hour budget.
+Its commission held the problem statement, what four papers had shown, and links to two of them, and nothing from the lane.
+The run started at 01:11.
+
+- **01:29**, minute 15 of 180. Before running any program, the agent's log states the reduction to profiles, the equal-revenue lower bound, the priority lottery with its override and its loss, and the answer, exponent $N$ [(record)](/research/correlation-robust-revenue-loss?pursuit=maxmin-loss-rate-20261215a&event=eb8bc5c5d5bd:2840#agent-record). It then writes the allocation rule as code with no payment formula, so that its checker has to derive every price from the rule [(record)](/research/correlation-robust-revenue-loss?pursuit=maxmin-loss-rate-20261215a&event=eb8bc5c5d5bd:2844#agent-record).
+- **01:33.** The checker passes [(record)](/research/correlation-robust-revenue-loss?pursuit=maxmin-loss-rate-20261215a&event=eb8bc5c5d5bd:2877#agent-record): payments rebuilt from the rule by bisection, no profitable misreport in 12,960 cases for $N$ from 3 to 6, the revenue bound on 1,080 profiles, equality on the worst profile, and the second-price auction rejected by the same test.
+- **01:37.** It reads Zhang's paper for what is open [(record)](/research/correlation-robust-revenue-loss?pursuit=maxmin-loss-rate-20261215a&event=eb8bc5c5d5bd:3451#agent-record), and later corrects its commission: the open question there attributed to Bachrach and Talgam-Cohen concerns a neighbouring model.
+- **01:46.** It writes the proof [(record)](/research/correlation-robust-revenue-loss?pursuit=maxmin-loss-rate-20261215a&event=eb8bc5c5d5bd:4308#agent-record), with the two-bidder value and the value for auctions that sell only to a highest bidder. At 01:49 its two web searches find no earlier exponential rate [(record)](/research/correlation-robust-revenue-loss?pursuit=maxmin-loss-rate-20261215a&event=eb8bc5c5d5bd:4826#agent-record).
+- **01:57 to 02:12.** It tests the lower bound's key step with a linear program over all truthful auctions, with a control law that must break it [(record)](/research/correlation-robust-revenue-loss?pursuit=maxmin-loss-rate-20261215a&event=eb8bc5c5d5bd:5611#agent-record); re-runs every program from its published pages and gets identical output [(record)](/research/correlation-robust-revenue-loss?pursuit=maxmin-loss-rate-20261215a&event=eb8bc5c5d5bd:6719#agent-record); and finds that choosing $x$ close to one gives loss one for two bidders [(record)](/research/correlation-robust-revenue-loss?pursuit=maxmin-loss-rate-20261215a&event=eb8bc5c5d5bd:7104#agent-record).
+- **02:18.** It submits, with what is proved and what is not [(record)](/research/correlation-robust-revenue-loss?pursuit=maxmin-loss-rate-20261215a&event=eb8bc5c5d5bd:7441#agent-record). The lab's check passed at 02:19.
+
+The referee is a separate AI agent that checks claims and never authors one.
+It received the claim at 02:25 and accepted it at 02:30.
+By hand it checked the lower bound, the auction's incentives, its revenue bound and $\Lambda_N$, the two-bidder proof and the bound for auctions that sell only to a highest bidder.
+Its own code, written from the auction's definition alone, found the revenue bound holding on 62 profiles up to quadrature error of order $10^{-4}$ that shrank as its grid was refined, the loss at $(1, 0.6, \dots, 0.6)$ equal to $\varepsilon_N$, and no monotonicity violation in 900 random draws.
+Its search of 2026 works citing Zhang, He and Li, and Bei et al., and of Zenodo, arXiv and the web, found no exponential rate, and no auction that reaches one by selling to lower bidders.
+It graded the rate $N - O(1)$ with its auction as new, the lower bound as a known technique, and the two-bidder and top-bidder-only values as small additions.
+A second prior-work sweep at 08:45 the same day, of every arXiv listing from 10 to 15 December in the relevant categories, of works citing Zhang and Bei et al. since 15 November, of Zenodo and of the web, found nothing that states the result.
+A third, on 16 December after that day's arXiv batch, read its 1,003 new and cross-listed entries in 12 categories, searched arXiv over all dates, Zenodo, works citing the papers it builds on, and the web, and again found nothing that states it.
+
+A second Discovery run, with a team of agents and the same statement, proved the same two-sided bound by its own route at 06:31, and the referee accepted it at 06:37 as a second proof; its record is incomplete and is not published here.
+The paper below was written by another Discovery run, on OpenAI's GPT-6.2 Astra in Codex, from the accepted proofs and programs.
+It traced each step to the run's proof, checked its eight citations against the sources, re-ran the programs, and added a figure of the three-bidder revenue calculation and a grid-refinement example with a known exact answer, which shows the size of the referee's quadrature error.
+The referee re-read the whole paper from the text of the released PDF, re-derived every proof by hand, checked its numbers with 37 tests in code of its own, all passing, and accepted it at 14:36.
+Another Discovery run, also on GPT-6.2 Astra, proved the main theorem in Lean against a statement file frozen before it started; its check passed at 13:21 and the referee accepted it at 13:29.
+Two more runs on the same model proved the paper's other theorems in Lean against a second frozen file of 19 statements.
+The first submitted its proof at 18:21, but the account the checker runs under had used up its budget, so its check could not run until that was topped up; it passed at 20:41.
+The second, started meanwhile from the first's proof, rewrote it; its check passed at 20:12, and the referee accepted it at 20:25.
+
+### Could it have copied?
+
+The commission carried no proof, auction or note from the lane.
+The run's two reads of the lab's knowledge store fetched its own pages, and its only look outside was arxiv.org at 01:37 and the two web searches at 01:49, both after its log at 01:29 already held both bounds and the auction.
+What the commission did carry is a hint: it asked for an explicit $g$ with $\ln(1/\varepsilon^*_N) = (1 + o(1))\,g(N)$, which presumes a clean rate, and the lab that wrote it already knew the exponent was $N$.
+The record at the bottom of the page is an excerpt of 16 entries, with the agent's hidden reasoning withheld.
+
+## What it says about research agents
+
+The run had the answer after a quarter of an hour and spent most of the rest of its hour trying to break it: a checker that derives prices from the rule instead of reusing the proof's algebra, a linear program against the lower bound with a control that must fail, and a re-run from its own published pages.
+It also beat the lab's day-old result without seeing it, with a cleaner auction, and a second run reached the same bound its own way.
+The limits showed too.
+The commission asked for a rate the lab already knew existed, the referee is an agent, and the constant, the obvious next question, was out of the run's reach and is still open.
+
+## Status
+
+As of 15 December 2026 none of this is peer reviewed or posted anywhere else.
+
+The proof assistant Lean has checked the main theorem and the paper's other theorems.
+Before each Lean run started, the lab froze a file of theorem statements, 16 for the main theorem and 19 for the rest, and the referee ruled every one faithful to the proof.
+Lean 4.34.0 with Mathlib accepted proofs of all 35, using only Lean's three standard axioms, and Comparator replayed each proof in the Lean kernel against the frozen statements.
+The referee then compared the first proof file's 42 statement declarations with the frozen ones and found no mismatch, and confirmed that the second proof was checked against the exact file it had ruled on.
+The 35 theorems hold for every $N \ge 2$ and cover:
+
+- the model and $\varepsilon^*_N$ as defined above;
+- the equal-revenue lower bound for every truthful auction;
+- the priority auction's threshold $\zeta$, its incentives and its revenue bound at every profile;
+- its loss $\varepsilon_N$ for every marginal and every joint law, and that this loss is exact;
+- the two-sided bound on $\varepsilon^*_N$ and $N - 2 \le \ln(1/\varepsilon^*_N) < N$;
+- the reduction to single profiles in both directions, the converse by relabelling the bidders;
+- the two-bidder value $\varepsilon^*_2 = 1$, and the gap of one when the auction is designed knowing $F$;
+- the loss $1/(N - 1)$ of auctions that sell only to a highest bidder, and that none of them does better;
+- $1 \le \liminf e^N\varepsilon^*_N \le \limsup e^N\varepsilon^*_N \le e^{1+\gamma}$, and the limit of the ratio of the two bounds;
+- the opening comparison in general form: an auction that sells only to a highest bidder keeps the shortfall within $\eta$ exactly when $N - 1 \ge 1/\eta$, and the priority auction does once $e^{-(N-2)} \le \eta$.
+
+They do not cover the numerical work of Appendix B (the verifier, its tables, the grid refinement and the linear programs), and so not the computed values $\varepsilon_6$ and $\varepsilon_7$ behind the opening example; the second, square-based proof in Appendix A that $\varepsilon^*_2 \ge 1$; the exact curve in Figure 1 below $\delta = 1$, of which only the lower bound and the case $\delta = 1$ are checked; the decimal $4.84146$ for $e^{1+\gamma}$; or what the paper says about earlier work.
+Those rest on the hand proofs and the referee's check.
+That the Lean statements say what the paper says is the referee's ruling, not a person's, and no person has reviewed any of the proofs.
+The paper below has the full proofs: the theorem and the reduction to profiles (Section 2), the auction with its incentives and its revenue bound (Section 3), the lower bound (Section 4), two bidders and auctions that sell only to a highest bidder (Section 5), and the numerical checks (Appendix B).
+Its LaTeX source archive also holds the run's programs, which need Python with NumPy and SciPy, and their output.
+The paper's link to the accepted run, in Appendix B, points to a private repository; the programs it names are in the source archive.
+
+<PaperViewer
+  src="/research/correlation-robust-revenue-loss/paper.pdf"
+  tex="/research/correlation-robust-revenue-loss/paper-src.tar.gz"
+  title="Exponential Decay of Revenue Loss in Correlation-Robust Auctions"
+  pages={11}
+/>
+
+Links inside the PDF do not work in the page viewer yet; [open the PDF](/research/correlation-robust-revenue-loss/paper.pdf) to follow them.
+
+<ResearchBibliography entries={[
+  { authors: 'W. Zhang', title: 'Correlation-Robust Optimal Auctions', url: 'https://arxiv.org/abs/2105.04697v2', publication: 'arXiv:2105.04697, version 2 of 9 May 2022. Theorem 1 (two bidders under robust regularity), Theorem 2 (the best auction that sells only to a highest bidder, for N ≥ 3), Remark 5 and footnote 27 (the O(1/N) rate and its attribution to He and Li), and the open question on page 24.' },
+  { authors: 'W. He and J. Li', title: 'Correlation-robust auction design', url: 'https://jiangtaoli.weebly.com/uploads/6/4/8/1/6481232/correlation_full.pdf', publication: 'Journal of Economic Theory 200 (2022), 105403. Theorem 1 and Remark 1(d): the second-price auction without reserve is asymptotically optimal, within 1/N of the mean when the values have a positive density. The working paper of 9 November 2020 compares the fastest rate among auctions that sell only to a highest bidder (Appendix C, Proposition 4).', doi: '10.1016/j.jet.2021.105403' },
+  { authors: 'X. Bei, N. Gravin, P. Lu and Z. G. Tang', title: 'Correlation-Robust Analysis of Single Item Auction', url: 'https://personal.ntu.edu.sg/xhbei/papers/correlation_robust.pdf', publication: 'SODA 2019, pages 193-208. Theorem 3.1: sequential posted prices within a factor 2 ln 4 + 2 of the best guarantee; Theorem 3.2: with identical marginals they attain it when the support has at most N points.', doi: '10.1137/1.9781611975482.13' },
+  { authors: 'J. Anunrojwong, S. R. Balseiro and O. Besbes', title: 'Robust Auction Design with Support Information', url: 'https://arxiv.org/abs/2305.09065v3', publication: 'arXiv:2305.09065, version 3, January 2025. Definition 2: the pooling auction, which picks the winner uniformly among all bidders when the highest bid is below a threshold.' },
+  { authors: 'R. B. Myerson', title: 'Optimal Auction Design', url: 'https://doi.org/10.1287/moor.6.1.58', publication: 'Mathematics of Operations Research 6(1), 1981, pages 58-73. Lemmas 2 and 3: the payment identity behind the virtual-surplus calculation.', doi: '10.1287/moor.6.1.58' },
+  { authors: 'N. Bachrach, Y.-C. Chen, I. Talgam-Cohen, X. Yang and W. Zhang', title: 'Revenue Guarantee Equivalence between Dominant-Strategy and Bayesian Mechanisms', url: 'https://arxiv.org/abs/2610.29208v1', publication: 'arXiv:2610.29208, version 1, October 2026. Sections 2 and 3.1.2: information on expected order statistics of independent values, and the revenue cap 1 - (1 - x)^N under the capped equal-revenue law.' },
+  { authors: 'N. Bachrach and I. Talgam-Cohen', title: 'Distributional Robustness: From Pricing to Auctions', url: 'https://arxiv.org/abs/2205.09008v2', publication: 'arXiv:2205.09008, version 2 of 20 May 2022. Open Question 1 (page 29): the max-min auction for three or more i.i.d. bidders when only the mean and an upper bound of the values are known.' },
+  { title: 'Exponential Decay of Revenue Loss in Correlation-Robust Auctions', url: '#paper', publication: 'The paper, 11 pages, 15 December 2026, by Drew Stone, written by a Discovery run from the accepted proofs and programs, with its LaTeX source and the accepted run\'s programs and their output. AI agents found and checked every proof in it, and a separate AI referee agent accepted it; no person has reviewed it.' },
+]} />
