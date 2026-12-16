@@ -2,7 +2,15 @@
 import Base from '../../layouts/Base.astro'
 import { getCollection } from 'astro:content'
 import { byPublishedDesc } from '../../lib/ordering'
-const results = (await getCollection('research')).sort(byPublishedDesc)
+import { texHtml } from '../../lib/tex'
+const results = await Promise.all(
+  (await getCollection('research')).sort(byPublishedDesc).map(async (item) => ({
+    item,
+    title: await texHtml(item.data.title, { inline: true }),
+    claim: await texHtml(item.data.claim),
+    limitation: await texHtml(item.data.limitation),
+  })),
+)
 ---
 
 <Base
@@ -14,12 +22,12 @@ const results = (await getCollection('research')).sort(byPublishedDesc)
     <h1>Proofs &amp; counterexamples</h1>
   </header>
   <ol class="results">
-    {results.map((item, i) => (
+    {results.map(({ item, title, claim, limitation }, i) => (
       <li>
         <span class="number">{String(i + 1).padStart(2, '0')}</span>
         <div>
           <h2>
-            <a href={`/research/${item.id}`}>{item.data.title}</a>
+            <a href={`/research/${item.id}`} set:html={title} />
             <time datetime={item.data.published.toISOString()}>
               {item.data.published.toLocaleDateString('en-US', {
                 month: 'short',
@@ -29,8 +37,8 @@ const results = (await getCollection('research')).sort(byPublishedDesc)
               })}
             </time>
           </h2>
-          <p>{item.data.claim}</p>
-          <p class="limit">{item.data.limitation}</p>
+          <p set:html={claim} />
+          <p class="limit" set:html={limitation} />
         </div>
       </li>
     ))}
@@ -79,5 +87,8 @@ const results = (await getCollection('research')).sort(byPublishedDesc)
   .limit {
     color: var(--fg-muted);
     font-size: 0.86rem;
+  }
+  .results :global(.katex-display) {
+    margin: 0.45rem 0;
   }
 </style>
