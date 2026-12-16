@@ -362,6 +362,11 @@ pre code {
   overflow-y: hidden;
 }
 
+/* A short inline formula and the punctuation after it share a line (src/lib/rehype-math-punctuation.ts). */
+.math-nobreak {
+  white-space: nowrap;
+}
+
 /* Prose and KaTeX are both Computer Modern, so formulas set at the text size match it glyph for glyph. */
 .katex {
   font-size: 1em;
