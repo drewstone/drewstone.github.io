@@ -1,6 +1,7 @@
 import { getCollection } from 'astro:content'
 import type { OgArtKind } from '../../tools/og-art'
 import { coverVersion, type OgInput } from '../../tools/og-render'
+import { texPlain } from './tex'
 
 export const pageCovers = {
   home: { title: 'Systems, agents, and mathematics', section: 'Essays & research', art: 'topology' },
@@ -30,7 +31,8 @@ export async function socialCovers(): Promise<Map<string, OgInput>> {
       title: post.data.title, section: 'Slop', art: essayArt(post.id), figure: post.data.figure?.src,
     }]),
     ...research.map((entry): [string, OgInput] => [`research-${entry.id}`, {
-      title: entry.data.title, section: entry.data.area, art: researchArt[entry.id] ?? 'text',
+      // A research title may carry TeX; the card draws its plain form, so a title written in TeX keeps its card URL.
+      title: texPlain(entry.data.title), section: entry.data.area, art: researchArt[entry.id] ?? 'text',
       figure: entry.data.figure?.src,
     }]),
     ...Object.entries(pageCovers),
