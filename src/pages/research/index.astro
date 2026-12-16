@@ -62,6 +62,10 @@ const results = await Promise.all(
     padding: 0.65rem 0;
     border-top: 1px solid var(--border);
   }
+  /* A grid item does not shrink below its content by default; a displayed formula scrolls inside the column instead. */
+  .results li > div {
+    min-width: 0;
+  }
   .number {
     font: 0.72rem var(--font-mono);
     color: var(--fg-faint);
