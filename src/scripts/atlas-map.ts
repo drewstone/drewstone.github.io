@@ -493,7 +493,7 @@ function paint() {
     }
 
     const mobile = canvas.clientWidth < 520
-    if (!showTerms && (radius > 8 || camera.zoom < 0.55)) {
+    if (!mobile && !showTerms && (radius > 8 || camera.zoom < 0.55)) {
       ctx.font = `${mobile ? 10 : 13}px "Computer Modern Serif", Georgia, serif`
       const label = domainLabel(domain)
       const tw = ctx.measureText(label).width
