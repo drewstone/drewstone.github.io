@@ -11,6 +11,7 @@ export const pageCovers = {
   experiment: { title: 'Writing with agents', section: 'Authorship & revision history', art: 'traces' },
   traces: { title: 'The work behind the writing', section: 'Agent records', art: 'traces' },
   slop: { title: 'Slop', section: 'Agent-written', art: 'traces' },
+  atlas: { title: 'Expert Vocabulary Atlas', section: '41 domains · 13,360 terms', art: 'topology' },
 } satisfies Record<string, { title: string; section: string; art: OgArtKind }>
 
 const researchArt: Record<string, OgArtKind> = { bcww: 'bcww', ghz: 'ghz', 'linden-winter': 'linden-winter' }
@@ -55,6 +56,7 @@ export function pageCoverUrl(pathname: string): Promise<string> {
   if (path.startsWith('slop/')) return coverUrl(path.slice('slop/'.length))
   if (path.startsWith('research/')) return coverUrl(`research-${path.slice('research/'.length)}`)
   if (path.startsWith('traces/')) return coverUrl('traces')
+  if (path === 'atlas' || path.startsWith('atlas/')) return coverUrl('atlas')
   const key = path === '' ? 'home' : path === 'posts' ? 'essays' : path
   return coverUrl(Object.hasOwn(pageCovers, key) ? key : 'home')
 }

@@ -66,8 +66,11 @@ const websiteJsonLd = isHome
   : null
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/'
-const projects = [{ href: '/stocks', label: 'stocks' }]
-const onProject = projects.some((item) => path === item.href)
+const projects = [
+  { href: '/atlas', label: 'atlas' },
+  { href: '/stocks', label: 'stocks' },
+]
+const onProject = projects.some((item) => path === item.href || path.startsWith(`${item.href}/`))
 ---
 
 <!doctype html>

@@ -1,0 +1,417 @@
+# drug-discovery | Drug discovery, pharmacology and assay science
+O | Drug discovery is a brutal multi-stage attrition funnel where most promising hits fail for predictable reasons: false-positive assay artifacts (PAINS), poor oral absorption or rapid liver breakdown (ADMET/PK), or narrow safety margins (therapeutic window). Veterans think simultaneously about target biology, assay validity, pharmacokinetics/pharmacodynamics (PK/PD) and reproducibility hazards like batch effects and reagent lot drift.
+R | Wikipedia: Drug discovery | https://en.wikipedia.org/wiki/Drug_discovery
+R | Wikipedia: Pan-assay interference compounds | https://en.wikipedia.org/wiki/Pan-assay_interference_compounds
+R | Wikipedia: Lipinski's rule of five | https://en.wikipedia.org/wiki/Lipinski%27s_rule_of_five
+R | Wikipedia: Pharmacokinetics | https://en.wikipedia.org/wiki/Pharmacokinetics
+R | Wikipedia: Pharmacodynamics | https://en.wikipedia.org/wiki/Pharmacodynamics
+R | Wikipedia: Therapeutic index | https://en.wikipedia.org/wiki/Therapeutic_index
+R | Wikipedia: High-throughput screening | https://en.wikipedia.org/wiki/High-throughput_screening
+R | ICH Q8/Q9/Q10/Q11 Quality Guidelines (EMA/FDA) | https://www.ema.europa.eu/en/documents/scientific-guideline/ich-guideline-q11-development-and-manufacture-drug-substances-chemical-entities-and-biotechnologicalbiological-entities_en.pdf
+R | Molecular Filters in Medicinal Chemistry (MDPI) | https://www.mdpi.com/2673-8392/3/2/35
+
+- The drug discovery attrition funnel | Progressive filtering from millions of virtual or screened compounds down to one approved medicine.
+  - Target validation | Proving that modulating a biological target (protein, receptor, enzyme) genuinely alters human disease progression rather than merely correlating with it. | fail=Weak genetic or causal target validation -> years and hundreds of millions spent making a potent inhibitor that fails Phase II efficacy.
+  - In silico, in vitro and in vivo progression | Escalating from computational docking/ML models (in silico) to biochemical and cellular assays (in vitro) to animal models (in vivo) before human trials. | cost=Each stage jumps orders of magnitude in cost and time; failing early ("fail fast, fail cheap") drives portfolio unit economics.
+  - High-throughput screening (HTS) | Automated screening of 100k–1M+ compound libraries in 384- or 1536-well plates to find initial chemical starting points (hits). | wiki=High-throughput_screening
+    - Biochemical assay vs cellular assay | Purified target protein in a tube (clean binding/inhibition signal) versus intact living cells (tests membrane permeability and off-target toxicity). | fail=Potent nanomolar biochemical hit fails completely in cells because it cannot cross the lipid bilayer.
+  - Oncology driver mutations & acquired resistance | Gatekeeper mutations (EGFR T790M / C797S, BCR-ABL T315I), bypass-track amplification (MET), and lineage plasticity driving targeted-therapy relapse.
+  - Synthetic lethality (BRCA1/2 + PARP, MTAP-del + PRMT5/MAT2A) | Exploiting tumor-specific gene deletions so inhibiting a partner pathway kills cancer cells while sparing normal healthy cells.
+  - Tumor Microenvironment (TME) & immune exclusion | Hot (T-cell inflamed) vs cold (immune-desert) tumors; myeloid-derived suppressor cells (MDSCs), Tregs, and TGF-beta stroma blocking checkpoint inhibitors.
+  - Immune checkpoint blockade (PD-1 / PD-L1 / CTLA-4 / LAG-3) | Releasing T-cell brakes; managing immune-related Adverse Events (irAEs: colitis, pneumonitis, myocarditis)
+  - Metabolic & incretin pharmacology (GLP-1 / GIP / Glucagon / Amylin) | Multi-agonist peptides driving profound weight loss, MASH liver resolution, and cardiovascular MACE reduction while managing GI nausea via slow dose titration.
+  - Immunology & autoimmune pathway axes (IL-17, IL-23, JAK/TYK2, TL1A, B-cell depletion) | Balancing deep mucosal/skin remission against opportunistic infection, zoster, and boxed-warning thrombotic risks.
+  - CNS & neurodegeneration hurdles | BBB penetration (Kp,uu), slow multi-year cognitive endpoints (CDR-SB, ADAS-Cog), ARIA-E/H vascular edema on anti-amyloid antibodies, and biomarker CSF/plasma p-tau217.
+  - Rare/genetic disease & N-of-1 / antisense rescue | Ultra-orphan populations using natural-history controls, enzyme-replacement/gene-editing biomarkers, and accelerated regulatory paths.
+  - Antimicrobial resistance (AMR) & PK/PD drivers | Time above MIC (%T>MIC for beta-lactams), Cmax/MIC (aminoglycosides), and AUC/MIC (fluoroquinolones/vancomycin) governing bactericidal cure.
+  - Multiparameter Optimization (MPO) radar / desirability score | Optimizing potency, selectivity, solubility, permeability, metabolic stability, hERG, and synthetic tractability simultaneously: never chasing potency alone.
+  - Synthetic accessibility & late-stage functionalization (LSF) | Designing modular 3-4 step routes so chemists synthesize 20 focused analogs per week instead of 1 heroic 18-step trophy molecule per quarter.
+  - Chiral separation (SFC) & eutomer vs distomer | Testing pure enantiomers separately because the inactive mirror image (distomer) still drives off-target hERG/CYP toxicity and metabolic burden.
+  - Patentability (Markush claims, FTO, composition of matter) | Filing composition-of-matter IP early with broad exemplification; Freedom-to-Operate (FTO) clears third-party blocking patents before Phase I.
+  - Backup-series strategy | Running a structurally distinct backup chemical scaffold behind the lead candidate so an unexpected class-specific GLP tox finding doesn't kill the entire program.
+  - Assay cascade turnaround time (TAT) | Compressing compound-submission -> IC50/ADME data return to <=5-7 days so med-chemists never synthesize next week's batch blind.
+  - Compound-management DMSO stock degradation | Storing 10 mM DMSO stocks under dry nitrogen at -20C in sealed acoustic plates to stop water uptake and hydrolytic decay.
+  - Hit-to-Lead (H2L) -> Lead Optimization (LO) -> Candidate Selection (CS) | Formal discovery milestones with quantitative TPP exit criteria at each gate.
+  - Translational PK/PD/Efficacy scaling (human dose prediction) | Predicting human QD oral dose (mg/day) early in LO: if predicted human dose exceeds >500-1000 mg/day, potency or clearance needs fixing before Candidate Selection.
+  - Drug-repurposing vs NCE (New Chemical Entity) vs Fast-Follower (Best-in-Class) | Best-in-class fast-followers fix a first-in-class drug's fatal flaw (BID -> QD dosing, CNS penetration, cleaner safety window) with dramatically lower biological target risk.
+  - High-content phenotypic imaging (Cell Painting) | Multiplexed fluorescent cell-morphology profiling predicting mechanism of action and mitochondrial/cytotoxic liabilities at scale.
+  - Cryopreserved primary human hepatocyte (PHH) donor pooling | Pooling 10-20 human liver donors to average out CYP genetic polymorphisms when predicting human clearance.
+  - Plasma-shift assay (10% vs 50% human serum) | Running cellular potency in high serum directly reveals whether high plasma protein binding kills real free-drug potency.
+  - Washout durability assay | Removing drug from cell media and measuring how long pathway suppression lasts -> directly proves slow k_off or covalent/degrader durability.
+  - Kinase selectivity panel (DiscoverX KINOMEscan / Eurofins) | Profiling S(35) selectivity score across 400+ human kinases to eliminate off-target toxicity drivers early.
+  - Off-target GPCR/ion-channel safety panel (SafetyScreen44 / 87) | Catching 5-HT2B (valvulopathy), Muscarinic M1, Alpha-1A (orthostatic hypotension), and Nav1.5 (QRS widening) liabilities in Lead Optimization.
+  - Ames (Salmonella) & Micronucleus (MNT) genetic tox | Screening DNA point-mutation (Ames) and chromosomal breakage (MNT) early: a positive Ames kills almost all non-oncology small-molecule programs immediately.
+  - Nitrosamine / Cohort-of-Concern mutagenic impurities (ICH M7) | Strict parts-per-billion limits on secondary-amine nitrosation impurities (NDSRIs) in GMP drug synthesis and tablet excipients.
+  - Formulation pH-solubility profile & pKa measurement | Measuring exact ionization pKa (Sirius T3) to predict stomach (pH 1.5) -> duodenum (pH 6.5) precipitation risk.
+  - Supersaturation-precipitation ("spring and parachute") | Rapidly dissolving an amorphous/salt form ("spring") while polymer HPMCAS inhibits crystal nucleation ("parachute") long enough for gut absorption.
+  - Macrocycles & beyond-Rule-of-5 (bRo5) chameleonicity | Intramolecular hydrogen bonds (IMHB) shielding polar groups inside lipophilic cell membranes then unfolding in aqueous blood so 800 Da macrocycles achieve oral bioavailability.
+  - Peptide oral delivery & permeation enhancers (SNAC) | Protecting oral peptides (semaglutide) from stomach proteases and boosting gastric absorption via localized pH-buffering SNAC excipients.
+  - Radioligand / Mass-balance ADME study (14C human AME) | Tracing 14C-labeled drug recovery in human urine, feces, and plasma to account for a high share of total dose and identify every human metabolite.
+  - Companion diagnostic (CDx) co-development | Aligning FDA CDRH diagnostic approval with CDER drug approval so patients can be tested and prescribed on launch day.
+  - Adaptive dose-escalation (BOIN / mTPI-2 vs legacy 3+3) | Replacing inefficient rigid 3+3 oncology escalation with model-assisted Bayesian Optimal Interval (BOIN) designs that treat more patients near the true active dose.
+  - Minimal Residual Disease (MRD) & ctDNA liquid biopsy | Detecting circulating tumor DNA clearance early in blood as a high-sensitivity pharmacodynamic and relapse-prediction biomarker.
+  - Post-approval Lifecycle Management (LCM) | Expanding into earlier lines of therapy, combination regimens, subcutaneous auto-injector formulations, and pediatric indications.
+  - Portfolio attrition & risk-adjusted NPV (rNPV) | Valuing biotech programs by multiplying peak-sales NPV by phase-transition probabilities (Phase I->II elevated, II->III elevated, III->NDA elevated): why Phase II biology validation is king.
+  - Target-product-profile red-team review | Independent internal/SAB challenge tearing apart assay artifacts, free-drug exposure math, and competitive clinical differentiation before committing IND-enabling capital.
+  - Pre-IND / End-of-Phase-2 (EOP2) FDA meetings | Written regulatory alignment on GLP tox species, Phase III primary endpoint, and CMC shelf-life requirements to avoid costly late surprises.
+  - Counter-screen selectivity ratio | Testing hits immediately against closest paralog/homolog (e.g. JAK1 vs JAK2, PDE4 vs PDE3) in the same plate run.
+  - Orthogonal readout pairing | Pairing fluorescence/TR-FRET primary screen with label-free mass-spec (RapidFire) or SPR confirmation.
+  - ATP-shift kinase assay (Km vs 1 mM ATP) | Running biochemical IC50 at physiological high ATP reveals true cellular potency potential.
+  - Thermal shift destabilization artifact | Compounds lowering protein Tm often denature/unfold the target non-specifically rather than binding natively.
+  - Assay interference dye-quenching check | Measuring compound absorbance at excitation/emission wavelengths to flag inner-filter false positives.
+  - Time-dependent inhibition (pre-incubation shift) | Comparing 0-min vs 60-min pre-incubation IC50 to detect slow-binding or covalent mechanisms early.
+  - Jump-dilution reversibility assay | Pre-incubating target at 10x IC50 then diluting 100x to measure direct off-rate recovery curve (k_off / residence time)
+  - Cell-viability cytotoxicity counter-screen (CellTiter-Glo) | Ruling out general cell-killing poison disguised as pathway inhibition in phenotypic screens.
+  - Seahorse mitochondrial toxicity assay | Measuring oxygen consumption rate (OCR) to catch complex-I/uncoupler mitotoxins early.
+  - Micronucleus & Comet genotoxicity screens | Early in vitro chromosomal-breakage checks before committing to full GLP Ames/MNT.
+  - hERG automated patch-clamp (QPatch / SyncroPatch) | Measuring IC50 on human Kv11.1 cardiac potassium channel: aim for >30x margin over unbound human Cmax.
+  - Nav1.5 & Cav1.2 cardiac ion-channel balance | Checking sodium and calcium channels alongside hERG (CiPA paradigm) to predict true human QTc/arrhythmia risk.
+  - CYP-reaction phenotyping (fm,CYP) | Determining exact fraction metabolized by each CYP isoform so no single polymorphic enzyme carries a high share of clearance.
+  - UGT phenotyping (UGT1A1 Gilbert syndrome trap) | Catching strong UGT1A1 inhibition that causes benign bilirubin elevation (jaundice) or irinotecan DDI toxicity.
+  - Biliary vs renal excretion fraction (fe) | Knowing whether parent drug clears via kidneys (needs renal-impairment dosing adjustment) or bile/liver.
+  - Cassette (N-in-1) PK dosing | Dosing 4-5 compounds together at low dose in one rat to triage early PK rapidly while checking for cassette DDI artifacts.
+  - IV + PO crossover PK study | Measuring intravenous clearance (CL, Vss) and oral AUC in the same species to compute true oral bioavailability F% = (AUC_po/D_po)/(AUC_iv/D_iv)
+  - Brain-to-plasma unbound partition (Kp,uu,brain) | Gold-standard CNS exposure metric correcting total brain/plasma ratio by brain-homogenate and plasma free fractions.
+  - CSF as surrogate for brain ISF | Using cerebrospinal fluid sampling in NHP/humans cautiously: CSF can overestimate brain exposure when P-gp actively pumps drug out of parenchyma.
+  - Target-Mediated Drug Disposition (TMDD) | Nonlinear antibody/potent-small-molecule clearance at low doses caused by rapid binding and internalization by abundant target receptors.
+  - Anti-Drug Antibody (ADA) bridging ELISA & drug-tolerance | Acid-dissociation pretreatment so circulating free antibody drug doesn't mask true ADA detection in Phase I/II.
+  - Complement activation & infusion-related reactions (IRR) | Pre-medication and slow IV titration preventing acute complement/cytokine reactions on biologics and LNPs.
+  - Subcutaneous bioavailability & hyaluronidase (rHuPH20) | Co-formulating large-volume mAbs with recombinant hyaluronidase to inject >10 mL comfortably under the skin in 5 minutes instead of 2-hour IV infusion.
+  - Lyophilization (freeze-drying) cake stability | Freeze-drying unstable biologics/ADCs into porous sterile cakes with trehalose/sucrose lyoprotectants for 2-3 year shelf life.
+  - Extractables & Leachables (E&L) | Testing rubber vial stoppers, syringes, and single-use bioprocess bags so plasticizers don't leach into sterile drug product.
+  - Container-closure integrity (CCI) | Helium/vacuum-decay testing of sterile vials and prefilled syringes guaranteeing microbial sterility through shelf life.
+  - Rotatable-bond rigidification (conformational lock) | Cyclizing a floppy chain into a spirocycle/bicyclic ring pays the entropic penalty upfront, boosting potency and oral permeability.
+  - Intramolecular Hydrogen Bond (IMHB) | Masking a polar NH/OH donor internally to sneak across cell membranes and the blood-brain barrier.
+  - pKa modulation of basic amines | Lowering basic pKa from ~9.5 down to ~7.5-8.0 slashes hERG block, phospholipidosis, and high Vss tissue trapping.
+  - Aromatic ring count (<=3 rule: Ritchie & Macdonald) | Each extra flat phenyl ring degrades aqueous solubility, boosts PPB, and elevates CYP/hERG promiscuity.
+  - LogD7.4 sweet spot (1.0 - 3.0) | Balancing membrane permeability (>1) against solubility, CYP oxidation, and off-target promiscuity (<3)
+  - Polar Surface Area (TPSA) tuning | <60-75 A^2 for CNS BBB penetration; <120-140 A^2 for oral gut absorption.
+  - Matched Molecular Series (MMS) | Comparing potency trends across a 10-substituent vector on two different scaffolds to test whether SAR transfers cleanly.
+  - Free-Wilson additive SAR analysis | Decomposing potency into independent R1 + R2 substituent contributions to spot unexpected synergistic non-additivity.
+  - WaterMap / SZMAP displaced-water thermodynamics | Targeting high-energy "unhappy" hydration waters trapped inside hydrophobic pockets for huge free-energy binding gains.
+  - Halogen bonding (sigma-hole) | Positioning C-Cl, C-Br, or C-I linearly toward a backbone carbonyl oxygen for directional 1-2 kcal/mol affinity boost.
+  - Cation-pi & pi-stacking interactions | Anchoring positively charged amines against aromatic Trp/Tyr/Phe side chains in GPCR and ion-channel pockets.
+  - Enantiomeric excess (ee%) & chiral stability | Checking whether an alpha-chiral center racemizes in plasma or stomach acid in vivo (like thalidomide)
+  - Metabolite Identification (MetID: LC-HRMS) | Pinpointing exact soft-spot oxidation/glucuronidation sites on hepatocyte incubates to guide next-round fluorine/deuterium blocking.
+  - Reactive-metabolite dansyl-GSH & KCN trapping | Catching both soft electrophiles (quinones via GSH) and hard iminium ions (via cyanide) before IND.
+  - Structural alerts (Brenk / Dundee / Lhasa Derek) | Flagging nitroaromatics, anilines, hydrazines, epoxides, and thioureas that carry high mutagenicity or hepatotoxicity risk.
+  - Covalent reversibility (cyanoacrylamides) | Tuning covalent warheads to form reversible covalent bonds that dissociate if the protein degrades, avoiding permanent hapten immune responses.
+  - Molecular-glue ternary-complex proteomics (TMT-MS) | Global whole-proteome mass spec verifying a degrader destroys only the intended target and spares essential neo-substrates (like SALL4 teratogenicity)
+  - DNA-Encoded Library (DEL) off-DNA resynthesis | Re-synthesizing DEL hits without the bulky DNA tag to confirm genuine binding (DNA attachment point marks the solvent-exposed exit vector)
+  - Fragment growing vs linking vs merging | Growing a single high-LE fragment smoothly along a vector usually beats tricky entropic fragment linking.
+  - Crystal soaking vs co-crystallization | Soaking ligands into preformed apo protein crystals gives rapid 48-hour structures unless ligand binding requires large induced-fit loop movement.
+  - Structure-activity relationship (SAR) cliff | Small chemical substitution producing an unexpectedly large jump or drop in target potency.
+  - Matched molecular pair analysis (MMPA) | Comparing compound pairs that differ by a single localized chemical transform to isolate how that change affects potency or ADMET. | wiki=Matched_molecular_pair_analysis
+  - Bioisosteric replacement | Swapping a metabolically labile or poorly permeable functional group for a structurally distinct group with similar electronic and steric properties.
+  - Scaffold hopping | Replacing the entire central core ring system to escape IP patents, kill hERG/CYP liability, or boost aqueous solubility while keeping pharmacophore vectors aligned.
+  - Covalent warhead reactivity tuning | Calibrating electrophile strength so an irreversible inhibitor reacts selectively with the target cysteine without non-specific glutathione depletion.
+  - Fragment-based lead discovery (FBLD) | Screening low-molecular-weight fragments via NMR, SPR, or crystallography and growing or linking them into high-affinity leads. | wiki=Fragment-based_lead_discovery
+  - Signal-to-background (S/B) & signal-to-noise (S/N) | Checking raw fluorescence window alongside Z' before running 500k-compound HTS.
+  - Acoustic liquid-handler DMSO backfill | Keeping final DMSO % identical across every concentration point of a 10-point IC50 dilution series.
+  - Serial-dilution carry-over check | Verifying sticky lipophilic compounds don't cling to pipette tips and create fake low-nM potency tails.
+  - Compound solubility limit in assay buffer | Checking nephelometry so curves don't plateau prematurely above aqueous solubility.
+  - Assay buffer pH & detergent tuning | Adding 0.01% Tween-20 or Triton X-100 to suppress colloidal aggregation without killing membrane proteins.
+  - Pre-incubation time-course matrix | Testing 0, 15, 30, 60 min pre-incubation to catch slow-onset tight binders and covalent modifiers.
+  - Substrate Km determination (Michaelis-Menten) | Running biochemical screens right at [S] = Km so competitive, uncompetitive, and non-competitive hits are all detected evenly.
+  - Enzyme linearity time-course | Measuring initial reaction velocity (v0) strictly within the linear elevated substrate-conversion window.
+  - TR-FRET (HTRF / LanthaScreen) time-gated readout | Delaying fluorescence measurement 50 microseconds after flash so short-lived compound autofluorescence decays to zero.
+  - AlphaLISA / AlphaScreen singlet-oxygen quench trap | Flagging compounds that scavenge singlet oxygen as false inhibitors in Alpha bead assays.
+  - Thermal proteome profiling (TPP / 2D-TPP) | Mass-spec melting curves across the entire cellular proteome simultaneously to uncover unexpected off-targets.
+  - Cryo-EM grid vitrification & preferred orientation | Overcoming air-water interface denaturation with detergent/graphene grids to solve flexible receptor complexes.
+  - X-ray crystal packing artifact check | Confirming a ligand's bound pose isn't distorted by an adjacent symmetry-mate protein molecule in the crystal lattice.
+  - SPR double-referencing (blank flow-cell + buffer injections) | Subtracting bulk DMSO refractive-index jumps so sensorgrams fit clean 1:1 Langmuir binding.
+  - SPR mass-transport limitation | Running high flow rates and low ligand immobilization density (Rmax < 50-100 RU) so binding kinetics aren't distorted by diffusion limits.
+  - ITC c-value window (10 < c < 500) | Designing protein concentration so the sigmoidal titration curve yields accurate KD, dH, and stoichiometry N.
+  - Competition displacement assay | Proving a novel hit binds the exact intended pocket by competing against a known labeled probe.
+  - Live-cell NanoBRET target engagement | Measuring intracellular IC50 and residence time directly inside intact human cells with real physiological ATP.
+  - Phospho-flow / Western / AlphaLISA proximal PD | Quantifying direct downstream substrate phosphorylation (e.g. pERK, pSTAT3) to prove functional cellular pathway shutdown.
+  - Off-target selectivity index (SI = Off-target IC50 / On-target IC50) | Requiring >=100x selectivity over toxic paralogs before advancing to Lead Optimization.
+- Assay artifacts, false positives and reproducibility | Why inexperienced teams chase chemical ghosts for months.
+  - Pan-Assay Interference Compounds (PAINS) | Infamous chemical substructures (rhodanines, quinones, catechols, enones, isothiazolones) that light up assays via non-specific reactivity, redox cycling, metal chelation or fluorescence interference. | wiki=Pan-assay_interference_compounds | fail=Chasing an unflagged PAINS hit -> flat structure-activity relationship (SAR) and wasted medicinal chemistry budget. | prompt=Filter HTS hits with Baell-Holloway PAINS substructure filters and run an orthogonal counter-screen before starting SAR.
+    - Colloidal aggregators (Shoichet) | Poorly soluble compounds forming sub-micron oily droplets that non-specifically adsorb and unfold enzymes -> immediately exposed by adding 0.01% Triton X-100 detergent (activity vanishes)
+    - Orthogonal confirmation assay | Re-testing hits with an independent readout physics (e.g. SPR or thermal shift after a fluorescence assay) to rule out optical or reporter artifacts.
+    - Covalent Michael acceptors and redox cyclers | Reactive motifs (enones, quinones) that generate hydrogen peroxide in DTT-containing buffers or covalently alkylate random cysteines.
+      - Alarm-NMR and glutathione (GSH) reactivity counter-screen | Testing whether a hit reacts non-specifically with free thiol (glutathione) or denatures unrelated proteins before spending med-chem effort.
+        - Dynamic Light Scattering (DLS) + detergent shift assay | Adding 0.01% Triton X-100 to distinguish real 1:1 stoichiometric binders from colloidal aggregators whose IC50 collapses in detergent. | fail=Skipping detergent counter-screen -> team spends 6 months optimizing a colloidal aggregator that has zero in-vivo activity.
+          - Orthogonal biophysical confirmation (SPR / ITC / X-ray co-crystal) | Proving reversible, stoichiometric 1:1 binding kinetics on Surface Plasmon Resonance or solving a co-crystal structure before declaring a validated lead series. | cost=Running orthogonal SPR/detergent triage costs a fraction of a single wasted medicinal chemistry FTE-year.
+  - Batch effects and reagent lot drift | Systematic signal shifts caused by different plate runs, operators, cell passage numbers or fresh vendor lots of serum/enzymes/antibodies. | fail=Testing controls on plate 1 and treated samples on plate 2 -> batch effect masquerades as drug efficacy. | prompt=Randomize plate layouts, include bridge controls across reagent lots, and monitor Z-prime factor per plate.
+  - Enzyme kinetics & binding biophysics | Quantitative mechanics behind IC50, Ki, KD, and residence time.
+    - Cheng-Prusoff equation (Ki = IC50 / (1 + [S]/Km)) | Converts substrate-dependent IC50 into true intrinsic affinity Ki; high intracellular ATP (1-5 mM) shifts kinase cellular IC50 100x above biochemical IC50.
+    - Tight-binding Morrison kinetics (IC50 floor = [E]/2) | When compound Ki drops below enzyme assay concentration [E], IC50 bottoms out at [E]/2 ("tight-binding wall") -> must lower [E] or use SPR/Morrison fit.
+    - Competitive vs Uncompetitive vs Non-competitive inhibition | Competitive binds free enzyme; uncompetitive binds only the E-S complex (cannot be outcompeted by high substrate); non-competitive binds both.
+    - Surface Plasmon Resonance (SPR: Biacore) | Real-time label-free optical chip measuring association rate (k_on), dissociation rate (k_off), KD = k_off/k_on, and stoichiometry (Rmax) | wiki=Surface_plasmon_resonance
+    - Bio-Layer Interferometry (BLI: Octet) | Dip-and-read fiber-optic biosensor screening hundreds of antibody/protein binding kinetics rapidly without microfluidic clogs. | wiki=Bio-layer_interferometry
+    - Isothermal Titration Calorimetry (ITC) | Directly measuring binding enthalpy (dH) and entropy (-TdS) in solution to distinguish H-bond-driven vs hydrophobic-driven binding. | wiki=Isothermal_titration_calorimetry
+    - Differential Scanning Fluorimetry (DSF / nanoDSF / thermal shift) | Fast plate-based melting-temperature shift (dTm) proving ligand stabilization of folded target proteins.
+    - MicroScale Thermophoresis (MST) & Affinity Selection-Mass Spec (AS-MS) | Solution-phase label-free binding confirmation for membrane proteins and tricky complexes.
+    - X-ray crystallography (resolution <2.0 A, R-free, B-factor, omit map) | Checking Fo-Fc electron density omit maps directly so med-chemists don't design around hallucinated ligand poses in low-res >3.0 A crystals.
+    - Cryo-EM single-particle reconstruction | Solving giant membrane-protein/GPCR/ion-channel structures in near-native lipid nanodiscs without crystallization bottlenecks.
+    - Hydrogen-Deuterium Exchange Mass Spec (HDX-MS) | Mapping epitope binding sites and allosteric conformational dynamics across intact proteins in solution.
+    - Chemoproteomics (ABPP: Activity-Based Protein Profiling) | Profiling covalent-drug selectivity across thousands of native human cysteines/lysines inside live cells via mass spec.
+  - Orthogonal secondary assay | Confirming primary screening hits with a mechanistically distinct readout to filter out fluorescence quenching, aggregation, or reporter interference.
+  - Colloidal aggregation counter-screen | Repeating biochemical inhibition assays with and without non-ionic detergent to flag promiscuous micelle-forming false positives.
+  - Z-prime (Z') assay quality metric | Statistical separation metric between positive and negative controls used to verify that an HTS plate has adequate signal window.
+  - Cellular target engagement (CETSA / NanoBRET) | Measuring direct ligand binding inside intact living cells to verify that biochemical potency translates across the cell membrane.
+- Pharmacology: PK/PD, ADMET and therapeutic window | Getting enough unbound drug to the target tissue for long enough without poisoning the patient.
+  - Pharmacokinetics (PK) | What the body does to the drug: Absorption, Distribution, Metabolism and Excretion (ADME). | wiki=Pharmacokinetics
+    - Poor metabolic stability (microsomes & hepatocytes) | Measuring intrinsic clearance (CLint) in liver microsomes (CYP450 Phase I) and primary hepatocytes (Phase I + UGT/SULT Phase II conjugation) -> MetID pinpoints soft C-H oxidation sites to block with fluorine or deuterium. | fail=High hepatic clearance -> drug disappears from blood before reaching therapeutic concentration -> requires impractical dosing.
+    - Low permeability | Inability of a molecule to cross gut epithelium or blood-brain barrier, measured in Caco-2 or PAMPA assays.
+      - Lipinski's Rule of Five | Empirical oral-druglikeness filter: <=5 H-bond donors, <=10 H-bond acceptors, molecular weight < 500 Da, ClogP <= 5 (at most one violation; ~50% of oral NCEs obey it). | wiki=Lipinski's_rule_of_five
+  - Pharmacodynamics (PD) | What the drug does to the body: target occupancy, potency (IC50/EC50) and downstream biological response. | wiki=Pharmacodynamics
+  - Therapeutic window (therapeutic index) | Separation between the minimum effective concentration (efficacy) and the minimum toxic concentration (safety). | wiki=Therapeutic_index | fail=Narrow therapeutic window -> patient-to-patient metabolic variability causes toxicity at efficacious doses.
+  - CYP450 major human isoforms (3A4, 2D6, 2C9, 2C19, 1A2) | CYP3A4 metabolizes a high share of marketed drugs; CYP2D6 shows huge human genetic polymorphism (poor vs ultra-rapid metabolizers -> avoid single-CYP2D6 clearance)
+  - Non-CYP clearance (Aldehyde Oxidase / AO, UGT, FMO, CES) | AO oxidizes aza-heterocycles rapidly in humans while being nearly absent in rats/dogs -> infamous cause of shocking Phase I human clearance failure.
+  - CYP Induction (PXR / CAR / AhR nuclear receptors) | Drug upregulating liver CYP3A4 enzymes over days, causing auto-induction (its own plasma levels crash) or wiping out co-administered oral contraceptives/anticoagulants.
+  - Reversible vs Time-Dependent CYP Inhibition (TDI / MBI) | Mechanism-based inactivation destroys CYP enzyme permanently until liver synthesizes fresh protein -> strict clinical DDI red flag.
+  - Uptake & efflux transporters (P-gp, BCRP, OATP1B1/1B3, OAT1/3, OCT2, MATE1, BSEP) | Governing gut absorption, BBB exclusion, liver uptake (statin myopathy DDI), renal secretion, and bile-salt cholestatic liver injury (BSEP)
+  - Metabolites in Safety Testing (FDA MIST guidance) | Any human circulating metabolite a high share of total drug-related exposure must be covered at equal/higher exposure in animal GLP tox studies.
+  - Hepatocyte-vs-Microsome disconnect | High hepatocyte clearance with low microsome clearance points immediately to Phase II glucuronidation (UGT), sulfation, or cytosolic AO/esterase clearance.
+  - Enterohepatic recirculation | Drug excreted via bile into gut, cleaved by gut bacteria, and reabsorbed -> causes secondary plasma Cmax peaks and long effective half-life. | wiki=Enterohepatic_circulation
+  - Nonlinear (saturable) PK (Michaelis-Menten clearance) | Plasma AUC jumping 5x when dose only doubles because metabolic enzymes or transporters saturated -> dangerous narrow-margin toxicity cliff.
+  - Food effect (high-fat meal Cmax/AUC shift) | Lipophilic BCS Class II drugs dissolving 3-5x better in fatty bile-rich meals -> must test fed vs fasted in Phase I and formulate ASD/nanocrystals to flatten food effect.
+  - Free-fraction plasma vs brain homogenate (fu,p / fu,b) | Measuring unbound fraction via Rapid Equilibrium Dialysis (RED) or ultracentrifugation to calculate true unbound target coverage (C_u,ave / IC50_u)
+  - Amorphous Solid Dispersion (ASD / Spray-Dried Dispersion / HME) | Locking poorly soluble crystalline drugs molecularly inside HPMCAS/PVP-VA polymer matrices to achieve supersaturated gut dissolution.
+  - Lipid-based & Self-Emulsifying Drug Delivery (SEDDS) | Dissolving greasy oral drugs in digestible oils + surfactants for soft-gel capsules.
+  - Salt selection & co-crystal screening | Pairing ionizable drugs with HCl, mesylate, tosylate, maleate, or fumarate counterions to optimize solubility, hygroscopicity, and melting point.
+  - Nanosuspension (wet-bead milling) | Grinding insoluble API down to 100-300 nm particles to multiply dissolution surface area per Noyes-Whitney equation.
+  - Preclinical vehicle pitfalls (PEG400 / Captisol / Tween / MC) | Avoiding toxic co-solvent vehicles in mouse efficacy studies that fake tumor shrinkage or cause hemolysis.
+  - Formulation bridging (solution -> suspension -> Phase I capsule -> Phase III tablet) | Proving bioequivalence (BE: 90% CI of Cmax/AUC within a substantial fraction) whenever dosage form changes before NDA.
+  - Intention-to-Treat (ITT) vs Per-Protocol (PP) vs mITT | ITT analyzes every randomized patient in their assigned arm regardless of dropout -> prevents biased cherry-picking.
+  - Kaplan-Meier survival curves & Hazard Ratio (HR, log-rank p-value) | HR = 0.65 means 35% reduction in instantaneous risk of death/progression; watch for crossing curves (violated proportional-hazards assumption in immunotherapy)
+  - RECIST 1.1 tumor response criteria | Standardized CT/MRI scoring: Complete Response (CR), Partial Response (PR >=30% shrinkage), Stable Disease (SD), Progressive Disease (PD >=20% growth or new lesion)
+  - CTCAE Grade 1-5 Adverse Events & Dose-Limiting Toxicity (DLT) | Grade 1 mild -> Grade 3 severe -> Grade 4 life-threatening -> Grade 5 fatal; DLT window (typically Cycle 1, 21-28 days) governs Phase I escalation.
+  - SUSAR (Suspected Unexpected Serious Adverse Reaction) | Mandatory 7-day/15-day expedited safety reporting to FDA/EMA that can trigger an immediate Clinical Hold.
+  - DSMB / IDMC (Data Safety Monitoring Board) | Independent unblinded committee reviewing interim efficacy/safety data with strict O'Brien-Fleming alpha-spending boundaries so peeking doesn't inflate false positives.
+  - Multiplicity control (Bonferroni / Hochberg / Gatekeeping hierarchy) | Protecting family-wise Type I error (alpha=0.05) across multiple primary/secondary endpoints so FDA accepts label claims.
+  - Placebo response & site-to-site variance | Huge placebo effects in CNS, pain, and IBD trials -> mitigated by central blinded imaging/endoscopy reads, run-in periods, and rater training.
+  - Contract Research Organization (CRO) & clinical-site operational bottlenecks | Patient-recruitment screen-failure rates, protocol amendments, data-lock cleaning, and eCRF audit trails.
+  - Pharmacovigilance, REMS & Phase IV post-marketing | Risk Evaluation and Mitigation Strategies (REMS) and real-world FAERS safety surveillance catching 1-in-10,000 rare toxicities after launch.
+  - Proof of Mechanism (PoM) -> Proof of Principle (PoP) -> Proof of Concept (PoC) | Staged clinical de-risking from target binding -> pathway modulation -> real patient clinical benefit.
+  - Pharmacodynamic biomarker assay validation (CLIA / CAP / GCLP) | Ensuring clinical trial biopsy/blood assays have validated precision and stability before dosing patient #1.
+  - Exposure-Response (E-R) modeling (PopPK) | Nonlinear mixed-effects modeling (NONMEM) linking individual patient AUC/Cmin to efficacy and Grade 3+ AE rates to justify FDA dose selection.
+  - Drug-Drug Interaction (DDI) clinical cocktail study | Testing itraconazole (strong CYP3A4 inhibitor) and rifampin (strong CYP3A4 inducer) in healthy volunteers to write exact FDA label warnings.
+  - Thorough QT (TQT / ICH E14) study | Dedicated ECG concentration-QTc clinical evaluation proving the drug doesn't prolong cardiac repolarization (>10 ms upper 90% CI)
+  - Special-population clinical studies | Hepatic impairment (Child-Pugh A/B/C), renal impairment (eGFR), pediatric (PREA/PIP), and geriatric bridging studies.
+  - Single-arm accelerated approval confirmatory trial risk | FDA increasingly requires confirmatory randomized Phase III trials already enrolling before granting Accelerated Approval.
+  - Real-world adherence & dosing convenience | Once-daily oral pill beats twice-daily food-restricted pill; monthly SC auto-injector beats weekly IV clinic infusion in commercial uptake.
+  - Standard-of-Care (SoC) moving target | Benchmarking your TPP against what SoC will be in 5 years when you launch: not today's outdated comparator.
+  - Biomarker prevalence vs commercial TAM | Narrowing to a 5% genetic subgroup boosts Phase II success odds dramatically while shrinking addressable patient volume -> verify pricing and health-economics (ICER/QALY)
+  - Patent cliff & Loss of Exclusivity (LoE / Hatch-Waxman / BPCIA) | 20-year patent term + up to 5-year PTE extension + 5-year NCE / 12-year biologics data exclusivity before generic/biosimilar entry.
+  - Chemistry-Manufacturing-Controls (CMC) critical path | Scaling multi-step API synthesis, polymorphic control, and 12-month ICH stability batches often takes longer than Phase II enrollment: start CMC early.
+  - Good Laboratory Practice (GLP) / Good Clinical Practice (GCP) / Good Manufacturing Practice (GMP) | The "GxP" regulatory quality triad enforced by FDA/EMA bioresearch monitoring and factory audits.
+  - Investigator Brochure (IB) & Informed Consent Form (ICF) | Core clinical-trial safety dossier and patient-facing ethical consent reviewed by Institutional Review Boards (IRBs)
+  - Statistical Analysis Plan (SAP) lock before unblinding | Pre-specifying every primary/secondary endpoint, missing-data imputation (MMRM/multiple imputation), and subgroup analysis prior to database lock so results cannot be p-hacked.
+  - Estimand framework (ICH E9 R1) | Formally defining how intercurrent events (treatment discontinuation, rescue meds, death) are handled in the primary treatment-effect estimate.
+  - Subgroup forest plot & interaction p-value | Checking treatment consistency across age, sex, region, and biomarker strata without over-interpreting noisy underpowered subgroup fluctuations.
+  - Safety signal detection (Disproportionality / PRR / EBGM) | Scanning post-marketing adverse-event databases for unexpected rare toxicities after launch.
+  - Target-engagement occupancy threshold | Antagonists typically require >=a substantial fraction trough receptor occupancy for clinical efficacy, whereas agonists may achieve full efficacy at a substantial fraction occupancy.
+  - Free-drug trough coverage (Cmin,u / IC90,u >= 1) | Gold-standard heuristic confirming unbound plasma concentration stays above cellular IC90 across the entire 24-hour dosing interval.
+  - Translational PK/PD model validation loop | Iteratively refining human dose predictions as mouse -> rat -> dog/NHP -> Phase I SAD/MAD data arrive.
+  - Portfolio kill-criteria discipline | Writing down explicit pre-committed stop-gates ("If unbound brain Kp,uu < 0.3 after 3 med-chem cycles, terminate") to defeat escalation-of-commitment bias.
+  - Free-drug hypothesis | Principle that unbound drug concentration at the site of action, rather than total plasma concentration, drives pharmacological efficacy and off-target toxicity.
+  - Metabolic soft-spot identification | Mapping cytochrome P450 oxidation sites via hepatocyte incubation so medicinal chemists can block rapid clearance.
+  - hERG channel cardiac liability | Off-target blockade of the cardiac potassium channel that prolongs the QT interval and triggers arrhythmia risk.
+  - CYP induction and drug-drug interaction (DDI) | Evaluating whether a candidate upregulates or inhibits liver enzymes that alter the clearance of co-administered medications.
+  - Efflux transporter (P-gp / BCRP) permeability | Assessing whether active efflux pumps restrict oral absorption or block blood-brain barrier penetration.
+  - Translational PK/PD biomarker linkage | Connecting preclinical unbound exposure to a measurable downstream pharmacodynamic marker to guide first-in-human dose selection.
+  - PAMPA (Parallel Artificial Membrane Permeability Assay) | Fast cell-free passive lipid-bilayer permeability screen separating passive diffusion from active efflux.
+  - MDCK-MDR1 / MDCK-BCRP bidirectional efflux ratio (ER = B-A / A-B) | ER > 2-3 flags active P-gp/BCRP brain/gut efflux requiring HBD reduction or pKa tuning.
+  - Microsomal stability half-life & hepatic extraction ratio (ER_h) | Scaling in vitro CLint via well-stirred liver model to classify low (<0.3), moderate, or high (>0.7) clearance.
+  - Hepatocyte relay assay (low-clearance compounds) | Extending incubations up to several hours with fresh hepatocyte transfers to measure ultra-stable QD drug clearance accurately.
+  - Plasma stability & esterase hydrolysis | Checking rapid species-specific rodent carboxylesterase cleavage (mice chew up esters 50x faster than humans)
+  - Blood-to-plasma partition ratio (Rb) | Checking whether drug sequesters heavily inside red blood cells (carbonic anhydrase binding), which distorts plasma-based clearance math.
+  - Tissue distribution (QWBA: Quantitative Whole-Body Autoradiography) | Mapping radiolabeled drug accumulation across every organ (catching melanin binding in eye/skin or lung phospholipidosis)
+  - Excretion mass balance (urine, bile, feces) | Confirming full clearance pathway in bile-duct-cannulated (BDC) rats.
+  - Unbound liver-to-plasma ratio (Kp,uu,liver) | Crucial for liver-targeted drugs (MASH/statins) actively concentrated by OATP1B1/1B3 uptake transporters.
+  - Drug-induced mitochondrial & bile-salt cholestasis (BSEP IC50) | Flagging liver-injury liability when unbound portal vein concentration approaches BSEP IC50.
+  - hERG temperature & voltage-protocol sensitivity | Testing hERG at physiological 37C (not room temp) because potency shifts substantially with temperature.
+  - Langendorff / isolated Purkinje-fiber & telemetry dog QTc | Confirming in vivo cardiovascular safety margin before First-In-Human dosing.
+  - Embryo-fetal development (EFD) & teratogenicity screen | Zebrafish / micromass / rat-rabbit Segment II tox catching developmental liabilities (especially for CRBN molecular glues)
+  - Maximum Feasible Dose (MFD) limit | Regulatory cap (typically 1000-2000 mg/kg) when a safe non-toxic drug hits formulation viscosity/volume limits in GLP tox.
+  - Solid-form polymorph & hydrate screening | Screening 50+ solvent systems early so a late-appearing more stable low-solubility polymorph never wrecks bioavailability (ritonavir lesson)
+  - Excipient compatibility (forced degradation) | Blending API with lactose, MCC, magnesium stearate at 40C/75% RH to catch Maillard amine-lactose degradation before Phase I capsules.
+  - Amorphous stability (Tg & moisture plasticization) | Keeping spray-dried dispersion glass-transition temperature Tg well above storage temp so API never recrystallizes on the shelf.
+  - Particle-size distribution (PSD: D10, D50, D90) | Controlling micronization/jet-milling particle size tightly for consistent dissolution and tablet content uniformity.
+  - Forced-degradation stress testing (acid, base, peroxide, thermal, photostability) | Identifying every potential degradation product to build stability-indicating HPLC methods per ICH Q1A/Q1B.
+  - Extractables/leachables & elemental impurities (ICH Q3D) | Controlling residual palladium/copper/nickel catalysts (ICP-MS) to strict ppm safety thresholds in GMP API.
+  - Phase 0 microdosing (AMS: Accelerator Mass Spectrometry) | Dosing sub-pharmacological <100 ug amounts in humans to verify human PK/brain PET before full GLP tox.
+  - Food-effect & PPI acid-suppression DDI study | Testing whether omeprazole (raising stomach pH to ~5) crashes oral absorption of weakly basic drugs.
+  - QT-interval Fridericia correction (QTcF = QT / RR^(1/3)) | Preferred FDA ECG heart-rate correction formula over outdated Bazett (QTcB)
+  - Pharmacogenomic stratification (HLA-B*57:01, CYP2C19, UGT1A1) | Screening patient genetics to eliminate severe idiosyncratic hypersensitivity (e.g. abacavir) or extreme PK outliers.
+  - Patient-Reported Outcomes (PRO / ePRO) | Validated symptom/quality-of-life questionnaires required alongside objective clinical scales for FDA label claims.
+  - Central Blinded Independent Central Review (BICR) | Independent radiologists reading oncology CT scans blind to treatment arm to eliminate local investigator bias.
+  - Immortality-time bias & landmark analysis | Avoiding statistical bias when comparing responders vs non-responders (responders had to survive long enough to respond)
+  - Surrogate-endpoint validation (R^2_trial) | Proving that shrinking a biomarker or tumor (ORR/PFS) reliably predicts real Overall Survival across prior trials.
+  - Basket vs Umbrella vs Platform clinical trials | Basket = 1 drug across many tumor types with 1 mutation; Umbrella = many targeted drugs inside 1 cancer type; Platform = perpetual multi-arm shared control.
+  - Shared-control-arm efficiency | Cutting total required patients by a substantial fraction by comparing 3 experimental therapies against one concurrent randomized Standard-of-Care control arm.
+  - Futility boundary (conditional power) | Pre-planned interim check halting a doomed Phase II/III trial early to save patients from ineffective therapy and preserve capital.
+  - Sample-size re-estimation (SSR: blinded/unblinded) | Adjusting Phase III enrollment mid-trial when pooled event rate or variance differs from initial assumptions without inflating Type I error.
+  - Missing-not-at-random (MNAR) sensitivity analysis | Testing whether patients dropping out due to toxicity or lack of efficacy skew final trial conclusions (tipping-point analysis)
+  - Risk-Based Quality Management (RBQM / ICH E6 R3) | Focusing clinical-site monitoring on critical data/safety outliers rather than wasteful 100% source-data verification.
+  - Drug-substance & drug-product Process Performance Qualification (PPQ) | Running 3 consecutive full-scale commercial GMP batches before NDA/BLA Pre-Approval Inspection (PAI)
+  - FDA Type A / Type B / Type C regulatory meetings | Structured sponsor-FDA touchpoints (Type A = stalled/clinical hold urgent; Type B = Pre-IND/EOP2/Pre-NDA; Type C = general advice)
+  - Target-engagement to clinical-efficacy translational bridge | Verifying quantitative PK -> Target Occupancy -> Downstream PD -> Clinical Endpoint chain at every milestone.
+  - Real-world payer & HTA (ICER / NICE / AMNOG) dossier | Proving incremental clinical value over cheap generics so insurers and national health systems actually reimburse the approved drug.
+  - Combination-therapy synergy (Bliss independence vs Loewe additivity) | Proving two drugs truly synergize (rather than merely adding independent toxicity) before launching expensive combo trials.
+  - Resistance-mechanism biopsy program | Collecting paired baseline and progression tumor/ctDNA biopsies in Phase I/II to design next-generation mutant-selective inhibitors immediately.
+  - Drug-holiday & intermittent-dosing schedules | Using 5-days-on/2-days-off or 2-weeks-on/1-week-off dosing to let bone marrow/gut recover while maintaining tumor control.
+  - Sub-therapeutic exposure rescue (boosting / ritonavir / cobicistat) | Co-dosing a deliberate CYP3A4 inhibitor (like Paxlovid = nirmatrelvir + ritonavir) to stretch a rapidly cleared drug's human half-life cleanly.
+  - Pediatric extrapolation & formulation palatability | Developing taste-masked oral suspensions/mini-tablets for pediatric trials per FDA PREA / EMA PIP.
+  - Biosimilar analytical similarity & interchangeability | Proving matching glycosylation, potency, and PK against a reference biologic under FDA BPCIA.
+  - Patent evergreening vs genuine clinical differentiation | Focusing R&D on meaningful efficacy, safety, or convenience leaps rather than fragile minor salt patents.
+  - Clinical-supply cold-chain & IRT/RTSM randomization | Interactive Response Technology managing blinded kit allocation, temperature-excursion logs, and expiry across 150 global hospital sites.
+  - Safety narrative & MedDRA coding hygiene | Standardizing adverse-event Preferred Terms cleanly so a true toxicity signal isn't split and hidden across 5 synonymous phrasing buckets.
+  - Post-marketing confirmatory trial execution | Completing Accelerated Approval confirmatory trials promptly to avoid FDA withdrawal.
+  - Open-science chemical probes (SGC criteria) | Validating selective tool compounds (<100 nM cellular potency, >30x selectivity, inactive negative-control enantiomer) before trusting any academic target paper.
+  - Inactive-enantiomer negative control | Pairing every active chemical probe with its structurally identical inactive mirror-image enantiomer to prove biological phenotype is 100% on-target.
+  - Minimal Efficacious Dose (MED) vs Minimal Efficacious Concentration (MEC) | Linking plasma exposure directly to tumor/pathway response rather than raw mg/kg dose.
+  - Target-occupancy PET tracer displacement | Measuring exact % receptor binding in NHP/human brain across doses via [11C] or [18F] PET ligands.
+  - Ex vivo whole-blood PD assay | Drawing blood from Phase I volunteers, stimulating ex vivo, and measuring pathway inhibition immediately.
+  - Cytokine-release assay (CRA: PBMC whole-blood) | Screening immunostimulatory antibodies/bispecifics for catastrophic IL-6/IFN-gamma storm risk before FIH.
+  - Tissue-cross-reactivity (TCR) study | Staining 30+ normal human cryo-sectioned tissues with a therapeutic mAb to catch unexpected healthy-organ binding.
+  - ADA neutralizing (NAb) vs non-neutralizing assay | Separating harmless binding antibodies from neutralizing antibodies that block target engagement.
+  - Renal vs biliary clearance shift in disease | Accounting for reduced liver/kidney function in elderly oncology/heart-failure patients during PopPK simulation.
+  - CYP-time-dependent inactivation k_inact / K_I | Measuring full inactivation kinetics in human liver microsomes to feed mechanistic static/PBPK DDI models.
+  - Reactive-metabolite covalent binding (14C-CVB) | Quantifying irreversible protein binding in human hepatocytes (<50 pmol/mg protein threshold) to de-risk idiosyncratic DILI.
+  - Biliary-excretion enterohepatic secondary peak | Identifying late 6-12h plasma spikes driven by gallbladder emptying after meals.
+  - Brain-slice Kp,uu vs homogenate fu,brain | Validating intracellular lysosomal trapping of basic CNS amines using intact brain-slice uptake assays.
+  - In vivo efficacy blinding & randomization | Blinding tumor-caliper technicians to treatment group to eliminate subconscious measurement bias.
+  - Dose-proportionality power model | Verifying linear AUC scaling across Phase I SAD cohorts so predictable clinical titration works cleanly.
+  - QT-prolongation hERG margin (>=30x Redfern rule) | Historical benchmark linking >=30-fold hERG IC50 / unbound human Cmax margin to low clinical Torsades risk.
+  - IND-module CTD (Common Technical Document) structure | Organizing Quality (Module 3), Nonclinical (Module 4), and Clinical (Module 5) dossiers cleanly for FDA/EMA electronic submission.
+- Target identification, validation and disease biology | Proving that modulating a biological target actually modifies human disease before spending $100M+ on chemistry.
+  - Genetic target validation (human genetics first) | Targets backed by human Mendelian genetics or GWAS causal variants have ~2x higher clinical Phase II/III approval rates than purely animal-model targets.
+    - Loss-of-function (LoF) & gain-of-function human knockouts | Natural human gene variants (e.g. PCSK9 LoF -> ultra-low LDL cholesterol & healthy lifespan) providing gold-standard efficacy AND safety proof.
+    - Mendelian randomization (MR) & eQTL / pQTL colocalization | Using inherited genetic instruments to separate true causal disease drivers from mere correlated biomarkers.
+    - CRISPR genome-wide knockout / CRISPRi / CRISPRa screens | Systematically perturbing every human gene in disease-relevant cells (organoids / iPSC-derived neurons) to uncover synthetic lethal and rescue targets.
+  - Target druggability & modality selection | Matching target biology to the right therapeutic modality.
+    - Small-molecule binding pocket assessment | Checking crystal/AlphaFold structures for deep hydrophobic clefts (kinases, GPCRs, nuclear receptors) vs flat featureless protein-protein interfaces ("undruggable")
+    - Allosteric vs orthosteric inhibition | Targeting a distal regulatory pocket instead of the conserved ATP/active site to achieve clean isoform selectivity and bypass resistance mutations.
+    - Targeted Protein Degradation (PROTACs & Molecular Glues) | Bifunctional degraders recruiting E3 ubiquitin ligases (CRBN, VHL) to destroy scaffolding/undruggable proteins catalytically rather than merely blocking them.
+    - Biologics (mAbs, ADCs, bispecifics, nanobodies) | Large-molecule antibodies hitting extracellular targets with exquisite selectivity; Antibody-Drug Conjugates (ADCs) deliver toxic payloads directly into tumor cells. | wiki=Biopharmaceutical
+    - Oligonucleotides (ASO, siRNA, mRNA, CRISPR base/prime editing) | Silencing or editing disease mRNA/DNA directly when protein pockets don't exist (liver GalNAc delivery solved; extra-hepatic delivery remains the bottleneck)
+  - Target Engagement (TE) & translational biomarkers | Proving in humans that the drug actually bound its target and triggered the intended downstream pathway.
+    - Three Pillars of Survival (Morgan / Pfizer) | (1) Exposure at site of action, (2) Target occupancy/binding, (3) Functional pharmacology readout: missing any pillar causes un-interpretable Phase II failures.
+    - CETSA (Cellular Thermal Shift Assay) | Measuring drug-induced thermal stabilization of the native target protein directly inside intact living cells. | wiki=Cellular_thermal_shift_assay
+    - PET occupancy imaging & proximal PD biomarkers | Quantifying exact % receptor occupancy in living human brain/tissue to select the optimal clinical dose.
+- High-Throughput Screening (HTS), assay science and assay artifacts | Separating genuine chemical starting points from ubiquitous false positives.
+  - Screening cascade & hit-finding strategies | Building tiered assays that filter millions of compounds cleanly down to validated chemical series.
+    - Biochemical (cell-free) vs cellular vs phenotypic assays | Purified-enzyme biochemical assays give crisp IC50/Ki potency; cellular assays test membrane permeability and intracellular ATP competition; phenotypic assays find novel mechanisms without target bias.
+    - Z'-factor (Z-prime >= 0.5) | Statistical assay-quality metric measuring signal-to-background window vs control variance; below 0.5 an HTS screen is too noisy to trust.
+    - Fragment-Based Drug Discovery (FBDD) | Screening tiny <300 Da polar fragments at high concentration via SPR/NMR/X-ray, then growing/linking weak millimolar hits into potent high-Ligand-Efficiency leads.
+    - DNA-Encoded Libraries (DEL) | Affinity-selecting billions of barcoded small molecules against immobilized protein targets in a single microcentrifuge tube.
+    - Structure-Based Drug Design (SBDD) & virtual screening | Docking/FEP+ free-energy perturbation guided by X-ray crystallography and cryo-EM co-structures.
+      - Budget-Aware Dual-Fidelity RL for De Novo Drug Design (BDRL) | Allocating compute dynamically between fast surrogate scorers and expensive physics-based docking/FEP oracles during molecular RL. | src=https://arxiv.org/abs/2612.10870 | frontier=2026
+      - ActivityDiff Positive-Negative Activity Guidance | Steering 3D molecular diffusion models with both active and inactive assay gradients to sharpen selectivity against off-targets. | src=https://arxiv.org/abs/2508.06364 | frontier=2025
+      - ReACT-Drug Reaction-Template Guided Molecular RL | Constraining de novo molecular generation strictly to validated organic synthesis reaction templates so proposed candidates remain synthetically accessible. | src=https://arxiv.org/abs/2512.20958 | frontier=2025
+      - Practical Benchmarking of De Novo Molecule Generators | Auditing synthetic accessibility, 3D pose validity, and novelty leakage across modern generative drug-design models. | src=https://arxiv.org/abs/2609.10099 | frontier=2026
+  - Assay artifacts, PAINS and false positives | Why a high share of raw HTS hits are worthless traps that waste months if un-triaged.
+    - PAINS (Pan-Assay Interference Compounds: Baell & Holloway) | Infamous promiscuous chemical motifs (rhodanines, catechols, quinones, toxoflavins) that trigger fake hits across unrelated assays via redox cycling, fluorescence, or covalent reactivity.
+    - Fluorescence interference & inner-filter effect | Auto-fluorescent or light-quenching compounds faking inhibition in FRET/FP/TR-FRET optical readouts -> caught with orthogonal counter-screens (SPR / ITC / mass spec)
+    - Covalent reactive / Michael-acceptor / thiol-trap hits | Non-selective electrophiles cross-linking exposed cysteines randomly (caught by GSH/DTT glutathione trapping check)
+    - Metal-chelator & redox-cycling artifacts | Compounds scavenging essential Zn2+/Mg2+ cofactors or generating H2O2 in the presence of DTT buffer.
+    - Batch effects & reagent lot drift | Subtle shifts in FBS serum lot, cell passage number, DMSO stock water absorption (freeze-thaw precipitation), or enzyme batch activity silently skewing IC50 curves across weeks -> controlled with reference-compound standard curves on every single plate.
+    - Hill slope anomaly (steep Hill > 2.0) | Steep cooperative dose-response curves on monomeric enzymes are a classic red flag for colloidal aggregation or acute cytotoxicity rather than clean 1:1 binding.
+- Pharmacokinetics (PK), Pharmacodynamics (PD) and ADME-Tox optimization | Turning a potent test-tube binder into a safe, orally bioavailable medicine that reaches the right tissue.
+  - ADME (Absorption, Distribution, Metabolism, Excretion) | Four hurdles deciding whether a molecule ever reaches its target in vivo.
+    - Lipinski Rule of 5 & Veber oral rules | Empirical oral-drug heuristics (MW <= 500, cLogP <= 5, HBD <= 5, HBA <= 10; Veber: rotatable bonds <= 10, TPSA <= 140 A^2): useful guardrails, though beyond-Rule-of-5 (bRo5) PROTACs/macrocycles break them deliberately.
+    - Kinetic vs thermodynamic aqueous solubility | Measuring true crystalline equilibrium solubility in FaSSIF/FeSSIF simulated gut fluids (kinetic DMSO-dilution assays wildly overestimate real oral dissolution)
+    - Low permeability & efflux (Caco-2 / MDCK-MDR1) | Measuring apical-to-basolateral passive permeability (Papp) and efflux ratio (P-gp / BCRP pumps spitting drugs back out of the gut or brain)
+    - Plasma Protein Binding (PPB) & Free-Drug Hypothesis | Only UNBOUND free drug (fu * C_total) crosses membranes and engages targets. Optimizing total plasma concentration while ignoring high PPB (elevated) is a classic rookie med-chem blunder.
+    - Blood-Brain Barrier (BBB) penetration (Kp,uu & MPO score) | Free brain-to-free plasma ratio (Kp,uu ~ 1.0 ideal for CNS drugs); requires low TPSA (<60-75 A^2), low HBD (<=1-2), and zero P-gp efflux.
+    - PK parameters (Cmax, Tmax, AUC, t1/2, CL, Vss, F%) | Volume of distribution (Vss), systemic clearance (CL), terminal half-life (t1/2 = 0.693 * Vss / CL), and oral bioavailability (F%) governing QD (once-daily) vs BID dosing.
+    - First-pass hepatic extraction | Oral drug absorbed from gut passes through portal vein straight into liver CYP enzymes before reaching systemic blood -> high hepatic extraction kills oral F%.
+  - PK/PD modeling and Therapeutic Window | Connecting free drug concentration over time to desired efficacy AND unacceptable toxicity.
+    - Therapeutic Index / Therapeutic Window (TI = Toxic Exposure / Efficacious Exposure) | Safety margin separating NOAEL (No Observed Adverse Effect Level) from human minimum efficacious exposure; narrow TI demands tight plasma-level monitoring.
+    - Direct vs indirect PK/PD hysteresis | When pharmacological effect lags behind plasma concentration (e.g. slow target off-rate k_off, protein turnover, or active metabolite), plotting effect vs concentration forms a hysteresis loop.
+    - Residence time (1 / k_off) & covalent irreversible kinetics (kinact / KI) | Slow off-rate drugs sustain target occupancy long after plasma clears; targeted covalent inhibitors (osimertinib, sotorasib) achieve durable inhibition with tiny transient systemic exposure.
+    - Off-target safety pharmacology (hERG, Eurofins Cerep, CYP DDI) | Screening early against hERG cardiac K+ channel (QT prolongation / fatal Torsades de Pointes arrhythmia), CYP3A4/2D6 drug-drug interactions, Ames mutagenicity, and micronucleus clastogenicity.
+    - Reactive metabolites & idiosyncratic DILI (Drug-Induced Liver Injury) | Bioactivation into electrophilic quinoneimines/epoxides causing rare catastrophic liver failure in Phase III or post-market -> screened via GSH trapping and BSEP bile-salt transporter inhibition.
+  - Attrition funnels: in silico -> in vitro -> in vivo -> clinical | Why a high share of clinical Phase I candidates fail to earn FDA approval.
+    - Preclinical-to-clinical translational gap | Mouse xenografts and rodent tox routinely fail to predict human Phase II efficacy (elevated attrition) and unexpected human-specific toxicity (elevated attrition)
+    - In silico (ML/FEP/QSAR) -> In vitro (biochemical/cellular/ADME) -> In vivo (mouse/rat PK, efficacy, dog/NHP GLP tox) | Progressive funnel killing bad molecules early when assays cost $50 instead of $50M in Phase II.
+    - MTD (Maximum Tolerated Dose) vs OBD (Optimal Biological Dose: FDA Project Optimus) | Shifting oncology dosing away from severe toxic MTD toward minimum dose achieving full target saturation and best quality of life.
+    - IND-enabling GLP toxicology package | 28-day two-species (rodent + non-rodent) Good Laboratory Practice safety studies, CMC GMP API batch, and safety pharmacology required to file an IND and dose the first human.
+- Medicinal chemistry, SAR and molecular optimization | Turning weak screening hits into selective, potent, orally bioavailable clinical candidates.
+  - Structure-Activity Relationship (SAR) & Matched Molecular Pairs (MMP) | Changing one atom or functional group at a time to map exact potency, selectivity, and ADME shifts.
+    - Activity cliff | Tiny single-methyl or halogen change causing a 100x jump or crash in binding affinity (the implicit-methyl effect)
+    - implicit-methyl effect | Adding a single methyl group that locks a ligand's bioactive dihedral conformation AND fills a tiny hydrophobic protein sub-pocket simultaneously -> 10-100x potency boost.
+    - Bioisostere replacement | Swapping a metabolically unstable or poorly permeable group (e.g. carboxylic acid -> tetrazole, phenyl -> bicyclo[1.1.1]pentane BCP) while preserving biological recognition.
+    - Ligand Efficiency (LE = -RT*ln(Kd) / N_heavy) | Binding energy per non-hydrogen heavy atom (target >= 0.30 kcal/mol/atom) preventing "molecular obesity"
+    - Lipophilic Ligand Efficiency (LLE / LipE = pIC50 - cLogP) | Rewarding potency gained through specific H-bonds rather than greasy non-specific lipophilicity (target >= 5-6)
+    - Fraction sp3 (Fsp3: "Escape from Flatland") | Higher 3D tetrahedral carbon fraction improves crystal-packing disruption, solubility, selectivity, and clinical Phase I->III survival.
+    - Atropisomerism (axial chirality) | Hindered rotation around a biaryl bond creating slowly interconverting stereoisomers -> must either rotate freely fast (<sec) or stay locked rigid (>years, Class 3) to avoid unstable mixtures.
+    - Deuterium kinetic isotope effect (DKIE) | Replacing vulnerable C-H bonds with stronger C-D bonds to slow CYP450 oxidation and extend plasma half-life (e.g. deutetrabenazine)
+    - Fluorine scan (metabolic blocking & pKa tuning) | Inserting strategic F or CF3 groups to block CYP hydroxylation, lower basic amine pKa (killing hERG), and fine-tune conformational dipole.
+    - Salt-form & prodrug design | Converting poorly absorbed acids/phosphates into ester prodrugs (tenofovir alafenamide) cleaved selectively in liver/target cells.
+  - Covalent & induced-proximity chemistry | Beyond classical reversible occupancy-driven inhibitors.
+    - Targeted Covalent Inhibitors (TCIs) | Pairing a high-affinity reversible recognition scaffold with a mildly tuned electrophilic warhead (acrylamide, chloroacetamide, sulfonyl fluoride) reacting selectively with a non-conserved cysteine/lysine.
+      - kinact / KI (second-order covalent efficiency) | Separating initial reversible affinity (KI) from covalent bond-formation rate (kinact): IC50 shifts wildly with incubation time on covalent drugs.
+      - Intrinsic reactivity tuning (GSH half-life) | Keeping warhead reactivity mild enough to avoid off-target proteome alkylation and immune-mediated rash/DILI.
+    - PROTAC (Proteolysis Targeting Chimera) engineering | Warhead + Linker + E3 ligase ligand (CRBN/VHL) forming a cooperative ternary complex (Target:PROTAC:E3) -> ubiquitination -> proteasomal degradation.
+      - Hook effect (bell-shaped dose-response) | At very high PROTAC concentrations, separate binary Target:PROTAC and PROTAC:E3 dimers outcompete productive ternary complexes, causing degradation to drop. | wiki=Hook_effect
+      - Cooperativity factor (alpha) | Positive protein-protein interactions between target and E3 stabilize the ternary complex, unlocking high selectivity even from a promiscuous kinase warhead.
+      - DC50 & Dmax | Concentration achieving 50% target protein degradation (DC50) and maximum % protein depleted (Dmax)
+      - Linkerology | Rigidifying PEG/alkyl linkers with piperazines/spirocycles to cut rotatable bonds, boost oral bioavailability, and lock optimal ternary geometry.
+    - Molecular glues | Low-MW small molecules (<400 Da) reshaping an E3 ligase surface directly (like lenalidomide/thalidomide on CRBN) to recruit neo-substrates with no preformed pocket.
+  - Computational drug design & AI-assisted discovery | Physics-based and ML tools accelerating Design-Make-Test-Analyze (DMTA) cycles.
+    - Free Energy Perturbation (FEP+ / RBFE) | Rigorous molecular-dynamics thermodynamic integration predicting relative binding affinity (ddG) within ~1 kcal/mol before synthesizing analogs.
+    - Molecular docking & virtual screening (Glide / AutoDock / GNINA) | Fast pose scoring across billion-scale make-on-demand libraries (Enamine REAL); great for enrichment, noisy for exact affinity ranking.
+    - AlphaFold / Boltz / RoseTTAFold co-folding | Predicting protein-ligand and protein-protein 3D complexes to guide early SBDD when X-ray/cryo-EM structures aren't yet solved.
+    - De novo protein & binder design (RFdiffusion / ProteinMPNN) | Designing high-affinity miniprotein and antibody binders from scratch against flat previously undruggable targets.
+    - Active learning & DMTA cycle compression | Closing Design-Make-Test-Analyze loops from 6 weeks down to days using multi-parameter optimization (MPO) Pareto scores and automated synthesis.
+    - QSAR / ADMET ML models & applicability domain | Predicting logD, hERG, clearance, and solubility in silico while flagging out-of-distribution scaffolds where ML confidence collapses.
+- Biologics, antibodies, ADCs and genetic medicines | Large-molecule drug discovery vocabulary beyond small molecules.
+  - Monoclonal antibody (mAb) engineering | Discovering and optimizing IgG therapeutics for affinity, developability, and half-life.
+    - Hybridoma vs Phage/Yeast Display vs Single B-cell cloning | Parallel paths generating diverse human/humanized antibody panels against extracellular targets.
+    - CDR (Complementarity-Determining Region) affinity maturation | Mutating heavy/light-chain hypervariable loops (especially CDR-H3) to push KD from nanomolar down to picomolar.
+    - Fc effector function tuning (ADCC, CDC, ADCP vs Fc-silent) | Engineering IgG1 Fc mutations (LALA-PG) to either silence immune cell killing or enhance NK-cell tumor destruction (afucosylation)
+    - FcRn recycling & half-life extension (YTE / LS mutations) | Enhancing pH-dependent neonatal Fc-receptor binding at endosomal pH 6.0 to stretch antibody serum half-life from 3 weeks to 3 months.
+    - Developability & CMC liabilities | Screening out aggregation-prone hydrophobic patches, high viscosity (>20 cP at 150 mg/mL for subcutaneous injection), deamidation (NG), isomerization (DG), and oxidation (Met/Trp) hotspots early.
+    - Immunogenicity & Anti-Drug Antibodies (ADA) | Human immune system recognizing therapeutic antibodies as foreign -> neutralizing ADAs clear the drug rapidly and kill clinical efficacy.
+  - Antibody-Drug Conjugates (ADCs) & Bispecifics | Next-generation targeted oncology and immunology modalities.
+    - ADC triad (Antibody + Linker + Payload) | Combining tumor-antigen targeting with ultra-potent cytotoxic payloads (MMAE, DXd/topoisomerase-I inhibitors)
+    - Drug-to-Antibody Ratio (DAR) & site-specific conjugation | Controlling homogeneous DAR (e.g. DAR 4 or DAR 8) to avoid unstable high-DAR species that clear rapidly and cause off-target neutropenia/ILD.
+    - Cleavable vs non-cleavable linker & bystander effect | Protease/acid-cleavable linkers release membrane-permeable payload inside tumors to kill neighboring antigen-low cells ("bystander killing"); premature plasma cleavage causes systemic toxicity.
+    - T-cell engagers (BiTEs / CD3 bispecifics) | Bridging CD3 on T-cells directly to tumor antigens -> potent killing with Cytokine Release Syndrome (CRS) risk managed via step-up dosing.
+  - Nucleic-acid & cell/gene therapies | RNA, CRISPR, and engineered-cell therapeutics.
+    - ASO (Antisense Oligonucleotide) & siRNA chemical stabilization | 2'-OMe, 2'-F, and phosphorothioate (PS) backbone modifications preventing serum nuclease degradation + GalNAc conjugation for targeted liver hepatocyte uptake.
+    - Lipid Nanoparticle (LNP) formulation | Ionizable cationic lipid + cholesterol + DSPC + PEG-lipid encapsulating mRNA/CRISPR payloads and triggering endosomal escape via pH-driven protonation.
+    - AAV gene therapy capsid tropism & neutralizing antibodies | Selecting tissue-tropic AAV serotypes while managing pre-existing human anti-AAV immunity, liver transaminitis, and dorsal-root-ganglia toxicity.
+    - CAR-T (autologous vs allogeneic) & manufacturing vein-to-vein time | Engineering patient T-cells with chimeric antigen receptors; balancing durable remissions against CRS, ICANS neurotoxicity, and high manufacturing COGS.
+- Preclinical pharmacology, translational science and clinical development | Bridging lab benches cleanly through FDA Phase I, II, III and approval.
+  - Preclinical efficacy & translational models | Choosing disease models that actually predict human biology instead of fooling teams with mouse artifacts.
+    - CDX (Cell-Line Derived) vs PDX (Patient-Derived Xenograft) vs Syngeneic models | Immunocompromised mice with human tumors (CDX/PDX) miss immune-checkpoint biology; syngeneic mouse tumors have intact immunity but murine target divergence.
+    - Primary human cells, iPSC-derived tissues & 3D organoids | Testing compounds directly in patient-derived organoids and microphysiological organs-on-chips to catch human-specific biology early.
+    - Species cross-reactivity & orthologue selectivity | Verifying that a clinical candidate binds mouse/rat/dog/cynomolgus-monkey target with comparable potency before running tox studies (otherwise rodent tox proves nothing)
+    - Allometric scaling & PBPK (Physiologically Based PK) | Predicting human clearance, volume of distribution, and First-In-Human (FIH) starting dose from multi-species PK + in vitro hepatocyte scaling.
+    - MABEL (Minimum Anticipated Biological Effect Level) | Conservative FIH starting-dose rule required for high-risk immune agonists (post-TGN1412 lesson) instead of standard 1/10th rodent NOAEL.
+    - Biomarker-driven patient stratification (Companion Diagnostic / CDx) | Identifying the exact genetic/protein subset of patients who will respond (e.g. EGFR-mutant NSCLC) -> turns a 15% all-comer failure into an 80% responder blockbuster.
+  - Maximum Absorbable Dose (MAD) & BCS Class I-IV | Biopharmaceutics Classification System (Solubility x Permeability) guiding formulation: Class II (low solubility, high permeability) needs Amorphous Solid Dispersion (ASD / spray-dried dispersion)
+  - Exploratory (non-GLP) 7/14-day Dose-Range-Finding (DRF) tox | Fast cheap early rat/mouse tolerability study uncovering GI, liver, bone-marrow, or CNS tox before spending millions on GLP studies.
+  - Safety pharmacology core battery (ICH S7A / S7B) | Dedicated telemetry studies checking cardiovascular (hERG + dog/NHP QTc), respiratory, and CNS (Irwin/FOB) safety prior to FIH.
+  - Phototoxicity (3T3 NRU / ICH S10) | Screening UV-absorbing compounds (290-700nm) for severe sunburn-like skin reactions.
+  - Phospholipidosis & reactive-metabolite TDI (Time-Dependent Inhibition) | Cationic amphiphilic drugs accumulating in lysosomes; irreversible CYP3A4 mechanism-based inactivation causing dangerous clinical drug-drug interactions.
+  - Toxicokinetics (TK) & exposure-multiple margin | Comparing unbound AUC/Cmax at animal NOAEL against projected human efficacious unbound exposure (aiming for >=10x safety margin where possible)
+  - Clinical trial design & regulatory execution (Phase I -> NDA/BLA) | Turning an IND molecule into an approved medicine.
+    - Phase I SAD / MAD (Single & Multiple Ascending Dose) | First-in-human safety, tolerability, PK linearity, food-effect (fed vs fasted), and early target-engagement biomarker readouts.
+    - Phase Ib / IIa Proof-of-Concept (PoC) & Proof-of-Mechanism (PoM) | Demonstrating real clinical efficacy signal in target patients; highest-value inflection point in biotech.
+    - Phase IIb Dose-Ranging (MCP-Mod) | Mapping full exposure-response curve across 3-4 doses to pick the exact Phase III registration dose without under-dosing or over-toxing.
+    - Phase III Pivotal Randomized Controlled Trial (RCT) | Double-blind, multi-center registration trials powered (typically a substantial fraction power, alpha=0.05 two-sided) on FDA-accepted clinical endpoints.
+    - Clinical endpoints: Surrogate vs Hard Clinical Outcomes | Oncology: ORR (Objective Response Rate) / PFS (Progression-Free Survival) for Accelerated Approval vs OS (Overall Survival) gold standard; Cardio: MACE (Major Adverse Cardiovascular Events)
+    - Adaptive & platform trial designs (Bayesian / BOIN / CRM / Basket / Umbrella) | Dynamically dropping futile arms, enriching biomarker-positive subgroups, and testing one drug across multiple tumor types sharing one mutation (Basket)
+    - Real-World Evidence (RWE) & synthetic control arms | Using curated historical registries to contextualize single-arm trials in ultra-rare fatal pediatric diseases.
+    - FDA Expedited Pathways (Fast Track, Breakthrough Therapy, Accelerated Approval, Priority Review, Orphan Drug) | Compressing review timelines and enabling earlier access for serious unmet medical needs with confirmatory post-marketing obligations.
+    - CMC (Chemistry, Manufacturing & Controls) & ICH Q8-Q11 | Proving reproducible GMP drug-substance (API) and drug-product stability, impurity control (ICH Q3A/Q3B/M7 mutagenic nitrosamines), and Critical Quality Attributes (CQAs) so FDA doesn't issue a Complete Response Letter (CRL) on a clinically winning drug.
+    - Complete Response Letter (CRL) & Clinical Hold | FDA halts or rejections triggered by unexpected human toxicity, inadequate Phase III powering, or failed GMP factory inspection.
+  - Plate-layout edge effects & randomization | Outer wells of 384-well plates evaporate faster -> fill perimeter with buffer/PBS and randomize compound positions acoustically.
+  - DMSO tolerance & compound precipitation check | Keeping final assay DMSO <= a substantial fraction and checking nephelometry/turbidity so precipitated solids don't fake flat IC50 curves.
+  - Liquid-handling acoustic dispensing (Labcyte Echo) | Tip-less sound-wave nanoliter transfer eliminating serial-dilution tip carry-over and sticky-compound adsorption to plastic tips.
+  - Reference-control QC charting (Levey-Jennings) | Plotting positive-control IC50 on every assay run over months to catch silent enzyme decay or cell-line mycoplasma contamination immediately.
+  - Mycoplasma & STR cell-line authentication | Verifying cultured cancer cell lines aren't silently cross-contaminated (HeLa takeover) or infected with metabolism-warping mycoplasma.
+  - Minimum Significant Ratio (MSR) | Statistical measure of inter-run IC50 reproducibility: if MSR > 3, apparent 2-fold SAR "improvements" are pure assay noise.
+  - ELN / LIMS & FAIR data registration | Registering exact canonical SMILES, stereochemistry, salt form, purity (LC-MS/NMR >=95%), and batch ID before any biologist runs an assay.
+  - Purity & counterion check (TFA salt artifact) | Trifluoroacetate (TFA) salts from HPLC prep can skew cellular assays and weighing accuracy -> convert to HCl/freebase before in vivo PK/efficacy.
+  - Compound stability in plasma, SGF/SIF & microsomes | Catching rapid ester hydrolysis or acid degradation in stomach fluid before wasting an oral rat PK study.
+  - Target Product Profile (TPP) | Living single-page contract between biology, chemistry, clinical, and commercial teams defining exact "Must-Have" vs "Ideal" potency, route (PO QD), safety margin, and differentiation over standard-of-care.
+  - Go / No-Go stage-gate discipline (Fail fast, fail cheap) | Killing flawed chemical series ruthlessly at Hit-to-Lead when hERG, mutagenicity, or poor free-drug exposure can't be rescued: avoiding sunk-cost zombies.

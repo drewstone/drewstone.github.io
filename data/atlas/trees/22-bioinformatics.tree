@@ -1,0 +1,279 @@
+# bioinformatics | Biological data science, bioinformatics and processing
+O | Bioinformatics turns biological measurements, mostly sequences, into knowledge. The vocabulary follows data types: DNA and RNA reads (alignment, assembly, variant calling), expression (RNA-seq, single-cell), proteins and structures, and multi-omics integration. Core skills are statistics for many tests at once, pipelines and reproducibility, and reference databases. Experts speak of k-mers, de Bruijn graphs, hidden Markov models, batch effects and normalization. Naming the assay, the pipeline and the statistical correction tells an agent what analysis is wanted.
+R | Richard Durbin et al., Biological Sequence Analysis | https://www.cambridge.org/core/books/biological-sequence-analysis/921BB7B78B745198829EF96BC7E0F29D
+R | Rosalind bioinformatics problems | https://rosalind.info/problems/locations/
+R | Biostar Handbook | https://www.biostarhandbook.com/
+R | Bioinformatics Algorithms (UCSD, Coursera / Rosalind) | https://www.bioinformaticsalgorithms.org/
+R | NCBI databases | https://www.ncbi.nlm.nih.gov/
+R | Bioconductor | https://bioconductor.org/
+R | Galaxy platform | https://galaxyproject.org/
+R | Wikipedia: Bioinformatics | https://en.wikipedia.org/wiki/Bioinformatics
+
+- Foundations | Core concepts and practitioner terminology spanning Bioinformatics, Computational biology, DNA, RNA.
+  - Bioinformatics | Using computation to analyze biological data. | wiki=Bioinformatics
+  - Computational biology | Developing algorithms and models for biological questions. | wiki=Computational_biology
+  - DNA | Molecule storing genetic information. | wiki=DNA
+  - RNA | Molecule involved in coding, regulation and expression. | wiki=RNA
+  - Nucleotide | Building block of DNA and RNA: A, C, G, T or U. | wiki=Nucleotide
+  - Base pair | Paired nucleotides across DNA strands. | wiki=Base_pair
+  - Gene | Segment of DNA encoding a functional product. | wiki=Gene
+  - Genome | Complete genetic material of an organism. | wiki=Genome
+  - Sequence | Ordered list of nucleotides or amino acids. | wiki=Nucleic_acid_sequence
+  - Protein | Molecule made of amino acids performing cellular functions. | wiki=Protein
+  - Amino acid | Building block of proteins. | wiki=Amino_acid
+  - Central dogma | Flow of information from DNA to RNA to protein. | wiki=Central_dogma_of_molecular_biology
+  - FASTA | Text format for sequences. | wiki=FASTA_format
+  - FASTQ | Text format for sequences with quality scores. | wiki=FASTQ_format
+  - Read | Short sequence produced by a sequencer. | wiki=DNA_sequencing
+  - Coverage | Average number of reads covering each base. | wiki=Coverage_(genetics)
+  - Biological sequence representations | Encoding DNA, RNA, and amino acid polymers alongside base-level confidence and coordinate conventions.
+    - FASTA and FASTQ formats | Pairing sequence strings with Phred ASCII quality scores that encode logarithmic base-call error probabilities.
+    - 0-based half-open (BED) vs 1-based closed (VCF/GFF/SAM) coordinates | Preventing silent off-by-one frame shifts when intersecting genomic intervals across file standards.
+    - Reference genome builds and patches (GRCh38 vs T2T-CHM13) | Accounting for alternate contigs, centromere gaps, and liftover coordinate shifts when comparing cohorts.
+  - Dynamic programming and sequence alignment math | Scoring biological homology rigorously via substitution matrices and gap penalties.
+    - Needleman-Wunsch global alignment | Aligning two sequences end-to-end for closely related orthologs of comparable length.
+    - Smith-Waterman local alignment | Finding highest-scoring conserved domains embedded inside divergent or multi-domain sequences.
+    - Affine gap penalties (gap open vs gap extend) | Penalizing starting an indel more heavily than extending it so biological insertions stay contiguous.
+    - Substitution matrices (BLOSUM and PAM) | Log-odds amino acid exchange scores calibrated to evolutionary divergence distance.
+    - Heuristic seed-and-extend (BLAST, MMseqs2) | Indexing short k-mers to scan massive databases rapidly with E-value statistical significance calibration.
+  - Data structures for genome-scale indexing | Compressing and querying billions of bases in standard workstation RAM.
+    - Suffix arrays and Burrows-Wheeler Transform (BWT) | Permuting genomes reversibly so FM-index backward search locates exact substrings in time independent of genome length.
+    - Minimizers and syncmers | Selecting sparse representative k-mers across sliding windows to accelerate long-read mapping and metagenomic classification.
+    - De Bruijn graphs | Representing overlapping k-mers as directed edges to assemble short reads without quadratic all-pairs overlap comparisons. | wiki=De_Bruijn_graph
+  - Sequence motifs and Position Weight Matrices (PWMs) | Scoring transcription-factor binding sites and splice-site consensus patterns via log-odds base frequencies.
+  - Hidden Markov Models (Profile HMMs / HMMER) | Modeling position-specific amino-acid conservation and insertion/deletion probabilities to detect distant protein family domains (Pfam) | wiki=Hidden_Markov_model
+  - Entropy and sequence logos | Visualizing bit-level positional conservation across aligned motifs so invariant catalytic residues stand out immediately.
+  - Compression and columnar genomic storage (BGZF, Tabix, Zarr, AnnData) | Indexing block-compressed VCF/BED files for instant genomic-range random access and storing sparse single-cell matrices cleanly.
+  - Workflow managers and FAIR provenance | Orchestrating multi-step HPC and cloud pipelines reproducibly with Nextflow, Snakemake, or WDL paired with pinned container digests.
+  - K-mer spectrum analysis | Plotting k-mer frequency histograms directly from raw reads to estimate genome size, heterozygosity, ploidy, and sequencing error rate before assembly.
+  - Bloom filters and quotient filters in genomics | Testing membership of billions of k-mers in compact probabilistic bit arrays for fast read error correction and metagenomic indexing.
+  - Graph-based sequence alignment (POA / vg) | Aligning reads directly against partial-order or variation graphs to eliminate linear-reference insertion bias.
+  - Ontology and controlled vocabularies (GO, HPO, MONDO, Cell Ontology) | Standardizing gene functions, clinical phenotypes, and cell types across multi-center studies so queries interoperate cleanly.
+  - Reproducible computational notebooks and provenance | Pinning random seeds, reference checksums, and container hashes so figures and tables regenerate identically months later.
+- Sequencing and alignment | Core concepts and practitioner terminology spanning Sanger sequencing, Next-generation sequencing (NGS), Illumina sequencing, Long-read sequencing.
+  - Sanger sequencing | Classic chain-termination sequencing. | wiki=Sanger_sequencing
+  - Next-generation sequencing (NGS) | High-throughput sequencing of millions of fragments. | wiki=Massively_parallel_sequencing
+    - Short-read alignment and variant-calling pipeline | Mapping paired-end FASTQ reads to a reference genome, marking PCR duplicates, and inferring SNVs and indels statistically. | wiki=DNA_sequencing
+      - Burrows-Wheeler Transform (BWT) and FM-index seeding | Compressing the reference genome into a backward-searchable suffix index so aligners like BWA-MEM and Bowtie2 find maximal exact matches in memory. | wiki=FM-index
+        - Seed-and-extend banded Smith-Waterman alignment | Extending exact k-mer seeds with affine-gap dynamic programming inside a narrow diagonal band to handle indels without quadratic runtime.
+          - Mapping quality (MAPQ) collapse in segmental duplications | Ambiguous multi-mapping reads across repetitive paralogs dropping MAPQ to zero and hiding genuine pathogenic variants in medically relevant dark genes.
+            - Local haplotype reassembly (GATK HaplotypeCaller) | Discarding initial linear read alignments inside active variant windows and building a local de Bruijn assembly graph to resolve clustered indels and phased SNVs. | fail=Skipping base-quality score recalibration (BQSR) biases variant likelihoods across sequencing cycles and flow-cell tiles
+              - Reference bias and pangenome graph alignment (vg giraffe) | Linear reference genomes under-calling non-reference alleles in diverse human populations, addressed by aligning reads against variation graphs built from multi-ancestry assemblies.
+    - Evo 2 Metagenomic Biosecurity Probe Screening | Probing large genomic foundation models (Evo 2) to detect novel functional virulence or biosecurity signatures in raw metagenomic sequences. | src=https://arxiv.org/abs/2607.14070 | frontier=2026
+    - AlphaFold 3 Differentiable Structural Simulation | Repurposing AlphaFold 3 structure-prediction modules as differentiable energy priors for conformational ensemble sampling. | src=https://arxiv.org/abs/2508.18446 | frontier=2025
+    - InstructPLM-mu Fast Protein Mutation Fine-Tuning | Demonstrating that targeted short fine-tuning of compact protein language models can surpass much larger general models on mutational fitness prediction. | src=https://arxiv.org/abs/2510.03370 | frontier=2025
+  - Illumina sequencing | Short-read sequencing by synthesis. | wiki=Illumina_dye_sequencing
+  - Long-read sequencing | Sequencing producing long reads, e.g. PacBio and Oxford Nanopore. | wiki=Third-generation_sequencing
+    - Single-molecule native DNA and RNA reading | Sequencing tens-of-kilobase continuous molecules on Oxford Nanopore or PacBio HiFi platforms to span repeats and detect direct base modifications.
+      - Circular Consensus Sequencing (PacBio HiFi) | Passing a single double-stranded DNA template through a polymerase multiple times in a SMRTbell loop to average out random single-pass errors.
+        - Homopolymer length jitter in nanopore ionic currents | Indistinguishable current dwell times across long poly-A or poly-T runs producing systematic indel errors in raw nanopore basecalling.
+          - Phased diploid assembly (hifiasm / Verkko) | Separating maternal and paternal haplotypes directly in the string graph using trio k-mers or Hi-C chromatin contact links to produce telomere-to-telomere contigs. | fail=Collapsed haplotype bubbles in highly heterozygous regions create false copy-number duplications in downstream gene annotation
+            - Direct 5mC / 6mA methylation calling from signal kinetics | Extracting epigenetic base modifications directly from nanopore squiggle shifts or PacBio inter-pulse duration (IPD) without destructive bisulfite conversion.
+  - Paired-end reads | Sequencing both ends of a fragment.
+  - Quality score (Phred) | Log-scaled probability of an incorrect base call. | wiki=Phred_quality_score | prompt=Trim reads below Phred Q20.
+  - Adapter trimming | Removing sequencing adapters from reads.
+  - Sequence alignment | Arranging sequences to identify similarity. | wiki=Sequence_alignment
+  - Pairwise alignment | Computational alignment of two DNA, RNA, or protein sequences to identify conserved regions and mutations. | wiki=Sequence_alignment
+  - Multiple sequence alignment (MSA) | Aligning three or more sequences. | wiki=Multiple_sequence_alignment
+  - Global alignment (Needleman-Wunsch) | Aligning sequences end to end.
+  - Local alignment (Smith-Waterman) | Finding best matching subsequences. | wiki=Smith–Waterman_algorithm
+  - BLAST | Fast heuristic search for similar sequences. | wiki=BLAST_(biotechnology) | prompt=Run BLAST against the nr database and filter hits by E-value below 1e-5.
+  - E-value | Expected number of matches by chance. | wiki=E-values
+  - Scoring matrix (BLOSUM, PAM) | Matrix scoring amino acid substitutions. | wiki=BLOSUM
+  - Gap penalty | Cost for inserting gaps in alignment. | wiki=Gap_penalty
+  - Dynamic programming | Optimization by solving subproblems, basis of alignment algorithms. | wiki=Dynamic_programming
+    - k-mer | Contiguous nucleotide or amino-acid substring of fixed length k used for genome assembly and rapid indexing. | wiki=K-mer
+    - Burrows-Wheeler transform | Reversible transform used in fast read aligners. | wiki=Burrows–Wheeler_transform
+    - FM-index | Compressed index enabling fast substring search. | wiki=FM-index
+    - SAM/BAM | Formats for storing read alignments. | wiki=SAM_(file_format)
+    - Profile HMM | HMM built from a multiple alignment to model a family.
+  - Sequencing platform physics and error profiles | Matching read length, throughput, and systematic error biases to the biological question.
+    - Short-read sequencing by synthesis (Illumina) | High base accuracy with phasing decay toward read ends and GC-content coverage bias.
+    - Single-molecule long-read sequencing (PacBio HiFi) | Circular consensus reads combining multi-kilobase length with high base accuracy for resolving repeats and phasing.
+    - Nanopore sequencing (Oxford Nanopore) | Real-time ionic current readout spanning ultra-long reads and direct native methylation calling with homopolymer indel sensitivity. | wiki=Nanopore_sequencing
+  - Pre-alignment quality control and read hygiene | Inspecting and cleaning raw FASTQ libraries before wasting compute on corrupted runs.
+    - Adapter trimming and quality sliding-window pruning | Stripping residual sequencing adapters and low-quality 3-prime tails cleanly.
+    - Optical vs PCR duplicate marking | Flagging identical read pairs from amplification bias without discarding true high-depth coverage blindly.
+    - Unique Molecular Identifiers (UMIs) | Tagging original input molecules with random barcodes prior to PCR so consensus collapsing removes both amplification bias and sequencing errors.
+    - Contamination and index-hopping screening | Detecting cross-sample barcode bleed, adapter dimers, or unexpected microbial/mycoplasma reads.
+  - Read mapping and alignment formats | Placing millions of reads accurately onto reference genomes or transcriptomes.
+    - Short-read mappers (BWA-MEM2, Bowtie2) | Seed-and-extend alignment producing SAM/BAM/CRAM files with CIGAR strings and mapping quality (MAPQ)
+    - Splice-aware RNA aligners (STAR, HISAT2) | Spanning multi-kilobase intronic gaps cleanly across canonical splice junctions.
+    - Long-read aligners (minimap2) | Chaining minimizer anchors rapidly across structural variants, repeats, and spliced isoforms.
+    - Multi-mapping reads and MAPQ interpretation | Recognizing that reads mapping equally well to segmental duplications receive MAPQ 0 and require careful downstream handling.
+  - Library-prep chemistry artifacts | Recognizing strand bias, chimeric PCR recombinants, AT-dropout, and G-quadruplex stalling introduced before reads ever hit the aligner.
+  - Base-quality score recalibration (BQSR) | Modeling systematic machine-cycle and dinucleotide context errors empirically so reported Phred scores match true error rates.
+  - Paired-end insert-size distribution QC | Checking fragment-length histograms to spot over-tagmentation, adapter read-through, or degraded FFPE DNA early.
+  - Soft-clipping vs hard-clipping in CIGAR strings | Retaining unaligned read ends in BAM records so structural-variant callers can inspect split-read breakpoints.
+  - ChIP-seq, CUT&RUN and ATAC-seq alignment hygiene | Filtering mitochondrial reads, ENCODE blacklist regions, and Tn5 transposase insertion-offset shifts before peak calling.
+  - Metagenomic taxonomic profiling (Kraken2, MetaPhlAn) | Classifying environmental or microbiome reads against curated marker genes or k-mer databases while watching for database contamination.
+  - Optical flowcell tile-level QC | Checking per-tile base-quality heatmaps to catch localized air bubbles, debris, or camera focus drops on sequencing runs.
+  - Bisulfite and enzymatic methylation alignment (Bismark, bwa-meth) | Mapping C-to-T converted reads accurately to quantify CpG island methylation without mistaking conversion for SNPs.
+  - Direct RNA nanopore basecalling | Reading native RNA strands directly without reverse transcription to preserve poly-A tail lengths and m6A base modifications.
+  - Targeted capture uniformity and on-target rate | Measuring fold-80 base penalty and off-target read fraction in exome and clinical gene-panel enrichment assays.
+  - Adaptive sampling on nanopore | Rejecting off-target DNA molecules mid-read via real-time voltage reversal to enrich specific chromosomes or rare pathogens software-side.
+- Assembly and variants | Core concepts and practitioner terminology spanning Genome assembly, De novo assembly, Reference genome, Overlap-layout-consensus.
+  - Genome assembly | Reconstructing a genome from reads. | wiki=Sequence_assembly
+    - Overlap-layout-consensus vs de Bruijn graph assembly | Choosing between string-graph overlap assembly for long reads and k-mer Eulerian path graphs for short reads. | wiki=Sequence_assembly
+      - Bubble popping and tip clipping graph simplification | Collapsing heterozygous SNP bubbles and pruning dead-end sequencing-error spurs before extracting unitigs.
+        - Chimney and misjoin detection via Hi-C contact maps | Inspecting off-diagonal heat-map inversions and translocations in Juicebox to catch chimeric scaffolds that N50 statistics conceal. | fail=Optimizing purely for high contig N50 rewards aggressive scaffolding that stitches unrelated chromosomes together
+          - BUSCO and Merqury k-mer completeness auditing | Measuring single-copy ortholog presence and reference-free k-mer spectrum QV scores to verify both gene completeness and base-level consensus accuracy.
+  - De novo assembly | Assembly without a reference genome. | wiki=De_novo_sequence_assemblers
+  - Reference genome | Representative genome used for comparison. | wiki=Reference_genome
+  - Overlap-layout-consensus | Assembly strategy for longer reads. | wiki=Sequence_assembly
+  - Contig | Contiguous assembled sequence. | wiki=Contig
+  - Scaffold | Ordered contigs with gaps. | wiki=Sequence_assembly
+  - N50 | Length such that half the assembly is in contigs of that length or longer. | wiki=N50,_L50,_and_related_statistics
+  - Variant calling | Identifying differences from a reference. | wiki=SNV_calling_from_NGS_data
+  - SNP | Single nucleotide polymorphism. | wiki=Single-nucleotide_polymorphism
+  - Indel | Insertion or deletion mutation adding or removing one or more base pairs in a DNA sequence. | wiki=Indel
+  - Structural variant | Large genomic change such as inversion or duplication. | wiki=Structural_variation
+  - VCF | Variant Call Format, the standard text file schema for storing genomic SNPs, indels, and structural variants. | wiki=Variant_Call_Format
+  - Genotype | Genetic makeup at a locus. | wiki=Genotype
+    - GWAS | Genome-wide association study linking variants to traits. | wiki=Genome-wide_association_study
+    - Linkage disequilibrium | Non-random association of alleles at different loci. | wiki=Linkage_disequilibrium
+    - Haplotype | Set of variants inherited together. | wiki=Haplotype
+    - Imputation | Inferring untyped genotypes using reference panels. | wiki=Imputation_(genetics)
+    - Polygenic risk score | Score combining many variants' effects on a trait. | wiki=Polygenic_score
+  - De novo genome assembly | Reconstructing chromosome-scale sequences without relying on a reference template.
+    - Overlap-Layout-Consensus (OLC) vs De Bruijn graphs | Using OLC string graphs for long reads and k-mer De Bruijn graphs for short reads.
+    - Contigs, scaffolds and Hi-C proximity ligation | Ordering and orienting contigs across repeat gaps using linked reads, optical maps, and 3D chromatin contact frequencies.
+    - Haplotype-resolved (diploid) assembly | Separating maternal and paternal chromosome copies cleanly via trio binning or Hi-C phasing instead of collapsing into a mosaic consensus.
+    - Assembly quality metrics (N50, L50, BUSCO, Merqury QV) | Measuring both contiguity and k-mer base accuracy plus conserved single-copy gene completeness.
+  - Germline and somatic variant calling | Separating genuine biological mutations from alignment artifacts and sequencing noise.
+    - Local haplotype re-assembly (GATK HaplotypeCaller, DeepVariant) | Re-assembling active regions around complex indels to avoid inconsistent pileup artifacts.
+    - Somatic tumor-normal calling (Mutect2) | Detecting low variant-allele-frequency (VAF) cancer mutations while filtering clonal hematopoiesis, FFPE deamination, and panel-of-normals noise.
+    - Structural variants (SVs) and copy-number variants (CNVs) | Combining split reads, discordant read pairs, read-depth shifts, and long-read spans to call deletions, inversions, and translocations.
+    - Variant normalization and left-alignment | Representing indels canonically inside repeat tracts so equivalent variants match across VCF files and clinical databases.
+    - Variant annotation and pathogenicity prioritization | Mapping genomic coordinates to transcript consequences (VEP, SnpEff), population frequency (gnomAD), and clinical evidence (ClinVar, ACMG criteria)
+  - Pangenomes and variation graphs | Replacing a single linear reference with graph genomes representing diverse human haplotypes to reduce reference-mapping bias.
+  - Gap closing and assembly polishing | Correcting residual homopolymer indels and base errors by mapping accurate HiFi or short reads back onto draft contigs.
+  - Telomere-to-telomere repeat resolution | Unwinding ribosomal DNA arrays, centromeric alpha-satellites, and segmental duplications with ultra-long nanopore plus HiFi string graphs.
+  - Variant Quality Score Recalibration (VQSR) and hard filtering | Separating true SNPs/indels from mapping artifacts using strand-bias (FS/SOR), read-position rank-sum, and depth-normalized quality (QD)
+  - Phasing and haplotype blocks | Linking co-inherited variants along maternal or paternal chromosomes using long reads, trio pedigrees, or statistical reference panels (SHAPEIT)
+  - Polygenic Risk Scores (PRS) and LD clumping | Summing genome-wide effect sizes while accounting for linkage disequilibrium and ancestry-portability drop-off across populations.
+  - Genome-Wide Association Studies (GWAS) | Testing millions of variants across cohorts with linear mixed models (BOLT-LMM, REGENIE) and principal-component covariates to control population stratification. | wiki=Genome-wide_association_study
+  - Clinical somatic reporting and TMB/MSI | Computing Tumor Mutational Burden and Microsatellite Instability reliably from exome or targeted gene panels with matched panel-of-normals filtering.
+  - RNA editing and allele-specific splicing | Distinguishing genuine A-to-I RNA editing or splice-altering variants from alignment artifacts near exon-intron boundaries.
+  - Scaffolding with Hi-C contact maps (YaHS, Juicebox) | Auditing 2D chromatin interaction heatmaps visually to fix inverted contigs and false translocations in draft genome assemblies.
+  - Tandem-repeat and STR genotyping (ExpansionHunter, TRGT) | Sizing unstable trinucleotide and variable-number tandem repeats accurately for neurological and clinical diagnostics.
+  - Mitochondrial heteroplasmy calling | Detecting low-fraction variant alleles across circular mitochondrial genomes while accounting for high copy number and nuclear NUMTs.
+  - Mosaic and clonal hematopoiesis (CHIP) filtering | Separating somatic blood-cell mutations acquired with age from inherited germline or tumor-derived variants in liquid biopsy cfDNA.
+  - Clinical variant interpretation (ACMG/AMP framework) | Weighing population rarity, computational predictors, segregation, functional assays, and de novo status systematically into pathogenic-to-benign tiers.
+  - Structural-variant graph merging (Truvari, Jasmine) | Comparing and deduplicating SV calls across callers and cohorts cleanly despite slight breakpoint coordinate shifts.
+- Expression and single-cell | Core concepts and practitioner terminology spanning Transcriptomics, RNA-seq, Differential expression, Normalization.
+  - Transcriptomics | Study of all RNA transcripts. | wiki=Transcriptomics_technologies
+  - RNA-seq | Sequencing RNA to measure expression. | wiki=RNA-Seq
+  - Differential expression | Finding genes whose expression differs between conditions. | wiki=RNA-Seq | prompt=Run differential expression with DESeq2 and adjust p-values with Benjamini-Hochberg.
+  - Normalization | Adjusting data to remove technical variation.
+  - TPM / FPKM | Normalized expression units. | wiki=RNA-Seq
+  - Batch effect | Technical variation from processing samples in different batches. | wiki=Batch_effect | prompt=Check for batch effects with PCA before comparing conditions.
+  - Microarray | Chip measuring expression by hybridization. | wiki=DNA_microarray
+  - Gene ontology (GO) | Standardized vocabulary of gene functions. | wiki=Gene_Ontology
+  - Enrichment analysis | Testing whether gene sets are overrepresented. | wiki=Gene_set_enrichment_analysis
+  - Pathway analysis | Mapping genes to biological pathways. | wiki=Biological_pathway
+    - Single-cell RNA-seq | Measuring expression in individual cells. | wiki=Single-cell_transcriptomics
+    - UMAP | Dimensionality reduction for visualization. | wiki=Nonlinear_dimensionality_reduction
+    - t-SNE | Dimensionality reduction for visualization. | wiki=T-distributed_stochastic_neighbor_embedding
+    - Clustering | Grouping similar cells or samples. | wiki=Cluster_analysis
+    - Cell type annotation | Assigning cell identities to clusters.
+    - Pseudotime | Ordering cells along a developmental trajectory. | wiki=Trajectory_inference
+    - Spatial transcriptomics | Measuring expression while preserving tissue location. | wiki=Spatial_transcriptomics
+      - Multi-omics | Integrating multiple data types like genomics, transcriptomics and proteomics. | wiki=Multiomics
+      - ATAC-seq | Assay measuring chromatin accessibility. | wiki=ATAC-seq
+      - ChIP-seq | Sequencing DNA bound by a protein. | wiki=ChIP_sequencing
+      - Methylation sequencing | Measuring DNA methylation. | wiki=Bisulfite_sequencing
+  - Bulk RNA-seq quantification and differential expression | Measuring transcriptional shifts reliably across biological replicates.
+    - Alignment-free pseudoalignment (kallisto, Salmon) | Quantifying transcript isoforms rapidly via k-mer equivalence classes with GC and positional bias correction.
+    - Normalization pitfalls (TPM, FPKM vs DESeq2/edgeR) | Using library-size-factor count models for differential testing rather than raw TPM comparisons skewed by highly expressed genes.
+    - Negative-binomial dispersion shrinkage | Borrowing variance information across genes via empirical Bayes moderation so small-replicate studies control false discoveries.
+    - Gene Set Enrichment Analysis (GSEA) and pathway over-representation | Interpreting coordinated shifts across biological pathways rather than cherry-picking isolated top genes.
+  - Single-cell RNA-seq (scRNA-seq) workflows | Resolving cell-type heterogeneity, rare states, and developmental trajectories across thousands to millions of cells.
+    - Ambient RNA and doublet removal | Filtering empty-droplet background soup and two-cell droplet collisions (DoubletFinder, SoupX) before clustering.
+    - Mitochondrial fraction and library-complexity QC | Catching stressed, lysed, or dying cells that leak cytoplasmic mRNA while retaining mitochondrial transcripts.
+    - Dimensionality reduction (PCA, UMAP, t-SNE) | Understanding that UMAP preserves local neighborhoods well while global inter-cluster distances and densities should not be over-interpreted. | wiki=Dimensionality_reduction
+    - Graph-based clustering (Leiden / Louvain) and marker annotation | Partitioning k-NN graphs across resolutions and validating cell identities with canonical marker genes and reference atlases.
+    - Batch integration (Harmony, scVI, MNN) | Aligning shared cell types across donors and sequencing runs while avoiding over-correction that erases true biological differences.
+    - Pseudobulk differential expression | Aggregating single-cell counts per biological donor before testing so correlated cells from one patient do not inflate statistical significance.
+    - Trajectory inference and RNA velocity | Ordering cells along continuous differentiation paths using unspliced-to-spliced intron dynamics with careful skepticism toward steady-state assumptions.
+  - Spatial transcriptomics and multi-omics | Mapping gene expression, chromatin accessibility (ATAC-seq), and surface proteins (CITE-seq) directly within intact tissue architecture.
+  - Surrogate Variable Analysis (SVA / RUVSeq) | Estimating and regressing out unmeasured technical batch factors in bulk RNA-seq without erasing the biological contrast of interest.
+  - Isoform switching and alternative splicing (rMATS, LeafCutter) | Quantifying exon skipping, intron retention, and mutually exclusive exons from junction-spanning reads.
+  - Cell-cycle scoring and regression | Identifying proliferating cell clusters via S/G2M marker signatures and deciding carefully whether cell-cycle variation is noise or core biology.
+  - Gene regulatory network inference (SCENIC / regulons) | Pairing co-expression modules with cis-regulatory motif enrichment to nominate active transcription factors per cell state.
+  - Cell-cell communication modeling (CellChat / LIANA) | Scoring ligand-receptor co-expression between cell types while validating physical proximity via spatial data to avoid non-adjacent false positives.
+  - Perturbation screens (Perturb-seq / CROP-seq) | Linking CRISPR guide-RNA barcodes directly to single-cell transcriptional readouts to map causal gene-regulatory pathways.
+  - Spatial deconvolution and segmentation | Assigning transcripts accurately to single cells in imaging-based (MERFISH, Xenium) or spot-based (Visium) spatial assays.
+  - Multi-modal joint embeddings (WNN, MultiVI) | Integrating RNA expression with ATAC chromatin peaks or ADT surface antibodies inside one unified cell-state manifold.
+  - Library complexity and saturation curves | Subsampling reads to check whether deeper sequencing will discover new expressed genes or merely re-sequence existing PCR duplicates.
+  - Deconvolution of bulk RNA-seq (CIBERSORTx, MuSiC) | Estimating cell-type proportions inside bulk tumor or tissue biopsies using single-cell reference signature matrices.
+  - Niche and neighborhood enrichment in spatial omics | Quantifying which immune, stromal, and tumor cell types physically co-localize beyond random tissue chance.
+  - TCR and BCR immune repertoire sequencing (VDJ) | Reconstructing clonal T-cell and B-cell receptor diversity, somatic hypermutation, and antigen-driven clonal expansion.
+  - Long-read full-length isoform discovery (Iso-Seq, Bambu) | Sequencing complete mRNA molecules end-to-end to resolve novel alternative transcripts and fusion genes unambiguously.
+  - Single-nucleus RNA-seq (snRNA-seq) trade-offs | Profiling frozen archived tissues like brain via isolated nuclei while accounting for higher intronic read fractions and missing cytoplasmic transcripts.
+- Proteomics, structure and phylogeny | Core concepts and practitioner terminology spanning Proteomics, Mass spectrometry, Phylogenetics, Phylogenetic tree.
+  - Proteomics | Large-scale study of proteins. | wiki=Proteomics
+  - Mass spectrometry | Measuring mass-to-charge ratios to identify molecules. | wiki=Mass_spectrometry
+  - Phylogenetics | Study of evolutionary relationships. | wiki=Phylogenetics
+  - Phylogenetic tree | Diagram of evolutionary relationships. | wiki=Phylogenetic_tree
+  - Homology | Similarity due to common ancestry. | wiki=Homology_(biology)
+  - Ortholog | Homologous genes separated by speciation. | wiki=Sequence_homology
+  - Paralog | Homologous genes separated by duplication. | wiki=Sequence_homology
+  - Molecular clock | Using mutation rates to date divergences. | wiki=Molecular_clock
+    - Protein structure prediction | Predicting 3D structure from sequence. | wiki=Protein_structure_prediction
+    - AlphaFold | Deep learning system predicting protein structures. | wiki=AlphaFold
+    - Protein language model | Model trained on protein sequences learning representations.
+    - Metagenomics | Sequencing genetic material from environmental samples. | wiki=Metagenomics
+    - Microbiome | Community of microorganisms in an environment. | wiki=Microbiome
+    - 16S rRNA sequencing | Marker gene sequencing for microbial profiling. | wiki=16S_ribosomal_RNA
+      - Pangenome | Complete set of genes across strains of a species. | wiki=Pan-genome
+      - Workflow manager (Nextflow, Snakemake) | Tools orchestrating reproducible pipelines. | wiki=Workflow_management_system | prompt=Build a Nextflow pipeline with containers for reproducibility.
+  - Mass-spectrometry proteomics | Identifying and quantifying peptides and post-translational modifications across complex biological samples.
+    - Data-Dependent (DDA) vs Data-Independent Acquisition (DIA) | Balancing targeted top-N precursor fragmentation against comprehensive multiplexed SWATH/DIA spectral libraries.
+    - Target-decoy False Discovery Rate (FDR) | Appending reversed decoy protein sequences during spectrum matching to estimate empirical peptide and protein identification error rates.
+  - Protein structure prediction and analysis | Bridging primary amino acid sequences to 3D folds, binding pockets, and complexes.
+    - Multiple Sequence Alignment (MSA) co-evolution | Inferring residue-residue spatial contacts from correlated compensatory mutations across homologous protein families.
+    - Deep-learning fold prediction (AlphaFold, ESMFold) | Interpreting per-residue pLDDT local confidence and Predicted Aligned Error (PAE) domain-packing matrices critically.
+    - Structural alignment (TM-score, RMSD, Foldseek) | Detecting remote evolutionary homology across divergent sequences via 3D structural similarity. | wiki=Structural_alignment
+  - Molecular phylogenetics and comparative genomics | Reconstructing evolutionary trees, selection pressure, and gene-family history.
+    - Maximum likelihood and Bayesian tree inference | Estimating branch lengths and topology under explicit nucleotide or amino-acid substitution models (IQ-TREE, MrBayes)
+    - Bootstrap and ultrafast branch support | Assessing statistical robustness of internal tree clades against site-resampling noise.
+    - Orthologs vs paralogs | Distinguishing genes separated by speciation events from genes duplicated within a lineage that often diverge in function.
+    - dN/dS (Ka/Ks) selection ratio | Comparing non-synonymous to synonymous substitution rates to detect purifying selection, neutral drift, or adaptive positive selection.
+  - Label-free (LFQ) vs tandem-mass-tag (TMT) quantitation | Balancing simple label-free MS1 intensity runs against multiplexed isobaric reporter ions while guarding against ratio compression.
+  - Post-translational modification (PTM) site localization | Scoring diagnostic fragment ions (phospho, ubiquitin, acetylation) to assign modification coordinates confidently within multi-site peptides.
+  - Molecular dynamics and docking interfaces | Inspecting binding-pocket flexibility, hydrogen-bond persistence, and solvent exposure beyond static crystal or predicted snapshots.
+  - Protein language models (ESM) and zero-shot variant effect | Scoring evolutionary fitness of missense mutations directly from masked-language-model log-likelihood ratios.
+  - Coalescent theory and demographic inference (PSMC / MSMC) | Reconstructing ancestral effective population size histories and migration bottlenecks from whole-genome heterozygosity tracts.
+  - Horizontal gene transfer and pan-genome openness | Distinguishing core conserved genes from accessory plasmid and phage islands across bacterial strains.
+  - Molecular clock calibration | Converting genetic branch substitutions into calendar divergence times using fossil priors or serial viral sampling dates.
+  - Cross-linking mass spectrometry (XL-MS) | Mapping physical distance restraints between nearby lysine residues to solve multi-subunit protein complex architecture.
+  - Cryo-EM map-to-model refinement | Fitting atomic structures cleanly into electron-density maps and validating stereochemistry (MolProbity, Ramachandran plots)
+  - Generative protein design (RFdiffusion, ProteinMPNN) | Sampling novel de novo protein backbones and inverse-folding stable amino-acid sequences for custom binders and enzymes.
+  - Ancestral sequence reconstruction | Inferring probable ancient protein sequences at internal phylogenetic tree nodes to study thermostability and evolutionary trajectories. | wiki=Ancestral_sequence_reconstruction
+  - Gene-tree vs species-tree discordance (incomplete lineage sorting) | Distinguishing deep coalescence across rapid speciation bursts from true gene duplication or introgression.
+  - Viral phylodynamics and transmission tracking | Combining real-time pathogen genomes with sampling dates and geography to track outbreak growth rates and variant emergence.
+- Genomic pipeline failure modes and statistical traps | Where real-world sequencing analyses produce false discoveries.
+  - Confounded batch effects | Technical sequencing lane or library-prep differences correlated with biological condition (e.g. cases sequenced in batch 1, controls in batch 2). | wiki=Batch_effect | fail=Completely confounded experimental design -> no statistical batch correction (ComBat/limma) can separate biology from lane artifact -> false biomarkers.
+    - Multiple-testing false discovery explosion | Testing 20,000 genes at raw p < 0.05 yields ~1,000 false positives by pure chance; requires Benjamini-Hochberg FDR control and independent replication.
+  - Pseudoreplication in single-cell differential testing | Treating thousands of cells from two mice as independent samples produces astronomical false p-values unless aggregated to donor-level pseudobulk.
+  - Batch confounding with biological condition | Sequencing all case samples on Flowcell A and all controls on Flowcell B makes technical drift mathematically inseparable from true biology.
+  - Multiple-testing inflation and p-hacking | Testing twenty thousand genes without Benjamini-Hochberg FDR adjustment guarantees hundreds of spurious hits by pure chance.
+  - Reference-genome and transcript-version mismatch | Mixing Ensembl and RefSeq gene annotations or GRCh37 and GRCh38 BED files silently shifts exon boundaries and drops true variants.
+  - Survivorship and circularity (double dipping) | Clustering single cells on noisy genes and then testing the exact same genes for significance between those clusters inflates p-values artificially.
+  - Reference bias in allele-specific expression | Reads carrying the alternate allele align slightly worse to a linear reference genome, creating artificial skew toward reference expression.
+  - Pipeline irreproducibility and environment drift | Running unpinned conda/R package versions across HPC nodes shifts clustering layouts and variant calls; reproducible containers (Nextflow/Snakemake + Docker/Singularity) prevent silent drift.
+  - Unchecked sample swaps and sex-check failures | Failing to verify genetic concordance (X/Y coverage, SNP kinship) against clinical metadata corrupts cohort studies downstream.
+  - Index-hopping and cross-sample barcode bleed | Patterned flowcell clustering can assign stray reads to neighboring multiplexed libraries unless unique dual indexes (UDIs) are enforced.
+  - Over-integration erasing rare biological states | Aggressive single-cell batch-correction parameters can merge genuine tumor subclones or rare immune states into healthy background clusters.
+  - UMAP distance over-interpretation | Measuring cluster separation or developmental timing visually from 2D UMAP plots misleads because global distances are distorted by non-linear layout.
+  - Gene-symbol Excel auto-mangling | Opening spreadsheet gene lists in default Excel silently converts SEPT1 or MARCH1 into calendar dates unless Ensembl IDs and plain TSVs are enforced.
+  - Improper background universe in pathway enrichment | Testing differentially expressed genes against the entire genome rather than only expressed detected genes inflates enrichment significance artificially.
+  - Leakage in clinical biomarker classifiers | Performing feature selection or normalization across the whole dataset before train-test splitting yields inflated cross-validation accuracy that collapses on external cohorts.
+  - Unfiltered FFPE C>T deamination artifacts | Formalin-fixed paraffin-embedded tumor samples accumulate cytosine deamination that masquerades as low-VAF somatic mutations without orientation-bias filtering.
+  - Mitochondrial and nuclear pseudogene (NUMT) mis-mapping | Nuclear DNA segments homologous to mitochondrial genomes absorb or contaminate short reads if nuclear and mitochondrial references are not aligned jointly.
+  - Duplicate-marking blind spots in amplicon panels | Blindly running PCR duplicate removal on targeted amplicon sequencing where all reads share identical start-end coordinates erases true coverage unless UMIs are used.
+  - GC-bias skewing copy-number calls | Failing to normalize read-depth windows for local GC content creates false amplification and deletion waves across chromosomes.
+  - Unmatched ancestry in GWAS/PRS controls | Using population controls with subtly different genetic ancestry than cases produces widespread genomic inflation (high lambda_GC)
+  - Hidden sex-chromosome mapping ambiguity | Failing to mask Y-chromosome pseudoautosomal regions (PAR1/PAR2) causes female reads to misalign and drops variant sensitivity on X.
+  - Stale reference annotation masking novel fusions | Running rigid known-transcript-only quantifiers misses unannotated tumor neoantigens, cryptic exons, and viral integrations.

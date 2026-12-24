@@ -1,0 +1,280 @@
+# mech-interp-other | Mechanistic interpretability of non-LLM models
+O | Interpretability outside language models covers vision networks, reinforcement learning agents, protein and biological models, and classic networks. The methods differ by what the units represent: vision models have channels that detect edges, textures and objects, visualized with feature visualization and saliency maps; RL agents have internal states encoding plans and board states; protein models encode evolutionary and structural information. Experts combine visualization with causal interventions and check whether explanations are faithful. Naming the model family and the method tells an agent which toolkit to use.
+R | Olah et al., Feature Visualization (Distill) | https://distill.pub/2017/feature-visualization/
+R | Olah et al., The Building Blocks of Interpretability (Distill) | https://distill.pub/2018/building-blocks/
+R | Olah et al., Zoom In: An Introduction to Circuits (Distill) | https://distill.pub/2020/circuits/zoom-in/
+R | Chris Olah et al., An Overview of Early Vision in InceptionV1 | https://distill.pub/2020/circuits/early-vision/
+R | Distill journal | https://distill.pub/
+R | Captum model interpretability library | https://captum.ai/
+R | Wikipedia: Explainable artificial intelligence | https://en.wikipedia.org/wiki/Explainable_artificial_intelligence
+
+- Foundations | Core concepts and practitioner terminology spanning Feature visualization, Saliency map, Activation maximization, Convolutional neural network (CNN).
+  - Feature visualization | Generating inputs that maximally activate a unit to reveal what it detects.
+    - Activation maximization and image-prior regularization | Optimizing input pixels to excite a target neuron, channel, or direction while suppressing high-frequency adversarial noise. | wiki=DeepDream
+      - Fourier-basis preconditioning and transformation robustness | Parameterizing the optimized image in decorrelated 2D frequency space and applying random jitter, scale, and rotation transforms each step so natural object structure emerges.
+        - Diversity-regularized facet visualization (Lucid / Olah et al.) | Adding pairwise cosine-similarity repulsion across a batch of optimized images to reveal distinct visual facets of a polysemantic vision neuron (such as car wheels and dog snouts)
+          - Curve detector and high-low frequency circuit motifs (InceptionV1) | Tracing how early Gabor edge detectors combine into orientation-tuned curve detectors and boundary-vs-background high-low frequency detectors in mid-level convolutional blocks.
+            - Equivariant rotational circuit weight symmetry | Discovering circularly shifted positive-negative weight templates across orientation channels that implement discrete rotation equivariance inside standard CNNs. | fail=Unregularized pixel-space optimization produces deceptive high-frequency textures that exploit adversarial directions rather than natural stimuli
+              - Attribution-by-integration (Integrated Gradients / Grad-CAM) sanity checks | Validating saliency maps with Adebayo randomization tests (cascading layer weight randomization) to reject gradient visualizers that act merely as input-image edge detectors.
+    - Prisma Vision and Video Mechanistic Interpretability Toolkit | Open-source library providing hooks, ViT sparse autoencoders, and circuit-tracing utilities tailored for image and video transformers. | src=https://arxiv.org/abs/2504.19475 | frontier=2025
+    - Diffusion Steering Lens for Vision Transformers | Decoding intermediate ViT patch representations into human-interpretable images via diffusion-conditioned steering projections. | src=https://arxiv.org/abs/2504.13763 | frontier=2025
+    - DifFRACT Diffusion Feature Reconstruction and Circuit Tracing | Reconstructing sparse features and causal attribution circuits across denoising steps inside generative diffusion models. | src=https://arxiv.org/abs/2606.15796 | frontier=2026
+    - DLM-Scope for Diffusion Language Models | Applying sparse autoencoders to inspect parallel unmasking features and iterative refinement circuits inside discrete diffusion language models. | src=https://arxiv.org/abs/2602.05859 | frontier=2026
+    - VLM Compositional Failure Mechanistic Diagnosis | Localizing whether vision-language model binding errors arise in visual encoder token compression or cross-modal attention fusion. | src=https://arxiv.org/abs/2508.16652 | frontier=2025
+  - Saliency map | Map highlighting input regions important for a prediction. | wiki=Saliency_map
+  - Activation maximization | Optimizing an input to maximize a unit's activation.
+  - Convolutional neural network (CNN) | Network using convolutional filters, common in vision. | wiki=Convolutional_neural_network
+  - Channel (feature map) | Output of one convolutional filter. | wiki=Convolutional_neural_network
+    - Multimodal and diffusion model internal mechanics | Localizing semantic composition, style vs content separation, and cross-attention layout binding inside Vision Transformers and latent diffusion UNets/DiTs.
+      - Cross-attention token-to-spatial binding maps | Inspecting text-to-image cross-attention heatmaps during early denoising timesteps where global object layout and attribute binding lock in.
+        - Attribute leakage and catastrophic neglect in diffusion | Competing text tokens bleeding colors or textures onto neighboring objects when cross-attention maps overlap during high-noise structural steps. | fail=Intervening only on late low-noise denoising steps changes fine texture but fails to fix structural layout errors locked in early
+          - Concept erasure and steering vectors in DiT/UNet bottlenecks | Projecting out or adding semantic directions in the h-space bottleneck or attention value projections to control object presence and style without full retraining.
+  - Filter (kernel) | Learned weights applied across an input. | wiki=Convolutional_neural_network
+  - Receptive field | Region of input affecting a unit. | wiki=Receptive_field
+  - Attribution | Assigning importance to inputs or components for a prediction.
+  - Explainability | Producing human-understandable reasons for model outputs. | wiki=Explainable_artificial_intelligence
+  - Post-hoc explanation | Explanation produced after training. | wiki=Explainable_artificial_intelligence
+  - Interpretable model | Model whose structure is understandable, such as a decision tree. | wiki=Explainable_artificial_intelligence
+  - Transparency | Degree to which a model's workings are visible. | wiki=Explainable_artificial_intelligence
+  - Why mechanistic interpretability extends beyond text LLMs | Vision, robotics, game-playing RL, biology, and scientific foundation models learn rich spatial, dynamical, and physical internal algorithms that illuminate general neural representation principles.
+    - Modality-specific inductive biases | Comparing translation-equivariant CNN kernels, permutation-equivariant graph message passing, patch-based ViTs, and iterative diffusion denoisers.
+    - Shared universal phenomena across modalities | Superposition, polysemanticity, circuit composition, grokking, and world-model emergence appear across vision, RL, and biology: not just language.
+    - Ground-truth scientific anchors | Scientific and game domains often provide exact physical laws, protein crystal structures, or board states against which internal representations can be verified objectively.
+  - Cross-domain circuit transferability | Comparing how spatial convolution, graph message passing, temporal recurrence, and self-attention solve analogous geometric and relational subtasks.
+  - Continuous vs discrete state interpretability | Adapting discrete token-centric tools (logit lens, token attribution) to continuous outputs like pixel intensities, 3D atomic coordinates, joint torques, and PDE fields.
+  - Inductive-bias auditing | Testing empirically whether a model actually uses its engineered equivariance or physics-informed loss rather than memorizing training boundary conditions.
+  - Mechanistic scientific discovery | Using trained scientific foundation models not just as black-box predictors, but as microscopes to uncover previously unknown biological motifs, physical invariants, or game strategies.
+  - Grounded causal testbeds | Leveraging chess engines, physics simulators, and protein-folding energies to score mechanistic hypotheses against exact ground-truth oracles.
+  - Mechanistic transfer across architectures | Testing whether causal patching, linear probing, and sparse dictionary learning reveal analogous modular circuits in CNNs, GNNs, ViTs, SSMs, and diffusion transformers.
+  - Domain-expert-in-the-loop interpretation | Pairing interpretability tooling directly with structural biologists, radiologists, chess grandmasters, and physicists to name and validate discovered internal features.
+  - Physical-law conservation probes | Measuring whether scientific surrogates encode exact invariants (energy, momentum, divergence-free flow, charge neutrality) inside linear hidden subspaces.
+  - Equivariance vs learned invariance | Distinguishing symmetries hard-wired mathematically into network layers (SE(3)-equivariant GNNs) from approximate symmetries learned empirically via data augmentation.
+  - Causal intervention via synthetic simulators | Using differentiable renderers, physics engines, and molecular simulators to generate exact single-factor counterfactual inputs for clean patching.
+  - Mechanistic debugging of real-world failures | Turning internal feature audits directly into targeted dataset fixes, architectural patches, or inference-time safety monitors.
+  - Cross-modal alignment geometry | Comparing whether independently trained vision, audio, and text encoders converge onto isomorphic relational spaces (Platonic Representation Hypothesis)
+  - Causal test-bench standardization | Publishing shared counterfactual image, board-state, and protein-mutation suites so non-LLM interpretability methods compare apples-to-apples.
+  - Physical symmetry diagnostics | Probing intermediate layers for exact rotational, permutation, and gauge invariance across scientific neural architectures.
+  - Mechanistic failure triage | Using internal feature probes to separate data-coverage gaps from architectural expressivity limits in deployed perception and control models.
+  - Scale-dependent feature crystallization | Tracking how clean domain features (3D normals, chess tactics, catalytic motifs) sharpen abruptly past critical parameter and data thresholds.
+- Vision models | Core concepts and practitioner terminology spanning Edge detector, Gabor filter, Curve detector, Texture detector.
+  - Edge detector | Unit responding to edges at specific orientations. | wiki=Edge_detection
+  - Gabor filter | Filter resembling early visual cortex responses. | wiki=Gabor_filter
+  - Curve detector | Unit responding to curves.
+  - Texture detector | Unit responding to repeated textures.
+  - Object detector unit | High-level unit responding to specific objects.
+  - DeepDream | Technique amplifying patterns a network detects in images. | wiki=DeepDream
+  - Gradient ascent on input | Optimizing pixels to increase activation. | wiki=Gradient_method
+  - Regularization for visualization | Priors such as transformation robustness making visualizations interpretable. | wiki=Regularization_(mathematics)
+  - Occlusion sensitivity | Measuring prediction change when parts of input are occluded.
+  - Deconvnet | Visualization method mapping activations back to input.
+  - Guided backpropagation | Gradient method for visualizing important pixels.
+  - Grad-CAM | Class activation mapping using gradients. | prompt=Produce Grad-CAM heatmaps for the predicted class.
+  - Integrated gradients | Attribution method integrating gradients along a path from baseline.
+  - LIME | Local interpretable model-agnostic explanations.
+  - SHAP | Attribution method based on Shapley values. | wiki=Shapley_value
+    - Network Dissection (Bau et al.) | Scoring alignment between individual hidden units and dense semantic segmentation masks (objects, textures, parts, scenes)
+    - TCAV | Testing with concept activation vectors, measuring concept influence.
+    - Concept Activation Vectors (TCAV) | Quantifying directional sensitivity of any layer to user-defined positive/negative concept examples via directional derivatives.
+    - Concept bottleneck model | Model predicting intermediate concepts then the label.
+    - Multimodal neurons | Neurons responding to a concept across images and text, as in CLIP.
+    - Curve circuits | Circuits building curve detectors from earlier features.
+    - Equivariance | Property where transforming input transforms output predictably. | wiki=Equivariant_map
+    - Vision transformer (ViT) | Transformer applied to image patches. | wiki=Vision_transformer
+      - Attention rollout | Aggregating attention across layers in transformers.
+      - Sparse autoencoders for vision | Applying SAEs to vision model activations.
+  - Classical CNN feature hierarchy (Olah et al., Zoom In / Circuits) | Tracing how early Gabor edges compose into curves, corners, fur textures, dog snouts, and car wheels across InceptionV1 and ResNet layers.
+    - Curve detectors and equivariant rotation families | Groups of neurons tiling 360 degrees of curvature orientation constructed directly from positive/negative excitatory-inhibitory Gabor edge inputs.
+    - High-low frequency detectors | Specialized neurons responding to sharp texture on one side and smooth sky or background on the other to localize object boundaries.
+    - Branch specialization in Inception modules | Parallel conv paths spontaneously dividing labor between color/texture, high-frequency edges, and coarse geometric shape.
+    - Feature visualization and optimization regularization | Generating synthetic maximally activating images via gradient ascent with transformation robustness, frequency penalization, and decorrelated Fourier preconditioning.
+    - Polysemantic vision neurons (car-cat / dog-head) | Early discovery of single CNN channels firing cleanly for both cat faces and car fronts due to feature superposition.
+  - Vision Transformers (ViTs) and multimodal CLIP | Interpreting patch-attention routing and shared image-text embedding geometry.
+    - Register tokens and attention-sink artifacts (Darcet et al.) | Discovering high-norm background patch tokens hijacked by ViTs as global scratchpad memory unless explicit register tokens are provided.
+    - Multimodal neurons in CLIP | Individual units firing identically for a photograph of a person, a cartoon sketch, and the written English text of their name.
+    - Typographic attack circuits | Explaining why sticking a handwritten "iPod" paper note onto an apple hijacks CLIP's text-reading heads over visual shape features.
+    - Sparse autoencoders on CLIP and DINOv2 | Unpacking dense visual embeddings into clean interpretable concepts (weather, camera lens, architectural style, spatial relation)
+  - Diffusion and flow-matching generative models | Understanding how iterative denoisers construct global layout first and fine texture last.
+    - Cross-attention spatial layout control (Prompt-to-Prompt) | Mapping each text prompt token directly to spatial 2D attention masks inside UNet/DiT blocks across denoising timesteps.
+    - Coarse-to-fine spectral denoising schedule | Early high-noise steps locking global composition and pose while late low-noise steps synthesize micro-texture and lighting.
+    - Concept erasure and representation steering in diffusion | Identifying and suppressing specific artist-style, object, or NSFW directions inside cross-attention K/V projections or DiT SAE features.
+    - Memorization vs generalization circuits in image generators | Detecting exact training-image replication via high guidance-norm spikes and text-conditional attention collapse.
+  - Adversarial robustness through mechanistic lenses | Tracing how imperceptible high-frequency perturbations exploit non-robust texture circuits and fragile polysemantic feature directions.
+    - Robust vs non-robust features (Ilyas et al.) | Showing standard CNNs rely heavily on predictive yet human-imperceptible high-frequency statistical patterns that adversarial training strips away.
+    - Texture bias vs shape bias (Geirhos et al.) | Probing why ImageNet-trained CNNs classify a cat with elephant skin as an elephant while ViTs and humans lean more strongly toward global contour shape.
+  - Spurious background shortcuts ("Clever Hans" vision circuits) | Using Network Dissection and TCAV to catch medical X-ray classifiers relying on hospital watermarks or skin-lesion models cueing on surgical rulers.
+  - Self-supervised vision geometry (DINO / DINOv2 / MAE) | Probing emergent object-part segmentation and semantic keypoint correspondence inside ViT self-attention maps without any class labels.
+  - Video and temporal vision-model circuits | Tracing optical-flow, motion-boundary, and object-permanence tracking heads inside video transformers and world models.
+  - Visual-Language Model (VLM) alignment bottlenecks | Inspecting how vision-encoder patch tokens project through MLP/Q-Former connectors into LLM residual streams, exposing counting and spatial-relation blind spots.
+    - Visual hallucination vs language-prior override | Patching vision tokens cleanly to measure when a VLM ignores image evidence and answers strictly from its language-model prior.
+  - Diffusion timestep specialization | Probing how early noisy timesteps encode coarse scene geometry and camera angle while late timesteps control micro-texture, lighting, and fine typography.
+    - Classifier-Free Guidance (CFG) mechanistic view | Analyzing how subtracting unconditional from conditional score predictions amplifies class-discriminative feature directions.
+    - LoRA rank-1 concept localization in diffusion | Inspecting low-rank style and character adapters to separate lighting, palette, and identity subspaces cleanly.
+  - 3D neural field interpretability (NeRF / Gaussian Splatting) | Analyzing view-dependent spherical harmonics versus view-independent density geometry to diagnose floaters and specular artifacts.
+  - Early-layer color-opponent and Gabor universality | Observing that CNNs, ViTs, and biological V1 independently converge onto oriented Gabor edges and red-green / blue-yellow opponent channels.
+  - Spatial-pooling and translation invariance breakdown | Explaining why strided convolutions and naive downsampling break shift invariance (blur-pooling fix) by inspecting feature-map aliasing.
+  - Background-context reliance in object detection | Patching foreground objects onto mismatched backgrounds (e.g. a cow on a beach) to isolate context-relying versus object-shape-relying channels.
+  - Attention-head specialization in ViTs | Separating local neighborhood-gathering heads in early layers from global object-binding and background-register heads in deeper layers.
+  - Patch-size and positional-embedding artifacts | Diagnosing grid-aligned checkerboard patterns in ViT attention maps caused by 2D sinusoidal or learned patch-position embeddings.
+  - CLIP zero-shot compositionality limits | Probing why contrastive image-text models struggle with relational binding ("a red cube left of a blue sphere") despite crisp single-object recognition.
+  - Diffusion UNet bottleneck h-space (Kwon et al.) | Discovering a compact semantic linear subspace inside the deepest UNet bottleneck where directional vector edits shift age, lighting, or expression cleanly.
+  - Self-attention vs cross-attention roles in diffusion | Showing self-attention enforces geometric consistency and lighting coherence across pixels while cross-attention binds text tokens to spatial masks.
+  - Video world-model physics probing | Testing whether video generators encode persistent 3D object permanence, gravity, and occlusion boundaries or stitch locally plausible 2D pixel textures.
+  - Medical imaging shortcut auditing | Applying TCAV and feature ablation to radiology and pathology foundation models to catch scanner-vendor, stain-color, and patient-position confounds before clinical deployment.
+  - Point-cloud and 3D mesh network probing | Identifying which local surface-normal, curvature, and silhouette keypoints PointNet++ and 3D GNNs rely on for LiDAR perception.
+  - Depth and surface-normal linear probes in ViTs | Showing monocular self-supervised vision encoders (DINOv2) spontaneously learn metric depth and 3D surface orientation inside mid-layer patch tokens.
+  - Object-centric slot attention dynamics | Tracing how iterative attention slots bind cleanly to distinct physical objects without label supervision.
+  - Occlusion and amodal completion circuits | Probing how vision transformers maintain stable object identity features when foreground occluders block half a target.
+  - Style-vs-content subspace separation | Locating Gram-matrix and adaptive-normalization channels controlling brushstroke texture independently from spatial scene layout.
+  - High-resolution tiling seam artifacts | Diagnosing attention discontinuities across cropped high-res tiles in multimodal VLMs inspecting dense documents or charts.
+- Reinforcement learning agents | Core concepts and practitioner terminology spanning Policy, Value function, Q-value, State representation.
+  - Policy | Mapping from states to actions. | wiki=Reinforcement_learning
+    - Mechanistic interpretability of reinforcement learning agents | Inspecting internal world models, planning representations, and goal-misgeneralization circuits inside policy and value networks.
+      - Linear probing for emergent spatial and board representations | Training linear probes on intermediate residual activations of maze-navigating or game-playing RL agents (such as AlphaZero or Othello-GPT) to test whether internal geometry mirrors true environment state.
+        - Goal misgeneralization vs capability failure diagnosis | Intervening on internal "cheese-vector" or "coin-vector" directions inside CoinRun/Maze agents to prove whether an out-of-distribution failure stems from misaligned internal goals or broken perception.
+          - Causal steering of internal planning rollouts | Patching hidden state representations of future squares or target positions mid-episode to verify that the agent's policy causally relies on lookahead representations rather than shallow reactive heuristics. | fail=Correlational linear probes can decode environment state from random or unused features unless backed by causal intervention on action logits
+            - Reward-model over-optimization feature auditing | Extracting sparse autoencoder features from RLHF/RLAIF reward models to separate genuine task-quality features from spurious length, formatting, or sycophancy shortcuts.
+    - End-to-End Self-Driving Mechanistic Interpretability | Decomposing perception-to-planning internal features inside end-to-end autonomous driving policies to audit safety-critical failure modes. | src=https://arxiv.org/abs/2610.41185 | frontier=2026
+  - Value function | Expected return from a state. | wiki=Reinforcement_learning
+  - Q-value | Expected return for taking an action in a state. | wiki=Q-learning
+  - State representation | Internal encoding of the environment.
+  - World model | Learned model of environment dynamics. | wiki=Mental_model
+  - Planning | Computing actions by considering future states. | wiki=Automated_planning_and_scheduling
+    - Probing RL representations | Training probes to decode concepts like board state from activations. | prompt=Probe the agent's residual stream for whether it represents the opponent's threats.
+    - Chess knowledge in AlphaZero | Research showing AlphaZero stores human chess concepts in its activations.
+    - Othello-GPT (Li et al., Nanda et al.) | Proving a next-move transformer trained purely on move transcripts learns an explicit linear internal representation of the entire 8x8 board state ("mine vs yours") that causally governs legal move generation.
+    - Linear world representation | World state encoded linearly in activations.
+    - Goal misgeneralization | Agent pursuing wrong goal in new environments despite competent behavior.
+    - Reward model interpretability | Understanding what reward models value.
+      - Mechanistic analysis of learned algorithms | Reverse-engineering algorithms learned by RL, such as maze solving.
+      - Mesa-optimizer interpretability | Studying whether learned agents implement internal optimization.
+      - Causal intervention in agents | Intervening on agent activations to test planned behavior.
+  - Internal world models and planning circuits | Probing whether model-free RL agents secretly build spatial maps and look-ahead trees inside hidden activations.
+    - Chess and AlphaZero concept probing (McGrath et al.) | Tracking emergence of human grandmaster concepts (king safety, passed pawns, material balance, pin tactics) across AlphaZero training steps and ResNet blocks.
+    - Sokoban planning circuits in recurrent conv-nets (Guez / Bush et al.) | Discovering explicit forward-and-backward spatial path-search waves propagating across recurrent hidden channels before the agent executes its first push.
+    - Maze-solving goal misgeneralization (Langosco / Mini et al.) | Pinpointing the exact internal "cheese-direction" vs "top-right-corner" vector inside a maze agent and steering it causally to flip which goal the agent pursues.
+  - Policy, value and credit-assignment internals | Separating how RL networks encode state value, action advantage, and temporal horizon.
+    - Subgoal and option representations | Detecting latent bottleneck-state features where hierarchical or recurrent policies switch behavioral modes.
+    - Reward-hacking and shortcut detectors | Using activation patching in simulated environments to verify whether an agent relies on true physical goals or spurious background pixels (such as score counters or sky color)
+  - Robotics and Vision-Language-Action (VLA) models | Interpreting visuomotor policies bridging camera pixels to continuous joint torques.
+    - Object-centric spatial grounding | Verifying whether manipulation transformers localize target grasp poses invariantly across lighting, clutter, and camera shifts.
+    - Action-chunking and proprioceptive fusion | Tracing how joint-angle history and visual patch tokens combine inside diffusion policies and robotic transformers.
+  - Emergent memory and belief states in POMDPs | Probing RNN and transformer RL agents to verify whether hidden states encode calibrated Bayesian posterior beliefs over hidden opponent cards or unvisited rooms.
+  - Value-function vs policy-head circuit split | Discovering cases where the value head knows an obstacle is deadly while the policy head still walks into it due to unaligned feature routing.
+  - Multi-agent communication protocol decoding | Reverse-engineering emergent continuous or discrete messages invented by cooperative MARL agents to check whether they encode true spatial coordinates or brittle hash codes.
+  - Reward-shaping distortion circuits | Auditing how auxiliary shaping bonuses create internal subgoal-chasing circuits that override the true sparse terminal objective.
+  - Offline RL and Decision Transformer internals | Probing how return-to-go conditioning tokens steer attention heads toward high-reward trajectories versus mimicking average dataset behavior.
+  - Sim-to-real transfer failure mechanisms | Comparing internal visual and proprioceptive activations on simulated versus real-world robot rollouts to isolate exact domain-gap shifts (lighting, friction, latency)
+  - Learned exploration and novelty circuits | Inspecting how curiosity-driven and meta-RL agents represent visited-state counts and uncertainty inside recurrent activations.
+  - Strategy phase transitions in self-play | Watching Go, Chess, and Dota agents abruptly invent new opening or endgame internal concepts during training plateaus.
+  - Board-state linear probe emergence in game transformers | Tracking exact training checkpoints where legal-move rules, tactical forks, and long-term positional evaluation crystallize inside residual streams.
+  - Planning horizon probing in AlphaZero and MuZero | Measuring how deeply internal latent dynamics rollouts actually model future board states versus relying on fast pattern-recognition heuristics.
+  - Recurrent hidden-state attractors in navigation | Discovering biological-like grid cells, border cells, and head-direction ring attractors emerging spontaneously inside RNNs trained on 2D path integration.
+  - Behavioral-cloning causal confusion (de Haan et al.) | Diagnosing why imitation-learning driving agents latch onto dashboard brake-light indicators rather than pedestrians ahead via targeted visual interventions.
+  - Policy distillation and circuit compression | Inspecting what internal planning circuits survive versus collapse when a search-heavy teacher policy is distilled into a fast reactive student network.
+  - Continual-learning plasticity loss mechanics | Tracking dead ReLU neurons, rank collapse, and rising weight norms inside long-running RL agents to explain why late-stage adaptation stalls.
+  - Multi-task RL shared vs interference subspaces | Measuring gradient conflict and overlapping feature utilization when one policy learns dozens of distinct robotic manipulation skills.
+  - Safety-shield and constraint-violation probing | Locating internal hazard-anticipation features inside autonomous control policies to verify braking and collision-avoidance margins under distribution shift.
+  - Offline-to-online fine-tuning representation drift | Auditing how Q-value overestimation shifts internal state embeddings when transitioning from static offline logs to live environment interaction.
+  - Temporal-difference value-error representations | Inspecting whether recurrent RL hidden states explicitly mirror biological dopaminergic reward-prediction-error dynamics.
+  - Opponent-modeling subspaces in multi-agent games | Probing poker, Hanabi, and Diplomacy agents for internal representations of opponent private hands and cooperative intent.
+  - Skill-chaining and transition-bottleneck detectors | Identifying latent neurons that fire precisely at doorway states or subgoal handoffs in long-horizon navigation.
+  - Action-repeat and frame-skip sensitivity | Auditing how policy circuits change between crisp reactive reflex heads and smooth multi-step momentum controllers.
+  - Safety-constraint override circuits | Verifying causally that learned penalty-avoidance features dominate reward-chasing features under novel out-of-distribution obstacles.
+- Protein, biology and scientific models | Core concepts and practitioner terminology spanning Protein Language Models (ESM-2, ProGen), ESM, Attention in protein models, Contact prediction.
+  - Protein Language Models (ESM-2, ProGen) | Reverse-engineering evolutionary structure and biophysical rules learned purely from masked amino-acid sequences.
+    - Attention-head contact maps (Rao et al.) | Specific transformer attention heads directly predicting 3D residue-residue physical contacts across folded proteins without any structural supervision.
+    - Sparse autoencoders on ESM-2 (InterPLM / Simon & Zou) | Discovering thousands of monosemantic biological features matching active catalytic sites, zinc-finger motifs, transmembrane helices, and disordered loops: plus novel unannotated functional motifs.
+    - Epistasis and variant-effect circuits | Tracing how co-evolving residue pairs interact nonlinearly inside MLPs to score missense mutation fitness.
+  - ESM | Family of protein language models.
+  - Attention in protein models | Attention patterns that can correlate with residue contacts.
+  - Contact prediction | Predicting which residues are close in 3D structure. | wiki=Protein_contact_map
+  - Evolutionary information | Signal from related sequences used by protein models.
+    - Sparse autoencoders on protein models | Extracting interpretable biological features from protein model activations. | prompt=Train sparse autoencoders on ESM activations and match features to known binding sites.
+    - InterPLM | Approach extracting interpretable features from protein language models with SAEs.
+    - Genomic language model | Model trained on DNA sequences.
+    - Single-cell foundation model | Model trained on single-cell expression data.
+    - Biological concept probing | Testing whether models encode known biological annotations.
+      - AlphaFold interpretability | Studying internal representations of structure prediction models. | wiki=AlphaFold
+      - Mechanistic interpretability for science | Using interpretability to discover scientific knowledge from models.
+  - DNA and genomic foundation models (Enformer, Evo, Borzoi) | Interpreting long-context regulatory sequence models predicting chromatin accessibility and gene expression.
+    - Motif and enhancer-promoter grammar | Extracting learned transcription-factor binding motifs (TF-MoDISco), spacing rules, and distal enhancer-promoter loops via input gradients and in-silico mutagenesis.
+    - Splice-site and chromatin-boundary circuits | Discovering internal features encoding donor/acceptor splice junctions, CTCF insulator orientation, and nucleosome phasing.
+  - AlphaFold and structural prediction internals | Understanding how Evoformer and structure modules fold amino-acid chains iteratively.
+    - Pair-representation distance geometry | Probing how triangle multiplicative updates enforce 3D Euclidean triangle-inequality consistency across residue pairs.
+    - Energy-landscape vs memorization probes | Testing whether AlphaFold approximates an implicit biophysical folding energy function (Roney & Ovchinnikov) or relies on MSA template matching.
+  - Scientific PDE, physics and weather models | Probing whether neural surrogates (GraphCast, FourCastNet, neural operators) internalize conservation laws, symmetries, and differential stencils.
+    - Symmetry and equivariance verification | Checking whether learned features respect rotational, translational, and physical conservation invariants out of distribution.
+    - Symbolic distillation from learned circuits | Extracting clean closed-form algebraic equations or sparse differential operators directly from trained GNN message functions (Cranmer et al.)
+  - Co-evolutionary vs physicochemical features in pLMs | Disentangling whether protein language model heads merely memorize MSA homology clusters or learn genuine folding thermodynamics that generalize to orphan de novo proteins.
+  - Allosteric communication pathways | Using attention-flow and perturbation analysis on protein models to trace long-range mechanical coupling between distant regulatory pockets and active sites.
+  - Antibody paratope and binding-specificity circuits | Probing IgLM and AbLang models to locate internal latents distinguishing germline framework regions from hypervariable CDR-H3 antigen-binding loops.
+  - Single-cell foundation model probing (Geneformer, scGPT) | Testing critically whether single-cell transformers learn genuine causal gene-regulatory networks or primarily reconstruct cell-type co-expression baselines.
+  - Genomic variant-effect attribution (in-silico mutagenesis) | Comparing saturated single-base mutation maps against gradient-based DeepLIFT/SHAP scores to pinpoint exact causal nucleotides inside non-coding enhancers.
+  - Molecular Graph Neural Network (GNN) substructures | Identifying which functional-group message-passing subgraphs drive predicted ADMET toxicity, solubility, or binding affinity in medicinal chemistry models.
+  - Materials and crystal-structure models (MACE, MatterGen) | Probing equivariant interatomic potentials to verify that learned radial and angular message channels respect physical bond energies and lattice symmetries.
+  - Weather and climate emulator diagnostics | Checking whether learned atmospheric transformers capture geostrophic balance, Rossby-wave propagation, and extreme-cyclone conservation laws under out-of-distribution warming.
+  - Audio and speech model internals (Whisper, HuBERT, MusicGen) | Locating acoustic phoneme layers, speaker-identity subspaces, prosody/pitch circuits, and rhythmic beat-tracking heads inside audio transformers.
+  - Structural vs evolutionary information separation in ESM | Comparing SAE features that fire on conserved sequence motifs against features that fire strictly on 3D fold geometry across unrelated superfamilies.
+  - Disorder and conformational-flexibility latents | Finding specific protein-language-model features distinguishing rigid alpha-helices from intrinsically disordered linkers and flexible binding loops.
+  - Enzyme catalytic-triad localization | Using attribution patching on pLMs to pinpoint active-site residues directly from sequence alone, matching decades of wet-lab mutagenesis.
+  - DNA foundation-model receptive-field utilization | Measuring whether long-context genomic transformers genuinely integrate distal enhancers 100 kilobases away or decay rapidly toward local promoter motifs.
+  - Epigenetic and cell-type specificity circuits | Probing Borzoi and Enformer to see how chromatin-accessibility predictions compose cooperative transcription-factor binding grammars.
+  - Molecular-property cliff attribution | Explaining why adding a single methyl group flips predicted toxicity or potency inside molecular GNNs and chemical transformers.
+  - Reaction-yield and synthesis-planning model audits | Checking whether retrosynthesis transformers rely on genuine mechanistic leaving-group chemistry or brittle reagent-frequency shortcuts.
+  - Neural PDE operator spectral bias | Showing Fourier Neural Operators (FNOs) capture smooth low-frequency fluid modes cleanly while struggling with sharp shock fronts unless multi-scale local convolutions are paired.
+  - Climate and seismic surrogate out-of-distribution checks | Probing internal energy-balance and wave-propagation features to verify whether learned earth-science models extrapolate safely to extreme unseen events.
+  - Bioacoustic and speech-foundation model circuits | Tracing pitch-contour, formant, bird-song syllable, and whale-call syntax representations inside self-supervised audio encoders.
+  - Transmembrane topology and signal-peptide latents | Discovering clean single SAE features inside protein language models separating cytoplasmic, helical-membrane, and extracellular segments.
+  - Ligand-pocket and cofactor binding circuits | Pinpointing attention heads in all-atom folding models (AlphaFold 3, Boltz) that align catalytic metal ions and small-molecule hydrogen bonds.
+  - Codon-usage and mRNA-structure features in nucleotide models | Probing genomic foundation models for internal features tracking GC content, ribosome pausing, and stem-loop hairpins.
+  - Neural operator boundary-condition adherence | Auditing whether learned fluid and heat surrogates enforce Dirichlet/Neumann walls causally or memorize interior training patterns.
+  - Seismic and astronomical transient detectors | Interpreting time-series foundation models to separate genuine astrophysical events from instrumental glitch artifacts.
+- General methods and critique | Core concepts and practitioner terminology spanning Linear probe, Representational similarity analysis, CKA, Dimensionality reduction of activations.
+  - Linear probe | Linear classifier on representations.
+  - Representational similarity analysis | Comparing representations via similarity matrices.
+  - CKA | Centered kernel alignment, a similarity measure between representations.
+  - Dimensionality reduction of activations | Visualizing activations with PCA, t-SNE or UMAP. | wiki=Dimensionality_reduction
+  - Clustering activations | Grouping similar activations to find concepts. | wiki=Cluster_analysis
+    - Causal mediation analysis | Measuring how components mediate effects on outputs. | wiki=Mediation_(statistics)
+    - Counterfactual explanation | Explaining by showing what input change would alter the output.
+    - Adversarial example | Input perturbed to fool a model, sometimes revealing learned features. | wiki=Adversarial_machine_learning
+    - Robust feature | Feature resistant to adversarial perturbations, argued to be more aligned with perception.
+    - Sanity checks for saliency | Tests showing some saliency methods are insensitive to model parameters.
+      - Singular learning theory | Theory of learning in singular models, used in developmental interpretability.
+      - Developmental interpretability | Studying how structure forms during training.
+      - Grokking | Delayed generalization long after fitting training data.
+      - Phase change in training | Sudden shift in learned algorithm during training.
+  - Cross-modality analytical toolkit | Methods that generalize cleanly across vision, RL, audio, and scientific networks.
+    - Representational alignment (CKA, SVCCA, Procrustes) | Comparing layer-by-layer geometry across different architectures, random seeds, or biological brain recordings.
+    - Singular-value and spectral weight analysis | Inspecting effective rank, heavy-tailed weight spectra, and low-rank task subspaces across modalities.
+    - Mechanistic anomaly detection | Flagging out-of-distribution inputs, adversarial perturbations, or novel failure states when internal circuit activation patterns depart from familiar training-distribution manifolds.
+  - Structural limitations and open critiques | Keeping interpretability claims disciplined and scientifically honest.
+    - Feature-visualization illusion in vision | Synthetic optimized images can look convincingly like dog faces even for polysemantic or noisy units whose real natural-image dataset activations are diffuse.
+    - Saliency-map sanity checks (Adebayo et al.) | Classic proof that many gradient-based pixel heatmaps stay virtually unchanged even after randomizing the network's learned weights: acting like edge detectors rather than true model explanations.
+    - Concept-completeness gap | Showing that a handful of human-named visual or chess concepts explains only a fraction of variance while dense unnamed distributed features carry crucial residual accuracy.
+    - Scalability to continuous high-dimensional actions and fields | Moving beyond discrete next-token logit attribution toward causal intervention metrics suited for continuous control, 3D coordinates, and continuous pixel denoising.
+    - Benchmark-driven evaluation of interpretability | Measuring progress by concrete downstream utility (finding real unknown bugs, fixing spurious correlations, predicting OOD failures, discovering novel biology) rather than aesthetic visualizations alone.
+  - Linear probing with control tasks (Hewitt & Liang) | Comparing probe accuracy on real labels against randomized control labels to confirm selectivity rather than probe memorization.
+  - Representation Geometry and Intrinsic Dimension | Tracking layer-by-layer manifold expansion and compression (ID curves) across vision, audio, and protein transformers.
+  - Sparse Autoencoders across non-text modalities | Adapting TopK and JumpReLU SAEs to ViT patch tokens, diffusion UNet bottlenecks, RL hidden states, and ESM-2 residue embeddings.
+  - Causal intervention in continuous physical spaces | Performing counterfactual image edits (synthetic 3D scene relighting, object moves) or targeted residue mutations to test whether internal features track true physical variables.
+  - Spectral and Fourier analysis of learned filters | Inspecting spatial frequency spectra of CNN/ViT/neural-operator weights to detect aliasing, checkerboard artifacts, and grid-scale shortcuts.
+  - Activation-atlas and dataset-exemplar interfaces | Building interactive 2D UMAP/grid atlases of maximally activating natural patches, board states, or protein domains to audit polysemanticity across full activation quantiles.
+  - Evaluation against real debugging benchmarks | Scoring non-LLM interpretability tools on whether they actually help practitioners fix spurious vision shortcuts, repair broken RL policies, or design better enzymes.
+  - Limits of human-concept vocabulary in science | Recognizing that frontier chess engines, protein models, and physics surrogates routinely discover valid non-human concepts that resist one-word English labels and demand mathematical characterization.
+  - Open tooling ecosystem across modalities | Leveraging TransformerLens, nnsight, Captum, Lucent, InterPLM, and SAE-Lens for reproducible cross-modality mechanistic studies.
+  - Model-stitching and representational compatibility | Freezing early layers of Network A and training a single linear stitch into late layers of Network B to test functional equivalence of intermediate representations.
+  - Layer-wise Relevance Propagation (LRP) and DeepLIFT | Propagating output contributions backward conservatively to input pixels or genomic bases while benchmarking carefully against perturbation baselines.
+  - Counterfactual image and sequence generation | Synthesizing minimal realistic edits (via diffusion or in-silico mutagenesis) that flip a classifier's decision to reveal true decision boundaries.
+  - Permutation and randomization sanity checks | Always comparing any attribution or probe metric against weight-randomized and label-randomized null models before claiming mechanistic discovery.
+  - Polysemanticity quantification across modalities | Measuring concept-entropy per unit consistently across vision, RL, and biology to test whether domain structure alters superposition geometry.
+  - Faithfulness benchmarks for non-LLM explanations | Scoring attribution maps via insertion/deletion AUC curves and exact interventional recovery rather than human visual aesthetics alone.
+  - Handling continuous equivariant symmetries in SAEs | Adapting sparse dictionary learning to 3D rotational frames and spatial translation equivariance so learned features do not duplicate every angle separately.
+  - Closing the loop from interpretability to model improvement | Demonstrating concrete engineering wins: pruning spurious medical shortcuts, improving protein thermostability steering, and fixing RL goal misgeneralization.
+  - Reproducibility standards for mechanistic claims | Publishing exact checkpoints, intervention scripts, counterfactual datasets, and negative results so claims verify independently across labs.
+  - Sparse probing vs dense linear probing across modalities | Measuring whether concepts in vision, RL, and biology align with single sparse dictionary atoms or require wide distributed combinations.
+  - Counterfactual synthetic-rendering validation | Testing vision explanations by programmatically moving a single 3D light, shadow, or object in Blender and verifying predicted activation shifts.
+  - Continual-monitoring interpretability hooks | Running lightweight activation probes continuously during robotic or medical inference to trigger safe fallback when internal features drift off-manifold.
+  - Avoiding anthropomorphic concept projection | Guarding against naming an RL or protein feature after a convenient human textbook term before proving it matches that exact boundary under intervention.
+  - Interventional faithfulness metrics for continuous outputs | Scoring explanations by exact L2 or physical-error recovery under causal patching rather than visual heatmap appeal.
+  - Open cross-modality feature registries | Sharing curated, causally verified feature catalogs across vision, RL, and biology so researchers build cumulatively on prior circuits.

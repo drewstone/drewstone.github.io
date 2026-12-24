@@ -1,0 +1,418 @@
+# feeds-social | Feeds, social graphs and attention systems
+O | Social networks are coupled socio-technical systems: a graph topology, a ranking objective, a creator funnel and UI affordances that shape human behavior. Mid-level terms like cold start, engagement and network effects break down into specific graph mechanics (ego vs interest graph), activation cliffs ("X friends in Y days"), ranking failure modes (rage bait, herding, context collapse) and frontend engineering bottlenecks (scroll anchoring and list virtualization).
+R | Wikipedia: Social graph | https://en.wikipedia.org/wiki/Social_graph
+R | Wikipedia: Recommender system | https://en.wikipedia.org/wiki/Recommender_system
+R | Wikipedia: Context collapse | https://en.wikipedia.org/wiki/Context_collapse
+R | Wikipedia: Cold start (recommender systems) | https://en.wikipedia.org/wiki/Cold_start_(recommender_systems)
+R | Wikipedia: Community Notes | https://en.wikipedia.org/wiki/Community_Notes
+R | Wikipedia: Bandwagon effect | https://en.wikipedia.org/wiki/Bandwagon_effect
+
+- Graph topology and distribution | How connections are modeled determines discovery, virality and defensibility.
+  - Ego graph vs interest graph | Connections based on who you know in real life versus what topics and creators you care about. | why=Ego graphs create strong retention and switching costs once built, while interest graphs solve cold start faster via algorithmic discovery.
+    - Bidirectional ego graph (symmetric friendship) | Mutual real-world social ties (early Facebook, Snapchat, iMessage) optimizing for high trust, private sharing, and social obligation. | fail=Hard to bootstrap for new users without existing friends on the platform; high social friction to prune.
+      - Mutual-tie reciprocity friction | Requiring friend acceptance creates high-trust intimacy but slows initial feed population dramatically.
+      - Close-friends / intimate-circle subgraphs | Carving a 5-25 person inner ring (Instagram Close Friends, BeReal) out of a bloated legacy ego graph to restore posting safety.
+      - Social-graph decay (stale ties) | Keeping high-school acquaintances in an ego graph for 10 years dilutes feed relevance unless interaction-weighted decay prunes silent ties.
+    - Unidirectional interest / entertainment graph | Asymmetric follow or purely algorithmic topic matching (TikTok For You, X, YouTube) decoupling content discovery from who you know in real life. | why=Unlocks near-infinite global content supply from day 1, eliminating the friend-supply bottleneck | fail=Lower social lock-in; users leave quickly if recommendation quality dips.
+      - Swipe-to-signal loop (media distribution slot machine) | Full-screen sequential feed where dwell time, replays, skips and shares train the recommender every few seconds. | why=Generates dense implicit feedback without requiring users to follow anyone first.
+        - Swipe-scroll-to-signal closed loop | Every full-screen vertical card (TikTok/Reels/Shorts) yields an unambiguous, zero-ambiguity implicit feedback signal (watch time, completion, replay, swipe-away velocity) | why=Single-item full-screen viewport eliminates multi-post visual-impression attribution noise that plagues classic multi-card feeds
+          - Sub-second swipe-away (bounce) signal | Swiping past a video in <a few seconds is a crisp implicit negative signal far cleaner than passive scrolling past a text tweet.
+          - Watch-time completion rate and re-watch (loop) ratio | Fraction of video watched and elevated loop replays strongly predict genuine enjoyment, though short 6-second bait videos game raw completion unless duration-normalized.
+          - Share-to-DM (dark-social send) weight | Sending a post privately to a friend via DM/iMessage/WhatsApp is often the single highest-precision positive quality signal in modern feed rankers.
+          - Real-time session-level bandit adaptation | Updating user interest vector within seconds (every 3-5 swipes) so a sudden mood shift (cooking -> NBA highlights) reshapes the next batch immediately.
+        - Variable-ratio reinforcement schedule (Skinner) | Unpredictable reward spacing (average post -> average post -> hilarious 10/10 hit) drives far higher compulsive pull-to-refresh persistence than predictable fixed rewards.
+          - Interleaved explore-vs-exploit pacing | Deliberately alternating safe high-confidence favorites with risky novel probes (epsilon-greedy / Thompson sampling) so feeds feel surprising without turning noisy.
+          - Pull-to-refresh slot-machine affordance | Physical spring-loaded downward tug + haptic tick mimicking a lever pull, psychologically amplifying anticipation of fresh social rewards.
+          - Infinite scroll lack of stopping cues | Removing pagination boundaries eliminates natural cognitive exit ramps -> healthy products re-introduce "You're all caught up" markers or digest boundaries.
+      - Graphless (purely behavioral) feed | TikTok's core breakthrough: treating follow graphs as optional weak signals while routing every swipe through real-time session interest embeddings.
+      - Hybrid ego + interest blending | Mixing a substantial expansion margin Followed (In-Network) posts with a substantial expansion margin Out-of-Network (OON) algorithmic recommendations to balance community retention with viral discovery.
+      - Creator-fan asymmetry (power-law concentration) | Top a substantial fraction of creators generate the vast majority of impressions -> requires deliberate mid-tier and long-tail creator distribution to prevent ecosystem stagnation.
+      - Topic-cluster / community graph (SimClusters) | Factorizing users and creators into thousands of overlapping interpretable interest communities (X's SimClusters / bipartite community detection)
+  - Dark social | Sharing that happens in private channels (DMs, group chats, SMS) invisible to public referral analytics. | why=Often drives the majority of real word-of-mouth growth while appearing as "direct" traffic.
+    - Share-sheet instrumentation and deep links | Tracking private-share virality via signed share tokens without breaking privacy.
+    - Private-channel sharing mechanics | Links and screenshots copied into iMessage, WhatsApp, Discord, Slack, and private DMs where HTTP Referrer headers vanish.
+      - Attribution blindness and copy-link instrumentation | Appending opaque share-token parameters (?s=.) and tracking native OS Share-Sheet taps to measure dark-social virality without breaking privacy.
+      - Private-group viral loops | High-signal content spreads faster through 8-person friend group chats than public retweets because users avoid public status risk.
+      - Screenshot-as-distribution | Users screenshotting posts instead of clicking Share -> detect screenshot intent subtly to offer clean watermarked/attributed share cards.
+      - Private-to-public bridge (DM reply -> thread) | Designing frictionless pathways from private reactions back into community engagement without violating privacy expectations.
+  - User-history sequence modeling (DIN / DIEN / BST / HSTU) | Attention over a user's chronological interaction sequence capturing both long-term tastes and last-5-minute session intent.
+  - Negative sampling strategies (in-batch vs hard negatives) | Mixing random in-batch negatives with hard impressions (seen-but-skipped posts) so retrieval distinguishes subtle quality differences.
+  - Multi-interest user representation (MIND / ComiRec) | Representing each user with K=4-8 distinct interest vectors (e.g. coding + basketball + cooking) instead of collapsing them into one muddy average embedding.
+  - Graph Neural Networks (PinSage / GraphSAGE) | Aggregating neighborhood post/creator embeddings on billion-edge social graphs via sampled random-walk convolutions.
+  - Cold-start content encoders (CLIP / Whisper / LLM embeddings) | Extracting zero-shot multimodal embeddings from video keyframes, speech audio, and caption text seconds after upload.
+  - Embedding freshness & incremental index updates | Streaming new posts into real-time HNSW/IVF shards within <5 seconds of publish so breaking news enters retrieval immediately.
+  - Candidate source quota & blending | Allocating candidate slots across In-Network, Two-Tower ANN, SimClusters, Trending, and Exploration pools before unified scoring.
+  - Feature hashing & embedding-table sharding | Distributing terabyte sparse user/author/hashtag ID embedding tables across parameter servers or GPU HBM shards.
+  - Deep & Cross Network (DCN-v2) | Learning explicit bounded-degree feature crosses (user_cluster x author_cluster x content_format) alongside deep MLP layers.
+  - MMoE / PLE (Multi-gate Mixture-of-Experts) | Sharing bottom experts across tasks while dedicating task-specific experts to eliminate negative transfer between P(click) and P(report)
+  - Calibration drift monitoring (ECE / LogLoss by slice) | Checking calibration separately on mobile vs web, new vs power users, and video vs text so ranker weights don't silently skew.
+  - Exploration algorithms (LinUCB / Thompson Sampling / Boltzmann) | Adding calibrated uncertainty bonuses to under-tested creators/topics so the feed discovers rising voices continuously.
+  - Perceptual media hashing (PhotoDNA / PDQ / TMK) | Matching known CSAM, gore, and duplicate spam memes even after cropping, filters, or re-encoding.
+  - Multi-tier moderation triage | Automated classifier -> high-confidence auto-action / borderline human-review queue -> policy-specialist escalation -> user appeal review.
+  - Rate-limit velocity & progressive friction | Slowing suspicious burst posting/following/DMing with step-up CAPTCHA/phone checks instead of harsh false-positive permanent bans.
+  - New-account sandbox (probation window) | Limiting outbound cold DMs, mass mentions, and reply visibility for brand-new unverified accounts during their first several hours.
+  - Brigading & dogpile shield | Detecting sudden abnormal reply/mention spikes against a small account and auto-offering temporary "Limit replies to followers" shield mode.
+  - Impersonation & lookalike-handle detection | Catching homoglyph spoofing (Cyrillic 'а' vs Latin 'a'), copied avatars, and sudden display-name + bio clones.
+  - Bot-net behavioral fingerprinting | Detecting synchronized inter-arrival times, headless-browser canvas/WebGL anomalies, and residential-proxy cluster reuse.
+  - Spam-link domain reputation & redirect unrolling | Following shortened URL chains (bit.ly -> landing) at post time to block phishing and crypto-drainer domains.
+  - Coordinated disinformation campaign graph analysis | Mapping shared infrastructure, simultaneous posting bursts, and recycled media hashes across cross-platform networks.
+  - Transparency reports & strike-decay systems | Publishing enforcement volumes, error/appeal overturn rates, and letting minor old warnings expire cleanly.
+  - AI-generated content provenance (C2PA / SynthID) | Verifying cryptographic camera/editor signatures and watermarking signals to label synthetic media transparently.
+  - Privacy-preserving age assurance | Meeting regional minor-safety laws without storing raw government ID photos in hackable databases.
+  - DM safety defaults (message requests & media blur) | Routing messages from non-followers into a quarantined Message Requests folder with blurred attachments and zero read-receipts until accepted.
+  - Block vs Soft-block vs Mute vs Restrict | Block cuts all contact; Soft-block (block+unblock) quietly removes a follower; Mute hides them silently; Restrict hides a bully's replies from everyone except the bully themselves.
+  - Shadowban transparency & account-status dashboard | Showing creators an honest green/amber Account Health page listing any active visibility restrictions and exact appeal paths.
+  - Adversarial red-teaming of new ranking weights | Running simulated spam/outrage attacks before shipping any objective-function change to catch perverse Goodhart loopholes early.
+  - Live-feed kill-switch & feature-flag fallback | Instant circuit breaker falling back from heavy ML ranker -> lightweight ranker -> pure chronological followed timeline during outage spikes.
+  - Dunbars layered circles (5 / 15 / 50 / 150) | Natural human social capacity tiers explaining why small group chats stay warm while 5,000-follower timelines turn performative.
+  - Audience-size shyness curve | As follower count climbs from 50 to 50,000, users post less candidly and more defensively -> solved by Circles and alt accounts.
+  - Norm-setting by early adopters (founder taste) | The first 1,000 users establish permanent tone, humor, and posting format norms that echo for a decade.
+  - Status-game diversity | Healthy networks support multiple distinct status games (humor, deep technical essays, photography, helpful curation) rather than one single clout ladder.
+  - Parasocial asymmetry & creator burnout | One-way fan intimacy creates relentless pressure on creators to stay always-on -> give creators quiet-hours, scheduled posts, and healthy comment filters.
+  - Sub-tweeting, vague-posting and dogwhistles | Implicit social signaling that text classifiers miss without graph-context and thread-history understanding.
+  - Conversation health metrics (reply-tree depth, reciprocal back-and-forth, civility score) | Rewarding multi-turn constructive exchanges over drive-by one-line insults.
+  - Social-graph churn contagion | When a hub friend leaves a tight ego-graph cluster, their 5 closest friends' engagement drops sharply -> detect cluster-level churn early.
+  - Resurrection & win-back loops | Re-engaging dormant 30-day users with a single high-precision "3 friends posted photos" or "Top thread in your niche" digest (never spammy "We miss you" alerts)
+  - Platform-enforced rate-of-change hygiene | Shipping feed UI and ranking changes gradually with clear changelog communication so loyal daily users don't revolt over jarring overnight redesigns.
+  - Triadic closure (friend-of-a-friend) | If A follows B and B follows C, recommending C to A has dramatically higher follow conversion than cold global suggestions. | wiki=Triadic_closure
+  - Weak ties vs strong ties (Granovetter) | Strong ties carry emotional support; weak acquaintances carry novel job leads, ideas, and cross-cluster bridges.
+  - Structural holes & brokerage (Burt) | Accounts bridging two otherwise disconnected communities gain disproportionate informational value and reach.
+  - Clustering coefficient & small-world diameter | High local clustering + sparse long-range shortcuts keep average path length near ~4-6 hops.
+  - Core-periphery & bowtie web structure | Dense reciprocal core of active creators surrounded by large unidirectional audience periphery.
+  - Echo-chamber modularity (Louvain / Leiden) | Measuring graph modularity Q to detect when ideological subgraphs stop cross-interacting.
+  - Degree-normalized affinity (Adamic-Adar) | Weighting shared rare niche follows far higher than shared mega-celebrity follows when predicting user similarity.
+  - Bipartite projection (user-post-user) | Linking two users who bookmark the exact same obscure technical threads even if they share zero mutual follows.
+  - Temporal edge decay (half-life weighting) | Decaying old follow/like edges exponentially so a 2019 follow doesn't lock a 2026 feed.
+  - Ghost-follower / inactive-account pruning | Excluding dormant 1-year-inactive accounts from follower-based ranking ratios so legacy accounts don't get penalized for low open rates.
+  - Bridge nodes and structural holes | Users connecting otherwise separate communities who accelerate cross-cluster information diffusion.
+  - Reciprocal vs asymmetric follow graph | Comparing mutual-friend networks against one-way broadcast graphs in terms of intimacy, reach, and creator economics.
+  - Content-graph co-engagement | Linking posts that attract overlapping engagers even when their authors share no direct follower edge.
+  - Weak-tie discovery | Surfacing posts from second-degree or interest-adjacent accounts to prevent an echo-chamber plateau.
+- Cold start and activation mechanics | Getting a new user past an empty feed before they churn on day one.
+  - Cold-start cliff | Steep drop-off when a new user lands on an unpersonalized or empty feed and leaves within minutes. | wiki=Cold_start_(recommender_systems) | fail=Empty feed or irrelevant generic posts -> user never experiences core value -> permanent D1 churn.
+    - "X friends in Y days" magic number | Empirical activation threshold (famously Facebook's 7 friends in 10 days) correlating sharply with long-term retention. | prompt=Instrument the onboarding funnel to find the empirical follow-count-in-N-days activation threshold.
+      - Contact-book importers | Hashing phone/email contacts to match real-world acquaintances during signup.
+      - Algorithmic "Who to Follow" (WTF) carousels | Recommending high-reply, active mid-tier voices (not just mega-celebrities who never interact) using Personalized PageRank / Salsa / graph-walk embeddings.
+      - Seeded topic clusters | Asking users to pick 3–5 interest topics at signup to immediately populate a non-empty interest feed.
+      - Cohort retention curve inflection analysis | Plotting D30/D90 retention against day-1 to day-10 follow counts to locate the sharp elbow where retention flattens upward.
+        - Two-sided graph reciprocity boost | Prioritizing reciprocal follows (friends who follow back and reply) over one-way celebrity follows during week one. | fail=New user follows 10 mega-celebrities -> zero replies to their first post -> feels invisible -> churns on day 4.
+          - First-post response guarantee (starter-pack routing) | Routing a new user's first post into active niche topic feeds so they receive real human replies within their first session.
+  - Lurker-to-creator funnel | Converting passive consumers into reactors, commenters and eventually original posters. | why=Healthy networks need continuous supply; most users remain passive unless low-friction creation rungs exist.
+    - Low-friction contribution rungs | Stepping stones (like -> poll vote -> quote/reply -> short post -> long-form) that lower posting anxiety.
+    - 90-9-1 participation inequality rule | ~90% lurk passively, ~9% react/comment lightly, ~1% author original posts: healthy networks shrink the jump between each rung.
+      - Micro-contribution stepping stones | Designing low-anxiety ladders: passive view -> emoji reaction / poll vote -> quote/repost -> short reply -> structured template post -> original long-form creation.
+      - First-post positive feedback guarantee | Routing a brand-new creator's first post to supportive, high-reply peers so they don't experience "posting into a void" (zero-response silence kills 80% of new creators)
+      - Creator anxiety and blank-canvas paralysis | Lowering creation fear via reply prompts, remix/duet/stitch formats, lightweight templates, and forgiving draft/edit workflows.
+      - Creator retention and distribution stability | Sudden unexplained reach cliffs ("shadowban paranoia") drive top creators off-platform -> transparent analytics and predictable baseline follower reach preserve supply.
+  - X friends in Y days activation (implicit Number) | Empirical retention inflection point (famously Facebook's 7 friends in 10 days, Twitter's ~30 accounts followed) where Day-30 retention leaps from near-zero to sticky habit.
+    - Cold-start cliff mechanics | New users who see an empty, irrelevant, or stale feed during their first 180 seconds churn permanently before the ML ranker ever collects enough behavioral signals.
+    - Activation funnel instrumentation | Computing correlation/causal lift of early actions (follows, likes, first reply, 3 active days) on D30/D90 retention while guarding against selection-bias correlation traps.
+  - User cold-start onboarding levers | Populating a compelling first-session feed in under 60 seconds.
+    - Contact-book importer and phone-hash matching | Uploading hashed address books to surface real-life friends instantly (high ego-graph lift, requires strict privacy consent and clear value exchange)
+    - Pre-seeded topic-cluster picker | Letting new users tap 3-5 granular interest chips ("GPU shaders", "F1 telemetry", "Sourdough") mapped directly to curated high-precision starter clusters.
+    - Zero-auth / logged-out interest warm-up | Letting visitors scroll an immediate interest feed before forcing signup, then carrying their anonymous session embedding seamlessly into their new account.
+  - Item (new-post) cold-start exploration | How a brand-new post from a 0-follower creator earns fair evaluation without starving behind mega-accounts.
+    - Staged traffic-pool testing (TikTok tiered push) | Showing every new post to an initial 200-500 seed audience matched by content embeddings, then promoting winners exponentially to 5k -> 50k -> 500k pools based on engagement velocity.
+    - Content-based multimodal embeddings (CLIP / audio / text) | Scoring zero-impression posts purely from video frames, audio transcript, and text semantics before a single interaction occurs.
+    - Early-velocity bias vs late-bloomer rescue | Avoiding winner-take-all Matthew effects by reserving a fixed a substantial expansion margin exploration impression budget for fresh low-follower posts.
+  - Optimistic Like / Repost / Bookmark with offline queue | Toggling hearts immediately with crisp spring/particle burst and retrying network mutations seamlessly when subway Wi-Fi returns.
+  - Feed prefetch & adaptive video ABR (HLS / DASH) | Pre-buffering the first 2-second init+media segment of the next 2 vertical videos in memory so swiping feels zero-latency instant.
+  - Scroll-velocity-aware image decoding | Pausing heavy high-res image decoding during fast 3,000 px/s flings and decoding immediately once velocity settles.
+  - "New posts available" non-disruptive pill | Showing a floating avatar-stack pill at top-center instead of shifting scroll position while the user is reading.
+  - Gap-filling / timeline hole pagination | Inserting a "Load missed posts" seam when a returning user's cached local timeline sits hours behind the live server head.
+  - Unread marker / last-read sync across devices | Remembering exact read cursor between phone and desktop so users never re-read the same 30 posts.
+  - Contact-sync privacy hashing (PSI / salted SHA-256) | Matching address-book phone numbers without storing plaintext non-user contact lists on servers.
+  - Deep-link deferred onboarding | Preserving the exact shared post/invite link across App Store install so a new user lands directly on the friend's post that brought them in.
+  - Social-graph invite attribution & friend-joined push | Notifying existing users when a real-life contact joins (carefully rate-limited so it delights rather than spams)
+  - Profile-card hover preview | Showing bio, mutual followers ("Followed by @a, @b"), and Follow button on desktop hover without leaving the timeline.
+  - Mutual-follower social trust cue | Displaying "Followed by 4 people you follow": the single highest-trust anti-bot authenticity cue in social UI.
+  - Thread composer draft autosave & preview | Saving multi-post thread drafts locally, showing per-post character progress rings, and letting authors reorder/attach alt-text cleanly.
+  - Alt-text accessibility nudge & badge | Showing crisp "ALT" pill on captioned images and gentle composer reminders so visual feeds work for screen-reader users.
+  - Content-warning / sensitive-media interstitial | Blurred preview + explicit reason label + one-tap reveal so users control sensitive exposure without blind censorship.
+  - Muted-word regex & expiration timer | Letting users mute spoiler keywords ("F1", "Succession") for 24 hours, 7 days, or forever.
+  - List / Custom-Feed pinning as top tabs | Turning user-curated lists (e.g. "Shaders", "Founders", "Close Friends") into swipeable top-level home tabs.
+  - Ad-load density & auction reserve price | Spacing sponsored cards (e.g. 1 in 6-8 posts) so ad fatigue does not depress organic dwell time.
+  - Organic-vs-Ad unified value auction (eCPM + quality) | Comparing an ad's bid + predicted pCTR against the displaced organic post's long-term retention value (LTRV)
+  - Native ad-creative blend vs clear "Sponsored" disclosure | Keeping ads visually harmonious without deceiving users (FTC disclosure compliance + trust preservation)
+  - Creator revenue-share incentive alignment | Paying creators on verified long-form engagement/subscriptions rather than raw rage-impressions (which breeds clickbait farms)
+  - Super-follows, tips, badges and gated communities | Direct fan-to-creator monetization reducing dependence on volatile ad CPMs.
+  - Attribution window (1-day view vs 7-day click) | Measuring conversion lift cleanly via ghost-ads / holdout lift tests instead of last-click over-attribution.
+  - Remix / Duet / Stitch / Sound-meme genealogy | Tracking audio/template lineage trees so derivative creativity compounds viral formats across thousands of creators.
+  - Draft-to-publish friction audit | Measuring taps and seconds from opening the camera/composer to live publish (every extra screen drops completion a substantial expansion margin)
+  - Scheduled posting & queue cadence | Letting creators batch-write thoughtful essays without flooding followers at 2 AM.
+  - Co-authored / collaborative posts | Displaying one post natively in two creators' timelines to cross-pollinate audiences cleanly.
+  - Subscriber-only / paid-tier gating | Clean preview paywall teaser inside feeds without jarring dead links.
+  - Creator analytics honesty (unique reach vs impressions, saves, profile taps, follow conversion) | Giving creators actionable retention curves (second-by-second video drop-off) rather than vanity raw impressions.
+  - Reply-to-post promotion ("Turn reply into standalone post") | Harvesting high-signal insights trapped inside nested comment trees into top-level feed supply.
+  - Poll & structured-card formats | Low-friction 1-tap polls turning silent lurkers into active participants with 5-10x higher response rates than open text replies.
+  - Media-compression perceptual quality (VMAF / SSIMULACRA2) | Tuning image/video transcode CRF so photography and UI screenshots stay crisp instead of mushy JPEG blocks.
+  - Audio loudness normalization (-14 LUFS) | Leveling vertical video audio loudness so users aren't blasted by a screaming ad right after a quiet ASMR clip.
+  - Impression-to-like vs impression-to-reply vs impression-to-bookmark funnel | Comparing conversion ratios across cohorts to diagnose passive vs conversational vs utility value.
+  - Early-bird freshness boost | Temporary score multiplier for posts <30 minutes old so live events and sports threads feel electric.
+  - Time-spent cannibalization audit | Checking whether a new video tab steals time from high-retention messaging/communities or grows net retained days.
+  - Diversity-constrained slate optimization | Selecting an entire 10-post viewport slate jointly rather than greedily picking top-10 independent scores.
+  - Multi-objective Pareto frontier | Plotting Engagement vs Regret/Report rate across weight sweeps so leadership picks an explicit principled operating point.
+  - Offline-to-online metric correlation gap | Tracking when offline AUC/NDCG gains fail to translate into online D30 lift (signaling bias, feedback loops, or missing negative labels)
+  - Feedback-loop bias (selection bias / exposure bias) | Models only observe labels on posts they chose to show -> broken only by continuous randomized exploration slices.
+  - Exploration slice logging (propensity-logged 1% traffic) | Recording exact selection probabilities p(a|x) on random exploration items to unlock unbiased counterfactual policy evaluation.
+  - Creator-side A/B testing (item-side randomization) | Randomizing at the POST or CREATOR level (not viewer level) when testing distribution algorithms that shift impressions between creators.
+  - Supply-demand equilibrium simulation | Agent-based simulators modeling how creator posting frequency reacts to a 20% reach shift before launching major ranking overhauls.
+  - Spam-vs-viral false-positive guard | Preventing sudden legitimate breaking-news spikes from tripping automated bot-velocity circuit breakers.
+  - Cross-border / local-language moderation parity | Auditing classifier precision/recall in non-English languages where hate speech and scams often slip through English-tuned models.
+  - Context-preserving quote/thread snapshots | Keeping thread parent visible directly above a reply card in the feed so out-of-context replies make instant sense.
+  - Anti-addiction dark-pattern audit | Eliminating fake red unread dots, manipulative guilt-trip push notifications, and hidden opt-out toggles.
+  - Notification send-time optimization | Delivering non-urgent digest pushes at each user's historically active hour rather than waking them at 3 AM.
+  - Push-notification open-to-dismiss ratio | Auto-throttling notification categories a user repeatedly swipes away without opening.
+  - Session-end satisfaction survey | Micro 1-tap "How was your feed today?" prompt injected sparingly (<=1/week) to ground-truth algorithmic quality.
+  - Search-bar autocomplete trending vs personalized | Balancing live global breaking events with user's niche interest history inside search suggestions.
+  - Topic-mute vs author-mute granularity | Letting users mute "Crypto" or "Politics" for a calm weekend without unfollowing close friends who occasionally post about them.
+  - Link-preview anti-clickbait honesty | Showing real destination domain and clear headline on external links so users know where they are clicking.
+  - Rich-embed latency isolation | Rendering external embeds/videos in sandboxed lazy iframes so third-party scripts never stall feed scroll FPS.
+  - Feed accessibility (keyboard J/K navigation, L to like, R to reply) | Power-user keyboard shortcuts making desktop feeds low-friction without a mouse.
+  - Screen-reader post-card announcement order | Reading Author -> Timestamp -> Body Text -> Media Alt -> Action counts cleanly in logical order.
+  - Image carousel swipe-vs-scroll disambiguation | Locking horizontal axis cleanly once dx > dy so swiping through a 4-photo post never jiggles vertically.
+  - Video scrub-bar thumb precision | Expanding bottom scrub hit-area cleanly on vertical video players without colliding with OS home-indicator gestures.
+  - Zero-state following-tab prompt | Explaining cleanly when the chronological "Following" tab is empty and offering 1-click starter packs.
+  - Cross-device draft sync | Starting a long post on mobile and finishing it seamlessly on desktop web.
+  - Post-edit history transparency | Allowing a short typo-edit window with visible "Edited" audit log so bad actors can't bait 10k likes and swap the text to a scam link.
+  - Community-rule pinned banner | Showing crisp 3-bullet cultural norms right inside the reply composer of a new community before a newcomer's first comment.
+  - Healthy-friction report flow | Making abuse reporting fast (<3 taps), specific, and closing the loop with a clear outcome notification.
+  - De-amplification of unoriginal aggregator accounts | Detecting verbatim scraped re-uploads and routing attribution + impressions back to the original creator.
+  - Original-reporting / primary-source boost | Rewarding first-hand photos, code, papers, and original analysis over derivative 10th-hand reaction threads.
+  - Long-tail niche survival metric | Tracking median weekly active posters inside small (<5,000 member) hobby/technical communities.
+  - Feed cold-boot TTFP (Time to First Post low-latency) | Hydrating cached SQLite/IndexedDB timeline immediately on app launch while syncing delta updates silently in background.
+  - Feed-ranker explainability debug HUD | Internal staff overlay showing exact P(like), P(reply), P(regret), candidate source, and diversity penalty on every card during dogfooding.
+  - Graceful degradation under viral traffic spikes (Super Bowl / Election) | Shedding heavy personalization features cleanly to keep core timeline reads and posting 100% available.
+  - End-to-end social-graph health review | Quarterly audit balancing consumer delight, creator livelihood, conversation civility, and anti-abuse resilience.
+  - Impression-to-profile-click rate | Measures curiosity about the author rather than isolated post amusement.
+  - Follow-after-post conversion | High-precision signal that a single post won durable audience trust.
+  - Mute-after-impression rate | Strongest silent signal that a recommendation annoyed a user even without formal reporting.
+  - Reply-depth branching factor | Distinguishes real multi-party debate from flat drive-by one-liners.
+  - Author-interaction reciprocity | Boosts threads where the OP actively answers thoughtful replies.
+  - Cold-post exploration budget cap | Guarantees every new creator gets initial evaluation impressions without drowning main feed quality.
+  - Topic-cluster centroid drift | Re-clustering SimClusters periodically so emerging slang and subcultures don't get misrouted.
+  - Creator-tier fairness audit | Checking impression velocity parity across <1k, 1k-10k, 10k-100k, and >100k follower tiers.
+  - Link-out penalty transparency | Documenting openly when external-link posts get demoted so journalists and devs aren't blindsided.
+  - Quote-post context preservation | Showing original post media/text inline so quotes can't maliciously crop meaning.
+  - Anti-brigade rate-limit circuit breaker | Auto-slowing non-follower replies when mention velocity spikes 50x above an account's baseline.
+  - Duplicate-meme perceptual collapse | Grouping near-identical viral screenshots into one expandable cluster card.
+  - Freshness-vs-evergreen blend | Keeping 80%+ timely posts in Home while letting evergreen guides resurface in Search/Explore.
+  - Session-length fatigue curve | Tracking declining positive-action rate over extended sessions to avoid pushing low-value filler.
+  - Push-notification uninstall correlation | Monitoring OS notification opt-out and app-uninstall spikes per push campaign type.
+  - Mutual-contact graph bootstrap | Prioritizing 2-hop verified mutual contacts over noisy 1-hop stale phonebook entries.
+  - Account-takeover (ATO) anomaly freeze | Detecting sudden login-geo + handle/bio/crypto-link swaps to halt compromised-account scam blasts.
+  - Shadow-banning appeal SLA | Tracking median hours from creator appeal to human review and automated reach restoration.
+  - Viral-misinfo pre-bunking & context speed | Measuring median minutes from viral hoax takeoff to Community Note attachment.
+  - Custom-feed discovery marketplace | Surfacing curated algorithmic feeds built by trusted niche communities.
+  - Bookmark-to-revisit rate | Tracking how often users actually reopen saved posts days later as a true utility metric.
+  - Private-group health (active weekly senders) | Measuring % of group-chat members sending >=1 message/week rather than passive member count.
+  - Multi-format creator migration | Helping text-only writers adopt lightweight image/thread/video formats without algorithmically punishing text.
+  - Ranking-weight canary rollout | Deploying objective-function changes 1% -elevated -elevated -elevated with automated guardrail rollback.
+  - Social-graph export & data portability | Letting users download their follow list, posts, and bookmarks cleanly in open JSON/CAR formats.
+  - First-session interest picker | Asking new signups to pick topics or seed accounts so the initial feed avoids generic popularity defaults.
+  - Creator first-feedback loop | Routing early impressions to a new author's first post so they receive a genuine reply or like before churning.
+  - Empty-state scaffolding | Populating zero-follow feeds with curated starter packs and clear follow prompts instead of blank timelines.
+- Social proof, context and attention psychology | How visible numbers, audience boundaries and reward schedules warp user behavior.
+  - Social proof vs herd bias (bandwagon effect) | Counts help surface quality, but visible early counts cause users to pile onto already-popular posts regardless of merit. | wiki=Bandwagon_effect | fail=Showing raw early like counts -> rich-get-richer herding -> mediocrity dominates and niche quality dies.
+    - Delayed counts | Hiding public engagement numbers for the first window (e.g. first hour) so early voters judge independently.
+    - Normalized relative indicators and contextual proof | Showing "liked by 3 people you follow" or percentile badges instead of raw global counts.
+    - Bandwagon effect and rich-get-richer cascade | Visible high like/upvote counts bias subsequent readers to upvote mediocre posts simply because everyone else did (Salganik Music Lab experiment) | wiki=Bandwagon_effect
+      - Early-vote cascade distortion | The earliest votes on Reddit/Hacker News disproportionately swing final ranking score by orders of magnitude.
+    - Counter-bias UI mechanisms | Keeping social proof informative without triggering mindless herd cascades.
+      - Delayed / hidden score windows | Hiding vote counts for the first several minutes (Reddit contest mode / HN) so early readers judge purely on merit.
+      - Normalized relative indicators | Displaying percentile or qualitative cues ("Popular in Rust", "Active discussion") instead of raw giant vanity numbers that intimidate small contributors.
+      - Contextual social proof ("Liked by 3 people you follow") | Replacing anonymous mass counts ("42.1K likes") with high-trust local peer cues that carry real epistemic signal.
+      - Bridging-based ranking (Community Notes / Polis) | Ranking algorithms (as in Community Notes) that reward content appreciated across diverse viewpoints rather than one partisan cluster. | wiki=Community_Notes
+  - Context collapse | Flattening distinct social audiences (coworkers, family, niche peers) into one public feed, causing self-censorship or misunderstandings. | wiki=Context_collapse
+    - Scoped visibility and contextual spaces | Circles, close-friends lists, topic communities and private groups that restore audience boundaries.
+    - Ephemerality (24h Stories / disappearing snaps) | Auto-expiring posts (stories) that lower the permanence stakes of sharing and increase casual posting volume.
+    - Multi-audience collision (Marwick & boyd) | Flattening coworkers, parents, close friends, and strangers into one single public feed forces users into bland self-censorship or painful social blowups. | wiki=Context_collapse
+      - Lowest-common-denominator chilling effect | When your boss and your college friends share one timeline, authentic candid posting dies and users retreat to dark social DMs.
+    - Structural remedies for context collapse | Architectural boundaries that restore psychological safety.
+      - Contextual spaces and topic-scoped channels | Separating distinct personas/interests into dedicated rooms (Discord servers, subreddits, X Communities, Slack workspaces)
+      - Scoped visibility and audience circles | Explicit per-post audience selectors ("Everyone", "Followers", "Close Friends", "Community only") with unmistakable color-coded UI signifiers so users never post privately-intended thoughts publicly by mistake.
+      - Pseudonymity and alt-account switching | Supporting frictionless multi-persona accounts (main + finsta/alt) so people can explore niche curiosities without career stigma.
+  - Variable-ratio reinforcement | Unpredictable reward schedules (pull-to-refresh, notification badges) that maximize habitual checking. | why=Drives short-term DAU, but over-indexing on compulsion erodes user trust and long-term retention.
+  - Viral threshold & reproduction number (R0 of a post) | Expected reshares/DM-sends per impression; when R0 > 1 across out-of-network pools, content goes explosively viral.
+  - Virality damping (sub-linear amplification) | Applying log or square-root damping to runaway repost velocity to give trust-and-safety classifiers time to inspect fast-spreading hoaxes.
+  - Content-supply liquidity by niche | Measuring posts-per-day per interest cluster; thin niches run out of fresh inventory and fall back to repetitive or stale posts.
+  - Creator cold-start churn cliff | First 30 days of posting: if median impressions stay <50 with 0 replies, a high share of new creators quit forever.
+  - "Small-account boost" exploration tax | Deliberately reserving a fixed impression share for <1k-follower accounts with high early engagement-per-impression.
+  - Reply-thread ranking (Best vs Top vs New vs Controversial) | Wilson score lower bound (Reddit "Best") ranks high-ratio early replies above older noisy replies; "Controversial" surfaces near-50/50 split debates.
+  - Author-pinned reply & OP highlight | Letting the post author pin one high-signal follow-up or correction at the top of replies to curb misinformation and derailment.
+  - Quote-vs-Reply ratio ("Getting ratioed") | When replies vastly exceed likes, the post is triggering strong backlash: rankers must distinguish healthy debate from dogpiling harassment.
+  - Context-sensitive dwell normalization | Measuring active scroll-pause dwell (viewport visibility elevated + screen awake) normalized by media length and text reading time.
+  - Autoplay muted video hook (first 1.5 seconds) | Captions, instant motion, and visual tension in the first 1.5s determine whether vertical-feed viewers stay or swipe away.
+  - Negative-feedback cascade suppression | Suppressing an entire topic cluster temporarily when a user rapidly swipes away 3 consecutive posts from that cluster.
+  - Cross-surface feedback unification | Feeding Search queries, Profile visits, and DM shares into Home Feed retrieval so the app feels like one coherent brain.
+  - Algorithmic fatigue / "samey feed" collapse | Over-exploiting one recent binge (watched 2 cat videos -elevated cats) kills session diversity -> cap single-cluster share per 10-post window.
+  - Reciprocal vs parasocial tie health | Measuring healthy mutual conversation density alongside one-way broadcast celebrity consumption.
+  - Sub-community boundary permeability | Letting niche communities grow organically without getting flooded by out-of-context mainstream tourists ("Eternal September" effect)
+  - Eternal September dynamics | Sudden flood of un-onboarded newcomers overwhelming a small community's cultural norms before locals can acculturate them.
+  - Cursor-based keyset pagination (Snowflake 64-bit IDs) | Time-sortable unique 64-bit IDs enabling fast O(log N) range scans without SQL OFFSET drift.
+  - Read-your-own-writes consistency | Immediately pinning a user's brand-new post or reply at the top of their own timeline via local optimistic cache + sticky primary read so replication lag never makes their post "disappear" on refresh.
+  - Thundering-herd celebrity post cache stampede | Coalescing 500,000 simultaneous requests for a newly posted Taylor Swift / Elon thread via singleflight request collapsing + L1 in-process cache.
+  - Feed-payload GraphQL/Protobuf field pruning | Stripping unused nested author/quote/media JSON fields to cut mobile feed response size by 60%+ on slow LTE.
+  - Video pre-transcoding ladder (AV1 / HEVC / H.264 ABR) | Generating multi-bitrate HLS/DASH segments asynchronously with fast initial 480p preview so newly uploaded videos play within seconds.
+  - Progressive blurhash + dominant-color media cards | Eliminating jarring white flashes and CLS jumps while high-res photos stream in during rapid thumb scrolling.
+  - Bidirectional infinite scroll memory cap | Pruning far-above DOM nodes and decoded bitmaps when a user scrolls 500 posts deep so Safari/iOS never jetsam-kills the tab.
+  - Impression-logging viewport intersection threshold (IAB / MRC standard) | Counting a true impression only when >=50% of the post card stays visible in viewport for >=1 continuous second.
+  - Dwell-time active-tab heartbeat | Pausing dwell timers when the browser tab backgrounds or phone screen locks so idle tabs never pollute ML training labels.
+  - Offline-first draft & reply outbox | Persisting half-written replies and queued likes in IndexedDB/SQLite so spotty elevator/plane Wi-Fi never loses user work.
+  - Live-streaming comment backpressure | Sampling/throttling chat velocity during 100k-viewer live events into smooth readable 5-msg/sec lanes instead of crashing client DOM.
+  - Media-aspect-ratio smart cropping (saliency / face-aware) | Centering feed image previews on detected faces/subjects instead of blindly slicing heads off with CSS center-crop.
+  - Thread-unroll & inline quote-preview depth cap | Capping nested quote-of-quote rendering at 1-2 levels so recursive quote chains stay scannable.
+  - Share-card Open Graph (OG) dynamic rendering | Generating crisp, high-contrast social preview cards (author, quote text, media crop) so dark-social iMessage/Slack links earn high click-through.
+  - Cross-device notification read-sync | Clearing iOS lock-screen badge immediately the moment the user reads a DM on desktop web.
+  - Privacy-preserving analytics (differential privacy / aggregation) | Measuring niche creator demographics and funnel drop-offs without exposing individual lurker browsing trails.
+  - Spam-trap honeypot fields & behavioral proof | Silent bot detectors catching headless scrapers without forcing human users through endless traffic-light CAPTCHAs.
+  - Graph-edge soft-delete & mute propagation latency | Guaranteeing that muting or blocking an account removes all their posts, quotes, and replies from every feed cache within low-latency.
+  - Topic-onboarding skip & instant-refine loop | Letting impatient signups skip onboarding cleanly and tuning their feed within the first 5 swipes.
+  - Search-to-feed intent bridge | Capturing active search queries (e.g. searching "Rust async") as explicit high-precision interest signals while decaying quickly once the task finishes.
+  - Bookmark-folder & search-my-likes utility | Turning passive social scrolling into a personal knowledge library that drives high organic daily return.
+  - Healthy session-cap / time-well-spent nudge | Optional user-configured daily usage reminders that build long-term brand trust without coercive dark patterns.
+  - Creator A/B thumbnail & hook testing | Letting creators test 2-3 video thumbnails/openers on small 1,000-impression slices before full distribution.
+  - Community-curated starter packs (Bluesky model) | One-click follow bundles curated by trusted domain experts solving the cold-start cliff in 2 seconds.
+  - Federated relay & firehose ingestion | Consuming real-time global post streams (ATProto Jetstream / Firehose) to power custom independent search, moderation, and feed algorithms.
+  - Algorithmic transparency ("Why am I seeing this?") | Plain-English per-post attribution ("Because you replied to @x" / "Trending in Shaders") giving users direct mental models and one-click tuning.
+  - Viral-post reply-collapse & quality sorting | Prioritizing author replies, mutual followers, and high-signal substantive comments above bot spam at the top of viral threads.
+  - Mutual-interest icebreakers & group-chat sparks | Surfacing shared bookmarks or mutual topic replies to nudge warm 1:1 and small-group connections.
+  - Feed diversity entropy telemetry | Monitoring Shannon entropy of viewed topics/authors per user-week to catch silent algorithmic narrowing before retention erodes.
+  - End-to-end feed quality scorecard | Tracking D30 retention, regret-adjusted active time, creator graduation rate, P99 feed load, spam impression %, and cross-group bridging rate together.
+- Status mechanics, ranking objectives and alignment | What the ranking model optimizes inevitably becomes the culture of the network.
+  - Status signaling and reputation mechanics | Visible markers (follower counts, verified badges, view counters) that allocate social capital and drive creator motivation. | fail=Vanity metrics without quality weighting -> engagement farming and bought followers.
+    - Visible status currencies and their perverse incentives | Every number placed on a profile becomes an optimization target (Goodhart's Law)
+      - Follower counts vs engagement quality | High follower counts invite bot-buying, follow-for-follow spam, and timid crowd-pleasing; hiding or de-emphasizing raw follower counts shifts focus to post quality.
+      - Verified badges (authenticity vs pay-to-play status) | Conflating identity verification (preventing impersonation) with paid algorithmic boost erodes badge trust and turns verification into a polarizing class marker.
+      - View counters (impressions) anxiety | Exposing raw view counts beside low like counts ("10,000 views, 2 likes") humiliates ordinary users and accelerates lurker withdrawal.
+      - Streaks and leaderboard burnout | Gamified daily streaks boost short-term DAU at the cost of resentful chore behavior and instant permanent churn the day a streak breaks.
+    - High-trust reputation systems | Earning durable domain credibility without vanity spam.
+      - Domain-scoped expertise badges (Stack Overflow / GitHub / Wikipedia) | Tying privileges (moderation, editing, review) to verified helpfulness inside a specific topic rather than site-wide popularity.
+      - Reputation decay and anti-collusion | Decaying stale karma and down-weighting mutual-ring upvote pods so reputation reflects current genuine contribution.
+  - Ranking objective function | Weighted combination of predicted probabilities (like, reply, repost, dwell, mute, report) scoring every candidate post. | prompt=Specify the ranking objective with explicit negative-signal penalties and regret-adjusted weights, not raw engagement.
+    - Rage bait and outrage amplification | Content engineered to provoke angry replies, which naive engagement models reward as high interaction. | fail=High weight on replies without sentiment/regret penalty -> divisive outrage outranks informative posts -> user burnout.
+      - Explicit negative-signal affordances | One-tap "not interested", mute, block and "see less like this" controls wired directly into the ranker.
+        - "Not interested / Show less like this" button | One-tap negative feedback feeding directly into P(negative_action) penalty heads and immediate author/topic suppression.
+        - Mute words, mute accounts, and "See fewer from topic" | User-agency escape valves that reduce permanent app churn far more than passive algorithmic guessing.
+        - Downvote vs Hide vs Report separation | Keeping quality-filtering ("Not relevant to me") distinct from abuse moderation ("Harassment / Spam") so disagreement doesn't weaponize safety bans.
+      - Regret-adjusted metrics | Down-weighting sessions or posts that users later report regretting in lightweight in-feed surveys.
+      - Quote-tweet / reply-ratio ("ratioed") signal | High reply-to-like ratio strongly predicts controversy or outrage rather than broad approval. | fail=Treating replies as positive engagement -> ranker promotes ratioed outrage bait to millions.
+        - Bridging-based diversity weighting | Scoring posts by whether users who normally disagree both endorse them, rather than raw volume inside one echo chamber.
+          - In-feed regret survey calibration | Sampling lightweight "Was this post worth your time?" prompts to train a regret-adjusted ranker head. | prompt=Subtract predicted user regret and high reply-to-like ratio penalties from the feed ranking objective.
+            - Creator incentive feedback loop | Creators notice outrage stops getting distribution -> supply shifts back toward informative or entertaining posts within weeks.
+    - Multi-task feed ranking architecture | Modern feeds run Candidate Retrieval (ANN/Two-Tower) -> Lightweight Scoring -> Heavy Neural Ranker (predicting P(click), P(like), P(reply), P(repost), P(dwell), P(hide), P(report)) -> Re-ranking / Diversity Blending.
+      - Weighted linear value model (V = sum(w_i * P(action_i))) | Small changes in relative weights (e.g. boosting P(reply) over P(like)) radically transform platform culture overnight.
+      - Rage-bait and reply-weight trap | Over-weighting raw P(reply) rewards infuriating, divisive, or blatantly wrong posts ("ratio" bait) because anger drives far more replies than agreement. | fail=Naive engagement maximization turns a thoughtful community into an outrage factory within months
+      - Clickbait and dwell-time gaming | Sensational hooks spike P(click) while leaving readers annoyed -> caught only by pairing click signals with bounce-back velocity and post-session surveys.
+    - Regret-adjusted and long-term welfare metrics | Moving beyond short-term DAU/time-spent toward sustainable user value.
+      - User-regret surveys (MSI / "Was this worth your time?") | Randomly sampling live feed impressions to train a P(regret) / P(worth_it) classifier that penalizes guilty-pleasure clickbait.
+      - Long-term retention vs short-term session length | Optimizing 28-day / 90-day retained active days rather than single-session minutes (short-term outrage spikes today's minutes while quietly poisoning next month's retention)
+      - Creator/consumer two-sided ecosystem health | Tracking Gini inequality of impressions, new-creator graduation rate, and spam/AI-slop impression share alongside consumer metrics.
+    - Harmonizing Generative Retrieval and Ranking (Chain-of-Recommendation) | Unifying autoregressive semantic-ID candidate generation with downstream listwise ranking so retrieval and ranking share one aligned objective. | src=https://arxiv.org/abs/2604.25787 | frontier=2026
+    - UniSGR Unified Semantic ID Generation and Ranking | Jointly learning discrete hierarchical semantic IDs and ranking scores to replace brittle multi-stage item-ID embedding tables. | src=https://arxiv.org/abs/2607.04068 | frontier=2026
+    - Deep RL for Multi-Objective Ranking Utility Tuning (Pinterest) | Replacing manual scalar weight sweeps across clicks, hides, and revenue with online deep reinforcement learning over feed ranking utility functions. | src=https://arxiv.org/abs/2509.05292 | frontier=2025
+    - Semantic ID Embedding Stability in Production Recommenders | Stabilizing cold-start and long-tail item representations against vocabulary churn by quantizing content embeddings into hierarchical residual codes. | src=https://arxiv.org/abs/2504.02137 | frontier=2025
+  - Online streaming training (continual updates) | Updating embedding and dense ranker weights every few minutes from live Kafka engagement streams so breaking memes rank immediately.
+  - Parameter-server staleness & gradient clipping | Preventing sudden viral spikes or bot attacks from destabilizing live neural weights.
+  - Feature importance ablation & dead-feature pruning | Continuously auditing 1,000+ ranking features to delete stale signals that add serving latency without AUC lift.
+  - Counterfactual offline evaluation (IPS / DR / SNIPS) | Estimating new ranker performance on logged past feeds via Inverse Propensity Scoring before risking live traffic.
+  - Embedding collapse & representation anisotropy | Monitoring cosine-similarity distribution of Two-Tower embeddings so vectors don't collapse into a narrow cone.
+  - Cold-user fallback hierarchy | Graceful degradation ladder: Session Vector -> Topic Chips -> Geo/Language Trending -> Curated Editorial Starter Pack.
+  - Real-time trending detection (burstiness / Z-score over baseline) | Comparing 5-minute mention velocity against 7-day diurnal baseline to surface true breaking news while filtering predictable daily spikes ("Good morning")
+  - Deduplication & near-duplicate clustering (SimHash / MinHash / CLIP) | Collapsing 50 identical reposts of the same viral screenshot into one canonical thread so feeds don't feel like an echo chamber.
+  - Language & locale routing | Matching multilingual users cleanly across their actual read languages without forcing rigid single-locale silos.
+  - Time-zone & circadian pacing | Adapting notification delivery and feed tone to local morning news vs late-night entertainment habits.
+  - Author diversity penalty | Attenuating consecutive posts from the same creator inside a single feed window so one prolific account cannot monopolize the viewport.
+  - Negative-feedback calibration | Weighting hides, mutes, and "not interested" signals strongly enough to suppress clickbait without over-penalizing polarizing news.
+  - Session-satisfaction survey modeling | Training ranking adjustments on periodic in-feed user satisfaction prompts rather than raw clicks alone.
+  - Out-of-network exploration budget | Reserving a controlled slice of feed slots for unfollowed candidates to measure long-term discovery lift.
+  - Freshness decay half-life | Tuning time-decay curves by content category so breaking news ages out faster than evergreen tutorials.
+  - Quality-weighted reply ranking | Promoting substantive replies over low-effort or abusive responses using author-interaction and report signals.
+  - Coordinated inauthentic behavior detection | Identifying synchronized posting, shared infrastructure, and abnormal reply rings to demote artificial amplification.
+  - Shadow-ranking holdback | Keeping a small chronological or unranked holdout group to measure true incremental retention from ML ranking changes.
+- Feed frontend engineering bottlenecks | Keeping infinite, media-rich feeds smooth at 60+ fps on mobile devices.
+  - List virtualization (windowing) | Mounting only the DOM nodes near the visible viewport and recycling/unmounting off-screen items. | fail=Rendering thousands of feed cards in DOM -> memory bloat, layout thrashing and mobile tab crashes. | cost=Virtualizing variable-height posts with async images requires height estimation and measurement caching.
+  - Scroll anchoring (overflow-anchor / reverse-anchor) | Locking the user's current reading position when new live posts prepend at the top ("3 new posts" pill instead of yanking the feed downward mid-sentence) | fail=Missing scroll anchoring -> feed jumps mid-sentence when an ad or image loads above -> rage-quit.
+    - Virtualized feed list (windowing) | Mounting only the ~10-20 visible DOM cards plus a small overscan buffer while recycling/unmounting off-screen posts so a 10,000-item feed holds 60/120fps and low RAM.
+      - Dynamic variable-height card measurement | Caching measured pixel heights of variable-length posts, images, and nested quote-tweets to prevent scrollbar thumb jitter.
+      - Media preloading and memory eviction | Prefetching the next 2-3 video segments / high-res images ahead of scroll velocity while aggressively releasing off-screen video decoders to prevent mobile OOM crashes.
+      - Feed cursor pagination and deduplication | Using opaque stable keyset cursors (never OFFSET) plus a client/server bloom-filter seen-set so scrolling never repeats posts already viewed.
+- Feed ML architecture, retrieval and ranking pipelines | How billion-scale social feeds pick 20 posts from 100 million candidates in within a tight frame budget.
+  - Four-stage recommendation funnel | Candidate Generation (10^8 -> 10^3) -> Light Ranking (10^3 -> 200) -> Heavy Neural Ranking (200 -> 50) -> Re-ranking / Policy / Diversity Blending (50 -> 20)
+    - Two-Tower (Dual-Encoder) retrieval | A candidate-generation architecture using separate neural encoders for users and items whose dot-product similarity enables fast approximate nearest-neighbor (ANN) search over millions of items. | src=https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/
+      - HNSW (Hierarchical Navigable Small World) vs IVF-PQ (Faiss / ScaNN) | Graph-based HNSW gives ultra-high recall at higher RAM cost; inverted-file product quantization (ScaNN/Faiss) compresses billions of vectors into tight memory.
+      - Retrieval popularity bias & log-Q correction | Correcting in-batch softmax negative sampling by subtracting log(sampling_probability) so retrieval doesn't just return mega-viral posts to everyone.
+      - Candidate Generation | The first funnel stage in a recommender that narrows millions of items down to hundreds of plausible candidates at millisecond latency. | src=https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/
+      - Heavy Ranker | The second funnel stage that runs a rich, high-capacity model over the small candidate set to predict multiple user-action probabilities and compute final feed order. | src=https://github.com/xai-org/x-algorithm/blob/main/phoenix/README.md
+    - Graph-based candidate sources | Walking real social edges alongside embedding retrieval.
+      - In-network (Followed) timeline retrieval | Pulling recent posts from followed accounts via Earlybird/inverted index or fan-out-on-write Redis timeline caches.
+      - Second-degree (Friend-of-Friend / RealGraph) traversal | Surfacing posts liked or replied to by high-affinity people you follow, weighted by historical pairwise interaction strength.
+      - Personalized PageRank / SALSA / Pixie random walks | Running short biased random walks on the user-item bipartite graph to find niche overlapping interests fast.
+    - Light ranker (early-stage distillation) | Fast tiny MLP or GBDT pruning 5,000 raw candidates down to ~300 before running expensive heavy cross-feature models.
+    - Heavy ranker (Multi-Task Deep & Cross Network / MaskNet / Transformer) | Rich sequence-aware neural net ingesting user's last 100-500 interactions (DIN / BST / HSTU) and predicting 10-20 distinct action probabilities simultaneously.
+      - Calibration (isotonic / Platt scaling) | Ensuring predicted P(like)=0.12 truly happens 12% of the time so linear value combinations w_i * P_i stay numerically sane across model retrains.
+      - Position bias & propensity weighting | Correcting the fact that slot #1 gets 3x more clicks than slot #8 regardless of quality by training with position features (and zeroing position at serving time)
+      - Delayed-feedback modeling | Handling actions that happen hours later (bookmark revisit, profile follow, long-term return) instead of biasing models solely toward instant 1-second likes.
+  - Re-ranking, diversity and feed-level pacing | Why sorting purely by single-item score produces a repetitive, exhausting feed.
+    - Author diversity / author fatigue decay | Exponentially penalizing consecutive posts from the same creator inside one feed batch so one prolific poster never floods the screen.
+    - Topic diversity via MMR (Maximal Marginal Relevance) and DPP (Determinantal Point Processes) | Selecting subsets that maximize relevance AND pairwise embedding spread so users don't see 7 identical breaking-news takes in a row.
+    - Format pacing (text / image / video / thread / poll interleaving) | Spacing heavy long-form threads and loud autoplay videos with lightweight quick-read posts to sustain reading rhythm.
+    - Freshness decay (time-gravity curve) | Decaying post score over age (e.g. HN's (votes - 1) / (age + 2)^1.8) so breaking conversations stay alive without stale 3-day-old viral posts squatting at slot #1.
+    - Seen-post filtering (Bloom filter / Cuckoo filter / RocksDB seen-store) | Compact per-user probabilistic set ensuring scrolled impressions never reappear on pull-to-refresh.
+    - Out-of-network (OON) ratio governor | Explicitly capping or adapting the percentage of unfollowed algorithmic posts per user cohort (higher for new cold-start users, lower for users with dense curated ego graphs)
+  - Fan-out and real-time feed infrastructure | Systems engineering behind sub-second timeline delivery.
+    - Fan-out-on-write (push) vs Fan-out-on-read (pull) hybrid | Pre-computing home timelines in Redis for ordinary users (<10k followers) while merging mega-celebrity posts (>100k followers) on read so one celebrity tweet doesn't stall 50 million cache writes.
+    - Real-time engagement counter pipeline (Kafka + Flink + Redis) | Streaming likes, replies, and swipes into sub-second rolling velocity features (1m / 5m / 1h counts) so viral posts catch fire in minutes, not hours.
+    - Feature-store online/offline skew | Silent training-serving bug where offline batch features differ slightly from live serving features -> kills ranking AUC unless logged verbatim at serving time (point-in-time feature logging)
+    - Shadow traffic & interleaving evaluation | Measuring new ranker quality via Team-Draft Interleaving (mixing Model A and Model B posts in the same user's feed) for 10x faster statistical sensitivity than coarse A/B tests.
+  - Candidate Isolation Masking | An attention-mask pattern in transformer rankers (used by X Phoenix) that prevents candidate items from attending to each other during inference so an item's score is invariant to batch composition. | src=https://github.com/xai-org/x-algorithm/blob/main/phoenix/README.md
+  - HSTU (Hierarchical Sequential Transduction Units) | Meta's generative recommendation architecture that reformulates retrieval and ranking as sequential transduction over a user's full chronological action history rather than handcrafted feature crosses. | src=https://arxiv.org/abs/2402.17152
+  - Collisionless Embedding Table | A Cuckoo-hashmap-backed embedding store (used in ByteDance Monolith) that eliminates hash collisions for sparse IDs and supports expirable embeddings for real-time online training. | src=https://arxiv.org/abs/2209.07663
+  - Multi-Objective Multitask Ranking | A ranking architecture that jointly predicts multiple positive engagement signals and negative-feedback signals (e.g., dismissals, mutes, refutations) and combines them via explicit weights.
+  - Cold-Start Exploration | Systematically reserving a fraction of feed impressions (via epsilon-greedy, UCB, or Thompson sampling) for new items or authors with zero interaction history to gather signal without starving discovery. | src=https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/
+- Trust, safety, anti-abuse and adversarial feed dynamics | Every ranking weight immediately attracts armies of spammers, bots, and engagement farmers.
+  - Engagement manipulation and adversarial gaming | How bad actors reverse-engineer and exploit feed objectives.
+    - Engagement pods & coordinated inauthentic behavior (CIB) | Rings of accounts liking/commenting on each other within 60 seconds of posting to fake early viral velocity -> caught by bipartite graph clustering and timing-synchrony anomalies.
+    - Reply-guy / rage-farm / AI-slop industrial farming | Automated LLM accounts flooding trending threads with generic replies or fabricated outrage to harvest ad-revenue share -> countered by originality scoring, author-reply-quality weighting, and spam-cluster de-boosting.
+    - Sybil attacks and bot-farm rate shaping | Thousands of fake accounts voting or mass-reporting targets -> defended with device/behavioral attestation, graph-trust propagation (EigenTrust / SybilRank), and proof-of-work / phone / hardware friction.
+    - Clickbait & dwell-trap gaming ("Wait till the end", fake pause hooks) | Artificially stretching watch time without delivering satisfaction -> caught by negative-feedback correlation and regret surveys.
+  - Content moderation and reach governance | Nuanced interventions beyond binary "leave up" vs "hard ban"
+    - Freedom of speech vs freedom of reach (visibility filtering) | Allowing borderline legal content to remain on a user's profile/followers while stripping it from Out-of-Network algorithmic amplification.
+    - Shadow-throttling vs transparent labels | Secret reach suppression breeds creator paranoia and conspiracy theories; explicit policy notices + structured appeals preserve platform legitimacy.
+    - Community Notes / crowdsourced bridging context | Attaching reader-written context notes only when contributors with historically opposing voting patterns agree the note is helpful -> immune to partisan brigading.
+    - Author-level trust score (TweepCred / PageRank health) | Down-weighting interactions coming from newly created, low-trust, or repeatedly muted/blocked accounts so bots cannot hijack ranking signals.
+    - Friction-based viral circuit breakers | Adding lightweight "Read article before reposting?" or "Are you sure you want to reply like this?" nudges that cut impulsive harassment and misinformation spread measurably without censorship.
+- Creator economy, network effects and social protocol architecture | Strategic product mechanics determining whether a social network thrives for a decade or dies in 6 months.
+  - Network effects and liquidity mechanics | Structural moats and failure modes of social platforms.
+    - Direct vs cross-side (creator-viewer) network effects | Ego graphs rely on direct friend-to-friend network effects; interest graphs rely on two-sided creator-supply <-> viewer-demand liquidity.
+    - Asymptotic network-effect saturation | Adding user #1,000,000,000 adds tiny marginal value unless sub-communities stay dense, relevant, and spam-free.
+    - Network congestion & noise pollution | When everyone can reach everyone at zero cost, signal-to-noise collapses (classic tragedy of the commons in open feeds)
+    - Multi-homing & cross-posting decay | When creators cross-post identical videos across TikTok, Reels, and Shorts, switching costs drop and differentiation shifts to community replies, tools, and monetization.
+    - Minimum viable community (atomic network: Andrew Chen) | Bootstrapping one dense, obsessed micro-niche (e.g. one college campus, one game, one dev community) until daily habit loops lock before expanding horizontally.
+  - Quote-post (QT) dunking dynamics | Quoting someone's post pulls their words out of context in front of your hostile audience -> some networks let authors detach quotes or restrict who can reply ("People you mention")
+  - Nested tree threads (Reddit/HN) vs flat chronological replies (Twitter/Instagram) | Nested trees support deep multi-branch technical debate; flat threads optimize fast broadcast banter but drown nuanced sub-discussions.
+  - Live presence, typing indicators and co-watching | Showing active online counts or live reactions creates energetic "town square" immediacy, while hiding presence lowers social pressure.
+  - Bookmark / Save-for-later signal | Private high-intent positive signal (zero status-signaling distortion) that captures deep utility posts ("I actually want to keep this") far better than public Likes.
+  - Notification batching & fatigue budgeting | Grouping 40 likes into one clean rollup and capping push notifications to high-value human replies/DMs so users never turn off OS notifications permanently.
+  - Digest & catch-up boundaries ("You're all caught up") | Giving casual users a crisp finite summary of missed highlights from their close circle instead of forcing endless catch-up scrolling.
+  - Social-graph portability and open protocols (AT Protocol / ActivityPub / Nostr) | Decoupling identity (DID / handle), data hosting (PDS), relays, and pluggable third-party feed-ranking algorithms ("Custom Feeds") so users own their graph and choose their own ranker.
+  - Network interference (SUTVA violation) | When Treatment user posts more, Control users who follow them also see more content -> standard user-level A/B splits leak treatment effects and underestimate true lift.
+  - Cluster-randomized (graph-cut) experiments | Partitioning the social graph into densely connected geographic/community clusters (e.g. isolated cities or language subgraphs) so treatment and control rarely interact.
+  - Ego-cluster randomization | Assigning an ego user AND their top-K closest ties to the same bucket to measure interaction-heavy features accurately.
+  - Long-term holdout groups (5% persistent holdout) | Measuring 6-month cumulative novelty decay and ecosystem second-order effects (like creator burnout or reply toxicity) that 7-day A/B tests completely miss.
+  - Goodhart's Law & guardrail metrics | Pairing primary north-star metrics (e.g. Regret-Adjusted Qualified Active Days) with strict non-negotiable guardrails (report rate, block/mute rate, spam impression %, P99 latency, creator churn)
+  - Novelty effect vs primacy effect | New UI badges spike clicks for 4 days then crash (novelty); layout changes dip clicks for 5 days while muscle memory relearns then rise (primacy) -> always plot day-by-day lift curves.
+  - Supply-side vs demand-side cannibalization | Boosting short 10-second clips increases total video views while quietly cannibalizing long-form creators and deep discussion replies.
+  - Impression-weighted vs user-weighted metrics | Checking both averages across users AND averages across impressions so power-users scrolling 500 posts/day don't mask a terrible experience for casual 10-post/day users.
+  - Creator graduation funnel | Tracking % of new posters who reach 10 -> 100 -> 1,000 engaged followers as a leading indicator of next year's content supply health.
+  - Viral K-factor and cycle time | K = invites_sent * conversion_rate; cutting viral cycle time (hours from signup to first dark-social share) compounds growth exponentially faster than small K tweaks.
+  - Feed-latency to engagement elasticity | Every extra short-interval of feed load latency measurably drops scroll depth and session starts -> pre-fetch next page aggressively when user passes 60% of current batch.
+  - Algorithmic filter bubble vs serendipity bridge | Measuring topic-entropy per user session and injecting controlled adjacent-cluster bridges so feeds expand taste over time instead of collapsing into one narrow obsession.
+  - Cold-start onboarding drop-off funnel | Instrumenting every single screen (signup -> contact prompt -> topic picker -> first follow -> first scroll -> first like) to kill friction before the cold-start cliff.
+  - Anti-echo-chamber diversity audit | Tracking cross-ideology and cross-community engagement rates alongside polarization and block-rate trends.
+  - Reply-quality classifier (substantive vs low-effort) | Distinguishing thoughtful multi-sentence answers from "This", "First", or generic LLM praise so reply weights reward real conversation.
+  - Thread-completion and long-read dwell calibration | Normalizing dwell time by word count and media duration so a 2,000-word essay isn't unfairly penalized against a 3-second meme.
+  - Content-lifecycle half-life | Classifying breaking news (2-hour half-life) vs evergreen tutorials (6-month half-life) so timeless high-craft posts keep surfacing to newly interested learners.
+  - Negative-feedback half-life & undo grace | Letting a single accidental "Not interested" tap decay or be undone cleanly instead of permanently banning an entire topic forever.
+  - Creator-controlled moderation tools | Word filters, hidden replies, verified-only comments, and community-moderator delegation that scale civility better than centralized ops teams alone.
+  - Authentic-engagement vs vanity-engagement ratio | Comparing private high-signal actions (Bookmarks + DM Shares + Meaningful Replies) against cheap low-signal actions (reflexive double-tap Likes)

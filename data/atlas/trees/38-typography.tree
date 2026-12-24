@@ -1,0 +1,268 @@
+# typography | Typography and layout
+O | Suggested because every design, product and web domain Drew named depends on type. Typography is the craft of arranging type: choosing typefaces, setting size, spacing and line length, and building hierarchy. The vocabulary is precise (kerning versus tracking, leading, x-height, measure), and layout adds grids, alignment and rhythm. Experts judge type by readability at text sizes and by the texture of a paragraph (its "color"). Naming the exact spacing property tells an agent what to adjust.
+R | Robert Bringhurst, The Elements of Typographic Style | https://en.wikipedia.org/wiki/The_Elements_of_Typographic_Style
+R | Ellen Lupton, Thinking with Type | https://ellenlupton.com/
+R | Practical Typography (Matthew Butterick) | https://practicaltypography.com/
+R | Wikipedia: Typography | https://en.wikipedia.org/wiki/Typography
+R | Google Fonts Knowledge | https://fonts.google.com/knowledge
+R | MDN: CSS fonts | https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Text_styling/Fundamentals
+R | Fonts In Use | https://fontsinuse.com/
+
+- Anatomy of type | Core concepts and practitioner terminology spanning Typeface, Font, Glyph, Serif.
+  - Typeface | Design of a set of characters. | wiki=Typeface
+    - Multi-script font fallback and rendering performance | Managing webfont loading latency, metric-compatible fallbacks, and CJK/RTL shaping without Flash of Invisible Text (FOIT)
+      - Size-adjust and ascent-override fallback metric matching | Tuning system fallback font metrics in @font-face descriptors to match the webfont's exact line box height and advance width, cutting Cumulative Layout Shift (CLS) near zero.
+        - Unicode-range subsetting and WOFF2 Brotli compression | Splitting fonts into Latin, Extended, and symbol subsets so browsers download only the glyphs actually rendered on the page.
+    - Few-Part-Shot Font Generation | Synthesizing consistent new typefaces across large character sets by decomposing glyphs into reusable structural stroke and radical parts. | src=https://arxiv.org/abs/2509.10006 | frontier=2025
+  - Font | Specific instance of a typeface, historically a size and style. | wiki=Font
+  - Glyph | Specific shape of a character. | wiki=Glyph
+  - Serif | Small stroke at the end of a letter stroke. | wiki=Serif
+  - Sans-serif | Typeface category lacking projecting terminal strokes, favored for crisp UI legibility and geometric signage. | wiki=Sans-serif
+  - Baseline | Primary horizontal line upon which most letters sit; curved bottoms dip slightly below via optical overshoot. | wiki=Baseline_(typography)
+  - X-height | Height of lowercase x governing perceived size, readability at small screen sizes, and line-spacing demand. | wiki=X-height
+  - Cap height | Height of capital letters. | wiki=Cap_height
+  - Ascender | Part of a lowercase letter rising above the x-height. | wiki=Ascender_(typography)
+  - Descender | Part of a letter extending below the baseline. | wiki=Descender
+  - Bowl | Curved stroke enclosing a counter.
+  - Counter | Enclosed or partially enclosed space in a letter. | wiki=Counter_(typography)
+  - Stem | Primary vertical or diagonal structural stroke defining the weight and rhythm of a letterform.
+  - Terminal | End of a stroke without a serif.
+  - Apex | Pointed top vertex where two diagonal strokes meet in uppercase letters such as A and M.
+  - Stroke contrast | Difference between thick and thin strokes.
+  - Point size | Size of type measured in points. | wiki=Point_(typography)
+  - Vertical reference metrics | Invisible horizontal rails governing glyph height, rhythm, and cross-font alignment.
+    - Cap height vs ascender height | Uppercase letter ceiling versus taller lowercase stems (b, d, h, k, l) in humanist and old-style serifs.
+    - Descender line | Lower boundary reached by tails of g, j, p, q, y; tight leading risks descenders colliding with next-line ascenders.
+    - Optical overshoot | Extending curved bowls (O, c, e, o) and pointed apexes (A, V, W) slightly beyond flat baselines and cap lines so glyphs align optically.
+  - Stroke anatomy and modulation | Structural parts that define a typeface's character, historical voice, and optical resilience.
+    - Stem, bar (crossbar), arm and leg | Primary vertical load-bearing stroke versus horizontal connectors and diagonal supports.
+    - Bowl, counter and aperture | Enclosed circular strokes, trapped interior negative spaces, and partially open gaps (c, e, s, a) that keep small text legible.
+    - Contrast and stress axis | Ratio between thick and thin strokes plus the tilt angle of the thinnest sections (diagonal humanist pen stress versus vertical modern stress)
+    - Serif anatomy (bracketed, unbracketed/slab, hairline, wedge) | Transitional fillet curves joining serifs smoothly to stems versus crisp geometric slab blocks.
+    - Terminal, finial, teardrop and ball terminal | How open stroke ends finish: sheared flat, flared, curved, or weighted with circular Didone/Clarendon balls.
+    - Ear, spur, beak, tail and link | Fine distinguishing micro-details on g, r, f, Q, and G that carry a typeface's unmistakable silhouette at display sizes.
+    - Ink traps | Subtle notched cutouts carved into acute interior junctions (like M, N, W, K) originally to stop wet newsprint ink from pooling and now prized for crisp high-impact display character. | wiki=Ink_trap
+    - Double-story vs single-story a and g | Classic humanist double-story forms boosting word-shape differentiation in long prose versus clean geometric single-story forms.
+  - Numerals and punctuation micro-anatomy | Specialized character sets separating editorial craft from default system dumps.
+    - Lining vs oldstyle (text) figures | Full cap-height numerals suited for tables and all-caps versus varying-height numerals with ascenders and descenders that blend harmoniously inside running prose.
+    - Tabular vs proportional figures | Monospaced digit widths keeping financial columns, timers, and dashboards vertically aligned versus optically kerned widths for running text.
+    - True small caps vs faux scaled caps | Dedicated glyphs drawn slightly wider with matched stem weight so acronyms read smoothly beside lowercase prose instead of looking spindly.
+    - Ligatures (standard, discretionary, contextual) | Combining colliding pairs (fi, fl, ffi) into single clean glyphs so f-hooks never crash into i-dots. | wiki=Ligature_(writing)
+    - Dashes and typographic punctuation | True em-dash (: ), en-dash (–) for numeric ranges, minus sign (−) matching plus-sign weight, curly typographer's quotes, and proper primes for feet/inches.
+  - Sidebearings and advance width | Left and right white-space buffers baked into every glyph's metrics box that govern default rhythm before pair kerning is even consulted.
+  - Vertex, apex, crotch and shoulder | Sharp bottom joins (V, W), pointed tops (A), acute inner angles, and curved arches (h, m, n) defining a typeface's geometric sharpness.
+  - Spine, loop and bilateral serifs | Central S-curve stroke, enclosed lower bowl of double-story g, and symmetrical foot serifs anchoring vertical stems on the baseline.
+  - Hairline resilience under subpixel rendering | Ensuring delicate thin strokes on Didone and high-contrast serifs do not vanish into broken gray dashes at small screen sizes.
+  - Diacritics and accent alignment | Positioning acute, grave, circumflex, umlaut, and cedilla marks optically over base glyphs so European and Vietnamese text stays balanced without colliding with line above.
+  - Currency, math and technical symbols | Matching stroke weight and cap-height alignment of €, £, ¥, ±, ×, ÷, and arrows to the surrounding alphabet.
+  - Swash capitals and contextual alternates | Expressive calligraphic flourishes reserved selectively for opening initials and display titles rather than body prose.
+  - Optical weight compensation at joins | Thinning horizontal crossbars slightly at T-, H-, and E-junctions so intersections do not appear as dark visual blobs.
+  - Horizontal vs vertical stroke thickness | Drawing horizontal bars slightly thinner than vertical stems because human vision perceives equal-width horizontals as heavier.
+  - Ascender-to-cap-height harmony | Keeping lowercase ascenders slightly taller than capitals in book serifs so capital letters do not overpower running text.
+  - Counter-volume equalization | Balancing interior white area across n, o, u, and e so no individual letter looks darker or tighter than its neighbors.
+  - Slashed zero and disambiguated code glyphs | Distinguishing 0 from O, 1 from l and I, and clear curly-brace shapes in programming and technical UI faces.
+  - Superiors, inferiors and true fractions | Drawing dedicated raised footnotes and diagonal fractions with matched stem weight rather than shrinking full-size numerals into spindly specks.
+  - Case-sensitive bracket and colon centering | Shifting parentheses, brackets, hyphens, and colons slightly upward automatically when flanked by uppercase letters.
+  - Interrobang, pilcrow and section marks | Editorial reference symbols (§, ¶, †, ‡) tuned to harmonize with body serifs in legal and academic typesetting.
+  - CJK full-width vs half-width metrics | Managing square em-box ideographs cleanly alongside proportional Latin inserts (yakumono punctuation squeezing)
+  - Axis of construction and brush angle | How pointed, broad-nib, or monoline tool geometry governs stroke weight modulation across round letters.
+  - Legibility vs readability distinction | Separating single-glyph recognizability (legibility, critical on signage and UI labels) from sustained multi-paragraph reading comfort (readability)
+  - Oversized punctuation and display ligatures | Stylistic pairs (ct, st, Th) adding bespoke editorial texture to magazine mastheads and book titles.
+  - Stem-weight consistency across uppercase and lowercase | Slightly thickening uppercase stems relative to lowercase so capitals match perceived visual density in mixed sentences.
+  - Crotch openness and ink-spread resilience | Opening tight interior joins on M, N, V, W so small print and low-DPI screens stay crisp without dark clumping.
+  - Figure-ground rhythm of word shapes (Bouma) | Alternating ascenders, descenders, and open counters creating recognizable word silhouettes that accelerate fluent saccadic reading.
+  - Finial and ball-terminal balance | Harmonizing decorative stroke endings across c, f, r, and y so display serifs hold cohesive rhythm.
+  - Optical taper at diagonal apexes | Pinching stroke thickness gently inside acute junctions of A, M, N, V, and W to avoid dark visual knots.
+  - Figure-to-cap height ratio | Drawing lining figures slightly shorter than capital letters in refined book faces so numbers do not shout inside prose.
+- Setting type | Core concepts and practitioner terminology spanning Kerning (optical vs metric), Tracking (letter-spacing), Leading (line-height), Measure (line length).
+  - Kerning (optical vs metric) | Adjusting individual problematic letter pairs (AV, To, Wa, LT) so perceived negative-space volume stays uniform between every pair. | wiki=Kerning
+    - Optical pair spacing and OpenType GPOS tables | Adjusting horizontal advance widths between specific glyph pairs (AV, To, We, LT) so inter-letter whitespace reads with uniform optical density. | wiki=Kerning
+      - Metrics vs optical kerning algorithms | Choosing between the type designer's hand-crafted GPOS kerning table (metrics) and algorithmic bounding-contour averaging (optical) when mixing weights or display sizes.
+        - Optical sizing (opsz variable-font axis) | Automatically tightening letterfit, thickening hairlines, opening counters, and reducing stroke contrast at small text sizes while sharpening contrast and tightening tracking at display sizes. | wiki=Typeface_anatomy
+          - Ink traps in small-size and low-resolution typefaces | Carving recessed notches into acute inner junctions (v, w, M, N) originally to prevent ink spread on newsprint and now used to keep tight corners crisp on low-DPI screens and LED signage.
+            - Subpixel hinting vs grayscale anti-aliasing stem snapping | Aligning vertical/horizontal glyph stems to pixel grids via TrueType bytecode hints (Windows ClearType) versus preserving authentic outline shapes at slight softness (macOS CoreText) | fail=Synthetic browser faux-bold and faux-italic skewing destroys stroke modulation and counter balance when real italic or bold font files fail to load
+              - Tabular lining vs proportional oldstyle numerals (tnum / onum) | Enabling OpenType font-variant-numeric: tabular-nums on financial tables, live counters, and code timers so changing digits never jitter horizontally.
+  - Tracking (letter-spacing) | Uniformly loosening or tightening inter-character spacing: loosening small all-caps for clarity and subtly tightening oversized display headlines. | wiki=Letter_spacing | prompt=Tighten tracking slightly on the large headline.
+  - Leading (line-height) | Vertical space between baselines. | wiki=Leading | prompt=Set body leading to 1.5 times the font size.
+    - Vertical rhythm and measure-to-leading coupling | Balancing line height against line length (measure) and typeface x-height so the reader's eye tracks effortlessly from line end back to the next line start. | wiki=Leading
+      - Wide-measure doubling error (line-skipping fatigue) | Excessively long lines with tight leading causing readers to accidentally re-read the same line or skip one during horizontal return saccades.
+        - Dark-mode halation and stroke-weight compensation | Bright white text on pure black surfaces appearing visually heavier due to optical light bleed (halation), mitigated by softening foreground contrast slightly and opening tracking or reducing variable font grade (GRAD axis)
+          - Variable font Grade (GRAD) axis zero-reflow emphasis | Adjusting perceived stroke weight for hover states or dark mode without altering glyph advance widths, eliminating layout shift when text turns bold. | fail=Switching from regular (400) to bold (700) on hover without reserving width causes navigation tabs and buttons to jitter sideways
+            - Typographic orphans, widows, and CSS text-wrap: balance / pretty | Preventing lonely single-word trailing lines on headings and short captions using Knuth-Plass-style multi-line break balancing.
+  - Measure (line length) | Keeping prose columns comfortable to scan without losing track of the next line during return sweeps. | wiki=Line_length | prompt=Keep the measure between 60 and 70 characters.
+    - Type scale | Series of related font sizes. | prompt=Use a modular type scale with ratio 1.25.
+    - Modular scale | Harmonious sequence of font sizes generated by multiplying a base size repeatedly by a fixed ratio.
+    - Hierarchy | Ordering text by importance through size, weight and spacing. | wiki=Visual_hierarchy
+    - Font weight | Thickness of strokes, e.g. regular, bold. | wiki=Font
+    - Italic | Slanted type style designed separately from roman. | wiki=Italic_type
+    - Oblique | Slanted version of roman type. | wiki=Oblique_type
+    - Small caps | Capital letters at about x-height size. | wiki=Small_caps
+    - Justification | Aligning text to both margins. | wiki=Typographic_alignment
+    - Flush left, ragged right | Left-aligned text with uneven right edge. | wiki=Typographic_alignment
+    - Hyphenation | Breaking words across lines. | wiki=Syllabification
+    - Widow | Short last line of a paragraph at the top of a column. | wiki=Widows_and_orphans
+    - Orphan | First line of a paragraph left at the bottom of a column. | wiki=Widows_and_orphans
+    - Runt | Very short last line of a paragraph.
+    - Rag | Uneven edge of ragged text.
+    - Rivers | Unintended gaps running through justified text. | wiki=River_(typography)
+    - Drop cap | Large initial letter dropping into the text. | wiki=Initial
+    - Pull quote | Quotation set apart in larger type. | wiki=Pull_quote
+  - Micro-typography and spacing craft | Balancing horizontal letter density and vertical line rhythm for effortless reading.
+    - Word spacing and river avoidance | Keeping inter-word gaps tight enough that white vertical "rivers" do not crack open across justified paragraphs.
+    - Leading (line-height) calibration | Opening vertical space between baselines slightly wider for long line lengths, tall x-heights, and dark-mode light-on-dark polarity.
+    - Rag control (flush-left / ragged-right) | Shaping natural alternating long-short line endings without awkward staircases, single-word orphans, or gaping line holes.
+    - Hyphenation and justification (H&J) | Pairing careful hyphenation dictionaries with subtle word/letter-spacing tolerances (and micro-glyph scaling) so justified book columns stay even.
+    - Widows, orphans and runts | Preventing a lone final line at the top of a new page (widow), an isolated opening line at the bottom (orphan), or a single short final word hanging alone at a paragraph's end (runt)
+    - Hanging punctuation (optical margin alignment) | Nudging opening quotation marks, hyphens, and bullets slightly outside the left/right text margin so vertical text edges align crisply to the eye. | wiki=Hanging_punctuation
+  - Hierarchy, pairing and emphasis | Creating clear editorial structure without visual clutter.
+    - Typographic scale and voice restraint | Limiting layouts to one or two complementary type families and building hierarchy cleanly through size, weight, spacing, and color contrast.
+    - Superfamilies (matched serif + sans + mono) | Pairing faces drawn by the same designer on identical x-heights and proportions (e.g. IBM Plex, Source, FF Scala) for effortless harmony.
+    - High-contrast pairing strategy | Combining a crisp neo-grotesque or geometric sans with a warm humanist serif while matching x-height and avoiding look-alike conflicts.
+    - True italics vs oblique (slanted) roman | Appreciating calligraphically redrawn cursive italics with narrower proportions versus mechanically sheared oblique sans-serifs.
+    - Emphasis hierarchy | Using italic for gentle vocal stress, bold sparingly for scannable anchors, and avoiding underlining on non-link web prose.
+  - Optical kerning pairs in display headlines | Auditing tight display headlines manually for classic problem pairs (AV, AY, LT, To, Tr, Wa, Yo, P., F,) even when metric kerning is active.
+  - All-caps tracking discipline | Adding modest positive letter-spacing to uppercase headings, badges, and table headers so blocky vertical stems separate cleanly.
+  - Negative tracking restraint on large display | Tightening oversized hero titles subtly so giant word gaps do not pull words apart, while keeping body copy at neutral zero tracking.
+  - Justified text column-width floor | Avoiding full justification inside narrow mobile or multi-column sidebars where sparse word counts force ugly stretched gaps.
+  - Micro-justification (hz-program / glyph scaling) | Permitting tiny invisible horizontal glyph width adjustments alongside word spacing (InDesign / TeX) to achieve museum-grade book justification.
+  - Indented vs spaced paragraphs | Using either a clean first-line indent (omitted on the opening paragraph after a heading) or vertical paragraph spacing, not both together.
+  - List alignment and hanging bullets | Hanging bullets and numbered list markers cleanly outside the left text axis so wrapped continuation lines align flush with the first word.
+  - Block-quote differentiation | Setting extended quotations slightly narrower, gently indented, or bordered with a calm hairline rather than shouting with oversized italics.
+  - Footnote, endnote and caption contrast | Dropping caption size cleanly below body text with generous leading and muted contrast so captions support figures without competing with prose.
+  - Multicolumn gutter sizing | Making inter-column gutters noticeably wider than line leading so readers never accidentally jump horizontally across into the adjacent column.
+  - Drop-cap baseline alignment | Locking multi-line drop capitals cleanly onto exact body-text baselines with tight custom kerning around curved letters like A, L, or T.
+  - Dark-mode typographic polarity tuning | Opening line-height slightly and dialing back pure-white contrast or using subtle negative Grade (GRAD) on dark backgrounds to counter light-stroke halation.
+  - Bilingual and RTL typographic rhythm | Aligning mixed Latin-Hebrew or Latin-Arabic runs cleanly with proper bidirectional isolation (dir="auto" / Unicode Bidi) and matched optical size.
+  - Proofreading and typographic hygiene checklist | Catching straight dumb quotes, double spaces after periods, hyphen-as-em-dash errors, and broken non-breaking spaces before units or initials.
+  - Non-breaking space discipline | Binding numbers to units (10 mm, 45 deg), initials to surnames, and short trailing prepositions cleanly with non-breaking spaces so lines break gracefully.
+  - Optical margin alignment on bulleted and numbered lists | Setting list markers outside the main text grid so stacked paragraphs maintain one razor-straight left rail.
+  - Avoiding faux bold and faux italic | Always loading true bold and italic font files rather than letting browsers smear or shear regular outlines artificially.
+  - Line-height unitless ratios in CSS | Defining line-height as a unitless multiplier (such as 1.5) rather than fixed pixels so nested headings and zoomed text inherit clean vertical rhythm.
+  - Balancing multi-line headings (CSS text-wrap: balance) | Distributing words evenly across two- or three-line display titles so no lonely final word dangles on the last line.
+  - Pretty paragraph wrapping (CSS text-wrap: pretty) | Allowing browsers to optimize last-line rag breaks cleanly to eliminate single-word paragraph runts automatically.
+  - Scannable technical callouts and inline code | Tinting inline code spans gently with matched monospace x-height so commands stand out without ripping holes in prose texture.
+  - Optical kerning on punctuation overhang | Tucking periods and commas cleanly under overhanging T, V, W, and Y roofs in headlines.
+  - Small-caps acronym discipline | Setting multi-letter acronyms (NASA, HTML, IEEE) in true small caps with slight positive tracking inside body paragraphs.
+  - Hyphenation ladder limit | Limiting consecutive hyphenated line endings in narrow editorial columns so right margins do not look serrated.
+- Classification and history | Core concepts and practitioner terminology spanning Old-style serif, Transitional serif, Didone (modern serif), Slab serif.
+  - Old-style serif | Serif type with moderate contrast and angled stress, e.g. Garamond. | wiki=Serif
+  - Transitional serif | Serif type between old-style and modern, e.g. Baskerville. | wiki=Serif
+  - Didone (modern serif) | High-contrast serif with thin hairlines, e.g. Bodoni. | wiki=Didone_(typography)
+  - Slab serif | Serif type with thick, block-like serifs. | wiki=Slab_serif
+  - Grotesque (Akzidenz-Grotesk, Franklin Gothic) | Early 19th/20th-century sans-serifs with slight quirky irregularities, angled terminals, and warm utilitarian grit. | wiki=Vox-ATypI_classification
+  - Neo-Grotesque (Helvetica, Univers, Inter, San Francisco) | Clean rationalized mid-century clarity, tight apertures, uniform stroke weight, and cool neutral objectivity. | wiki=Sans-serif
+  - Geometric sans | Sans-serif based on geometric shapes, e.g. Futura. | wiki=Sans-serif
+  - Humanist Sans (Gill Sans, Frutiger, Myriad, Fira Sans) | Open counters, subtle stroke modulation, and calligraphic proportions offering superior legibility at tiny UI sizes and highway signage.
+  - Script | Type imitating handwriting. | wiki=Script_typeface
+  - Display type | Type designed for large sizes and headlines. | wiki=Display_typeface
+  - Monospace | Type with fixed character width. | wiki=Monospaced_font
+    - Blackletter | Dense medieval northern European calligraphic script defined by heavy vertical strokes and sharp angular terminals. | wiki=Blackletter
+    - Movable type | Individual type pieces arranged for printing. | wiki=Movable_type
+    - Hot metal typesetting | Casting type lines in metal. | wiki=Hot_metal_typesetting
+    - Phototypesetting | Setting type photographically. | wiki=Phototypesetting
+    - Desktop publishing | Page layout on personal computers. | wiki=Desktop_publishing
+  - Historical serif evolution | Tracing five centuries of punchcutting, paper, and printing technology.
+    - Humanist / Venetian Old Style (Jenson, Centaur) | Sloped crossbar on lowercase e, gentle diagonal stress, low stroke contrast, and warm broad-nib calligraphy heritage.
+    - Garalde / Aldine Old Style (Garamond, Bembo, Caslon) | Refined proportions, bracketed serifs, crisp italic companions, and unmatched long-form book legibility.
+    - Transitional (Baskerville, Times, Georgia) | Sharper vertical stress, higher thick-thin contrast, and crisp precision enabled by smoother wove paper and metal engraving.
+    - Didone / Modern (Bodoni, Didot) | Extreme hairline-to-stem contrast, abrupt unbracketed horizontal serifs, strictly vertical stress, and dramatic fashion-editorial authority.
+    - Slab Serif / Egyptian (Clarendon, Rockwell, Courier) | Heavy block-like serifs built originally for 19th-century Victorian display posters and industrial durability.
+  - Sans-serif taxonomy | Distinguishing subtle personality differences across seemingly plain sans-serif families.
+    - Geometric (Futura, Avenir, Circular, Gotham) | Constructed around pure compass circles and sharp triangles, lending crisp architectural precision (often requiring careful tracking in body copy)
+  - Monospace, Display and Blackletter lineages | Specialized functional and expressive genres.
+    - Monospace / Fixed-width (JetBrains Mono, Berkeley Mono, Iosevka) | Equal character advance width engineered for code alignment, tabular logs, and unambiguous 0/O and 1/l/I differentiation.
+    - Blackletter / Fraktur / Textura | Dense woven calligraphic gothic scripts historically used in Gutenberg's press and German print tradition.
+    - Display, Script and Wood-Type genres | Expressive high-personality faces drawn strictly for large headlines, posters, and editorial covers where body-copy rules relax.
+  - Non-Latin and multiscript typography | Designing harmonious typographic systems across Arabic, Hebrew, Devanagari, Greek, Cyrillic, and CJK scripts.
+    - Script-specific optical balancing | Matching perceived density, baseline/centerline alignment, and stroke weight across Latin-plus-Hebrew or Latin-plus-CJK bilingual layouts without forcing Latin anatomy onto non-Latin scripts.
+  - Movable metal type and punchcutting (Gutenberg to Garamond) | Hand-carving steel punches, striking copper matrices, and casting lead-tin-antimony alloys that established enduring proportional harmony.
+  - Phototypesetting and Letraset era (1950s–1970s) | Liberating letterspacing from rigid metal blocks, enabling tight expressive overlapping headlines and eccentric editorial display faces.
+  - Early bitmap and PostScript desktop revolution (1980s) | Matthew Carter's screen-native Verdana and Georgia alongside Adobe PostScript outlines and Apple LaserWriter democratizing type design.
+  - Clarendon and Ionics | Warm bracketed Victorian slab serifs prized for newspaper headlines, signage, and friendly editorial authority.
+  - Incised / Glyphic serifs (Optima, Albertus) | Flared chisel-carved stroke terminals bridging serif elegance and sans-serif cleanliness.
+  - Geometric humanist hybrids (Avenir, Plus Jakarta, Geist) | Softening strict compass-drawn geometry with subtle optical stroke modulation for warm modern UI readability.
+  - Variable Neo-Grotesques for digital interfaces (Inter, SF Pro, Roboto Flex) | Tall x-heights, open tabular figures, dynamic optical sizing, and crisp hinting tailored to dense software chrome.
+  - Contemporary revivalism and independent foundries | High-craft historical revivals and expressive editorial display type pushing variable axes and wide international script support.
+  - Calligraphic broad-nib vs pointed-pen contrast | Tracing how flat pen angles yield oblique stress (Old Style) while flexible pointed nibs yield dramatic vertical hairline contrast (Didone / Copperplate)
+  - Vernacular signage, neon and hand-painted lettering | Studying store-front sign painting, woodblock posters, and transit enamel plaques for authentic expressive letterform rhythm.
+  - Scotch Roman and Modern Book Serifs | Sturdy high-contrast 19th-century workhorses bridging Baskerville clarity and Bodoni authority for academic journals and novels.
+  - Humanist Monospace hybrids (iA Writer Quattro / Duo) | Giving narrow letters like i and l slightly tighter widths than wide m and w for calmer prose writing without losing typewriter structure.
+  - Wayfinding and highway typefaces (Frutiger, Highway Gothic, Clearview, Transport) | Engineered with generous open apertures, wide counters, and tall x-heights to resist headlight halation at highway speeds.
+  - Neo-Humanist digital serifs (Charter, Literata, Source Serif) | Engineered with sturdy serifs, moderate contrast, and generous x-heights for crisp long-form reading across screens and e-ink.
+  - Technical DIN and geometric signage faces | Utilitarian industrial letterforms prized for tabular clarity, gauge legibility, and instrument-panel precision.
+- Font technology | Core concepts and practitioner terminology spanning OpenType, TrueType, Variable fonts (OpenType Variations), Web font.
+  - OpenType | Font format supporting advanced typographic features. | wiki=OpenType
+  - TrueType | Font format using quadratic curves. | wiki=TrueType
+  - Variable fonts (OpenType Variations) | Packaging an entire continuous multi-axis design space inside a single compact font file. | wiki=Variable_font | prompt=Use a variable font with weight axis from 300 to 800 for responsive headings.
+    - Registered axes (wght, wdth, opsz, ital, slnt) | Continuous weight, width, optical size, italic, and slant interpolation with zero discrete file-load jumps.
+    - Optical size (opsz) mastery | Automatically thickening delicate hairlines and opening tight counters at small caption sizes while tightening display headlines.
+    - Grade (GRAD) axis | Adjusting perceived stroke thickness subtly for dark-mode compensation or hover states *without* changing character advance widths or triggering text reflow.
+  - Web font | Font loaded by a web page. | wiki=Web_typography
+  - Font hinting | Instructions improving rendering at small sizes. | wiki=Font_hinting
+  - WOFF2 | Compressed web font format. | wiki=Web_Open_Font_Format
+    - OpenType features | Features like ligatures, tabular numbers and fractions. | prompt=Enable tabular figures for the data table.
+    - Tabular figures | Numerals of equal width for alignment in tables. | wiki=Monospaced_font
+    - Oldstyle figures | Numerals with varying heights and descenders. | wiki=Text_figures
+  - Digital outline formats and hinting | How mathematical curves rasterize crisply onto physical display pixels.
+    - Cubic Bézier (PostScript / CFF / OTF) vs Quadratic Bézier (TrueType / TTF) | Differing curve representations unified cleanly inside modern OpenType containers.
+    - WOFF2 web-font compression | Brotli-compressed web-font container standardizing fast progressive delivery across browsers.
+    - Hinting and subpixel antialiasing | Grid-fitting stem widths and bowls onto low-DPI pixel grids versus unhinted smooth grayscale rendering on high-DPI Retina/OLED screens.
+    - Extremum point placement in font engineering | Placing Bézier anchor nodes strictly at horizontal and vertical extrema (0, 90, 180, 270 degrees) so hinting, interpolation, and bolding stay clean.
+  - OpenType layout features | Exposing rich typographic intelligence cleanly in CSS (font-feature-settings / font-variant-*)
+    - Stylistic sets (ss01–ss20) and character variants (cv01–cv99) | Toggling alternate single-story a, straight-legged R, slashed zero, or open-four numerals cleanly.
+    - Fractions (frac), ordinals (ordn) and case-sensitive forms (case) | Vertically centering hyphens, parentheses, and colons cleanly around all-caps strings.
+    - Macro-typographic page architecture | Structuring multi-column books, dashboards, and responsive web articles for effortless navigation.
+      - Typographic color (evenness of page texture) | Squinting at a printed or digital page to verify uniform medium-gray texture free of dark blotches or pale loose rivers.
+      - Baseline-grid discipline | Aligning main body text across side-by-side columns while allowing headings, captions, and callouts to float proportionally back onto the shared grid.
+      - Responsive fluid typography (CSS clamp()) | Scaling display headings smoothly between mobile and desktop viewports while keeping body copy anchored cleanly to comfortable reading sizes.
+      - Captions, sidenotes and marginalia (Tufte style) | Placing footnotes, citations, and micro-charts directly in wide outer margins beside their referring paragraph instead of forcing bottom-of-page jumps.
+      - Table typography | Right-aligning tabular numerals, left-aligning text labels, stripping vertical gridlines, and using subtle horizontal hairlines and row whitespace for instant scannability.
+      - Pull quotes, drop caps and section breaks | Using restrained structural markers (asterisks, subtle rules, generous vertical breaks, or aligned drop caps) to pace long-form essays cleanly.
+      - Vertical rhythm and heading proximity | Putting noticeably more space *above* a section heading than *below* it so each heading visually belongs to the paragraph it introduces.
+      - Cross-medium adaptation (print vs mobile vs desktop vs signage) | Tuning x-height, contrast, tracking, and measure specifically to viewing distance, ambient glare, and screen pixel density.
+    - Modular typographic scale systems | Deriving heading sizes cleanly from harmonious ratios (Minor Third 1.2, Major Third 1.25, Perfect Fourth 1.333) while adapting tighter ratios on small mobile screens.
+    - Asymmetric editorial grids and white-space pacing | Leaving deliberate empty margin tracks for pull quotes, figure notes, and visual breathing room across long technical reports.
+    - Micro-layout of metadata and key-value lists | Aligning muted uppercase labels, crisp tabular values, and subtle unit suffixes cleanly so dense spec sheets scan effortlessly.
+      - Rhythm of section breaks and chapter openers | Using generous top sinkage and calm typographic anchors to signal major narrative shifts cleanly without heavy boxes.
+      - Caption-to-image optical proximity | Tying figure captions tightly below their image with a clear gap before the next body paragraph so captions never merge into prose.
+      - Dense datasheet and index typography | Combining tight tabular grids, crisp bold lead-ins, and calm secondary metadata tones so readers locate exact specs in seconds.
+      - Column-measure adaptation for wide screens | Capping prose container max-width cleanly inside wide desktop layouts so lines never stretch edge-to-edge.
+      - Consistent numeric alignment in charts and tables | Enforcing font-variant-numeric: tabular-nums across every axis tick, KPI tile, and financial column.
+    - Code-block typography | Pairing crisp monospace faces slightly scaled to match surrounding prose x-height with generous line-height, restrained syntax contrast, and horizontal scroll safety.
+    - Responsive table and numeric-column reflow | Keeping comparison numbers aligned cleanly via horizontal scroll wrappers or structured key-value cards on narrow screens rather than wrapping digits mid-number.
+    - Print-to-web translation discipline | Recognizing that print relies on high-DPI ink reflection and fixed pages while screens emit light, scroll continuously, and adapt across arbitrary viewport widths.
+    - Accessibility in typography (WCAG / APCA / dyslexia clarity) | Choosing open-counter faces with clear b/d/p/q and I/l/1 distinction, avoiding all-caps walls of text, and keeping contrast and line-spacing comfortable for low-vision readers.
+    - Editorial book-page anatomy (recto, verso, running head, folio) | Structuring inner gutter bind margins wider than outer thumb margins and tucking quiet page numbers and chapter headers cleanly out of reading flow.
+  - Web font loading and performance | Avoiding invisible text flashes (FOIT) and jarring layout shifts (CLS)
+    - Font-display (swap, optional, fallback) and metric overrides | Matching fallback system-font ascent, descent, and size-adjust metrics cleanly to the web font so page layout does not jump when webfonts arrive.
+    - Unicode-range subsetting | Splitting massive multilingual fonts into compact per-script chunks downloaded only when matching glyphs appear on the page.
+  - Font hinting instructions (TrueType bytecode vs CFF stem hints) | Balancing crisp sharp low-DPI Windows ClearType stems against faithful organic curve shapes on high-DPI macOS and mobile displays.
+  - OpenType GSUB and GPOS tables | Internal lookup tables powering automatic ligatures, contextual alternates, Arabic/Indic script shaping, mark-to-base accent attachment, and class-based pair kerning.
+  - Variable font designspace and master interpolation | Drawing compatible extreme masters (Thin, Black, Condensed, Extended) with identical point counts and contour order so smooth intermediate instances render artifact-free.
+  - Color fonts (COLRv1, OpenType-SVG) | Vector gradient and multi-layer palette glyphs scaling crisply for icons, emoji, and layered chromatic display titles.
+  - Font subsetting (pyftsubset / glyphhanger) | Stripping unused scripts, stylistic sets, and dead glyphs from production WOFF2 bundles to slash first-contentful-paint latency.
+  - Preloading critical web fonts | Using HTML link rel=preload as=font crossorigin selectively for the single primary body or display face above the fold without starving CSS or hero assets.
+  - System font stacks and zero-latency UI | Leveraging native OS faces (-apple-system, BlinkMacSystemFont, Segoe UI) for instantaneous render and native platform familiarity in utility apps.
+  - Font licensing literacy (desktop, web, app, open-source OFL) | Understanding SIL Open Font License freedoms versus commercial seat, pageview, and mobile-app embedding terms.
+  - Subpixel grayscale vs LCD RGB subpixel rendering | Why modern high-DPI OLED displays with non-stripe pentile pixel layouts favor clean grayscale antialiasing over legacy RGB subpixel fringing.
+  - Variable font animation restraint | Animating weight or grade smoothly on hover only when glyph advance width stays fixed (via GRAD or tabular metrics) so surrounding text never jitters.
+  - Fallback font metric matching (ascent-override, descent-override, size-adjust) | Calibrating system fallback faces so initial render and post-load webfont swap occupy identical bounding boxes.
+  - Variable-font axis clamping and optical defaults | Ensuring CSS font-optical-sizing: auto stays enabled so variable fonts switch smoothly between text and display masters.
+  - Glyph-coverage fallback chains | Pairing primary Latin webfonts with matched fallback stacks for Greek, Cyrillic, Hebrew, Arabic, and math symbols cleanly.
+- Layout | Core concepts and practitioner terminology spanning Grid, Column, Gutter, Margin.
+  - Grid | Structure of columns and rows organizing layout. | wiki=Grid_(graphic_design)
+  - Column | Vertical division of a layout. | wiki=Page_layout
+  - Gutter | Consistent blank space separating adjacent columns or grid tracks so eye scanning never jumps lines. | wiki=Column_(typography)
+  - Margin | Protective breathing space framing text blocks from page edges, thumb grips, and binding folds. | wiki=Margin_(typography)
+  - Baseline grid | Grid of horizontal lines aligning text baselines.
+  - Modular grid | Grid of rows and columns.
+  - Vertical rhythm | Consistent vertical spacing based on line height.
+  - White space | Intentional empty negative space separating elements to establish visual hierarchy and reading calm. | wiki=Negative_space
+  - Alignment | Positioning elements along lines. | wiki=Typographic_alignment
+  - Proximity | Grouping related elements by closeness.
+  - Page furniture | Repeated elements like headers, footers and page numbers. | wiki=Page_layout
+    - Golden ratio layout | Layout proportions based on 1.618. | wiki=Golden_ratio
+    - Van de Graaf canon | Historical method for page margins. | wiki=Canons_of_page_construction
+    - Swiss grid | Strict grid layouts of the International Typographic Style. | wiki=International_Typographic_Style
+    - Responsive typography | Type that adapts to screen size. | wiki=Web_typography
+    - Fluid type | Type size scaling smoothly with viewport.

@@ -1,0 +1,265 @@
+# control-theory | Control theory and cybernetics
+O | Suggested because recursive self-improvement, feedback loops and self-regulating agents are control problems. Control theory studies how to make dynamical systems behave as desired using feedback. Its vocabulary includes open and closed loops, stability, PID controllers, transfer functions, state-space models and optimal control. Cybernetics generalizes feedback to machines, organisms and organizations, adding ideas like homeostasis, requisite variety and second-order observation. Experts distinguish controllability from observability, and stability margins from raw performance.
+R | Karl Åström and Richard Murray, Feedback Systems (free PDF) | https://fbswiki.org/
+R | MIT OpenCourseWare: feedback control courses | https://ocw.mit.edu/search/?q=feedback+control
+R | Norbert Wiener, Cybernetics | https://en.wikipedia.org/wiki/Cybernetics:_Or_Control_and_Communication_in_the_Animal_and_the_Machine
+R | Wikipedia: Control theory | https://en.wikipedia.org/wiki/Control_theory
+R | Wikipedia: Cybernetics | https://en.wikipedia.org/wiki/Cybernetics
+R | Brian Douglas, Control Systems Lectures | https://www.youtube.com/@BrianBDouglas
+R | Wikipedia: Cybernetics | https://en.wikipedia.org/wiki/Cybernetics
+
+- Foundations | Core concepts and practitioner terminology spanning Control system, Feedback, Negative feedback, Positive feedback.
+  - Control system | System managing the behavior of other systems. | wiki=Control_system
+  - Feedback | Using output information to adjust input. | wiki=Feedback
+    - System identification and closed-loop validation | Extracting faithful plant dynamics from operational data before closing high-bandwidth loops.
+      - Persistent excitation (PRBS / chirp sweeps) in system ID | Injecting broadband excitation signals rich enough to identify all relevant plant modes without disturbing normal production tolerances.
+        - Open-loop vs closed-loop bias in frequency-response estimation | Correlated process noise feeding back through an active controller biases naive cross-spectral estimates unless instrumental-variable or joint input-output identification is used.
+  - Negative feedback | Feedback reducing deviation from a target. | wiki=Negative_feedback
+  - Positive feedback | Feedback amplifying change. | wiki=Positive_feedback
+  - Open-loop control | Control without using output feedback. | wiki=Open-loop_controller
+  - Closed-loop control | Control using feedback from output. | wiki=Closed-loop_controller
+  - Setpoint | Target reference value that a feedback controller drives the plant output to track and maintain. | wiki=Setpoint_(control_system)
+  - Error signal | Difference between setpoint and measured output. | wiki=Servomechanism
+  - Plant | Physical or software dynamical system whose state is being measured and regulated by a controller. | wiki=Plant_(control_theory)
+  - Controller | Component computing control actions. | wiki=Control_theory
+  - Actuator | Device applying control action. | wiki=Actuator
+  - Sensor | Device measuring a variable. | wiki=Sensor
+  - Disturbance | External influence affecting the system.
+  - Regulator | In cybernetics, a system maintaining a variable within bounds.
+  - Servomechanism | Feedback system controlling position or motion. | wiki=Servomechanism
+  - Dynamical system | System evolving over time according to rules. | wiki=Dynamical_system
+  - Equilibrium | State where the system remains unless disturbed. | wiki=Mechanical_equilibrium
+  - Open-loop vs closed-loop feedback control | Commanding a fixed precomputed input schedule (fragile to model error and disturbances) versus continuously measuring actual output and correcting error dynamically.
+    - Plant, sensor, actuator, controller and reference | Standard feedback block-diagram anatomy separating physical dynamics from measurement noise, actuator saturation, and exogenous load disturbances.
+    - Stability vs performance vs robustness trade-off | Balancing fast crisp disturbance rejection against ringing overshoot, sensor-noise amplification, and tolerance to unmodeled plant drift.
+    - BIBO stability vs Lyapunov internal stability | Distinguishing bounded-input-bounded-output external behavior from asymptotic decay of every internal state (catching hidden unstable pole-zero cancellations)
+  - Mathematical modeling of dynamical systems | Capturing mechanical, electrical, thermal, and aerospace physics in clean differential or difference equations.
+    - Linear Time-Invariant (LTI) systems and superposition | Modeling systems cleanly via impulse response, convolution, and Laplace/Z-transforms around an operating equilibrium.
+    - Linearization via Jacobians | Approximating smooth nonlinear dynamics locally around trim points (such as hovering rockets or cruise flight) to design local linear regulators.
+    - Discretization and sampling theory (Zero-Order Hold, Tustin) | Converting continuous-time designs cleanly to digital microcontrollers while avoiding aliasing and sampling-delay phase lag.
+    - Non-minimum phase systems (right-half-plane zeros) | Systems like bicycles, aircraft pitch, and hydroelectric turbines that initially move *opposite* to the commanded direction, imposing hard fundamental limits on bandwidth.
+  - Equilibrium points and phase-portrait geometry | Visualizing 2D nonlinear trajectories around stable nodes, unstable saddles, spirals, and limit cycles.
+    - Limit cycles and Van der Pol oscillators | Self-sustained nonlinear oscillations whose amplitude stays fixed regardless of initial perturbation (biological heartbeats, electronic clocks, aerodynamic flutter)
+    - Bifurcations (saddle-node, pitchfork, Hopf) | Abrupt qualitative transitions where smoothly varying a single physical parameter flips a stable equilibrium into oscillation or instability.
+    - Basin of attraction | Exact region of initial states from which a nonlinear closed-loop controller reliably converges back to the desired equilibrium.
+  - Real-world actuator and sensor imperfections | Practical hardware realities that break textbook linear designs unless modeled explicitly.
+    - Actuator saturation and rate limiting | Physical motors, control surfaces, and valves having hard ceilings on both maximum force/angle and maximum slew speed (rate saturation causes dangerous phase lag)
+    - Backlash, deadband and stiction (Coulomb/Stribeck friction) | Mechanical gear play and static friction causing low-frequency hunting limit cycles around setpoints unless compensated with dither or friction observers.
+    - Sensor quantization, bias drift and dropout | Handling finite ADC bit resolution, IMU gyro random-walk bias, and intermittent GPS/vision frame drops cleanly.
+    - Structural flex modes and notch filtering | Preventing high-bandwidth controllers from exciting lightly damped bending or slosh resonances on rockets, robot arms, and hard-disk heads.
+  - Multi-rate and networked control systems | Managing packet loss, jitter, and asynchronous sensor rates (fast IMU inner loop paired with slower camera/LiDAR outer loop)
+  - Signal norms (L2 energy, L_inf peak, RMS) | Quantifying disturbance size and tracking error rigorously in time and frequency domains.
+  - Impulse response and step response metrics | Characterizing transient quality via rise time, settling time, percent overshoot, and steady-state offset.
+  - Damping ratio (zeta) and natural frequency (omega_n) | Two fundamental second-order parameters separating underdamped ringing, critically damped speed, and overdamped sluggishness.
+  - Physical energy conservation and passivity | Verifying that passive mechanical and electrical subsystems cannot inject unbounded energy into feedback loops.
+  - Causality and properness of transfer functions | Ensuring real-time controllers have at least as many poles as zeros (proper) so they never require differentiating pure white noise or seeing into the future.
+  - Multi-input multi-output (MIMO) cross-coupling | Recognizing that adjusting one actuator in a coupled plant (such as aircraft roll/yaw or distillation top/bottom composition) disturbs sibling outputs via the Relative Gain Array (RGA)
+  - Equilibrium trimming and flight-envelope mapping | Computing steady-state actuator trims across speed, altitude, and mass points before linearizing local controllers.
+  - Dimensional scaling of state and input vectors | Normalizing states and actuator units cleanly before running LQR, MPC, or H-infinity solvers so numerical Riccati conditioning stays healthy.
+  - Hybrid and switched dynamical systems | Modeling systems that mix continuous physics with discrete mode switches (legged-robot foot touchdown, gearbox shifts, thermostat relays)
+  - Time-varying vs time-invariant dynamics | Accounting for propellant mass burnoff in rockets or battery voltage sag in drones where plant matrices A(t), B(t) evolve continuously over a mission.
+  - Structural observability and sensor placement | Choosing the minimal physical sensor locations on flexible beams or chemical networks so every state mode remains reconstructible.
+  - Time-scale separation and singular perturbation | Splitting coupled fast actuator dynamics cleanly from slow vehicle or thermal dynamics to design modular nested loops.
+  - Internal Model Principle (Francis and Wonham) | A feedback controller achieves zero steady-state tracking error against a disturbance class if and only if it embeds a dynamic generator of that disturbance (integrator for steps, oscillator for sinusoids)
+  - Actuator-bandwidth vs sampling-rate ratio | Selecting digital control loop rates well above closed-loop bandwidth so discrete phase lag stays small without wasting embedded CPU cycles.
+- Classical control | Core concepts and practitioner terminology spanning PID controller, Proportional gain, Integral term, Derivative term.
+  - PID controller | Controller using proportional, integral and derivative terms. | wiki=PID_controller | prompt=Tune a PID controller with moderate proportional gain and small derivative term to limit overshoot.
+    - Industrial closed-loop tuning, anti-windup, and physical limits | Bridging ideal textbook continuous transfer functions with real-world actuator saturation, sensor noise, and discrete sampling. | wiki=PID_controller
+      - Derivative kick and derivative-on-measurement filtering | Differentiating the measured process variable instead of error e = r - y (and adding a first-order low-pass filter N) so abrupt setpoint steps do not slam actuators into saturation.
+        - Conditional integration vs back-calculation anti-windup | Freezing integrator accumulation or feeding saturation error (u_sat - u_raw) back into the integrator through tracking time constant T_t so systems recover smoothly after hitting physical valve or torque limits. | wiki=Integral_windup
+          - Bumpless transfer across manual-to-auto mode switches | Initializing the controller's internal integrator state to match the live manual actuator output at the instant of mode handoff so plants never experience a violent step disturbance.
+            - Gain scheduling across nonlinear operating regimes | Interpolating linear controller gains smoothly as a function of measurable operating conditions (airspeed/dynamic pressure in flight control, flow rate in pH neutralization) while guarding against hidden-coupling instabilities during rapid schedule transitions. | fail=Stepping gain tables discontinuously across Mach or load boundaries excites structural resonance modes
+              - Smith Predictor dead-time compensation | Embedding an internal plant-plus-delay model inside the controller loop so feedback acts on the predicted delay-free output, enabling tighter control of long transport-lag chemical pipes and thermal kilns. | fail=Plant-model dead-time mismatch turns a Smith Predictor unstable rapidly unless filtered conservatively
+  - Proportional gain | Gain multiplying the error.
+  - Integral term | Term accumulating error to remove steady-state offset.
+  - Derivative term | Term responding to rate of change of error.
+  - Integral windup | Excessive accumulation of integral term. | wiki=Integral_windup
+  - Step response | Output response to a step input. | wiki=Step_response
+  - Rise time | Time to rise from low to high percentage of final value. | wiki=Rise_time
+  - Settling time | Time for output to stay within a band around final value. | wiki=Settling_time
+  - Overshoot | Exceeding the target before settling. | wiki=Overshoot_(signal)
+  - Steady-state error | Remaining error after transients die out. | wiki=Steady_state
+  - Stability | Tendency to return to equilibrium or remain bounded. | wiki=Stability_theory
+  - BIBO stability | Bounded-input bounded-output stability. | wiki=BIBO_stability
+  - Transfer function | Ratio of output to input in the Laplace domain. | wiki=Transfer_function
+  - Laplace transform | Transform converting differential equations to algebraic ones. | wiki=Laplace_transform
+  - Pole | Value where transfer function goes to infinity. | wiki=Zeros_and_poles
+  - Zero | Value where transfer function is zero. | wiki=Zeros_and_poles
+  - Frequency response | Output behavior as a function of input frequency. | wiki=Frequency_response
+  - Bode plots (magnitude dB and phase deg) | Plotting open-loop gain and phase across log-frequency to shape high low-frequency gain (tracking) and steep high-frequency roll-off (noise rejection) | wiki=Bode_plot
+  - Nyquist plot | Polar plot of frequency response. | wiki=Nyquist_stability_criterion
+    - Gain margin | Amount gain can increase before instability. | wiki=Bode_plot
+    - Phase margin | Amount phase can decrease before instability. | wiki=Bode_plot
+    - Root Locus (Evans) | Tracing how closed-loop poles migrate across the s-plane as scalar loop gain K sweeps from zero to infinity. | wiki=Root_locus_analysis
+    - Lead-lag compensator | Compensator shaping frequency response. | wiki=Lead–lag_compensator
+    - Ziegler-Nichols method | Heuristic PID tuning method. | wiki=Ziegler–Nichols_method
+  - Frequency-domain and s-plane analysis | Designing single-input single-output (SISO) loops intuitively through poles, zeros, and sinusoidal response.
+    - Transfer functions G(s) = Y(s)/U(s) | Complex-frequency input-output ratio revealing natural frequencies, damping ratios, and DC steady-state gain directly.
+    - Poles, zeros and dominant-pole response | Left-half-plane poles govern decay rate and oscillation frequency; right-half-plane poles mean exponential instability.
+    - Final Value Theorem and steady-state error (System Type) | Adding free integrators (1/s) in the loop eliminates steady-state tracking error to step (Type 1) or ramp (Type 2) references.
+    - Routh-Hurwitz stability criterion | Algebraic polynomial-table check testing whether any closed-loop pole crosses into the unstable right-half plane without numerically factoring roots. | wiki=Routh–Hurwitz_stability_criterion
+  - Graphical loop-shaping tools | Visualizing stability margins and tuning compensators directly from measured frequency responses.
+    - Gain Margin (GM) and Phase Margin (PM) | Measuring exact headroom in dB and degrees before a loop reaches the -1 critical point and breaks into sustained oscillation.
+    - Nyquist plot and Nyquist stability criterion | Mapping open-loop encirclements of (-1, 0) in the complex plane: handling open-loop unstable plants and pure time delays cleanly where Bode rules fail.
+    - Nichols chart | Overlaying closed-loop M- and N-contours directly onto open-loop gain-phase axes for precision aerospace loop shaping.
+  - Fundamental feedback limits (Bode sensitivity integral) | "Waterbed effect" proving that pushing down sensitivity S(j*omega) in one frequency band inevitably pushes it *up* at higher frequencies.
+    - Sensitivity S = 1/(1+L) and Complementary Sensitivity T = L/(1+L) | Exact identity S + T = 1 dictating that low-frequency disturbance rejection (small S) and high-frequency sensor-noise attenuation (small T) cannot occupy the same frequency band.
+    - Pure time delay (e^(-s*tau)) phase erosion | Transport lag adds unbounded negative phase (-omega * tau) without attenuating gain, imposing a strict physical ceiling on closed-loop bandwidth.
+  - Classical controllers and compensators | Workhorse industrial structures handling the vast majority of real-world loops.
+    - PID architecture (Proportional, Integral, Derivative) | Combining immediate error response (P), zero steady-state bias elimination (I), and predictive damping (D)
+    - Derivative-on-measurement and low-pass filtering | Differentiating the clean measurement rather than setpoint steps (avoiding derivative kick) and filtering high-frequency sensor noise.
+    - Integrator anti-windup (clamping / back-calculation) | Preventing huge sluggish overshoot when a physical valve or motor hits saturation limits while error persists.
+    - Lead, lag and lead-lag compensators | Injecting positive phase lead near crossover to boost damping and speed, or low-frequency lag boost to crush steady-state error.
+    - Feedforward, cascade and Smith predictor architectures | Combining model-based feedforward for fast tracking, fast inner actuator loops to crush local friction, and Smith predictors to tame long process dead time.
+  - Ziegler-Nichols and IMC / Lambda tuning | Comparing aggressive classic quarter-decay oscillation rules against calm Internal Model Control (IMC) tuning that prioritizes smooth robustness.
+  - Frequency-domain loop shaping by hand | Placing integrators at low frequency for zero steady-state error, keeping slope near -20 dB/decade through crossover for healthy phase margin, and rolling off steeply past bandwidth for noise rejection.
+  - Notch filters and biquad filters | Attenuating narrow structural bending resonances cleanly in the loop without sacrificing phase margin across the primary control bandwidth.
+  - Disturbance observers (DOB) and Active Disturbance Rejection (ADRC) | Estimating lumped unmodeled friction, wind gusts, and payload mass changes online and canceling them via inner-loop feedforward.
+  - Describing functions for nonlinear oscillations | Frequency-domain harmonic balance method predicting the amplitude and frequency of limit cycles caused by relay switches, saturation, or gear backlash.
+  - Popov and Circle Criteria | Graphical frequency-domain tests proving global absolute stability for a linear plant coupled with any sector-bounded static nonlinearity.
+  - Bumpless transfer | Matching integrator state smoothly when switching between manual override and automatic closed-loop control (or between flight modes) so actuators never jerk.
+  - Z-transform and digital-control mapping | Mapping the stable continuous left-half s-plane inside the unit circle |z| < 1 in discrete time, where sampling delay erodes phase margin directly.
+  - Bode's gain-phase relationship | Fundamental Hilbert-transform coupling in minimum-phase systems showing that steep magnitude roll-off inevitably costs phase lag.
+  - Crossover frequency and closed-loop bandwidth | Matching open-loop 0 dB gain-crossover frequency to the speed required for disturbance rejection while staying safely below structural resonance and sensor noise bands.
+  - Resonance peak (M_r) and damping correlation | Reading closed-loop frequency-response peaking directly to spot lightly damped oscillatory margins before running hardware tests.
+  - Conditional stability | Subtle Nyquist regime where reducing loop gain unexpectedly *destabilizes* a system (dangerous whenever actuator saturation lowers effective gain)
+  - Phase-locked loops (PLLs) as classical feedback | Tracking carrier frequency and phase cleanly in radios, clock synthesizers, and grid-tied power inverters via Type-2 second-order control loops.
+  - Velocity-loop inside position-loop (cascaded servo) | Wrapping a fast high-bandwidth motor current/torque loop inside a velocity loop inside an outer position loop so friction and load changes are crushed locally.
+  - Feedforward inverse-plant cancellation | Passing smooth reference acceleration and velocity directly through an approximate inverse plant model so feedback only corrects tiny residual errors.
+  - Setpoint weighting (two-degree-of-freedom PID) | Tuning reference-tracking response independently from disturbance-rejection stiffness so step commands stay smooth while load bumps recover rapidly.
+  - Aliasing and anti-aliasing analog filters | Placing low-pass analog filters ahead of ADC samplers cleanly while accounting for their added phase lag inside the digital control loop design.
+  - Zero-Order Hold (ZOH) phase-lag budget | Recognizing that digital sample-and-hold introduces an effective half-sample pure time delay that eats phase margin at high frequencies.
+  - Padé approximation for time delays | Approximating pure dead time e^(-s*tau) with rational non-minimum-phase poles and zeros for algebraic root-locus and state-space analysis.
+  - Gain-and-phase margin disk margins | Evaluating simultaneous combined gain-plus-phase uncertainty perturbations rather than checking gain margin and phase margin strictly one at a time.
+  - Bode sensitivity peak (M_s = max |S(j*omega)|) | Single compact scalar robustness metric equal to the inverse shortest distance from the Nyquist curve to the critical (-1, 0) point.
+  - Lead-compensator zero-pole placement | Centering a lead filter's geometric mean frequency right at desired gain crossover to maximize added phase margin cleanly.
+  - Lag-compensator low-frequency boost | Placing a lag pole-zero pair far below crossover so steady-state tracking error drops sharply without eroding crossover phase margin.
+  - Pre-filter reference shaping | Passing step commands through a smooth low-pass or S-curve trajectory generator outside the feedback loop so aggressive disturbance-rejection gains never cause reference overshoot.
+  - Loop-shaping sensitivity weighting | Specifying explicit frequency-dependent upper bounds on S(j*omega) and T(j*omega) to enforce disturbance rejection and noise roll-off simultaneously.
+- Modern control and state space | Core concepts and practitioner terminology spanning State-space representation (dx/dt = Ax + Bu, y = Cx + Du), State variable, State observer, Controllability.
+  - State-space representation (dx/dt = Ax + Bu, y = Cx + Du) | Unifying multi-input multi-output (MIMO) coupled systems cleanly in time-domain matrix form. | wiki=State-space_representation
+    - Optimal estimation, robustness margins, and multivariable control | Designing MIMO controllers with guaranteed stability margins against unmodeled high-frequency dynamics and parametric uncertainty. | wiki=State-space_representation
+      - LQR guaranteed margins vs LQG robustness collapse (Doyle 1978) | Standalone full-state LQR guarantees at least 60 degrees phase margin and infinite upward gain margin, whereas pairing LQR with a Kalman filter (LQG) can lose arbitrarily all stability margin without Loop Transfer Recovery (LTR)
+        - H-infinity mixed-sensitivity loop shaping (Mu-synthesis) | Minimizing the worst-case L2-induced gain (H-infinity norm) from exogenous disturbances to weighted performance and control-effort channels across structured uncertainty sets. | wiki=H-infinity_methods_in_control_theory
+          - Right-half-plane (RHP) non-minimum-phase zeros and Bode sensitivity integral | Physical inverse-response dynamics (bicycle counter-steering, hydroelectric surge, flexible robot tip) imposing an unavoidable waterbed trade-off where suppressing low-frequency error amplifies sensitivity elsewhere. | fail=Demanding closed-loop bandwidth faster than half the RHP zero frequency drives severe overshoot and actuator saturation
+            - Control Barrier Functions (CBF) and QP safety filters | Wrapping an arbitrary nominal or learned RL policy in a real-time quadratic program that enforces forward invariance of a safe set h(x) >= 0 with minimal control deviation. | fail=Competing CBF safety constraints under tight actuator bounds can render the online QP infeasible unless slack variables and backup controllers are designed in
+    - Flow Matching for Measure Transport and Feedback Stabilization | Synthesizing nonlinear stabilizing feedback policies for control-affine dynamical systems via continuous measure-transport flow matching. | src=https://arxiv.org/abs/2510.02706 | frontier=2025
+    - Actor-Critic Neural Control Barrier Functions for Temporal Logic | Learning neural CBF safety filters that enforce complex Metric Temporal Logic (MTL) specifications online alongside RL actor-critic policies. | src=https://arxiv.org/abs/2612.04327 | frontier=2026
+    - Controllability (Kalman rank / Gramian) | Exact algebraic test for whether available actuators can steer every internal state mode arbitrarily.
+    - Stabilizability and detectability | Practical relaxations requiring only unstable modes to be controllable and observable.
+    - Pole placement (Ackermann's formula) | Choosing full state-feedback gain matrix K to place closed-loop eigenvalues of (A - BK) at desired damped locations. | wiki=Full_state_feedback
+  - State variable | Variable describing system state. | wiki=State_variable
+  - State observer | Estimator reconstructing internal state from outputs. | wiki=State_observer
+  - Controllability | Ability to drive the system to any state. | wiki=Controllability
+  - Observability | Exact dual test for whether available sensors suffice to reconstruct every internal state mode cleanly. | wiki=Observability
+  - Pole placement | Designing feedback to place closed-loop poles. | wiki=Full_state_feedback
+    - Kalman Filter (KF, EKF, UKF) | Optimal minimum-variance state estimator fusing noisy dynamics predictions with noisy sensor measurements recursively (extended and unscented variants for nonlinear robotics/aerospace) | wiki=Kalman_filter
+    - Extended Kalman filter | Kalman filter for nonlinear systems. | wiki=Extended_Kalman_filter
+    - Luenberger observer | Deterministic state observer. | wiki=State_observer
+    - Linear quadratic regulator (LQR) | Optimal controller minimizing a quadratic cost. | wiki=Linear–quadratic_regulator
+    - Optimal control | Control minimizing a cost function. | wiki=Optimal_control
+    - Model predictive control (MPC) | Solving a finite-horizon constrained optimization online at every control tick, applying only the first control input, and re-solving on the next measurement (receding horizon) | wiki=Model_predictive_control
+      - Explicit hard constraint handling | Enforcing actuator limits, thermal ceilings, obstacle avoidance, and rate bounds directly inside the online QP/NLP solver.
+      - Terminal cost and terminal invariant set | Guaranteeing recursive feasibility and closed-loop asymptotic stability of finite-horizon MPC.
+      - Direct collocation and iLQR / DDP | Fast trajectory-optimization solvers powering legged robots, autonomous racecars, and reusable rocket landings.
+    - Pontryagin's minimum principle | Necessary condition for optimality in optimal control. | wiki=Pontryagin's_maximum_principle
+    - Dynamic programming | Optimization by solving subproblems, used in optimal control. | wiki=Dynamic_programming
+    - Hamilton-Jacobi-Bellman equation | Equation for optimal cost in continuous control. | wiki=Hamilton–Jacobi–Bellman_equation
+    - Lyapunov stability | Stability analysis using energy-like functions. | wiki=Lyapunov_stability
+    - Robust control | Control handling model uncertainty. | wiki=Robust_control
+    - H-infinity control | Robust control minimizing worst-case gain. | wiki=H-infinity_methods_in_control_theory
+    - Adaptive control | Control adjusting parameters online. | wiki=Adaptive_control
+      - Nonlinear control | Control of nonlinear systems. | wiki=Nonlinear_control
+      - Sliding Mode Control (SMC) | Driving states onto a robust invariant sliding manifold resistant to bounded matched disturbances while managing chattering via boundary layers. | wiki=Sliding_mode_control
+      - Reinforcement learning control | Learning control policies from interaction. | wiki=Reinforcement_learning
+  - Optimal control and estimation | Computing principled MIMO feedback laws by minimizing explicit quadratic energy and error objectives.
+    - Linear Quadratic Regulator (LQR) and Riccati equation | Solving the Algebraic Riccati Equation for optimal full-state gain K balancing state-error cost Q against actuator-effort cost R, with guaranteed generous gain and phase margins.
+    - Separation principle and LQG | Proving LQR state feedback and Kalman state estimation can be designed independently for linear Gaussian plants (while noting LQG loses LQR's automatic stability-margin guarantees, motivating Loop Transfer Recovery)
+    - Pontryagin's Maximum Principle and Hamilton-Jacobi-Bellman (HJB) | General nonlinear optimal control theory unifying continuous-time trajectory optimization and dynamic programming.
+  - Nonlinear and robust control | Handling real hardware friction, aerodynamic shifts, and unmodeled flex modes cleanly.
+    - Lyapunov direct method and Control Barrier Functions (CBFs) | Proving global nonlinear stability via energy-like decaying functions and enforcing strict forward-invariant safety sets via real-time quadratic programs.
+    - Feedback linearization and backstepping | Canceling known nonlinearities algebraically or stepping recursively down strict-feedback chains.
+    - H-infinity robust control and mu-synthesis | Shaping worst-case peak singular values across structured plant uncertainty so stability holds across the entire flight or manufacturing envelope.
+    - Gain scheduling and Adaptive Control (MRAC) | Interpolating linear controllers smoothly across airspeed/Mach regimes or adapting parameters online when payload mass shifts.
+    - System Identification (SysID) | Extracting accurate plant transfer functions and state-space models directly from chirp, PRBS, or step experimental input-output datasets. | wiki=System_identification
+  - Canonical forms (controllable, observable, modal/diagonal) | Structuring state-space matrices to inspect decoupled eigenvalues and simplify pole-placement algebra.
+  - Luenberger observer and observer pole placement | Reconstructing unmeasured internal velocities, temperatures, or bias states from available sensors with observer dynamics tuned faster than the plant yet slow enough to reject sensor noise.
+  - Extended Kalman Filter (EKF) vs Unscented Kalman Filter (UKF) vs Particle Filter | Trading fast Jacobian linearization (EKF) against sigma-point propagation (UKF) and multimodal non-Gaussian Monte Carlo tracking (particle filters)
+  - Factor-graph smoothing (iSAM2 / GTSAM) | Solving nonlinear maximum-a-posteriori trajectory estimation over sliding windows in modern robotics SLAM and autonomous navigation.
+  - Linear Quadratic Gaussian with Loop Transfer Recovery (LQG/LTR) | Tuning fictitious process-noise covariance inside the Kalman filter to recover LQR's robust stability margins.
+  - Differential Dynamic Programming (DDP) and Iterative LQR (iLQR) | Computing locally optimal nonlinear trajectory plans and time-varying feedback gains around curved paths in milliseconds.
+  - Explicit MPC vs Online QP MPC | Precomputing piecewise-affine polyhedral lookup tables for ultra-fast microsecond embedded chips versus solving real-time OSQP/HPIPM convex quadratic programs on modern processors.
+  - Robust and Stochastic MPC (Tube MPC) | Tightening state constraints around a nominal trajectory using an invariant disturbance tube so bounded gusts or model errors never violate safety limits.
+  - Control Lyapunov Functions (CLFs) paired with Control Barrier Functions (CBFs) | Combining stability objectives (CLF) and hard collision/envelope safety boundaries (CBF) cleanly inside one real-time convex QP safety filter.
+  - Input-to-State Stability (ISS) | Nonlinear generalization guaranteeing bounded exogenous disturbances produce strictly bounded state deviations.
+  - Passivity and energy-based control (port-Hamiltonian / IDA-PBC) | Shaping kinetic and potential energy landscapes directly so robotic manipulators interact compliantly and safely with human environments (impedance and admittance control)
+  - Model Reference Adaptive Control (MRAC) and L1 Adaptive Control | Adjusting feedback parameters online to track an ideal reference model while decoupling fast adaptation speed from high-frequency robustness limits.
+  - Subspace system identification (N4SID) and SINDy | Extracting multi-variable state-space matrices or sparse nonlinear governing differential equations directly from experimental time-series measurements.
+  - Iterative Learning Control (ILC) | Improving trajectory-tracking precision across repeated industrial robot or wafer-stage cycles by feeding prior cycle's tracking error forward into the next pass.
+  - Extremum Seeking Control (ESC) | Model-free real-time perturbation-and-demodulation optimization tracking drifting peak efficiency points (such as solar MPPT or wind-turbine pitch)
+  - Whole-Body Control (WBC) for legged robots | Solving prioritized inverse-dynamics quadratic programs that coordinate centroidal momentum, foot contact friction cones, and joint torque limits simultaneously.
+  - Eigenvalue decomposition and modal analysis | Transforming state-space equations into decoupled modal coordinates to see which physical combinations of joints or voltages oscillate together.
+  - Singular Value Decomposition (SVD) in MIMO control | Generalizing scalar Bode gain to maximum and minimum directional input-output gains (sigma_max, sigma_min) across frequencies.
+  - Controllability and observability Gramians | Quantifying *how much* actuator energy is required to reach a state or how strongly a state shows up at the sensors, beyond binary rank tests.
+  - Balanced truncation model reduction | Pruning weakly controllable and weakly observable high-order structural modes systematically to obtain compact real-time embedded models.
+  - Kalman-Bucy continuous-time filter | Dual of the continuous-time LQR Riccati equation providing optimal minimum-variance state estimation under white Gaussian process and sensor noise.
+  - Process-noise (Q) vs measurement-noise (R) Kalman tuning | Balancing trust in the physical motion model against trust in noisy sensors, and inflating Q carefully to track unmodeled maneuvers.
+  - Innovation sequence whiteness check | Auditing Kalman filter residuals (actual minus predicted measurement) online to detect sensor faults, bias jumps, or model mismatch immediately.
+  - Moving Horizon Estimation (MHE) | Optimization-based dual of MPC estimating nonlinear constrained states over a sliding window of past measurements. | wiki=Moving_horizon_estimation
+  - Receding-horizon warm starting | Shifting the previous tick's optimal MPC trajectory forward by one step as the initial guess for the next QP solve to cut solve time dramatically.
+  - Soft constraints and slack variables in MPC | Converting state limits into heavily penalized soft slack bounds so unexpected disturbances never make the online QP solver infeasible.
+  - Linear Matrix Inequalities (LMIs) and semidefinite programming | Formulating Lyapunov stability proofs, robust H-infinity synthesis, and gain-scheduled controllers cleanly as convex SDPs.
+  - Sum-of-Squares (SOS) polynomial Lyapunov verification | Computing rigorous nonlinear region-of-attraction certificates for polynomial robotic and aerospace dynamics via convex optimization.
+  - Hamilton-Jacobi-Isaacs reachability | Computing exact backward-reachable safe sets for nonlinear systems facing worst-case adversarial disturbances or colliding agents.
+  - Trajectory tracking vs path following | Decoupling geometric spatial error from strict wall-clock timing so autonomous vehicles and CNC cutters slow gracefully around sharp corners without cutting corners.
+  - Differential flatness | Exploiting exact algebraic flat outputs (such as quadrotor 3D position and yaw) to plan dynamically feasible agile trajectories directly in flat space without integrating nonlinear ODEs.
+  - Impedance and admittance control in robotics | Regulating the virtual spring-damper-mass mechanical relationship between contact force and position so robot arms wipe surfaces, insert pegs, and collaborate safely with humans.
+  - Torque-vectoring and control allocation | Distributing desired net forces and moments optimally across redundant actuators (four wheel motors, grid fins plus gimballing engines, multi-rotor props) under saturation limits.
+  - Fault Detection, Isolation and Reconfiguration (FDIR) | Detecting stuck control surfaces or failed thrusters via residual observers and reallocating remaining healthy actuators cleanly mid-mission.
+  - Discrete Algebraic Riccati Equation (DARE) | Discrete-time counterpart to continuous LQR yielding exact optimal digital feedback gains for sampled-data plants.
+  - Covariances and observability in EKF-SLAM | Understanding how landmark-correlation cross-terms inside the EKF covariance matrix couple robot pose uncertainty to map consistency.
+  - Horizon-length vs compute trade-off in MPC | Picking prediction horizons long enough to see past non-minimum-phase dips and braking distances while staying comfortably inside the real-time tick budget.
+  - Warm-started active-set vs interior-point QP solvers | Choosing fast active-set or ADMM solvers (OSQP, qpOASES) for small-to-medium embedded MPC loops where active constraints change slowly between ticks.
+  - Adaptive notch filtering for variable-frequency vibration | Tracking shifting rotor or structural resonance peaks online via FFT or phase-locked estimators so narrow notch filters stay centered across RPM sweeps.
+- Cybernetics | Study of control and communication in animals and machines. | wiki=Cybernetics
+  - Homeostasis | Maintaining internal stability. | wiki=Homeostasis
+  - Goal-seeking | Behavior directed toward a target state.
+  - Black box | System studied by inputs and outputs only. | wiki=Black_box
+  - Variety | Number of distinguishable states of a system.
+    - Law of Requisite Variety (W. Ross Ashby) | A controller must possess at least as many distinct regulatory states (variety) as the disturbances it aims to absorb ("only variety can destroy variety")
+    - Ashby's law | Another name for the law of requisite variety. | wiki=W._Ross_Ashby
+    - Good Regulator Theorem (Conant and Ashby) | Every effective regulator of a system must implicitly or explicitly contain a model of that system. | wiki=Good_regulator_theorem
+    - Second-order cybernetics (Heinz von Foerster) | Recognizing that the observer or controller is itself embedded inside the coupled feedback loop it monitors and perturbs. | wiki=Second-order_cybernetics
+    - Autopoiesis | Systems that produce and maintain themselves. | wiki=Autopoiesis
+    - Viable System Model (Stafford Beer) | Recursive organizational cybernetics mapping operations, coordination, control, intelligence, and policy across nested enterprise scales. | wiki=Viable_system_model
+    - Feedback loop in organizations | Organizational processes using feedback for regulation.
+    - Ultrastability | Ashby's concept of a system adapting its parameters to maintain stability.
+      - Perceptual Control Theory (William T. Powers) | Modeling living behavior as hierarchical control of perceived sensory variables ("behavior is the control of perception") rather than simple stimulus-response reflexes. | wiki=Perceptual_control_theory
+      - Free energy principle | Framework of organisms minimizing surprise via inference and action. | wiki=Free_energy_principle
+      - Active inference | Acting to minimize expected free energy. | wiki=Free_energy_principle
+  - Norbert Wiener and Ashby's foundational cybernetics | Studying communication, purposeful feedback, and self-regulation uniformly across machines, living organisms, and organizations.
+    - Homeostasis and ultrastability | Maintaining vital internal variables within narrow viability bounds through negative feedback loops and step-function behavioral reorganization when limits are breached.
+  - Positive vs negative feedback dynamics | Contrasting error-correcting stabilizing negative loops against self-reinforcing positive amplification loops (thermostats vs viral cascades, audio howl, and thermal runaway)
+  - Modern convergence of control theory and RL | Unifying classical Lyapunov stability, MPC, and CBF safety filters with learned neural dynamics models and reinforcement learning policies for safe embodied autonomy.
+  - Feedforward anticipation (anticipatory systems) | Acting on measurable upstream disturbances or internal predictive models *before* output error even appears (such as pre-cooling a building ahead of a hot afternoon)
+  - Requisite variety in software and SRE | Applying Ashby's Law directly to distributed-systems auto-scalers, circuit breakers, and incident response: a controller with too few recovery actions cannot stabilize a high-variety failure environment.
+  - Feedback delay and bullwhip oscillation | Explaining how transport and decision delays inside negative feedback loops turn stabilizing corrections into wild supply-chain, thermostat, or autoscaler oscillations.
+  - Allostasis vs homeostasis | Extending fixed-setpoint biological regulation to predictive setpoint adjustment anticipating future metabolic demand (Sterling & Eyer)
+  - Stigmergy and decentralized swarm feedback | Coordinating ant colonies, robot swarms, and distributed markets indirectly through persistent modifications left in the shared environment.
+  - Autoregulation and resilience engineering | Designing socio-technical systems with slack buffers, rapid local feedback, and graceful degradation rather than brittle hyper-optimized central control.
+  - Cybernetic human-in-the-loop (supervisory control) | Balancing autonomous low-level stabilization against clear human supervisory authority, mode awareness, and smooth manual takeover in aviation and robotics.
+  - Safe Reinforcement Learning with control-theoretic shields | Wrapping learned neural policies inside formally verified CBF or Hamilton-Jacobi reachability safety filters so exploration and deployment never breach physical envelopes.
+  - Sim-to-real domain randomization in learned control | Varying friction, mass, latency, and sensor noise across simulated rollouts so learned feedback controllers exhibit classical robust-control margins on real hardware.
+  - Goal-directed teleology without mysticism (Rosenblueth, Wiener, Bigelow) | Explaining purposeful behavior mathematically through circular negative-feedback error correction rather than vitalism.
+  - Circular causality | Recognizing that in closed loops A influences B while B simultaneously influences A, breaking naive linear cause-and-effect intuition.
+  - Black-box methodology (Ashby) | Inferring internal structure and invariant constraints of an opaque system systematically through controlled input perturbations and output observation.
+  - Self-organization and order from noise (von Foerster) | Studying how dissipative coupled feedback systems spontaneously crystallize stable coordinated structures under environmental perturbations.
+  - Double-loop learning (Argyris) | Distinguishing single-loop correction (adjusting actions to hit a fixed setpoint) from double-loop reflection (questioning and revising the setpoint and governing assumptions themselves) | wiki=Double-loop_learning
+  - Goodhart's Law as a cybernetic feedback pathology | Optimizing an incomplete proxy sensor aggressively inside a tight feedback loop drives the true unmeasured system variable off-spec.
+  - Ashby's Law in governance and safety systems | Matching monitoring granularity and response repertoire to the true complexity of operational risks rather than relying on one blunt shutdown switch.
+  - Bio-inspired neuromorphic and reflex-hierarchy control | Layering ultra-fast local spinal/embedded reflexes beneath slower deliberate cortical/MPC planners for resilient low-latency autonomy.
+  - Co-adaptation in human-machine shared control | Designing steering-assist, prosthetic, and AI-copilot loops so human and machine adapt smoothly together without fighting over authority (mode confusion)
+  - Resilient graceful degradation under sensor loss | Designing cybernetic hierarchies that shed high-bandwidth features smoothly and maintain core stability when GPS, vision, or network links drop.
+  - Ultrastable step-function adaptation (Ashby's Homeostat) | Switching parameter regimes automatically whenever continuous feedback can no longer keep essential variables inside survival bounds.
+  - Law of Requisite Hierarchy (Aulin) | Recognizing that when local regulatory capacity is insufficient, layered supervisory hierarchies must absorb residual variety without micromanaging inner loops.
+  - Closed-loop telemetry and observability in socio-technical systems | Designing clear lag-free feedback indicators so human operators and automated controllers detect drift before nonlinear tipping points trigger.

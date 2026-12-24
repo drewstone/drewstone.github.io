@@ -1,0 +1,605 @@
+# ui-color-design | UI design, perceptual color science and interface systems
+O | Digital interface craft at an expert level blends color vision science, optical geometry, typographic rhythm, physics-based motion and exhaustive state engineering. Beginners pick hex codes in HSL and design only the happy path. Veterans work in perceptually uniform spaces (OKLCH, CIELAB), target APCA readability contrast, compensate optically for human perception (squircles, overshoot, halation), structure three-tier design tokens, and specify the full 11-state UI matrix before writing a component.
+R | APCA in a Nutshell (Myndex / WCAG 3 candidate) | https://git.apcacontrast.com/documentation/APCA_in_a_Nutshell
+R | Wikipedia: Color difference | https://en.wikipedia.org/wiki/Color_difference
+R | Wikipedia: Oklab color space | https://en.wikipedia.org/wiki/Oklab_color_space
+R | Wikipedia: Squircle | https://en.wikipedia.org/wiki/Squircle
+R | Laws of UX | https://lawsofux.com/
+R | Material Design 3 guidelines | https://m3.material.io/
+R | Apple Human Interface Guidelines | https://developer.apple.com/design/human-interface-guidelines
+R | MDN: CSS color module | https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_colors
+R | APCA in a Nutshell (Myndex / SACAM) | https://git.apcacontrast.com/documentation/APCA_in_a_Nutshell.html
+
+- Color science and perceptual uniformity | Computing palettes and contrast using models aligned with human vision rather than raw RGB math.
+  - Perceptual uniformity | Property where equal numeric steps in a color space produce equal perceived visual differences. | wiki=Color_difference | why=Makes programmatic color scales, hover states and accessible palettes predictable across every hue.
+    - CIELAB vs HSL | HSL treats yellow and blue at 50% lightness as equal even though yellow is dramatically brighter; CIELAB separates perceptual lightness L* from chromaticity a* and b*. | wiki=CIELAB_color_space | fail=Building a design system in HSL -> yellow badges fail contrast while blue badges look muddy at the same L value.
+      - HSL lightness illusion | Equal HSL lightness (L=50%) puts bright yellow far lighter perceptually than deep blue. | fail=Auto-generated HSL palettes fail contrast tests unpredictably across hues
+      - CIELAB (L*a*b*) perceptual axes | Lightness (L*), green-red (a*), blue-yellow (b*) modeled on human opponent-color vision. | wiki=CIELAB_color_space
+        - CIELAB blue-to-purple hue shift | Gradients from pure blue to white bend noticeably toward purple in CIELAB -> fixed in Oklab/OKLCH.
+        - CIELCH cylindrical polar form | Reparameterizing a*, b* into Chroma (C*) and Hue angle (h) for intuitive palette ramps.
+      - CAM16 / HCT (Google Material 3) | Hue-Chroma-Tone combining CAM16 perceptual hue/chroma with CIELAB tone (L*) so guaranteed contrast deltas hold across every hue.
+      - HSV / HSB mental model | Value/Brightness blends hue toward white/black unevenly; useful for quick color pickers, terrible for design-system scales.
+    - OKLCH (lightness, chroma, hue) | Modern cylindrical perceptual color space fixing CIELAB's blue-to-purple hue shift. | wiki=Oklab_color_space | prompt=Generate the 10-step brand ramp in OKLCH, holding perceived lightness steps constant across hues.
+      - Chroma clipping and out-of-gamut falloff | When high-chroma OKLCH values exceed the sRGB or Display P3 triangle and must be mapped back inside gamut. | fail=Naive RGB channel clamping -> hue shifts and lightness jumps at saturated steps -> muddy or neon artifacts.
+        - Perceptual gamut mapping | Reducing chroma along constant lightness and hue until the color enters the target display gamut. | why=Preserves visual hierarchy and hue identity when falling back from Display P3 to sRGB.
+      - Perceptual lightness constancy (L) | Holding L constant while rotating hue (H) keeps perceived brightness and contrast remarkably steady across all hues. | wiki=Oklab_color_space
+        - Predictable 50-950 shade ramps | Defining one shared L-curve (e.g. 0.98 down to 0.18) across gray, blue, green, amber, and red so step 600 always carries identical visual weight.
+      - Chroma (C) and display gamut boundaries | Maximum achievable chroma varies wildly by hue and lightness (yellow peaks high near L=0.9, blue near L=0.45)
+        - Out-of-gamut falloff and chroma clipping | Naive RGB channel clamping shifts hue abruptly when a high-chroma OKLCH color leaves sRGB. | fail=Vibrant OKLCH cyan clips unevenly to green or washed-out gray on sRGB monitors
+        - CSS gamut mapping (binary-search chroma reduction) | Preserving L and H while stepping C inward until the color lands inside sRGB or Display P3.
+        - Display P3 wide-gamut progressive enhancement | Using @media (color-gamut: p3) to unlock vibrant P3 chroma on OLED phones/MacBooks with clean sRGB fallbacks.
+      - CSS color-mix(in oklch, …) | Interpolating hover, active, and translucent tint states smoothly without muddy gray midpoints (unlike sRGB mixing)
+        - Shorter vs longer hue interpolation | Controlling whether blue-to-red interpolates through purple (shorter) or rainbow green-yellow (longer)
+      - Neutral tinting (chromatic grays) | Adding tiny C (0.005-0.015) at brand or cool-blue hue to UI grays so surfaces feel cohesive instead of sterile dead gray.
+  - Contrast and visual perception phenomena | How surrounding light, polarity and spatial frequency alter perceived contrast.
+    - APCA (Accessible Perceptual Contrast Algorithm) | Polarity-aware contrast model (candidate for WCAG 3) accounting for font size, weight and dark-vs-light polarity. | rule=APCA-RC Bronze targets Lc 90 preferred and Lc 75 minimum for body text, and Lc 45 minimum for large headlines (36px regular or 24px bold). | prompt=Validate dark-mode text contrast with APCA Lc targets rather than WCAG 2 ratios alone.
+      - Font-size and weight lookup tables | Mapping APCA Lc values against concrete CSS font-size and font-weight pairs (e.g. 16 px 400 vs 24 px 700). | rule=APCA Bronze targets Lc 90 preferred and Lc 75 minimum for body text, Lc 45 minimum for large headlines (36 px regular or 24 px bold).
+        - Polarity reversal compensation (WoB vs BoW) | Light text on dark background (WoB) requires different luminance contrast math than dark text on light (BoW) because of pupil dilation and retinal scatter.
+          - Font-smoothing and subpixel antialiasing mismatch | Thin white strokes on dark macOS/iOS screens appear heavier unless font-weight or lightness is tuned down slightly. | fail=Using identical 400 weight and #FFF ink in dark mode -> halation and fat strokes -> reader eye strain after 5 minutes.
+            - Optical dark-mode ink calibration | Stepping dark-mode body ink down from pure white to soft off-white (e.g. OKLCH L ~0.88–0.92) and lifting base background slightly above pure black. | prompt=Calibrate dark-mode body text to APCA Lc 85–90 without pure white on pure black to prevent halation.
+      - Polarity-aware Lightness Contrast (Lc) | APCA distinguishes dark-on-light (positive Lc) from light-on-dark (negative Lc) because human vision adapts differently to glowing dark-mode text. | rule=APCA-RC Bronze levels: Lc 90 preferred body text, Lc 75 min body text, Lc 60 min non-body readable text, Lc 45 min large headlines (36px/400 or 24px/700), Lc 30 min spot/placeholder, Lc 15 min non-text >=5px
+      - Font-size and x-height coupling | APCA pairs contrast directly with font size, weight, and x-height ratio (0.52 reference like Helvetica/Arial; Times New Roman 0.45 needs ~16% larger size)
+      - Why WCAG 2.1 contrast ratio fails dark mode | WCAG 2.1's symmetric (L1+0.05)/(L2+0.05) passes illegible dark-red-on-black pairs and fails readable white-on-orange buttons.
+        - WCAG 2.1 AA/AAA legal baseline | 4.5:1 normal text, 3:1 large text/UI components (AA); 7:1 enhanced (AAA): still legally required in ADA/EAA compliance audits.
+      - Spatial-frequency contrast sensitivity | Thin 1px hairlines and 300-weight light fonts need dramatically higher luminance contrast than bold 700-weight headlines.
+      - Lookup-table automated token linting | Checking every semantic text/surface token pair against APCA Lc thresholds in CI before merging design-system PRs.
+    - Simultaneous contrast and chromatic induction | A neutral gray appears tinted toward the opponent hue of its surrounding color and darker on light backgrounds. | wiki=Contrast_effect | fail=Using identical neutral gray tokens on tinted surfaces -> neutrals look dirty or green-shifted.
+      - Mach bands and lightness induction | The exact same mid-gray chip looks dramatically lighter on a black card than on a white card. | wiki=Contrast_effect
+        - Border-contrast drift across themes | A hairline border that looks crisp on light surface #FFF vanishes or screams on tinted surface #F4F6F9 -> tune semantic border alpha, not raw hex.
+      - Chromatic induction (opponent shift) | Neutral gray text sitting on a saturated blue banner picks up an illusory warm yellow cast -> add tiny complementary cool tint to neutralize.
+      - Bezold effect | Changing one background color shifts perceived hue and richness of every icon and chart series sitting on top of it. | wiki=Bezold_effect
+      - Helmholtz-Kohlrausch effect | Highly saturated colors (deep red, electric blue) appear brighter than neutral grays of identical measured luminance -> reduce chroma slightly on dark-mode badges. | wiki=Helmholtz–Kohlrausch_effect
+    - Halation in dark mode | Pure white text on pure black background bleeding light across the retina, especially for astigmatic eyes. | fail=#FFFFFF on #000000 at small sizes -> glowing blur and eye strain in dark mode. | prompt=Avoid pure white on pure black; soften dark-mode text lightness and slightly lift the base surface.
+      - Astigmatic bloom (white-on-pure-black) | Pure #FFFFFF text on pure #000000 triggers iris dilation and spherical aberration, causing glowing blurred halos for a high share of readers with astigmatism.
+        - Dark-mode ink attenuation | Softening dark-mode primary text to ~88-92% luminance and lifting canvas background to deep charcoal (#0B0D11 - #14171F) eliminates halation while keeping rich contrast.
+        - Font-weight compensation in dark mode | Glowing light strokes look noticeably bolder on dark backgrounds than dark strokes on white -> use slightly lighter optical weight or looser tracking (+0.01em) in dark mode.
+      - OLED black smearing | Turning OLED pixels completely off (#000000) introduces slow pixel wake-up lag during fast scrolling -> deep #0A0B0E charcoal avoids purple scroll trails.
+  - Color appearance models and chromatic adaptation | Why identical RGB values look different on a sunny patio vs a dim bedroom.
+    - CIE 1931 XYZ tristimulus space | Device-independent linear spectral-sensitivity foundation underlying every modern color space. | wiki=CIE_1931_color_space
+    - CIE 1976 u'v' chromaticity diagram | More perceptually uniform chromaticity plane than CIE xy (which stretches green hugely)
+    - D65 white point (6504K) vs D50 print white point | Standard daylight illuminants for displays (D65) vs graphic arts/printing (D50)
+    - Von Kries / Bradford chromatic adaptation | Transforming colors cleanly when white balance shifts (e.g. Apple True Tone / Night Shift warm screen adaptation)
+    - Hunt effect | Colorfulness increases as ambient luminance rises -> dark-mode UI colors need slightly tuned chroma so they don't look radioactive in dim rooms.
+    - Stevens effect | Perceived luminance contrast increases with overall brightness -> dim displays need higher contrast deltas.
+    - Abney effect | Adding white to a spectral hue bends its perceived hue (red shifts pink, blue shifts purple) -> why OKLCH beats sRGB/HSL tinting. | wiki=Abney_effect
+    - Bezold-Brucke hue shift | Increasing luminance shifts yellows/blues differently from reds/greens -> subtle hue rotation across 50-950 ramps keeps palettes feeling natural.
+    - Surround effect (dark vs dim vs average surround) | A bright UI card viewed in a pitch-black room looks harsher and higher-contrast than in a sunlit office.
+    - Subpixel RGB stripe layout and ClearType/FreeType | LCD RGB subpixels allow 3x horizontal font resolution; OLED Pentile diamond matrices blur thin 1px colored strokes -> avoid 1px pure-red/pure-blue text on OLED.
+    - Metameric failure on wide-gamut OLEDs | Narrow-band OLED primaries can cause two users to see slightly different white balances on the exact same calibrated monitor.
+    - ICC profiles and untagged sRGB clamping | Browsers assume untagged CSS hex/rgb is sRGB; Display P3 requires explicit color(display-p3 r g b) or oklch() declarations.
+    - CSS Relative Color Syntax (oklch(from var(--brand) calc(l + 0.1) c h)) | Deriving hover, pressed, border, and subtle-tint states dynamically from one semantic token in pure CSS.
+    - Perceptual gradient stops (easing gradients) | Replacing harsh linear-gradient stops with spline/cubic-eased alpha stops to erase Mach-band seam lines at gradient edges.
+    - Premultiplied alpha gradient bug | Mixing color -> transparent in CSS uses transparent black rgba(0,0,0,0), creating a muddy dark band -> always fade to oklch(from var(--c) l c h / 0)
+    - Color contrast for non-text UI (WCAG 1.4.11 / APCA Lc 15-30) | Form input borders, checkboxes, focus rings, and chart bars must stand out clearly against adjacent surfaces, not just text.
+    - High-contrast theme (prefers-contrast: more) | Offering an explicit crisp-border, high-Lc semantic token override for low-vision readers without breaking layout.
+    - Inverted-colors and grayscale sanity check | Verifying status indicators, charts, and primary CTAs remain 100% distinguishable when monochrome.
+  - Display hardware and rendering-engine UI optics | Bridging CSS pixels to real glass panels.
+    - Device Pixel Ratio (DPR 1x, 2x, 3x) | Mapping CSS px cleanly to physical pixels; odd fractional DPR (1.25x, 1.5x Windows scaling) causes uneven 1px border thickness unless snapped.
+    - Subpixel text rendering vs grayscale antialiasing | macOS uses grayscale font smoothing (slightly heavier strokes); Windows uses ClearType; avoid -webkit-font-smoothing: antialiased on ultra-thin small body copy.
+    - Variable refresh rate (ProMotion 120Hz / LTPO 1-120Hz) | Smooth scroll and spring animations need 8.short-interval frame budgets on 120Hz phones; avoid JS scroll listeners that force synchronous layout reads.
+    - Wide-color HDR UI images (gain maps / ISO 21496-1) | Displaying HDR photography smoothly beside SDR UI chrome without blowing out SDR white balance.
+  - Perceptual color edge cases | Subtle optical traps in real interfaces.
+    - Vibrating complementary borders (chromostereopsis) | Saturated pure red text on saturated pure blue background focuses at different eye depths and appears to vibrate painfully -> never pair high-chroma opponent hues directly.
+    - Blue-light acuity drop | Human fovea has almost zero S-cones (blue), so tiny blue text on black looks blurry even at high luminance -> shift dark-mode link blue slightly toward cyan/sky (higher green channel)
+    - Grey-scale lightness vs sRGB average | Never compute grayscale as (R+G+B)/3: human eyes weight Green elevated, Red elevated, Blue elevated (Rec.709 Y = 0.2126R + 0.7152G + 0.0722B)
+    - Alpha-compositing over unknown backgrounds | Semi-transparent text tokens change APCA contrast depending on what scrolls behind them -> compute worst-case blended Lc over every allowed surface.
+    - Brand-accent dark-mode desaturation | Slightly lowering chroma and lifting lightness of primary brand fills in dark mode prevents neon eye strain while preserving brand recognition.
+    - Accessible focus-ring dual-halo trick | Rendering an outer dark ring + inner white ring (via outline + box-shadow) so keyboard focus stays 100% visible over ANY photo, light card, or dark card.
+    - Print/CMYK out-of-gamut warning | Neon OKLCH/P3 screen blues and greens cannot be printed in CMYK ink -> keep separate print-safe brand tokens.
+    - Color-temperature consistency across neutrals | Never mix warm beige-tinted gray cards with cold blue-tinted gray borders on the same screen unless intentionally contrasting materials.
+  - sRGB piecewise transfer function (gamma ~2.2) | Linear below 0.04045, power 2.4 above: always convert through true sRGB EOTF before computing relative luminance.
+  - Rec.2100 / Display-P3 wide-gamut CSS fallback | Defining sRGB hex first and overriding with oklch() / color(display-p3 .) inside @supports for legacy browser safety.
+  - Light-dark() CSS function | Declaring both theme values inline (color: light-dark(#111, #eee)) tied automatically to color-scheme.
+  - Mix-blend-mode and isolation hazards | Using mix-blend-mode: multiply/screen for creative overlays requires isolation: isolate on parent so effects don't bleed into page chrome.
+  - SVG currentColor + dual-tone opacity layering | Giving icons a crisp primary stroke at 100% opacity and a soft secondary fill at 15% opacity using a single currentColor token.
+  - Dynamic accent theming (user/workspace brand color) | Generating an entire accessible OKLCH surface/border/ink ramp from a single user-supplied hue while clamping L and C to guaranteed APCA Lc floors.
+  - Status-dot vs status-pill vs status-row | Using a tiny 8px colored dot + neutral text for dense tables (low visual noise), reserving filled pills for high-level summary headers.
+  - Diff color semantics (add/remove/change) | Soft green/red/amber line tints with crisp darker/brighter word-level highlight spans and explicit +/- gutter markers for CVD accessibility.
+  - Chart-to-UI color harmony | Keeping UI chrome strictly neutral so data-viz categorical hues never collide with navigation or brand buttons.
+  - Elevation tint formula (Material 3 surfaceTint) | Mixing tiny steps of primary brand color (5%-14%) into dark-mode elevated surfaces as an optional warmth cue.
+  - Relative luminance (WCAG Y) vs Oklab Lightness (L) vs CIELAB L* | Three distinct lightness scales: WCAG Y is linear [0,1], Oklab L is cube-root perceptual [0,1], CIELAB L* is [0,100].
+    - Contrast-ratio asymmetry across mid-grays | Mid-gray #767676 hits 4.54:1 on white AND 4.63:1 on black in WCAG 2.1, yet reads far dimmer on black to human eyes (which APCA catches)
+      - APCA Bronze vs Silver vs Gold conformance | Bronze = simple threshold table; Silver = font-size/weight lookup table; Gold = full adaptive user-preference target.
+        - Minimum solid non-text stroke (5px rule in APCA) | Hairline 1px icons and borders need higher Lc than thick 5px solid bars because spatial acuity drops on thin strokes.
+          - Display calibration drift (sRGB clamp vs wide-gamut oversaturation) | Unmanaged wide-gamut monitors stretch sRGB CSS colors into radioactive neon unless OS color management clamps sRGB properly.
+  - Color-blindness safe UI accent matrix | Verified distinguishable status pairs across Deuteranopia, Protanopia, Tritanopia, and Achromatopsia.
+  - Theme token diffing in CI | Automatically failing PRs if any semantic token pair drops below target APCA Lc in light, dark, or high-contrast modes.
+  - Dark-mode elevation border-vs-shadow crossover | Switching from drop-shadow elevation (light mode) to 1px top-highlight + stepped luminance (dark mode) via pure semantic tokens.
+  - Translucent surface backdrop-contrast guarantee | Enforcing minimum opaque tint alpha (e.g. a substantial fraction backing fill) under backdrop-filter blur so text stays readable over white/black photos.
+  - Semantic neutral-inverse tokens | Dedicated dark tooltip on light mode (and crisp light tooltip on dark mode) for unmistakable transient micro-overlays.
+  - Forced-colors system color keywords (Canvas, CanvasText, Highlight, ButtonText) | Mapping custom components gracefully to OS accessibility palettes.
+  - Hue-circle perceptual spacing (OKLCH 30-deg steps) | Picking maximally distinct avatar/tag colors by stepping OKLCH hue cleanly around 360 deg at matched L and C.
+  - Simultaneous contrast illusion | Perception of a neutral gray shifting toward the complementary hue of its surrounding saturated background.
+  - Chromatic adaptation (von Kries transform) | Human visual system recalibrating its white point across warm and cool ambient illuminants. | wiki=Chromatic_adaptation
+  - Gamut-mapping chroma roll-off | Smoothly reducing OKLCH chroma near display primaries so out-of-gamut colors clip gracefully without hue shifts.
+  - PointLUT 3D LUT Flow Matching for Color Grading | Conditioning continuous flow-matching models on sparse control points to synthesize real-time 3D lookup tables for photorealistic color grading. | src=https://arxiv.org/abs/2612.21456 | frontier=2026
+  - Layout-Guided MLLM UI-to-Code Synthesis | Incorporating explicit spatial layout constraints into multimodal LLM UI generation to preserve visual hierarchy, spacing rhythm, and contrast tokens. | src=https://arxiv.org/abs/2506.10376 | frontier=2025
+- Optical geometry, typography and spatial grids | Adjusting mathematical shapes and type so they look aligned and balanced to the human eye.
+  - Optical compensation | Deliberately breaking mathematical equality so shapes look perceptually equal. | why=The eye perceives circles as smaller than squares of identical bounding box and triangles as shifted toward their base.
+    - Overshoot | Extending curved or pointed glyphs (O, S, A) slightly past the baseline and cap-height lines so they align visually with flat letters (H, E). | wiki=Overshoot_(typography)
+    - Squircle (superellipse) and G2 corner continuity | Replacing circular CSS border-radius (G1 curvature jump from straight edge to arc) with smooth G2 continuous corners (iOS icons, Apple hardware bezels) | wiki=Squircle | fail=Standard CSS border-radius (G1 circular arc) -> abrupt highlight pinch at the tangent point on large cards and icons.
+      - Corner-radius nesting rule (R_outer = R_inner + padding) | Concentric radii keep border thickness visually uniform around nested cards and buttons. | fail=Same border-radius on outer card and inner button creates pinched, lumpy diagonal corners
+      - Corner smoothing (Figma corner smoothing / CSS corner-shape) | Blending straight edges progressively into curves to eliminate the harsh G1 highlight break on rounded rectangles.
+    - Mathematical vs optical alignment | Geometric centering often looks off-center to human eyes due to asymmetric shape mass and luminance.
+      - Play-button triangle centering | Shifting a right-pointing play triangle slightly right of the bounding-box center so its center of visual mass sits dead-center inside the circle.
+      - Icon optical bounding box (keyline grid) | Sizing circles slightly larger than squares and tall/wide icons to equal visual area inside a 24x24 grid (e.g. 20px circle vs 18px square)
+      - Hanging punctuation and left-edge optical margin | Pulling opening quotation marks and large display headline left stems slightly past the grid edge so vertical text margins align optically.
+      - Stroke-width horizontal vs vertical compensation | Making horizontal bars slightly thinner than vertical stems in custom icons and typefaces (human eyes perceive horizontal strokes as thicker)
+    - Overshoot mechanics | Extending round (O, C, S) and pointed (A, V) glyph bowls and icons slightly above cap-height and below baseline so they read equal height to flat letters (H, E)
+  - Typographic craft | Controlling paragraph density, numeric alignment and vertical rhythm.
+    - Tabular figures (tnum) vs proportional figures (pnum) | Monospaced digit widths keep live stock tickers, timers, and financial table columns rock-steady without horizontal jitter. | rule=Always set font-variant-numeric: tabular-nums on KPI counters, tables, clocks, and progress percentages | prompt=Enable font-variant-numeric: tabular-nums on all prices, timers and table columns so digits do not jitter.
+      - Lining figures vs oldstyle figures (onum) | Full cap-height digits for tables/dashboards vs descending/ascending digits for flowing editorial prose.
+      - Slashed zero (zero) and disambiguated glyphs | Distinguishing 0/O and 1/l/I in code blocks, API keys, and terminal UIs.
+    - Typographic color (page gray) | Overall visual grayness and texture of a block of text, set by weight, tracking and line height. | wiki=Type_color
+      - Measure (line length, 45-75 ch) | Keeping prose columns around 60-68 characters wide so eyes track back to the next line cleanly without losing place.
+      - Leading (line-height) inversely coupled to font size | Body text needs generous ~1.45-1.6 line-height; giant display headlines tighten to ~1.05-1.15 so multi-line titles read as one unit.
+      - Optical size axis (opsz) and negative display tracking | Variable fonts thicken thin hairlines at small sizes and tighten letter-spacing at large display sizes; manually tighten tracking (-0.02em to -0.04em) on large headings.
+      - All-caps micro-label tracking | Opening letter-spacing (+0.06em to +0.10em) on small uppercase eyebrows and table headers so letters breathe.
+      - Text-wrap: balance and pretty | Eliminating single-word orphan lines in headings and ragged edges in body paragraphs.
+    - Vertical rhythm and 4/8pt spatial grid | Constraining spacing, padding, icon sizes, and heights to multiples of 4px (micro) and 8px (macro) so layouts lock into clean proportions. | rule=Use 8 px as the primary rhythm unit and 4 px for tight micro-spacing around icons and badges.
+      - Baseline grid vs bounding-box grid | Aligning text baselines across multi-column editorial layouts vs snapping component heights/paddings to 4/8pt multiples in product UI.
+      - Proximity law (Gestalt spacing ratio) | Making inner spacing within a group strictly smaller than outer spacing between groups (e.g. 8px inside a form field, 20px between fields, 32px between sections)
+    - Optical anchoring and visual weight | Distributing luminance, saturation, size, and whitespace so the eye lands immediately on the primary action.
+      - Squint test (blur check) | Blurring your eyes (or applying a 6px Gaussian blur) to verify that primary CTA, headline, and hierarchy still read unmistakably. | why=Exposes competing focal points and weak primary CTAs in two seconds.
+      - Visual-weight budget | Spending high contrast/saturation/boldness on one focal element per viewport instead of making every card, badge, and button shout equally.
+      - F-pattern vs Z-pattern vs Layer-cake scanning | Designing dense lists and dashboards around left-edge scannable anchors and crisp subheadings rather than centered walls of prose.
+  - Iconography engineering | Designing and deploying consistent, crisp UI icon sets.
+    - Stroke-weight parity and optical corner rounding | Matching icon stroke weight (1.5px or 1.75px at 20px) directly to adjacent body font stroke weight so icons never look heavier or fainter than their labels.
+    - Filled (active) vs outline (inactive) icon pairing | Switching bottom-tab and sidebar icons from crisp outline to solid fill on active selection for instant visual weight contrast.
+    - Icon + label vertical alignment (optical baseline) | Aligning icons to the cap-height/x-height midpoint of adjacent text rather than full line-height box center.
+    - Consistent corner-radius DNA | Matching icon inner/outer corner rounding to the design system's button/card radius personality (sharp geometric vs friendly rounded)
+    - Semantic color-free monochrome default (currentColor) | Inheriting text color automatically via stroke="currentColor" so icons adapt across hover, disabled, and dark themes automatically.
+  - Number, date, currency and data formatting in UI | Small formatting rules that eliminate reading friction.
+    - Smart relative vs absolute timestamps | Showing "Just now", "4m ago", "Yesterday" for recent events, switching to "Dec 21" for older items, with exact local ISO/zone timestamp on hover tooltip.
+    - Compact human notation (1.2K, $4.5M) with exact tooltip | Rounding noisy 7-digit metrics in overview cards while keeping exact comma-formatted figures in tables and tooltips.
+    - Sign and delta formatting (+4.2% / -1.8% / 0.0%) | Always pairing explicit +/- sign (real Unicode minus U+2212, not hyphen) with directional arrow + status color so deltas read cleanly even in monochrome.
+    - Unit spacing and typographic punctuation | Using real en-dash (–) for numeric ranges (10–20 px), non-breaking space before units (16 px, short-interval), and curly quotes in prose (straight quotes only in code)
+    - Monospace for technical identifiers | Rendering UUIDs, commit SHAs, IP addresses, API keys, and keyboard shortcuts in a crisp proportional-matched monospace font with one-click Copy button + "Copied" checkmark state.
+  - Optical margin on avatars and thumbnails | Adding a subtle 1px inset rgba(0,0,0,0.08) / rgba(255,255,255,0.10) ring inside every avatar and photo so light-colored images never bleed awkwardly into white/dark cards.
+  - Border-radius math on nested media | Computing inner image radius = outer card radius - card padding so corners stay perfectly concentric.
+  - Hairline divider fade-out | Softening horizontal dividers by leaving 16px inset padding or low-alpha ink so lists feel airy instead of caged in spreadsheet grids.
+  - Visual rhythm of asymmetric grids (bento layouts) | Varying card span proportions intentionally while holding strict shared gutters and baseline padding.
+  - Button hierarchy budget (1 Primary per viewport/dialog) | Never putting two competing solid-accent Primary buttons side by side; pair Primary + Secondary/Ghost + subtle Destructive.
+  - Loading button width lock | Preserving exact button width when swapping text label to an inline spinner so neighboring buttons never jump sideways during submission.
+  - Skeleton-to-content crossfade | Fading real hydrated content in within a tight frame budget instead of harsh 1-frame snap pop.
+  - High-density vs spacious marketing-UI boundary | Marketing landing pages earn generous whitespace and dramatic scale; daily power-user workspaces earn tighter vertical density, crisp hairlines, and muted chrome.
+  - Chromatic noise / subtle grain texture | Overlaying a substantial fraction subtle noise grain on dark-mode gradients and frosted glass to erase 8-bit banding and add tactile warmth.
+  - Focus-ring offset (outline-offset: 2px) | Separating the keyboard focus ring 2px outside buttons/inputs so the ring stays visible even on bright brand-colored primary buttons.
+  - Print stylesheet & screenshot cleanliness | Hiding sidebars/toasts and expanding collapsed details cleanly under @media print.
+  - Design critique vocabulary (hierarchy, balance, rhythm, tension, affordance, density, friction, delight) | Naming exact visual causes ("low luminance separation between L2 card and L1 canvas") instead of vague taste words ("make it pop")
+  - Date-picker keyboard entry + calendar hybrid | Allowing users to type "12/21/2026" directly into a masked field instead of forcing 18 clicks through a month-by-month calendar widget.
+  - Range slider dual-thumb collision & numeric input pair | Pairing dual-thumb price/range sliders with direct editable min/max numeric inputs for precision and accessibility.
+  - Combobox (searchable select) async virtual list | Supporting keyboard filtering, creatable tags, clear button, loading spinner, and virtualized 10,000-option rendering in one clean primitive.
+  - Avatar stack (+N overflow & initials fallback) | Deterministic accessible OKLCH background color hashed from user ID with crisp 2px surface-colored cutout ring separating overlapping circles.
+  - Segmented control sliding pill indicator | Animating one shared active-background pill via layoutId/FLIP between tabs for crisp physical continuity.
+  - Inline editable title (click-to-edit) | Matching font size, weight, padding, and line-height identically between read-only heading and focused input so clicking to rename causes zero pixel shift.
+  - Copy-to-clipboard morph feedback | Morphing Copy icon -> Checkmark icon for short-interval with aria-live="polite" announcement rather than popping a noisy toast.
+  - Password field craft | Show/hide toggle button, paste never blocked (password managers), clear inline requirement checklist updating live as each rule passes.
+  - Multi-step wizard progress & state preservation | Showing clear step count, allowing click-back to completed steps, and auto-saving draft progress locally across refreshes.
+  - Command-palette / Omnibar visual hierarchy | Compact 40-44px rows, left category icon, primary bold verb, muted right-aligned kbd shortcut pills, and instant fuzzy match highlighting.
+  - Keyboard shortcut <kbd> styling | Subtle elevated keycap pill (1px border + 2px bottom shadow edge + monospace font) using platform-aware Cmd (⌘) on macOS and Ctrl on Windows/Linux.
+  - Empty-column / sparse-card height equalization | Using CSS Grid align-items: stretch and margin-top: auto on card footers so CTA buttons align cleanly across unequal-length descriptions.
+  - Truncation tooltip smart-trigger | Showing the full-text tooltip only when scrollWidth > clientWidth (actually truncated) instead of spamming redundant tooltips on short titles.
+  - File-upload dropzone full-state design | Distinct idle, drag-over active highlight, per-file upload progress bar with Cancel, client-side size/MIME validation before upload, and retryable failed-file row.
+  - Rich-text / markdown slash-command & floating toolbar | Appearing cleanly above text selection via Anchor Positioning without covering the line above, plus full keyboard navigation.
+  - Notification bell unread badge hygiene | Using a calm dot or capped "99+" counter with "Mark all read" action and notification preference grouping to prevent badge-anxiety fatigue.
+  - Destructive undo grace window (a few seconds toast) | Delaying irreversible server delete (or soft-deleting) during the Undo toast window so accidental clicks recover cleanly in one tap.
+  - Pricing table cognitive clarity | Highlighting one recommended tier cleanly, aligning feature rows horizontally with crisp check/dash marks, and toggling Monthly/Annual with animated tabular-nums transition.
+  - Checkout / trust micro-cues | Showing exact itemized total before final commit, inline card brand detection, clear error recovery keeping all valid fields intact, and immediate receipt confirmation.
+  - Dark-mode elevation border-opacity ladder | Stepping subtle white-alpha borders (6% -elevated -elevated) alongside surface luminance so stacked modals and popovers never visually merge into the canvas behind them.
+  - Optical kerning & ligature discipline | Enabling font-kerning: normal and common ligatures (fi, fl) on editorial display text while disabling programming ligatures (==, ->) in non-code body copy.
+  - Responsive table-to-card transformation | Stacking narrow-screen table rows cleanly into labeled key-value cards or allowing smooth horizontal scroll with a sticky first identifier column and right-edge fade shadow.
+  - Accessible color-picker UI | Exposing OKLCH/Hex/RGB inputs, live APCA/WCAG contrast readout against target surface, and curated accessible swatches instead of an unconstrained rainbow square.
+  - Design-system icon sizing scale (12, 16, 20, 24, 32px) | Locking icons to 4px grid steps paired 1:1 with button sizes (sm=14/16px, md=16/18px, lg=20px) so icon-text balance never drifts.
+  - Visual regression pixel-tolerance calibration | Setting anti-aliasing threshold carefully in Playwright/Chromatic so real 1px layout shifts fail CI while subpixel font-rendering variance across Linux/macOS doesn't flake.
+  - Progressive image loading (LQIP / BlurHash / ThumbHash) | Rendering a tiny 25-byte inline color-blur placeholder instantly inside the reserved aspect-ratio box while the full AVIF/WebP image decodes smoothly.
+  - AVIF / WebP / SVG media selection | Vector SVG for UI icons/logos; AVIF (with WebP fallback) for photos at 50% smaller payload; crisp srcset + sizes attributes matching DPR.
+  - Print / PDF / Dark-on-Paper export safety | Stripping dark-mode backgrounds automatically when users export reports to PDF so they don't burn an entire black ink cartridge.
+  - Real-device QA (low-end Android, bright sunlight, cheap TN monitor) | Testing subtle border alphas and muted text on a cheap washed-out office monitor: if your #F5F5F5 card vanishes on a bad TN panel, add a 1px hairline border.
+  - Law of Common Region | Grouping related controls inside one subtle surface tint or shared border reads stronger than proximity alone.
+    - Over-boxing anti-pattern | Wrapping cards inside cards inside bordered panels wastes space and fragments scanning -> drop inner borders first.
+      - Borderless elevation hierarchy | Relying on subtle background tint delta (e.g. L=0.98 canvas vs L=1.00 card) + generous whitespace instead of heavy 1px gray boxes.
+        - Quiet chrome principle | Pushing navigation, toolbars, and secondary metadata back in contrast so user content owns the highest luminance/chroma contrast.
+          - Figure-ground separation | Ensuring foreground controls pop unmistakably from canvas textures, hero photos, and ambient gradients.
+  - Law of Continuity and implied grid lines | Aligning icons, labels, and baselines along invisible vertical rails so eyes glide downward with zero zig-zag friction.
+  - Law of Similarity and accidental homonyms | Never styling a non-clickable tag/badge identically to a clickable pill button -> users click dead pills and lose trust.
+  - Von Restorff (isolation) effect | Making one single primary CTA visually distinct in luminance and chroma guarantees immediate visual capture. | wiki=Von_Restorff_effect
+  - Change blindness in dense dashboards | Updating a single table cell silently without a subtle short-interval luminance flash goes completely unnoticed by operators.
+  - Banner blindness | Users subconsciously skip brightly colored full-width top bars that resemble ads -> place critical system alerts inline near the affected control. | wiki=Banner_blindness
+  - Serial position effect (primacy & recency) | Placing the two highest-priority navigation destinations first and last in a 5-item mobile bottom tab bar.
+  - Zeigarnik effect in onboarding progress | Showing a crisp "2 of 4 steps complete" progress bar motivates completion far better than an unnumbered checklist.
+  - Aesthetic-Usability effect | Visually calm, well-proportioned interfaces are perceived as faster and more trustworthy, though polish never excuses broken core workflows.
+  - Peak-End rule | Polishing the final completion confirmation moment (order placed, PR merged, deploy green) disproportionately shapes overall product memory.
+  - Line-height unitless values (line-height: 1.5, never 24px) | Unitless line-height scales proportionally when users zoom text size or inherit font-size overrides.
+  - Ch unit for prose max-width (max-width: 65ch) | Bounding reading measure directly to character width so paragraphs stay comfortable across font sizes.
+  - Orphan and widow control (text-wrap: balance / pretty) | Preventing lonely single words dangling at the bottom of headings or alert dialogs.
+  - Hyphenation hygiene (hyphens: auto + lang attribute) | Enabling soft hyphens only in narrow multi-column text with proper HTML lang="en" set so words break cleanly.
+  - Monospace-to-sans x-height matching (font-size-adjust) | Scaling inline <code> snippets (typically ~0.88-0.92em) so monospace code matches the visual height of surrounding sans-serif prose.
+  - Ellipsis-safe flex children (min-width: 0) | Setting min-width: 0 on flex/grid text containers: the #1 CSS bug that breaks text-overflow: ellipsis inside flexbox.
+  - Tabular alignment of mixed currency/units | Keeping currency symbol flush or aligned and decimal points stacked vertically across every table row.
+  - Superscript/subscript line-height distortion fix | Setting line-height: 0 on <sup> and <sub> so footnotes and chemical formulas never push apart paragraph lines.
+  - Vertical-align on inline badges and icons | Using inline-flex align-items: center gap: 4px instead of brittle vertical-align: -2px pixel nudges.
+  - Sticky element ancestor overflow trap | Any ancestor with overflow: hidden breaks position: sticky -> use overflow: clip instead.
+  - Subpixel flexbox gap rounding | Keeping spacing multiples on even 4/8px steps so 1.5x Windows DPR doesn't produce alternating 1px/2px gaps.
+  - Layout-shift-free image/video/iframe placeholders | Setting explicit width/height attributes or CSS aspect-ratio on every media element.
+  - Virtualized list dynamic-height measurement | Measuring actual rendered row heights via ResizeObserver and anchoring scroll offset so expanding an item above the viewport never jumps the screen.
+  - Horizontal scroll affordability on mobile tables | Adding subtle right-edge gradient fade + touch-friendly momentum scroll so users see more columns exist off-screen.
+  - Modal scroll-lock without body jump | Locking background scroll cleanly while preserving scrollbar-gutter so opening a dialog never jerks underlying content sideways.
+  - Responsive breakpoint minimalism | Designing fluid intrinsic layouts first and adding only 2-3 content-driven breakpoints (phone, tablet, desktop) instead of device-specific pixel hacks.
+  - Print and high-DPI PDF layout fidelity | Adding break-inside: avoid on cards/tables and explicit thead { display: table-header-group } so multi-page prints never slice rows in half.
+  - Debounce vs throttle on UI inputs | Debounce search API calls (wait until typing pauses); throttle scroll/resize/drag visual updates to requestAnimationFrame.
+  - Optimistic mutation reconciliation | Assigning client-generated temporary IDs (UUIDv7) to optimistically created list items and seamlessly swapping to server IDs without unmounting DOM focus.
+  - Stale-while-revalidate silent refresh | Showing cached view immediately on tab switch, fetching fresh data quietly in background, and smoothly updating changed rows without a spinner.
+  - Multi-tab state sync (BroadcastChannel / storage event) | Keeping theme toggle, auth logout, and shopping-cart count synchronized across open browser tabs instantly.
+  - Form autofill yellow/blue background override | Styling :-webkit-autofill cleanly with inset box-shadow so browser password autofill doesn't ruin dark-mode input aesthetics.
+  - Accessible custom checkbox/switch hit area | Keeping the real <input type="checkbox"> visually sr-only yet covering the full click target so native spacebar, touch, and form-reset all work.
+  - Indeterminate checkbox tri-state | Clearly distinguishing "none selected", "some selected" (horizontal dash), and "all selected" (checkmark) in tree views and bulk tables.
+  - Click-outside vs pointerdown dismissal | Dismissing popovers on pointerdown outside (not click) so dragging text selection inside a popover and releasing outside never accidentally closes the popover.
+  - Escape-key stack unwinding | Pressing Escape closes only the topmost open layer (tooltip -> dropdown -> nested dialog -> parent drawer), never nuking the whole stack at once.
+  - Keyboard-first combobox type-ahead | Typing letters while a closed Select trigger holds focus jumps directly to matching options (native OS behavior)
+  - Accessible drag-and-drop keyboard fallback | Providing Space-to-grab + Arrow-Up/Down-to-reorder + Space-to-drop with ARIA live announcements alongside mouse drag handles.
+  - Context-preserving error boundaries | Isolating widget crashes inside per-card error boundaries with local Retry buttons so one failing chart never white-screens the whole dashboard.
+  - Empty-input vs whitespace-only validation | Trimming whitespace cleanly before validating required fields while preserving intentional internal spaces.
+  - Destructive action red-button restraint | Never painting a normal "Cancel" or "Sign out" button solid bright red: reserve solid danger red strictly for irreversible destructive commits.
+  - Progressive disclosure of keyboard shortcuts | Displaying subtle <kbd> hints inside hover tooltips and menus so novices learn power-user hotkeys organically over weeks.
+  - Tooltip collision & flip padding | Keeping 8px viewport boundary padding on floating popovers so tooltips never clip off the right edge of narrow screens.
+  - Live validation debounce | Waiting brief after the user stops typing before firing async username-availability checks.
+  - Consistent icon-button tooltip + aria-label | Ensuring every standalone icon button has both an accessible aria-label AND a matching hover/focus tooltip.
+  - Skeleton pulse synchronization | Syncing shimmer animation phase across all skeleton rows so a loading table sweeps smoothly like one unified wave instead of chaotic flashing bars.
+  - Zero-flicker optimistic toggle | Never letting a checkbox/star/like button wait for a short-interval round-trip before toggling visual state.
+  - Clean empty-state illustration restraint | Preferring crisp monochrome icon + 1-sentence explanation + 1 primary CTA over bloated 400px stock cartoon illustrations that push actions below the fold.
+  - Readable line-length inside modals | Capping alert/confirmation modal width to ~420-480px so short warning sentences never stretch awkwardly across 900px.
+  - Consistent border-radius scale (4, 8, 12, 16, full) | Mapping radius tokens strictly to component size (small tags=4px, inputs/buttons=8px, cards=12-16px, avatars/pills=9999px)
+  - Tactile micro-haptics on mobile web/native | Pairing crisp light impact haptics with segmented-control switches, pull-to-refresh detents, and destructive confirm toggles.
+  - Design-system visual audit scorecard | Grading every screen across 8 axes: APCA contrast, 4/8pt rhythm, full state matrix, keyboard/ARIA, dark-mode parity, motion physics, truncation stress, and visual-weight budget.
+  - Subpixel hairline shadow trick | box-shadow: 0 0 0 1px var(--border) draws crisp borders without altering box-model width.
+  - Optical button-padding asymmetry | Giving horizontal button padding ~2x vertical padding (e.g. 8px 16px) and ~2px less padding on the icon side of icon+text buttons.
+  - Text-rendering: optimizeLegibility caution | Avoid enabling globally on long tables because kerning/ligature shaping slows layout on 10,000 cells; reserve for display headings.
+  - Tabular-nums + lining-nums combo | Pairing tnum + lnum on financial tickers so neither width nor baseline ever jumps.
+  - Scroll-margin-top for anchored headings | Offsetting anchor-link jump targets by sticky-header height + 16px so clicked TOC links never hide behind the navbar.
+  - Focus-within card highlighting | Subtly lifting border contrast on a form section or row whenever any child input receives keyboard focus.
+  - Inert background attribute | Native HTML inert blocks clicks, focus, and screen-reader traversal behind open modals in one attribute.
+  - Overscroll-behavior-x: contain | Preventing horizontal table swipes from accidentally triggering browser Back/Forward history navigation.
+  - Color-mix hover derivation | Computing hover fills via color-mix(in oklch, var(--bg), var(--ink) 6%) so every button adapts cleanly across themes.
+  - Gamut-safe OKLCH chroma ceiling | Clamping programmatic palette chroma per hue angle so cyan, yellow, and red stay visually balanced on sRGB displays.
+  - Contrast-checked badge text auto-flip | Switching badge foreground between light and dark ink using APCA Lc threshold rather than naive RGB brightness.
+  - Semantic shadow-color token | Defining --shadow-color separately for light (cool navy-black low alpha) and dark (pure black higher alpha) themes.
+  - Motion duration scale tokens | Standardizing --dur-instant (short-interval), --dur-fast (short-interval), --dur-base (short-interval), --dur-slow (short-interval) across all components.
+  - Easing curve tokens | Standardizing --ease-out (cubic-bezier(0.16, 1, 0.3, 1)), --ease-in, and spring presets in one shared motion token file.
+  - Responsive clamp fluid gutter | Scaling page side-margins smoothly from 16px on phones to 48px on wide desktops with clamp(16px, 4vw, 48px)
+  - Truncation-safe flex badge row | Setting flex-shrink: 0 on status icons/badges so long titles truncate cleanly instead of squishing icons into ovals.
+  - Visually-hidden (sr-only) utility | Hiding screen-reader-only labels off-screen with clip-path: inset(50%) without display: none (which hides them from assistive tech)
+  - Accessible disabled tooltip pattern | Using aria-disabled="true" + focusable trigger + inline popover explaining why an action is locked instead of dead unfocusable disabled buttons.
+  - Modal return-focus fallback | If the original trigger button was deleted inside the modal, moving focus cleanly to the next list item or section heading instead of dropping focus to document.body.
+  - Empty-table column-header retention | Keeping table column headers visible above the empty-state message so users still see the data schema.
+  - Sticky table-footer summary row | Pinning Totals / Averages cleanly at the bottom of tall financial grids.
+  - Multi-select Shift-click range | Supporting standard OS Shift+Click contiguous range selection and Cmd/Ctrl+Click toggle on dense data lists.
+  - Inline validation success quietness | Avoiding noisy green checkmarks on every trivial valid field: reserve green confirmation for async checks like username availability or promo codes.
+  - Input-prefix / suffix optical alignment | Aligning "$", "https://", and "ms" affixes in muted ink with matching baseline inside one unified focus-ring border.
+  - Password-manager compatibility | Using standard <input type="email"> / <input type="password"> with proper name/autocomplete attributes so 1Password/Passkeys autofill effortlessly.
+  - Passkey / WebAuthn UX clarity | Offering one-tap FaceID/TouchID sign-in with clear fallback to implicit link or password without confusing jargon.
+  - Responsive chart aspect-ratio shift | Switching wide 16:9 desktop charts to taller 4:3 or horizontal-bar layouts on narrow 375px phone screens.
+  - High-contrast focus ring on dark photos | Layering 2px white inner ring + 2px black outer ring on image-card thumbnails.
+  - Zero-layout-shift inline error slot | Reserving or smoothly expanding inline validation messages so error text doesn't violently kick the Submit button away from the user's cursor.
+  - Design-token visual spec sheet | Auto-generating a live light/dark swatch & APCA matrix page directly from production CSS tokens.
+  - Overshoot on curved glyphs | Extending round letters and circular icons slightly past the baseline and cap-height lines so they align optically with flat edges.
+  - Optical center vs geometric center | Nudging asymmetric icons such as play triangles slightly toward their visual mass so they read as centered inside circular buttons.
+  - Tabular vs proportional numerals | Switching numeric tables, timers, and price columns to fixed-width tabular figures so digits align vertically without horizontal jitter.
+  - Optical size axis (opsz) | Variable-font axis that thickens hairlines and opens counters at small caption sizes while tightening display headlines.
+- Depth, elevation and lighting physics in UI | Modeling surfaces with realistic light rather than arbitrary drop shadows.
+  - Key light vs ambient light shadows | Combining a soft, omnidirectional ambient shadow with a sharper directional key shadow from an overhead light source. | fail=Single muddy drop shadow -> cards look dirty instead of lifted. | prompt=Layer a tight directional key shadow with a wide low-opacity ambient shadow for elevated surfaces.
+    - Directional key shadow | Offset vertical drop shadow scaling blur radius and Y-distance quadratically with elevation height while dropping opacity.
+    - Inner highlights and specular edges | Subtle 1 px top-edge light stroke simulating light catching the upper bevel of an elevated card, especially in dark mode.
+    - Luminance-based elevation | Making higher surfaces progressively lighter in dark mode because dark drop shadows disappear on dark backgrounds. | why=In dark UI, surface lightness + specular top edge replaces shadow as the primary depth cue.
+    - Multi-layered physically grounded shadow stacks | Combining a tight dark contact ambient shadow (small blur, low Y offset) with a broader softer directional key shadow (larger blur, larger Y offset) | why=Single CSS box-shadow looks muddy and pasted-on; dual/triple layered shadows mimic real overhead light
+      - Contact shadow (ambient occlusion crease) | Crisp 1-2px high-opacity dark shadow directly under a card or popover anchoring it to the surface below.
+      - Tinted shadows (avoiding muddy gray on colored surfaces) | Mixing background hue into shadow color (or using OKLCH dark-chroma shadow) so shadows on warm cream or blue cards look rich instead of dirty gray.
+      - Inset top-edge specular highlight (1px inner rim) | Subtle 1px rgba(255,255,255,0.08-0.18) top inner border on dark-mode cards and buttons simulating overhead grazing light catching a beveled glass/metal edge.
+      - Dark-mode shadow invisibility trap | Black drop shadows vanish against dark charcoal backgrounds -> shift to luminance-based elevation + crisp hairline borders + top inner highlights.
+    - Luminance-based elevation ladder | Raising surface lightness step-by-step (e.g. L=0.13 base -> L=0.17 card -> L=0.21 modal -> L=0.25 popover) in dark mode so higher z-index layers naturally read closer to the light source.
+      - Translucent frosted glass (backdrop-filter blur + saturation boost) | Pairing backdrop-filter: blur(16px) saturate(180%) with a 1px specular border and noise grain so overlays keep spatial context without killing text legibility. | fail=Frosted glass without adequate backing opacity fails APCA contrast over busy photos
+      - Scrim and backdrop dimming | Soft dark translucent veil behind modals/drawers separating foreground focus from background noise.
+      - Elevation token discipline (z-index strata) | Locking z-index into named semantic strata (base=0, sticky=10, dropdown=20, overlay=30, modal=40, toast=50, tooltip=60) so z-index: 99999 wars never happen.
+- Design systems, tokens and interaction architecture | Structuring scalable UI code and complete interaction specifications.
+  - Three-tier design tokens | Separating raw values from meaning and component overrides so themes and rebrands swap cleanly.
+    - Primitive (global / raw) tokens | Raw palette and scale values (e.g. blue-500, space-4) with no semantic meaning; never referenced directly in components. | rule=Components never reference primitive tokens directly
+      - W3C Design Tokens Format (DTCG JSON) | Interoperable standard ($value, $type, $description) bridging Figma Variables, Style Dictionary, CSS custom properties, SwiftUI, and Jetpack Compose.
+    - Semantic (alias / intent) tokens | Role-based mappings expressing UI meaning (surface.canvas, surface.elevated, text.primary, text.muted, border.subtle, action.primary.bg, status.danger.fg) | why=Enables instant Light/Dark/High-Contrast/Brand theming by swapping one semantic layer with zero component edits
+      - Inverted / on-accent tokens | Dedicated text.on-accent and icon.on-accent pairs guaranteeing APCA contrast over primary brand buttons even when brand hue changes.
+      - Surface-container pairing | Coupling every surface token with its validated border, primary text, and secondary text partners.
+      - Alpha vs opaque semantic tokens | Using semi-transparent ink alphas (e.g. white at 8% border) so components adapt cleanly across tinted surfaces vs opaque tokens for crisp scrolling headers.
+    - Component tokens | Scoped overrides for specific widgets (e.g. button-primary-bg) pointing to semantic tokens. | fail=Skipping semantic tokens -> dark mode requires hunting hardcoded primitive colors across hundreds of components.
+    - Component-scoped tokens | Optional third tier (button.primary.bg, input.focus.ring) allowing targeted overrides without polluting global semantics. | cost=Too many component tokens bloat CSS and create maintenance drag: add only when genuine per-component theming is required
+    - Token governance and drift detection | CI checks flagging hardcoded hex values, implicit pixel spacings, or unmapped Figma variables before PR merge.
+  - Information scent and progressive disclosure | Helping users predict where a click leads while hiding secondary complexity until needed. | wiki=Progressive_disclosure
+    - Information scent | Strength of cues (labels, icons, previews) signaling whether a path leads to the user's goal. | wiki=Information_foraging | fail=Clever or vague nav labels -> low information scent -> pogo-sticking and abandonment.
+    - Information scent mechanics (Pirolli & Card) | Visual and verbal cues (labels, icons, counts, preview snippets) signaling whether clicking a path gets closer to the user's goal. | wiki=Information_foraging
+      - Trigger-to-destination wording match | Keeping button labels, tab titles, and target page headings lexically identical so users feel zero cognitive bump on arrival.
+      - Scent decay and mystery-meat navigation | Unlabeled abstract icons or vague labels ("Tools", "Misc", "More") force users to hover/click blindly and spike abandonment.
+    - Progressive disclosure layers | Revealing essential primary controls up front and staging advanced/rare options behind clean secondary layers (accordions, "Advanced" drawers, inline popovers)
+      - 80/20 primary-vs-secondary split | Keeping the 20% of controls used 80% of the time directly visible; tucking power-user settings one click away without hiding discoverability.
+      - Disclosure depth cap (max 2-3 tiers) | Deeply nested dialogs-inside-drawers-inside-tabs destroy spatial orientation -> flatten or move to a dedicated page.
+      - Contextual inline disclosure | Expanding relevant controls right where the user just toggled a mode (e.g. showing recurrence rules only when "Repeat" is enabled)
+    - Recognition over recall | Showing valid options, recent items, keyboard shortcut hints, and inline defaults instead of making users remember syntax or IDs.
+  - Fitts's law and Hick's law | Core quantitative laws of pointing time and decision time.
+    - Infinite-edge targets (screen edges & corners) | Pinning OS docks, menu bars, scrollbars, and corner close buttons flush to viewport edges so the cursor cannot overshoot -> effectively infinite W.
+    - Choice overload pruning | Applying Hick's law by grouping secondary actions into menus or smart defaults so decision time stays low.
+    - Fitts's Law (T = a + b * log2(2D/W)) | Movement time shrinks with larger target width (W) and shorter cursor distance (D)
+      - Touch-target minimum sizing (44x44pt Apple HIG / 48x48dp Material) | Expanding invisible hit-slop padding around small 16px icons so thumbs never mis-tap adjacent controls.
+      - Steering Law (tunnel navigation) | Moving a mouse down a narrow horizontal flyout submenu fails easily -> fix with diagonal safe-triangle hover grace zones (Amazon mega-menu trick)
+      - Destructive action distance buffer | Deliberately increasing Fitts distance (or adding confirmation friction) between Save and Delete so muscle memory never triggers accidental data loss.
+    - Hick-Hyman Law (T = b * log2(n + 1)) | Decision latency grows logarithmically with unordered choice count.
+      - Categorization and chunking (Miller's ~4-7 chunks) | Grouping 24 flat menu items into 4 clear labeled sections slashes scan time dramatically.
+      - Smart defaults and recommended highlight | Pre-selecting the 80% safe option so novices click once while experts still override freely.
+      - Miller / Tesler's Law of Conservation of Complexity | Every app has irreducible complexity: the designer's job is absorbing it into smart system defaults rather than dumping it onto the user, without oversimplifying expert workflows.
+  - State completeness (full state matrix) | Specifying every real-world state a component or screen can enter, not just the populated happy path. | fail=Designing only the ideal state -> engineers invent inconsistent fallbacks for empty, loading, error and overflow states. | prompt=Deliver the full state matrix: ideal, empty, loading, partial, error, overflow, truncation, disabled, hover, focus-visible and offline/stale.
+    - Ideal (populated) state | Canonical happy-path layout tested with realistic varied-length data, not pristine 3-word Figma placeholder strings.
+    - Empty state (zero-data / first-run / cleared) | Turning blank screens into purposeful onboarding: clear explanation, single primary creation CTA, or optional sample-template loader. | fail=Blank white box with zero guidance triggers immediate user confusion
+      - First-time empty vs user-cleared empty vs no-search-results empty | Three distinct empty states: onboard new users, congratulate inbox-zero, and offer filter-reset buttons on zero search hits.
+    - Loading and partial states | Skeletons or progressive rendering when some modules resolve before others.
+      - Skeleton screen geometry matching | Matching skeleton block heights and line counts to real content so Cumulative Layout Shift (CLS) stays near zero when data hydrates.
+      - Shimmer sweep cadence and reduced-motion fallback | Subtle left-to-right luminance pulse (replaced by gentle static opacity pulse under prefers-reduced-motion)
+      - Delayed spinner threshold (sub-second) | Suppressing loading spinners for fast low-latency fetches so snappy local/cached clicks never flash annoying flicker.
+      - Partial / streaming hydration | Rendering available header and cached rows immediately while slow secondary widgets fill in independently.
+    - Error state (inline, section, full-page, network) | Actionable recovery copy stating what failed, why in plain English, and a concrete Retry / Undo / Contact action: never raw stack traces or "Something went wrong"
+      - Form validation timing (reward early, punish late) | Validating invalid input on blur (not on the first keystroke), then clearing the error immediately on keystroke as soon as it becomes valid.
+    - Overflow and truncation states | Handling unexpectedly long strings, large counts (999+), or narrow viewports with ellipsis, wrapping or scroll.
+      - Single-line ellipsis + accessible full-text tooltip | Using text-overflow: ellipsis only when the full string stays reachable via hover/focus or expandable row.
+      - Multi-line clamp (-webkit-line-clamp) | Bounding card descriptions cleanly to 2-3 lines so grid rows stay aligned.
+      - Scroll-shadow affordance | Fading subtle inner top/bottom or left/right edge shadows inside overflow scroll containers so users immediately see hidden content exists.
+    - Disabled, hover and focus-visible states | Distinct affordances for pointer hover, keyboard focus rings (never removed for mouse users via :focus-visible) and non-interactive states.
+    - Offline and stale states | Showing cached data with an honest freshness indicator and queued-action feedback when connectivity drops.
+    - Transition edge-case states | Handling rapid double-clicks (idempotent submit lock), mid-flight tab switches (AbortController cancel), and zero-to-one list animations cleanly.
+      - Stale-while-revalidate banner and conflict merge | Showing cached data immediately with a subtle timestamp while fetching fresh state in the background.
+        - Optimistic rollback with inline undo toast | Reverting a failed optimistic mutation cleanly without losing the user's unsaved text input. | fail=Failed optimistic save wipes the user's composer draft -> catastrophic trust loss.
+          - Focus-trap and scroll-restoration verification | Testing keyboard Tab loops inside modals and verifying scroll offset restores to the exact pixel on Back navigation.
+    - Disabled, hover, active and focus-visible states | Complete interactive feedback loop across mouse, touch, and keyboard.
+      - :focus-visible vs :focus | Showing high-contrast focus rings cleanly for keyboard/Tab navigation without ugly blue boxes sticking around after mouse clicks.
+      - Disabled-button tooltip trap | Preferring enabled buttons with clear inline validation messages (or aria-disabled with explanation) over silent mystery gray disabled buttons.
+      - Active (:active) tactile depression | Subtle 0.98 scale or 1px downward press confirmation proving the click registered immediately.
+    - Offline, stale and sync-conflict states | Honest network-status indicators ("Saved locally · Offline", stale-while-revalidate timestamp badge, non-destructive conflict merge banner)
+  - Motion & interaction edge cases | Fine-tuning animation physics so UI feels instantaneous.
+    - Overshoot clamping on numeric/progress animations | Never let a spring overshoot a progress bar past 100% or bounce a financial balance below $0: clamp output or use critically damped zeta >= 1.
+    - Velocity-proportional duration | Scaling slide/collapse animation duration by sqrt(distance) so a 100px drawer doesn't crawl for short-interval and a 900px sheet doesn't teleport.
+    - Exit faster than enter (~0.7x duration) | Making dismissing menus and toasts a substantial expansion margin faster than opening them keeps the UI feeling brisk and eager to get out of your way.
+    - Zero-latency hover intent on instant menus | Opening immediate top-level buttons on click with short-interval delay while giving nested hover submenus brief safe-triangle grace.
+    - Scroll-linked sticky jitter avoidance | Using CSS position: sticky + transform instead of JS scroll-event top/margin updates which lag 1-2 frames behind compositor thread scrolling.
+    - Layout-thrashing read/write batching | Never interleaving DOM offsetHeight reads and style.height writes inside a loop -> batch all reads first, then all writes.
+    - Subpixel transform blurriness | Rounding translate3d(x, y, 0) coordinates on non-moving settled states so crisp 1px text does not blur on 1x monitors.
+    - Animation cancellation on rapid clicks | Interrupting running Web Animations / CSS transitions cleanly from their current computed transform instead of snapping to end state.
+  - Zero-runtime CSS-in-JS vs CSS Modules vs Tailwind tokens | Avoiding per-render style injection overhead on 10,000-row virtualized tables.
+  - Token-driven spacing scale (0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64) | Eliminating arbitrary 13px/17px/22px gaps so every screen snaps to one shared visual grid.
+  - Polymorphic ref forwarding & mergeRefs | Composing internal measurement refs with consumer refs cleanly inside reusable primitives.
+  - Focus-ring inset vs outset strategy | Using inset focus rings inside overflow: hidden table cells/scroll containers so the focus ring never gets clipped off.
+  - Portal z-index and inert backdrop coordination | Rendering popovers/menus in document.body (or native top-layer) so parent overflow: hidden cards never slice dropdowns in half.
+  - Keyboard roving-focus wrap-around vs stop-at-ends | Wrapping arrow navigation in circular menus/tabs while stopping at ends in linear sliders and date grids.
+  - Touch-action CSS tuning (touch-action: pan-y / none) | Preventing mobile browser vertical scroll hijacking while dragging horizontal sliders or canvas handles.
+  - Overscroll bounce containment on iOS Safari | Locking inner scrollable modals cleanly without breaking outer page momentum.
+  - Visual viewport resize handling | Adjusting fixed toolbars smoothly when pinch-zooming or opening mobile keyboards.
+  - Font metric override generator (Capsize / Fontaine) | Computing exact ascent/descent/line-gap overrides for fallback fonts to achieve 0.000 CLS on webfont load.
+  - Variable font optical-size auto-binding (font-optical-sizing: auto) | Letting the browser pick thicker, wider letterforms at 12px and sleeker high-contrast shapes at 48px automatically.
+  - Icon sprite vs inline SVG vs SVG-in-CSS mask | Inline SVG or <use> sprite unlocks currentColor and multi-tone styling while keeping DOM node counts lean on large lists.
+  - Accessible live-region debouncing | Waiting sub-second before announcing "42 results found" to screen readers so typing 10 characters doesn't queue 10 noisy voice announcements.
+  - RTL logical border-radius (border-start-start-radius) | Keeping segmented-control pill caps and chat-bubble tails mirrored accurately in Hebrew and Arabic.
+  - CJK / Thai / Vietnamese diacritic line-height headroom | Giving tall stacked Vietnamese diacritics extra top/bottom padding inside fixed-height pills and table rows so accents never clip.
+  - Multi-line button wrapping guard | Preventing narrow buttons from awkwardly wrapping into 3-line towers by pairing concise 1-2 word verb labels with min-width hygiene.
+  - Empty-value dash convention (em-dash: in muted ink) | Rendering missing table cells as a calm muted ": " instead of "null", "N/A", "undefined", or jarring blank voids.
+  - Inline confirmation vs modal confirmation | Turning a "Delete" icon into a 2-step inline "Confirm delete?" pill right in place for fast, low-disruption keyboard/mouse safety.
+  - Optimistic list-item exit collapse | Animating deleted row opacity -> 0 then height -> 0 smoothly so remaining rows glide upward without teleporting.
+  - Selection-preserving optimistic sort | Never violently re-sorting a table row out from under the user's cursor the millisecond they edit its status: show a subtle "Sort updated" or animate smoothly after blur.
+  - High-density financial/pro-tool grid rules | 28-32px compact row height, 12-13px tabular-nums, muted secondary labels, crisp 1px horizontal rules, zero decorative drop shadows.
+  - Onboarding progressive permission asks | Requesting browser Notification / Location / Contacts permissions only after the user clicks an explicit trigger explaining the benefit (never on cold page load)
+  - Session-timeout draft rescue | Saving unsaved form inputs to sessionStorage/IndexedDB before redirecting to re-authenticate so users never lose 20 minutes of writing.
+  - Error-message specificity formula | [What happened] + [Why if helpful] + [Exact next step] in <= 2 crisp sentences.
+  - Loading-state progress honesty | Using determinate progress bars for measurable uploads/exports and indeterminate skeletons/spinners for unpredictable server queries: never fake 99%-stuck progress bars.
+  - Responsive density adaptation | Expanding touch targets to >=44px automatically on @media (pointer: coarse) while keeping crisp compact 28-32px controls on @media (pointer: fine) desktop mice.
+  - Pointer-fine vs pointer-coarse hover guard (@media (hover: hover)) | Wrapping hover styles in @media (hover: hover) so sticky hover states don't get stuck after tapping buttons on iOS/Android.
+  - Sticky-column drop-shadow trigger | Revealing a soft vertical edge shadow beside a pinned left table column only when scrollLeft > 0.
+  - Nested scrollable-area avoidance | Eliminating double-scrollbars (tiny scrolling card inside a scrolling page) so wheel gestures never get trapped unexpectedly.
+  - Micro-copy consistency glossary | Locking one verb per concept across the entire app (never mixing Remove / Delete / Archive / Trash / Discard interchangeably)
+  - Keyboard-shortcut discoverability overlay (? key) | Pressing "?" anywhere outside an input opens a crisp categorized hotkey cheat-sheet modal.
+  - Undo-stack toast stacking hygiene | Coalescing rapid repeated archives into one "3 items archived · Undo" toast instead of flooding the corner with 3 stacked banners.
+  - Dark-mode image transparency halo fix | Never dropping transparent-background black PNG logos onto dark mode without an inverted dark-mode SVG/asset or clean light badge container.
+  - Contrast-safe placeholder text | Keeping input placeholders above APCA Lc 30-45 (not faint 15% gray) and never using placeholder text as a substitute for a persistent label.
+  - Semantic heading-to-body contrast ratio | Differentiating headings from body copy via size + weight + tighter line-height + slightly higher ink luminance rather than relying on color hue.
+  - Visual anchor alignment on cards | Aligning card icon, title, and metadata along one single clean left axis instead of mixing centered icons with left-aligned paragraphs.
+  - Interactive state transition speed hierarchy | Instant short-interval color feedback on press,sub-second hover/focus fade,sub-second spring layout shifts.
+  - Reduced-transparency accessibility (@media (prefers-reduced-transparency: reduce)) | Swapping translucent frosted glass backdrops to crisp solid opaque surfaces for users with low visual acuity.
+  - Design-system health telemetry | Tracking raw-hex violation rate, component adoption %, token coverage %, and accessibility axe-core pass rate automatically across repos.
+  - Component API pit-of-success design | Making the accessible, high-contrast, responsive path the zero-config default and requiring explicit opt-in for dangerous overrides.
+  - Optical balance of asymmetric icons (chevrons, carets, stars) | Nudging directional arrows 0.5-1px inside circular buttons so visual centroid matches geometric center.
+  - Sub-pixel border hairline on Retina (transform: scaleY(0.5)) | True 0.5px crisp separators on 2x/3x mobile screens where 1px borders look thick and heavy.
+  - Clean empty-filter vs empty-dataset visual distinction | Different icon, copy, and CTA ("Reset 2 filters" vs "Create your first item") so users never mistake an active filter for lost data.
+  - Live-region polite error summary on form submit | Focusing an accessible top-of-form error summary banner with jump links to each invalid field when a long form fails validation.
+  - Card click-target full-surface stretch | Stretching the primary card link via ::after across the entire card surface while keeping inner secondary action buttons cleanly clickable above it (z-index: 1)
+  - Truncated breadcrumb accessible full path | Keeping full hierarchy available in aria-label / popover menu when middle segments collapse to "."
+  - Consistent elevation across nested popovers | Stepping luminance/shadow up slightly when a date-picker popover opens on top of an already-elevated modal dialog.
+  - Optical grid snapping for SVG logos | Aligning vertical and horizontal logo stems to integer coordinates at 16px/24px/32px favicon and header sizes.
+  - Progressive disclosure of destructive danger zones | Isolating workspace deletion, API key revocation, and billing cancellation inside a visually separated bottom "Danger zone" section.
+  - Calm error recovery on optimistic rollback | Restoring exact previous state cleanly + surfacing a non-alarming inline retry action so users never feel their data vanished.
+  - Visual rhythm of empty whitespace (macro vs micro) | Using generous 32-64px macro gaps between unrelated page sections and tight 4-12px micro gaps inside cohesive controls.
+  - Perceptual lightness parity across icon + text + border | Balancing icon opacity (a substantial expansion margin of text ink) so solid filled icons don't visually overpower thin adjacent text labels.
+  - Zero-CLS dynamic font/badge injection | Reserving fixed badge slots or animating smoothly with layout-independent overlays when live counts arrive asynchronously.
+  - Color-token semantic naming rule (never name tokens by hue) | Naming tokens surface.accent / status.warning instead of blue.500 / yellow.400 so rebranding never forces renaming 800 references.
+  - Accessible chart-to-table toggle | Pairing complex visual charts with an optional screen-reader/keyboard-navigable data table view.
+  - Micro-typography hanging bullets & numbers | Outdenting list markers cleanly so body text lines up along one uninterrupted vertical reading rail.
+  - Modal focus-first-element discipline | Focusing the primary text input on creation modals, or the safe Cancel button (never the destructive Delete button) on irreversible warning dialogs.
+  - Responsive font-size floor (16px on iOS inputs) | Keeping mobile <input> font-size >= 16px so iOS Safari never annoyingly auto-zooms the entire viewport when a user taps a text field.
+  - End-to-end visual polish sign-off | Final review across 1x Windows, 2x macOS, iOS Safari, Android Chrome, dark mode, keyboard-only, and 200% zoom before shipping.
+  - Component slot composition | Exposing named structural slots instead of boolean prop explosions so callers can compose icons, badges, and actions predictably.
+  - Focus-visible vs focus ring hygiene | Showing prominent keyboard focus outlines only for keyboard navigation while suppressing distracting rings on pointer clicks.
+  - Inert background trapping | Marking background DOM subtrees inert while a modal dialog is open so screen readers and Tab navigation stay inside the active dialog.
+  - Reduced-motion fallback tokens | Mapping spring and parallax transitions to brief opacity cross-fades when the user enables prefers-reduced-motion.
+- Motion and interaction physics | Building responsive, interruptible motion that reinforces spatial continuity.
+  - Spring physics vs cubic Bezier easing | Springs (mass m, stiffness k, damping c) preserve live velocity on mid-flight interruption and feel physically alive; fixed-duration Beziers snap awkwardly when reversed mid-gesture. | why=Bezier curves snap awkwardly when interrupted; springs preserve velocity and feel alive.
+    - Stiffness, damping and mass | Three physical parameters governing spring speed, bounce and inertia. | prompt=Use a critically damped spring (no overshoot) for utility drawers and a slightly underdamped spring for playful confirmations.
+      - Damping ratio (underdamped, critically damped, overdamped) | Ratio determining whether a spring bounces (<1), settles fastest without bounce (=1), or creeps (>1).
+    - Spatial continuity and shared-element transitions | Morphing a clicked card directly into its detail header (View Transitions API / FLIP technique) so users never lose spatial orientation.
+      - FLIP animation pattern (First, Last, Invert, Play) | Measuring start/end DOM rects and animating pure GPU transform + opacity at locked 60/120fps without triggering expensive browser layout reflow.
+      - Compositor-only CSS properties | Animating only transform, opacity, and clip-path (never width, height, top, left, margin) to avoid main-thread jank.
+      - prefers-reduced-motion accessibility | Replacing large spatial slides/zooms with short cross-fades for vestibular-sensitive users.
+    - Damping ratio (zeta = c / (2 * sqrt(k * m))) | zeta < 1 = bouncy underdamped; zeta = 1 = crisp critically damped (zero overshoot); zeta > 1 = sluggish overdamped.
+    - Interruptible gesture handoff | Injecting final finger swipe velocity (px/s) directly into the spring integrator so drawers and sheets catch and glide seamlessly.
+    - Exponential decay / rubber-banding (iOS scroll bounce) | Progressive resistance curve f(x) = (1 - 1/(x*c/d + 1)) * d signaling hard scroll boundaries gently.
+  - Optimistic UI and perceived latency | Updating local UI immediately on click while committing to the server asynchronously, with graceful rollback toast on failure. | fail=Optimistic update without rollback or conflict handling -> ghost items or silent data loss on failure.
+    - Doherty Threshold (sub-second flow threshold) | System responses within the flow threshold keep users in unbroken cognitive flow; past brief feels noticeably non-instant, past ~1s breaks train of thought.
+    - Micro-interaction timing tiers | Hover/press feedback sub-second; dropdowns/toggles sub-second; modals/sheets sub-second; never sluggish low-latency UI transitions.
+  - Cubic-Bezier curves (ease-out vs ease-in vs ease-in-out) | Entering elements use fast-start ease-out (responsive); exiting elements use ease-in (quick getaway); on-screen morphs use symmetric ease-in-out.
+- Layout architecture, responsive systems and CSS craft | Modern layout mechanics that keep interfaces reliable from 320px phones to 5K ultrawides.
+  - Spatial grid and container architecture | Structural scaffolding behind calm, aligned interfaces.
+    - Fluid type and spacing with clamp(min, preferred, max) | Smoothly scaling headlines and section padding across viewport widths without awkward breakpoint jumps.
+    - CSS Subgrid | Aligning nested card headers, metadata rows, and CTA footers across sibling grid columns automatically.
+    - Container queries (@container) | Letting reusable components adapt layout to their parent card width rather than global viewport width. | why=Same KPI card works in a 280px sidebar and a 900px dashboard without duplicate CSS classes
+    - Intrinsic web design (minmax, auto-fit, auto-fill) | Grid tracks that wrap and flex organically to content size instead of brittle fixed-pixel breakpoints.
+    - Aspect-ratio reservation | Locking media/chart container ratios before images load to guarantee zero Cumulative Layout Shift (CLS)
+    - Logical CSS properties (margin-inline, padding-block, inset-inline-start) | Writing direction-agnostic spacing so Arabic/Hebrew RTL mirroring works automatically with zero override hacks.
+    - Safe-area insets (env(safe-area-inset-*)) | Respecting iPhone Dynamic Island, home indicator bar, and rounded screen corners on mobile web and native apps.
+    - Dynamic viewport units (dvh / svh / lvh) | Preventing mobile browser address-bar height shifts from clipping bottom sticky action bars (classic 100vh mobile bug)
+    - Optical container density modes | Offering Compact, Default, and Comfortable density tokens scaling padding, row height, and font size coherently for power users vs casual readers.
+    - Golden-ratio / modular scale vs practical product scale | Editorial sites use geometric type ratios (1.25 Major Third); dense SaaS UIs use tight hand-tuned pixel steps (11, 12, 13, 14, 16, 20, 24, 32)
+    - Hairline borders on HiDPI (0.5px / 1dp / subpixel) | Crisp 1px device-pixel dividers using alpha-blended inks or box-shadow inset instead of heavy 1px solid grays.
+    - Sticky header scroll-threshold shadow | Revealing a subtle hairline border + soft shadow only after scrollTop > 0 so initial unscrolled pages stay clean and borderless.
+    - Scrollbar-gutter: stable | Reserving scrollbar width permanently so toggling a modal or expanding an accordion never shifts the whole page horizontally by 15px.
+    - Overscroll-behavior: contain | Stopping scroll chaining so reaching the bottom of a sidebar or modal never scrolls the underlying page.
+  - Responsive navigation and viewport ergonomics | Placing controls where eyes and thumbs naturally live.
+    - Mobile thumb zone (Steven Hoober) | Placing primary navigation bars and action sheets in the lower-third comfortable thumb arc rather than top-left hamburger corners.
+    - Navigation rail vs sidebar vs bottom tab bar | Collapsing wide desktop sidebars into icon rails on tablets and 4-5 item bottom tab bars on phones.
+    - Split-pane master-detail vs stack navigation | Keeping list + detail side-by-side on desktop while pushing detail views onto a swipe-back stack on mobile.
+    - Sticky action footer vs top-right header CTA | Keeping Save/Cancel anchored to the bottom of long scrolled forms so users never hunt back to the top.
+- Accessibility, inclusive color and assistive technology craft | Designing interfaces that work effortlessly for keyboard users, screen readers, low-vision readers, and color-blind users.
+  - Color Vision Deficiency (CVD) engineering | a notable share of males have red-green CVD (deuteranopia/protanopia); never encode status with hue alone.
+    - Deuteranopia, Protanopia and Tritanopia simulation | Testing every palette, badge, and chart under Brettel/Machado CVD filters before shipping.
+    - Redundant encoding (hue + shape + label + lightness) | Pairing green/red status with checkmark/warning icon + text label + distinct luminance step so status stays unmistakable in grayscale.
+    - Blue-orange / purple-yellow CVD-safe diverging ramps | Replacing red-green financial/diff scales with CVD-safe pairs (or pairing red/green with distinct +/- glyphs and lightness separation)
+  - Keyboard navigation and focus architecture | Making every interactive workflow 100% mouse-free.
+    - Logical DOM tab order (avoid positive tabindex) | Keeping visual order and DOM source order aligned so Tab moves predictably without tabindex="5" traps.
+    - Roving tabindex (arrow-key composite widgets) | Treating toolbars, radio groups, tabs, and menus as one Tab stop, with Left/Right/Up/Down arrows moving focus internally.
+    - Focus trap inside modal dialogs | Wrapping Tab/Shift+Tab cleanly inside open modals and setting inert on background DOM so keyboard users never tab behind a backdrop.
+    - Focus restoration on close | Returning keyboard focus to the exact trigger button that opened a modal, popover, or menu when dismissed via Escape.
+    - Skip-to-main-content link | Visually hidden first Tab stop letting keyboard users bypass 40 top-nav links immediately.
+    - Keyboard shortcut conflict hygiene | Never hijacking native browser/OS shortcuts (Cmd+T, Cmd+L, Cmd+R, Ctrl+W) or single-letter shortcuts while an input/textarea holds focus.
+  - Semantic ARIA and screen-reader craft | Communicating state, structure, and live updates to VoiceOver, NVDA, and JAWS.
+    - Landmark regions (header, nav, main, aside, footer) | Letting screen-reader users jump straight to main content or search in one hotkey.
+    - Heading-level outline hygiene (h1 -> h2 -> h3, no skipped levels) | Styling heading size with CSS classes rather than jumping h1 -> h4 for visual look.
+    - Accessible name computation (aria-label, aria-labelledby, visible label) | Ensuring every icon-only button announces a clear verb ("Close dialog", "Copy link") instead of "Button"
+    - ARIA live regions (polite vs assertive) | Announcing async toasts, search result counts, and inline errors via aria-live="polite" without stealing focus.
+    - aria-expanded, aria-controls, aria-selected, aria-current | Exposing exact open/selected/active state of accordions, tabs, and nav links.
+    - Forced-colors / Windows High Contrast Mode (forced-colors: active) | Using transparent borders (1px solid transparent) on borderless buttons and focus outlines (not box-shadow alone) so elements remain visible when OS strips background fills.
+    - 200% text-zoom and 400% reflow (WCAG 1.4.4 / 1.4.10) | Using rem units (never hardcoded px on text or fixed-height buttons) so enlarged text wraps cleanly without clipping or horizontal scrolling.
+- Component craft: forms, tables, overlays and menus | Micro-level UX patterns separating high-precision product UI from clunky templates.
+  - Form and input engineering | Reducing friction and errors on high-stakes data entry.
+    - Single-column form vertical scan | Single-column forms beat multi-column zig-zag forms in completion speed and error rate.
+    - Top-aligned labels vs floating labels | Persistent top-aligned labels stay scannable and never cover placeholder formatting hints like floating labels do.
+    - Input masking and forgiving parsing | Accepting "(415) 555-0199", "415-555-0199", or "4155550199" identically and formatting cleanly instead of rejecting valid user typing.
+    - Appropriate mobile inputmode and autocomplete tokens | Setting inputmode="numeric" / "decimal" / "email" and autocomplete="one-time-code" so phones pop the right keyboard and auto-fill SMS OTPs.
+    - Inline character counter with progressive threshold | Showing remaining characters cleanly once the user approaches a high share of the limit rather than cluttering every empty field.
+    - Unsaved-changes guard (beforeunload + in-app prompt) | Protecting users from losing long edits on accidental back-navigation while staying silent when the form is clean.
+    - Explicit Optional vs Required marking | Marking the minority case (usually "(optional)") instead of plastering red asterisks on every single required field.
+  - Data tables and dense lists | Making hundreds of rows low-friction to scan, filter, and act on.
+    - Numeric right-alignment + text left-alignment + tabular-nums | Right-aligning currency/counts with matching decimal places so magnitudes compare vertically at a glance.
+    - Zebra striping vs subtle horizontal hairlines | Ultra-subtle 1px row dividers beat loud alternating stripes, with crisp row-hover highlight and sticky left ID column on horizontal scroll.
+    - Sticky table header + column-resize + sort indicator | Keeping column context visible while scrolling with clear ascending/descending chevrons and active-column tint.
+    - Row-level hover actions vs persistent action menu | Revealing quick-action icons on hover/focus-within (keeping a visible overflow menu on touch devices where hover does not exist)
+    - Bulk selection bar (floating contextual action pill) | Surfacing batch Delete/Archive/Export controls cleanly when >=1 row checkboxes are checked, with indeterminate header checkbox state.
+    - Pagination vs Load More vs Virtualized Infinite Scroll | Pagination for lookup/footer-reachable tables; virtualized scroll for continuous streams/logs; never break Cmd+F or Back-button scroll restoration.
+  - Overlays, popovers, dialogs and toasts | Picking the exact right transient surface for the job.
+    - Native HTML <dialog> and Popover API (top-layer) | Rendering modals and dropdowns in the browser's native top layer with zero z-index stacking-context bugs and built-in Escape/light-dismiss.
+    - CSS Anchor Positioning | Automatically flipping popovers and tooltips to stay inside viewport edges without heavy JS positioning libraries.
+    - Modal vs Drawer (Slide-over) vs Popover vs Inline edit | Modal for blocking destructive/focused decisions; Drawer for secondary detail inspection keeping list context; Popover for lightweight single-field edits; Inline edit for fastest zero-chrome flow.
+    - Destructive confirmation proportionality | Reversible actions (Archive, Trash) use instant optimistic execution + Undo toast (zero modal); irreversible actions (Delete workspace) require explicit type-to-confirm modal.
+    - Toast notification discipline | Brief non-blocking confirmation at bottom-right/top-center with pause-on-hover, stacking cap (max 3), and never hiding critical errors in a 3-second auto-dismiss toast.
+    - Tooltip hygiene | Never put essential info, links, or buttons inside hover-only tooltips (unreachable on touch); add brief warm-up delay and instant sibling-tooltip glide (warm-up group)
+    - Context menus and sub-menu safe-triangle | Aim-prediction polygon letting cursors move diagonally into nested submenus without accidentally closing them.
+- Color-system engineering and brand-to-UI translation | Turning a 2-color marketing brand into a Established multi-theme product palette.
+  - Algorithmic OKLCH palette generation | Constructing 11-step (50-950) scales with controlled lightness curves and bell-shaped chroma envelopes.
+    - Bell-shaped chroma curve | Peaking chroma in midtones (400-600) while tapering chroma down gently toward light tints (50-100) and deep shades (800-950) so highlights never look neon and darks never clip.
+    - Hue-shifting (Bezold-Brucke / Abney compensation) | Rotating yellows slightly warmer (toward orange) in dark shades to avoid muddy olive-brown, and rotating blues slightly cooler/violet in light tints so they stay crisp.
+    - Brand-color contrast repair | When a client's bright yellow or lime brand color fails text contrast on white, reserve it for fills with dark ink and derive a darker hue-matched accessible text token.
+  - Semantic status color calibration | Engineering Success (green), Warning (amber), Danger (red), and Info (blue) with balanced visual urgency.
+    - Warning-amber dark-mode vs light-mode trap | Pure yellow fails contrast on white -> shift light-mode warning text to rich ochre/burnt-amber while keeping dark-mode warning luminous gold.
+    - Tinted subtle badge formula | Pairing a light alpha surface tint with a slightly stronger alpha subtle border + high-contrast saturated dark/light ink for calm readable status pills.
+    - Desaturated neutral dominance (90/10 rule) | Keeping the vast majority of product chrome in calm neutral surfaces/inks so the elevated brand and status accents immediately command attention.
+  - Multi-theme and dark-mode engineering | Going beyond naive CSS filter: invert()
+    - Surface-polarity inversion (not raw lightness inversion) | Light mode uses white cards on light-gray canvas with drop shadows; dark mode uses lighter charcoal cards on deeper near-black canvas with subtle specular borders.
+    - Image and photo dimming in dark mode | Slightly reducing harsh bright white product photos (brightness(0.92) contrast(1.04)) or adding subtle 1px inner border so photos do not glare or melt into dark cards.
+    - Color-scheme: light dark CSS declaration | Instructing browser native scrollbars, date pickers, and form controls to match the active theme cleanly.
+    - Avoiding flash of wrong theme (FOUT / FOWT) | Running a tiny blocking inline script in <head> before first paint to set data-theme from localStorage / prefers-color-scheme.
+- Advanced typography, variable fonts and internationalization | Micro-typography and multi-script craft that separates iconic interfaces from generic templates.
+  - OpenType features and variable font axes | Unlocking pro typographic polish directly in CSS font-feature-settings / font-variation-settings.
+    - Tabular nums (tnum), slashed zero (zero), case-sensitive forms (case) | Vertically centering hyphens, colons, and parentheses with capital letters in all-caps timestamps and tags via font-feature-settings: "case"
+    - Stylistic sets (ss01-ss20) and character variants (cv01-cv99) | Switching Inter/SF Pro/Geist to single-story 'a', straight '6'/'9', or disambiguated 'I'/'l' for ultra-legible technical dashboards.
+    - Variable font weight (wght), optical size (opsz), grade (GRAD) | Using Grade (GRAD) axis to bold active/hovered nav items without changing glyph advance width: zero layout shift on hover. | prompt=Use a variable font Grade axis (or hidden bold pseudo-element) on nav tabs so hovering/selecting never shifts neighboring tabs horizontally
+    - Font loading strategy (font-display: swap vs optional, size-adjust) | Tuning fallback system font metrics (ascent-override, descent-override, size-adjust) so webfont swap causes zero text reflow jump.
+    - Font subsetting (unicode-range + WOFF2) | Stripping unused glyphs and splitting Latin/Cyrillic/Greek/CJK subsets so critical UI fonts load in <20 KB.
+  - Multi-script, RTL and CJK UI craft | Designing interfaces that survive global translation without breaking.
+    - Expansion buffer (a substantial expansion margin for German/Finnish/Russian) | Never locking tight fixed pixel widths on buttons or tabs whose English 4-letter label ("Edit") turns into a 12-letter German word ("Bearbeiten")
+    - Bidirectional (BiDi) text isolation (dir="auto", <bdi>) | Isolating mixed LTR product codes or usernames inside RTL Arabic/Hebrew sentences so punctuation never jumps to the wrong end.
+    - Directional vs non-directional icon mirroring in RTL | Mirroring forward/back arrows, indent icons, and breadcrumbs in RTL while keeping clocks, checkmarks, media play buttons, and brand logos unmirrored.
+    - CJK line-height and line-breaking | Giving Chinese/Japanese/Korean dense ideographs slightly looser line-height (~1.6-1.75) and proper word-break / line-break: strict rules so punctuation never starts a line.
+- Interaction micro-craft, direct manipulation and design QA | Fine-grained tactile details that make software feel handcrafted.
+  - Direct manipulation and pointer craft | Responsive spatial interactions beyond simple clicks.
+    - Drag-and-drop ghost, drop-target slot and hysteresis | Showing an elevated tilted drag preview, clear insertion line/placeholder slot, auto-scrolling near container edges, and dead-zone threshold (~4-6px) so sloppy clicks do not trigger accidental drags.
+    - Marquee / rubber-band multi-selection | Dragging a translucent selection rectangle across canvas items with live highlight feedback and Shift/Cmd additive toggle.
+    - Pointer capture (setPointerCapture) | Locking slider, resize-handle, and scrubber drag events to the active control even when the cursor flies outside the tiny handle or browser window.
+    - Optimistic Undo / Redo command stack | Grouping rapid keystrokes/slider drags into single logical undo transactions with Cmd+Z / Cmd+Shift+Z and clear toast feedback.
+    - Double-click to reset / Alt-drag to duplicate / Shift-drag to snap | Power-user spatial modifiers that follow universal desktop muscle memory (Figma/Linear/Blender conventions)
+    - Hit-target expansion without visual bloat | Using ::after pseudo-elements to expand small 16px close/chevron buttons to 32-44px click areas invisibly.
+    - Scroll-linked visual cues (CSS scroll-timeline / sticky progress) | Driving subtle reading-progress bars, header elevation, and TOC active-section highlight cleanly from scroll position.
+  - Design-to-engineering QA and visual regression | Catching the last 5% of polish defects before users see them.
+    - Redline & pixel-overlay audit | Checking baseline alignment, 4/8pt spacing consistency, concentric radii, icon stroke weight parity, and APCA contrast on real rendered DOM (not Figma)
+    - Visual regression diffing (Playwright / Chromatic / Percy) | Capturing pixel snapshots across light/dark, mobile/desktop, and all 8 state-matrix permutations on every PR.
+    - Subpixel antialiasing and crisp SVG icon alignment | Aligning 1px/1.5px/2px SVG strokes on pixel boundaries inside a consistent 16px/20px/24px viewBox so icons never look blurry on 1x displays.
+    - Stress-test QA checklist | Testing every screen with: zero items, 1 item, 10,000 items, 80-char unbroken string, slow 3G throttle, offline mode, keyboard-only Tab, 200% zoom, and dark mode.
+    - Perceptual loading choreography | Staggering card entrance by tiny sub-second caps (max brief total) so screens feel crisp and alive without making users wait on animation theatre.
+    - Micro-copy craft (verb-first, specific, calm) | Naming dialog buttons with the exact consequence ("Delete project" / "Keep project") instead of ambiguous "OK" / "Cancel"
+    - Progressive enhancement and graceful degradation | Ensuring core reading, links, and forms work cleanly even before heavy JS bundles hydrate or when WebGL/backdrop-filter is unsupported.
+    - Cognitive load audit (elements-to-goal ratio) | Counting borders, colors, font sizes, and icons per card and ruthlessly cutting every decorative box that adds noise without information.
+    - White-space as active structure | Using generous negative space and typography hierarchy to separate sections instead of wrapping every group in redundant gray bordered cards.
+    - Visual hierarchy verification via grayscale + squint | Desaturating a screenshot to grayscale AND blurring 6px: if the primary action and page structure disappear, contrast and layout hierarchy need fixing.
+- Deep design-system architecture and headless component engineering | How Stripe, Linear, Vercel, and Apple build scalable UI libraries.
+  - Headless primitives and composition patterns | Decoupling reliable accessibility/state machines from visual styling.
+    - Headless UI / Radix / React Aria / Base UI architecture | Shipping WAI-ARIA keyboard nav, focus traps, roving tabindex, and portal positioning with zero opinionated CSS.
+    - Compound component API (<Select.Root><Select.Trigger><Select.Content>) | Exposing composable sub-parts instead of 40-prop monolithic god-components.
+    - Slot / asChild polymorphism | Merging props, refs, and event handlers cleanly onto a child element (e.g. rendering a Button as an <a> link) without wrapper div soup.
+    - Controlled vs uncontrolled dual-mode state | Supporting both value/onChange (controlled) and defaultValue (uncontrolled) seamlessly on every input primitive.
+    - CSS Cascade Layers (@layer reset, tokens, base, components, utilities) | Guaranteeing deterministic style precedence without specificity wars or important hacks.
+    - Data-attribute state styling (data-state="open", data-disabled, data-highlighted) | Exposing component state machines cleanly to CSS selectors and animations.
+  - Design-system governance and Figma-to-code parity | Stopping token drift and component bloat across large teams.
+    - Figma Variables to DTCG token compiler (Style Dictionary / Terrazzo) | Automated CI pipeline generating CSS vars, SwiftUI ColorSets, and Android XML from one canonical JSON source.
+    - Component maturity tiers (Experimental -> Beta -> Stable -> Deprecated) | Clear lifecycle rules preventing one-off marketing widgets from polluting core primitives.
+    - Escape-hatch discipline vs rigid lock-in | Providing clean className/style/token hooks for 5% bespoke layouts without forcing teams to fork the whole library.
+    - Documentation live-playground parity | Rendering real production code components inside docs (Storybook / Ladle) instead of stale screenshots.
+    - Breaking-change codemods | Shipping automated AST migration scripts whenever renaming a token or prop across hundreds of product screens.
+    - Bundle-size and tree-shaking hygiene | Exporting per-component ES modules with sideEffects: false so importing one Button never drags in a 200KB date picker.
+  - CSS text-box-trim / leading-trim (cap-height alignment) | Trimming invisible half-leading space above cap-height and below baseline so icon-plus-label buttons center dead-true vertically.
+  - CSS field-sizing: content | Auto-growing inputs and textareas cleanly to typed text without JS height-measuring hacks.
+  - CSS interpolate-size: allow-keywords | Smoothly animating height: 0 to height: auto on accordions and disclosures in pure CSS.
+  - @starting-style entry animations | Animating newly mounted <dialog> and popover elements from opacity: 0 without JS requestAnimationFrame double-frame hacks.
+  - CSS scroll-snap (mandatory vs proximity) | Locking carousels and onboarding sheets cleanly onto card boundaries with native hardware inertia.
+  - CSS isolation: isolate | Creating a local stacking context so inner z-index layers never leak out to fight global headers.
+  - CSS contain: layout paint style / content-visibility: auto | Letting the browser skip layout and paint for off-screen sections in massive pages, slashing initial render time.
+  - Accent-color and caret-color | Harmonizing native checkboxes, radios, range sliders, and text cursors with the brand semantic token.
+  - Selection highlight token (::selection) | Tinting highlighted text cleanly with accessible contrast in both light and dark modes.
+- Deep interaction patterns: search, filtering, onboarding and navigation | Established UX patterns for high-craft consumer and SaaS products.
+  - Search, autocomplete and faceted filtering | Turning large datasets into instant answers.
+    - Instant typeahead with debounced network fallback | Filtering cached local items in low-latency while debouncing remote queries (sub-second) and canceling stale responses with AbortController.
+    - Highlighted match substring + keyboard up/down preview | Bolding matched characters cleanly inside dropdown results and letting arrow keys + Enter navigate without touching the mouse.
+    - Faceted filter chips with live counts | Showing result counts beside filter checkboxes and disabling zero-result combinations so users never hit dead ends.
+    - Active filter bar + single-click "Clear all" | Surfacing every active filter as removable pills right above the results list so users never forget a hidden filter is hiding data.
+    - Zero-results recovery | Suggesting spell-correction ("Did you mean."), relaxing the strictest filter automatically, or offering a one-click Reset Filters button.
+    - Recent searches and saved views | Letting power users persist complex filter+sort+column presets as named URL-shareable views.
+    - URL-as-source-of-truth state | Encoding active tab, search query, sort column, and filters in query params so Refresh, Back, and shared Slack links restore the exact screen.
+  - Navigation, wayfinding and spatial mental models | Keeping users oriented across deep hierarchies.
+    - Breadcrumb truncation (middle-ellipsis) | Keeping Root > . > Parent > Current visible on narrow screens so users always know both top context and immediate parent.
+    - Active-state distinctiveness | Differentiating current nav item via background pill + bold/high-contrast ink + subtle left indicator bar (never hue alone)
+    - Persistent scroll restoration on Back | Remembering exact scroll Y position and expanded items when navigating back from a detail page to a feed/list.
+    - Split-view resizable pane with snap-collapse | Letting users drag divider handles with min/max clamps, double-click to reset default width, and persist width in localStorage.
+    - Contextual onboarding (empty-state + progressive checklists) | Replacing annoying 9-step blocking coachmark tours (which everyone immediately clicks X on) with contextual inline cues right at the moment of need.
+    - Interactive sandbox / sample project | Letting new users experience the product's "aha" value in 10 seconds with pre-loaded realistic demo data and one-click Clear Demo.
+  - Touch, mobile sheet and gesture ergonomics | Native-grade mobile feel on iOS, Android, and mobile web.
+    - Bottom-sheet detents (peek, half, full) | Multi-stop draggable drawers snapping smoothly with spring velocity and rubber-band overscroll.
+    - Pull-to-refresh threshold and haptic tick | Progressive resistance pull with clear release threshold, crisp haptic detent tick, and smooth spring settle.
+    - Swipe-to-action list rows (threshold reveal) | Short swipe reveals Archive/Delete buttons; deep full swipe commits with color-fill + haptic pop and undo toast.
+    - Edge swipe-back gesture conflict avoidance | Leaving a 20-24px dead zone along left screen edges inside horizontal carousels and canvases so users can still trigger iOS/Android system back-swipe.
+    - Keyboard-avoiding sticky inputs | Shifting chat composers and form submit bars smoothly above the virtual keyboard using VisualViewport API without obscuring the active field.
+    - Tap-highlight cleanup and fast-tap | Removing ugly default gray mobile tap boxes (-webkit-tap-highlight-color: transparent) and replacing with crisp instant :active feedback.

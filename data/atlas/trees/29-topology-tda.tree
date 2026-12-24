@@ -1,0 +1,265 @@
+# topology-tda | Topology, manifolds and topological data analysis
+O | Topology studies properties preserved under continuous deformation: connectivity, holes and voids, not distances. Manifolds are spaces that locally look like flat Euclidean space, and the manifold hypothesis says high-dimensional data often lies near a lower-dimensional manifold. Topological data analysis (TDA) uses tools like persistent homology, persistence diagrams and the Mapper algorithm to summarize the shape of complex data and to compare datasets. Experts distinguish homology from homotopy, and speak of filtrations, Betti numbers and stability theorems. Asking for "persistent homology on a Vietoris-Rips filtration" tells an agent exactly which pipeline you want.
+R | GUDHI library documentation | https://gudhi.inria.fr/doc/latest/
+R | Wikipedia: Topological data analysis | https://en.wikipedia.org/wiki/Topological_data_analysis
+R | Wikipedia: Persistent homology | https://en.wikipedia.org/wiki/Persistent_homology
+R | Wikipedia: Manifold | https://en.wikipedia.org/wiki/Manifold
+R | Wikipedia: Algebraic topology (overview of Hatcher's subject) | https://en.wikipedia.org/wiki/Algebraic_topology
+
+- Foundations of topology | Core concepts and practitioner terminology spanning Topology, Topological space, Open set, Closed set.
+  - Topology | Study of properties preserved under continuous deformation. | wiki=Topology
+  - Topological space | Set with a collection of open sets satisfying axioms. | wiki=Topological_space
+    - Sheaf theory and distributed consistency | Assigning local data spaces to open sets or graph vertices/edges with linear restriction maps that encode global compatibility constraints. | wiki=Sheaf_(mathematics)
+      - Cellular sheaf Laplacian and harmonic sections | Generalizing the graph Laplacian to vector-valued edge constraints so global consensus or inconsistency energy is measured by the sheaf Dirichlet energy.
+        - Obstruction to global sections (first sheaf cohomology H1) | Quantifying irreducible local-to-global contradictions (such as inconsistent sensor calibrations or voting paradoxes around a cycle) directly through non-zero H1 cohomology.
+          - Sheaf neural networks for heterophilic graphs | Learning edge restriction maps dynamically so message passing separates unlike-class neighbors instead of over-smoothing node features into a constant vector.
+  - Open set | Set belonging to the topology, generalizing open intervals. | wiki=Open_set
+  - Closed set | Complement of an open set. | wiki=Closed_set
+  - Neighborhood | Set containing an open set around a point. | wiki=Neighbourhood_(mathematics)
+  - Continuous function | Function mapping nearby points to nearby points. | wiki=Continuous_function
+  - Homeomorphism | Continuous bijection with continuous inverse; topological equivalence. | wiki=Homeomorphism
+  - Compactness | Property generalizing closed and bounded sets. | wiki=Compact_space
+  - Connectedness | Property of not being separable into two disjoint open sets. | wiki=Connected_space
+  - Metric space | Set with a distance function. | wiki=Metric_space
+  - Metric | Distance function satisfying positivity, symmetry and triangle inequality. | wiki=Metric_space
+  - Topological invariant | Property unchanged by homeomorphism. | wiki=Topological_property
+  - Rubber sheet geometry | Informal description of topology. | wiki=Topology
+  - Genus | Number of holes in a closed surface. | wiki=Genus_(mathematics)
+  - Euler characteristic | Alternating sum of counts of cells, a topological invariant. | wiki=Euler_characteristic
+  - Point-set topology essentials | Defining continuity, convergence, and nearness purely through open sets without requiring a distance metric.
+    - Open sets, closed sets, closure and interior | Axiomatic collection closed under arbitrary unions and finite intersections determining every topological property.
+    - Basis and subbasis of a topology | Generating rich topologies cleanly from simpler neighborhoods (such as open balls in metric spaces)
+    - Continuous maps and homeomorphisms | Bijections that are continuous in both directions, defining topological equivalence ("rubber-sheet geometry")
+    - Subspace, product and quotient topologies | Constructing new spaces by restricting to subsets, pairing coordinates, or gluing boundary points together (such as turning a square into a torus)
+  - Separation and countability axioms | Filtering out pathological spaces so geometric intuition holds cleanly.
+    - Hausdorff (T2) spaces | Requiring every pair of distinct points to admit disjoint open neighborhoods so limits of sequences are unique. | wiki=Hausdorff_space
+    - Regular, normal and metrizable spaces (Urysohn metrization) | Conditions guaranteeing a topological space can be endowed with a compatible distance metric.
+  - Compactness and connectedness | Global finiteness and unity invariants preserved by every continuous map.
+    - Open-cover compactness and Heine-Borel theorem | Every open cover admits a finite subcover; in R^n, equivalent to being closed and bounded.
+    - Sequential compactness and extreme-value guarantee | Continuous real functions on compact spaces always attain their global maximum and minimum.
+    - Connectedness vs path-connectedness | Distinguishing spaces that cannot split into disjoint open pieces from spaces where any two points join by a continuous path (topologist's sine curve separates them)
+    - Local connectedness and connected components | Partitioning a space into maximal unbroken pieces counted by the 0th Betti number.
+  - Baire Category Theorem | Proving complete metric spaces and locally compact Hausdorff spaces cannot be written as countable unions of nowhere-dense sets. | wiki=Baire_category_theorem
+  - Tychonoff's theorem | Arbitrary products of compact topological spaces remain compact in the product topology (equivalent to the Axiom of Choice) | wiki=Tychonoff's_theorem
+  - One-point (Alexandroff) compactification | Adding a single point at infinity to turn R^n cleanly into the n-sphere S^n. | wiki=Alexandroff_extension
+  - Stone-Čech compactification | Maximal universal compactification of a completely regular space. | wiki=Stone–Čech_compactification
+  - Urysohn's lemma and Tietze extension theorem | Guaranteeing continuous separating functions exist on normal spaces and extend smoothly from closed subsets.
+  - Paracompactness and partitions of unity | Patching local smooth functions, metrics, and integrals cleanly into global objects across manifolds.
+  - Function-space topologies (compact-open topology) | Natural topology on spaces of continuous maps underpinning homotopy theory and loop spaces.
+  - Cantor set and totally disconnected fractals | Compact, uncountable, zero-measure space with empty interior serving as a universal counterexample in topology and dynamics.
+  - Quotient gluing and identification spaces | Building tori, Klein bottles, real projective planes, and wedge sums by identifying boundary edges with orientation arrows.
+  - Local compactness and proper maps | Continuous maps whose preimages of compact sets stay compact, preventing points from escaping to infinity.
+  - Net and filter convergence | Generalizing sequence convergence cleanly to non-first-countable topological spaces where sequences no longer suffice.
+  - Metrization theorems (Nagata-Smirnov, Bing) | Exact countability and local-finiteness criteria characterizing when a topological space admits a compatible metric. | wiki=Metrizable_space
+  - Quotient-map universal property | Continuous functions out of a quotient space X/~ correspond bijectively to continuous functions on X constant on equivalence classes.
+  - Peano space-filling curves | Continuous surjections from the unit interval [0,1] onto the solid square [0,1]^2 proving continuous maps can raise dimension.
+- Manifolds and spaces | Core concepts and practitioner terminology spanning Manifold, Chart, Atlas, Dimension.
+  - Manifold | Space locally resembling Euclidean space. | wiki=Manifold
+    - Intrinsic geometry and manifold learning | Recovering low-dimensional nonlinear structure embedded inside high-dimensional observational data. | wiki=Nonlinear_dimensionality_reduction
+      - Persistence diagrams, barcodes, and stability theorem | Summarizing topological lifetimes as (birth, death) multisets whose bottleneck distance is provably bounded by the Gromov-Hausdorff perturbation of the input data.
+        - Persistence landscapes and persistence images | Vectorizing persistence diagrams into Banach/Hilbert space representations suitable for kernel methods, statistical hypothesis tests, and neural network layers. | prompt=Subsample the embedding cloud, compute H0/H1 via Ripser, and vectorize the diagrams as persistence images.
+          - Mapper algorithm (Reeb graph discretization) | Covering filter-function range with overlapping intervals, clustering preimages, and linking clusters sharing points to visualize branching trajectories and flares in high-dimensional datasets. | wiki=Topological_data_analysis | prompt=Run Mapper with a density filter and DBSCAN clustering to get a graph skeleton of the dataset.
+            - Filter-function and resolution sensitivity in Mapper | Arbitrary choices of lens function (PCA, eccentricity, density), interval overlap, and clustering epsilon creating or erasing flares. | fail=Reporting a single Mapper flare without stability sweeps across cover resolution and overlap mistakes clustering artifacts for genuine sub-populations
+            - Lens (filter) function selection | Choosing eccentricity, PCA coordinates, density, or outcome values to reveal flares, loops, and patient-subtype branches.
+            - Cover resolution and overlap tuning | Sweeping bin count and overlap percentage carefully to confirm discovered branches are stable structural features rather than parameter artifacts.
+  - Chart | Map from part of a manifold to Euclidean space. | wiki=Atlas_(topology)
+  - Atlas | Collection of charts covering a manifold. | wiki=Atlas_(topology)
+  - Dimension | Number of coordinates needed locally. | wiki=Dimension
+  - Smooth manifold | Manifold with smoothly compatible charts. | wiki=Differentiable_manifold
+  - Tangent space | Space of tangent vectors at a point. | wiki=Tangent_space
+  - Embedded manifold | Manifold realized as a subset of a larger space. | wiki=Embedding
+  - Immersion | Map whose derivative is injective, locally an embedding. | wiki=Immersion_(mathematics)
+  - Submanifold | Subset that is itself a manifold. | wiki=Submanifold
+  - Sphere | Manifold of points at fixed distance from a center. | wiki=N-sphere
+  - Torus | Closed genus-1 doughnut-shaped surface with two independent non-contractible loops. | wiki=Torus
+  - Möbius strip | Non-orientable surface with one side. | wiki=Möbius_strip
+  - Klein bottle | Non-orientable closed surface. | wiki=Klein_bottle
+  - Orientability | Global consistency of local handedness; failed by non-orientable spaces like the Möbius strip and Klein bottle. | wiki=Orientability
+  - Boundary | Edge of a manifold or set. | wiki=Boundary_(topology)
+    - Manifold hypothesis | Assumption that high-dimensional data lies near a low-dimensional manifold. | wiki=Manifold_hypothesis
+    - Fiber bundle | Space locally a product of base and fiber. | wiki=Fiber_bundle
+    - Covering space | Space mapping onto another so neighborhoods are evenly covered. | wiki=Covering_space
+    - Quotient space | Space formed by identifying points. | wiki=Quotient_space_(topology)
+    - Lie group | Group that is also a smooth manifold. | wiki=Lie_group
+    - CW complex | Space built by attaching cells. | wiki=CW_complex
+  - Topological and smooth manifolds | Spaces that look locally like flat Euclidean R^n around every point while carrying rich global curvature or holes.
+    - Charts, atlases and transition maps | Covering a manifold with overlapping local coordinate patches whose overlap maps are smooth diffeomorphisms.
+    - Manifolds with boundary | Allowing local half-space charts so disks, cylinders, and physical 3D solids fit cleanly into manifold theory. | wiki=Manifold
+    - Classification of closed surfaces | Every compact connected 2-manifold is homeomorphic to a sphere with g handles (orientable) or k cross-caps (non-orientable)
+  - Fiber bundles and covering spaces | Spaces built locally as products of a base space and a fiber that may twist globally.
+    - Covering spaces and lifting properties | Unwrapping circles into lines (R -> S^1) and SO(3) into unit quaternions S^3 to compute fundamental groups cleanly.
+    - Tangent bundle, vector bundles and sections | Attaching a tangent vector space to every manifold point; the Hairy Ball theorem proves S^2 admits no nowhere-vanishing tangent section.
+    - Principal bundles and gauge connections | Mathematical framework uniting geometric parallel transport with Yang-Mills field theories in physics.
+  - CW complexes and simplicial complexes | Building spaces combinatorially out of points, edges, triangles, and higher-dimensional cells.
+    - Abstract simplicial complex | Collection of finite vertex subsets closed under taking faces, serving as the core combinatorial data structure of TDA. | wiki=Abstract_simplicial_complex
+    - Nerve theorem | Proving that a good open cover's intersection graph (its nerve) has the exact same homotopy type as the covered space: the theoretical foundation of Mapper and Čech complexes. | wiki=Nerve_complex
+    - Triangulation and barycentric subdivision | Subdividing simplices cleanly to refine combinatorial approximations without altering topology.
+  - Immersions, embeddings and submersions | Classifying smooth maps by whether their differential is injective, injective with homeomorphic image, or surjective.
+  - Sard's theorem and transversality | Proving critical values have measure zero and generic submanifolds intersect cleanly along smooth lower-dimensional submanifolds.
+  - Whitney embedding theorem | Guaranteeing every smooth n-dimensional manifold embeds cleanly inside flat Euclidean R^(2n) | wiki=Whitney_embedding_theorem
+  - Tubular neighborhoods | Every smooth submanifold sits inside an open neighborhood diffeomorphic to its normal vector bundle.
+  - Handlebody decompositions | Building smooth manifolds inductively by attaching k-handles (0-handle balls, 1-handle tubes, 2-handle plates), dual to Morse critical points.
+  - Lens spaces and 3-manifold topology | Simple quotients of S^3 demonstrating spaces with identical fundamental group and homology that fail to be homotopy equivalent.
+  - Thurston's Geometrization Conjecture (Perelman) | Proving every closed 3-manifold decomposes canonically along spheres and tori into pieces admitting one of eight model geometries. | wiki=Geometrization_conjecture
+  - Configuration spaces of particles | Topology of ordered or unordered non-colliding points in a plane or graph, directly governing braid groups and multi-robot motion planning.
+  - Orbifolds | Generalizing manifolds to allow local finite-group quotient cone singularities (like teardrop cones and wallpaper quotients) | wiki=Orbifold
+  - Stratified spaces | Gluing manifolds of different dimensions together cleanly (cones, corners, algebraic varieties with singularities)
+  - Diffeomorphism vs homeomorphism (exotic spheres) | Milnor's discovery that the 7-sphere S^7 admits 28 distinct smooth manifold structures that are topologically identical yet not smoothly equivalent.
+  - Partitioned mapping class groups | Symmetries of a surface up to isotopy generated by Dehn twists around simple closed curves.
+  - Riemannian submersions and fiber geometry | Smooth projections preserving horizontal tangent lengths, connecting quotient spaces to curvature bounds (O'Neill formula)
+- Algebraic topology | Core concepts and practitioner terminology spanning Homotopy, Fundamental group, Simply connected, Simplicial complex.
+  - Homotopy | Continuous deformation between maps. | wiki=Homotopy
+    - Algebraic invariants of topological spaces | Mapping continuous deformation classes of loops and higher spheres into computable group structures (homotopy and homology groups) | wiki=Homotopy
+      - Simplicial homology and boundary operator matrices | Computing Betti numbers (b0 components, b1 loops, b2 voids) from the kernel and image ranks of boundary matrices satisfying d_{k-1} o d_k = 0. | wiki=Simplicial_homology
+        - Persistent homology over filtered simplicial complexes | Tracking birth and death radii of topological features as a Vietoris-Rips or alpha complex grows across scale parameter epsilon. | wiki=Persistent_homology
+          - Matrix reduction via clearing optimization and cohomology | Reducing sparse Z/2Z boundary matrices column-by-column (Ripser algorithm) using apparent pairs and persistent cohomology to slash memory and runtime on high-dimensional point clouds.
+            - Vietoris-Rips combinatorial explosion in high dimensions | Number of k-simplices growing rapidly with neighborhood density, exhausting RAM long before interesting high-dimensional voids appear. | fail=Running full Vietoris-Rips up to H2 on unsubsampled point clouds stalls memory before persistence diagrams finish
+              - Witness complexes and alpha-complex Delaunay filtering | Subsampling landmarks or restricting simplices to the Delaunay triangulation in low ambient dimension so homology captures true manifold topology with orders of magnitude fewer simplices.
+    - GPU-Accelerated Persistent Homology for Image Data | Parallelizing cubical and simplicial boundary-matrix reduction on GPUs to compute topological persistence diagrams at interactive imaging frame rates. | src=https://arxiv.org/abs/2610.10959 | frontier=2026
+    - Unified Equivariant Graph and Sheaf Neural Networks | Formalizing symmetry-equivariant message passing across cellular sheaves and graphs under a single algebraic representation-theory framework. | src=https://arxiv.org/abs/2607.03798 | frontier=2026
+    - Topological Deep Learning Beyond Persistent Homology | Surveying higher-order combinatorial complexes, cell complexes, and sheaf-based message passing for structured scientific data. | src=https://arxiv.org/abs/2507.19504 | frontier=2025
+  - Fundamental group | Group of loops up to homotopy, capturing 1-dimensional holes. | wiki=Fundamental_group
+  - Simply connected | Connected space where every loop can be contracted. | wiki=Simply_connected_space
+  - Simplicial complex | Combinatorial space built from simplices. | wiki=Simplicial_complex
+  - Simplex | Generalization of triangle: point, segment, triangle, tetrahedron. | wiki=Simplex
+  - Homology | Algebraic invariants counting holes of each dimension. | wiki=Homology_(mathematics)
+  - Betti numbers (beta_0, beta_1, beta_2) | Ranks of homology groups counting connected components (beta_0), independent loops/tunnels (beta_1), and enclosed voids/cavities (beta_2) | wiki=Betti_number | prompt=Report Betti numbers b0, b1 and b2: components, loops and voids.
+  - Cycle | Chain with zero boundary.
+  - Boundary operator | Map sending a chain to its boundary. | wiki=Homology_(mathematics)
+    - Cohomology | Algebraic dual to homology assigning cochains and cup-product ring structure to topological spaces. | wiki=Cohomology
+    - Homotopy group | Higher-dimensional generalization of the fundamental group. | wiki=Homotopy_group
+    - Mayer-Vietoris sequence | Tool computing homology by splitting spaces. | wiki=Mayer–Vietoris_sequence
+  - Homotopy and fundamental group | Studying continuous deformations between maps and classifying loops up to elastic shrinking.
+    - Homotopy equivalence vs homeomorphism | Weaker equivalence allowing solid disks to deformation-retract onto points while preserving every algebraic-topological hole.
+    - Fundamental group pi_1(X) | Group of based loops under concatenation; trivial for simply connected spaces like S^2, Z for a circle, Z x Z for a torus.
+    - Seifert-van Kampen theorem | Computing the fundamental group of a space glued from overlapping open pieces via amalgamated free products. | wiki=Seifert–Van_Kampen_theorem
+    - Higher homotopy groups pi_n(X) | Mapping n-spheres into X; notoriously subtle (even spheres like S^2 have non-trivial pi_3(S^2) = Z via the Hopf fibration)
+  - Homology and Betti numbers | Computable linear-algebraic invariants counting holes of every dimension cleanly.
+    - Chain complexes and boundary operator (d^2 = 0) | Fundamental algebraic identity that the boundary of any boundary is empty, defining cycles (ker d) and boundaries (im d)
+    - Homology groups H_k = ker(d_k) / im(d_{k+1}) | Quotienting k-dimensional cycles by boundaries so only genuine unfilled k-dimensional holes survive.
+    - Torsion subgroups | Finite-order twisting invariants (such as Z/2Z in H_1 of the real projective plane RP^2) sensitive to coefficient field choice (Z/2Z vs Q)
+    - Euler characteristic alternating sum | Proving V - E + F = beta_0 - beta_1 + beta_2 across arbitrary dimensions.
+    - Mayer-Vietoris long exact sequence | Computing homology of glued spaces systematically from the homology of pieces and their intersection.
+    - Relative homology and excision | Isolating local neighborhood topology or collapsing boundary subspaces cleanly.
+  - Cohomology and duality | Dualizing chains to functions on chains to gain a multiplicative cup-product ring structure.
+    - De Rham cohomology | Linking smooth differential forms (closed modulo exact) directly to topological cohomology on smooth manifolds. | wiki=De_Rham_cohomology
+    - Cup product and cohomology ring | Distinguishing spaces with identical Betti numbers (such as a torus versus a sphere wedged with two circles) via intersection structure.
+    - Poincaré duality | Relating k-dimensional homology cleanly to (n - k)-dimensional cohomology on closed orientable n-manifolds. | wiki=Poincaré_duality
+    - Alexander duality | Relating the topology of a compact subset inside a sphere directly to the topology of its complement. | wiki=Alexander_duality
+  - Morse theory | Recovering a manifold's full global topology purely by counting critical points (minima, saddles, maxima) of a smooth height function. | wiki=Morse_theory
+    - Morse inequalities | Bounding Betti numbers tightly by the counts of critical points of each Hessian index. | wiki=Morse_theory
+    - Discrete Morse theory (Forman) | Combinatorial analog collapsing redundant simplices in meshes and TDA complexes to accelerate homology computation massively. | wiki=Discrete_Morse_theory
+  - Exact sequences and diagram chasing (Snake Lemma, Five Lemma) | Algebraic engines linking homology groups across pairs, triples, and long exact sequences.
+  - Universal Coefficient Theorem | Relating homology and cohomology with arbitrary coefficient groups G cleanly to integer homology via Tensor and Tor/Ext functors.
+  - Künneth formula | Computing homology of a product space X x Y directly from the homologies of X and Y.
+  - Brouwer fixed-point theorem | Proving every continuous map from a closed n-ball to itself has at least one fixed point via H_{n-1}(S^{n-1}) != 0. | wiki=Brouwer_fixed-point_theorem
+  - Borsuk-Ulam theorem | Every continuous map from S^n to R^n maps at least one pair of antipodal points to the exact same value (ham-sandwich theorem corollary) | wiki=Borsuk–Ulam_theorem
+  - Lefschetz fixed-point theorem | Generalizing Brouwer via the alternating trace of induced maps on homology. | wiki=Lefschetz_fixed-point_theorem
+  - Spectral sequences (Serre, Leray, Mayer-Vietoris) | Multi-page algebraic bookkeeping engine computing homology of fiber bundles and filtered complexes iteratively.
+  - Characteristic classes (Stiefel-Whitney, Chern, Pontryagin, Euler) | Cohomology invariants measuring how globally twisted a vector bundle is and obstructing nowhere-zero sections.
+  - Knot theory and invariants (Jones, Alexander polynomials, knot group) | Classifying embeddings of S^1 in S^3 via Reidemeister moves and fundamental groups of knot complements.
+  - Braid groups B_n | Fundamental group of unordered configuration spaces of n points in the plane, modeling tangled trajectories and topological quantum computing.
+  - Sheaves and sheaf cohomology | Tracking how local data assigned to open sets glues consistently into global sections, with obstructions measured by H^1.
+  - Cellular sheaves on graphs | Assigning vector spaces to graph nodes and linear restriction maps to edges to model opinion dynamics, sensor fusion, and sheaf neural networks.
+  - Eilenberg-Steenrod axioms | Five concise axioms (homotopy, exactness, excision, dimension, additivity) characterizing ordinary homology theories uniquely on CW complexes. | wiki=Eilenberg–Steenrod_axioms
+  - Eilenberg-MacLane spaces K(G, n) | Building blocks of homotopy theory having a single non-trivial homotopy group G in dimension n and representing cohomology via homotopy classes of maps.
+  - Whitehead's theorem | A continuous map between CW complexes inducing isomorphisms on all homotopy groups is automatically a homotopy equivalence. | wiki=Whitehead_theorem
+- Topological data analysis | Core concepts and practitioner terminology spanning Topological data analysis (TDA), Point cloud, Filtration, Vietoris-Rips (VR) complex.
+  - Topological data analysis (TDA) | Using topology to analyze the shape of data. | wiki=Topological_data_analysis
+  - Point cloud | Set of points in a space, representing data. | wiki=Point_cloud
+  - Filtration | Nested sequence of complexes built by growing a scale parameter. | wiki=Persistent_homology
+  - Vietoris-Rips (VR) complex | Including a simplex whenever all pairwise vertex distances are at most epsilon; fast to construct purely from a distance matrix. | wiki=Vietoris–Rips_complex | prompt=Build a Vietoris-Rips filtration on the point cloud.
+  - Čech complex | Including a simplex when closed epsilon-balls around its vertices share a common intersection; guaranteed exact by the Nerve theorem but costlier to build. | wiki=Čech_complex
+  - Alpha complex (Delaunay filtration) | Restricting ball intersections to Voronoi cells so low-dimensional (2D/3D) complexes stay tiny and geometrically faithful. | wiki=Alpha_shape
+  - Persistent homology | Tracking the exact birth scale and death scale of every topological feature across a filtration. | wiki=Persistent_homology | prompt=Compute persistent homology to find loops that persist across scales.
+    - Persistence barcodes and persistence diagrams | Visualizing each topological feature as an interval [birth, death) or 2D point (birth, death) where distance above the diagonal measures robustness against noise.
+    - Boundary-matrix reduction algorithm | Standard column-reduction algorithm over Z/2Z (with clearing and twist optimizations in Ripser) extracting exact birth-death pairs.
+    - Elder rule (0D persistence / single-linkage) | When two connected components merge, the older (earlier-born) component survives while the younger component dies.
+    - Extended persistence and zigzag persistence | Handling bounded scalar functions cleanly and tracking features across non-nested time-varying or subsampled sequences.
+    - Multiparameter persistence (2D filtrations) | Filtering simultaneously by both scale and point density to resist outliers, where simple barcodes no longer exist and rank invariants or Rivet fibered barcodes are used.
+  - Persistence diagram | Plot of birth and death times of topological features. | wiki=Persistent_homology
+  - Persistence barcode | Bar representation of feature lifetimes. | wiki=Persistent_homology
+  - Birth and death | Scale values where a feature appears and disappears. | wiki=Persistent_homology
+    - Bottleneck distance | Distance between persistence diagrams. | wiki=Persistent_homology
+    - Wasserstein distance | Distance between persistence diagrams based on optimal matching. | wiki=Wasserstein_metric
+    - Stability theorem (Cohen-Steiner, Edelsbrunner, Harer) | Guaranteeing that small Gromov-Hausdorff or L_inf function perturbations shift persistence diagrams by at most an equal bottleneck distance. | wiki=Persistent_homology
+    - Reeb graph | Graph summarizing level sets of a function on a space. | wiki=Reeb_graph
+    - Persistence landscapes (Bubenik) | Mapping diagrams into piecewise-linear Banach-space functions supporting exact statistical means, hypothesis tests, and confidence bands.
+    - Persistence image | Convolving weighted birth-persistence points with smooth Gaussians onto a 2D pixel grid ready for CNNs or linear models.
+    - Zigzag persistence | Persistence for sequences with both inclusions and deletions.
+      - Topological machine learning | Using topological features as inputs to learning models.
+      - Persistent Laplacian (spectral TDA) | Tracking both harmonic zero-eigenvalue Betti numbers and non-zero spectral eigenvalues across filtration scales to capture geometric shape alongside pure topology.
+  - Simplicial filtrations from point clouds | Turning raw high-dimensional metric datasets into nested sequences of topological spaces across scale parameter epsilon.
+    - Witness and lazy-witness complexes | Subsampling landmark points while letting remaining data points act as witnesses to keep massive point clouds tractable.
+    - Cubical complexes | Native grid-based filtrations for 2D images, 3D CT/MRI volumes, and scalar fields without triangulating pixels.
+    - Sublevel-set and superlevel-set filtrations | Tracking how connected components and loops appear and merge as a scalar function threshold sweeps upward or downward.
+  - Vectorization and ML interfaces for persistence | Turning variable-sized persistence diagrams into fixed-length features for classifiers and neural networks.
+    - Persistence silhouettes and Betti curves | Compact 1D summary curves tracking active hole counts or weighted persistence across filtration scale.
+    - Sliced Wasserstein and persistence scale-space kernels | Positive-definite kernel functions plugging persistence diagrams directly into SVMs and Gaussian processes.
+    - Differentiable topological loss layers | Backpropagating gradients directly through birth-death simplex coordinates to regularize neural network decision boundaries or generative shapes.
+  - Distance-to-Measure (DTM) filtrations | Replacing fragile raw nearest-neighbor distance with average distance to k nearest neighbors so persistent homology stays rock-steady under heavy outlier noise.
+  - Ripser and cohomology speedup | Computing Vietoris-Rips persistence vastly faster by reducing the dual coboundary matrix with apparent-pairs and emergent-pairs shortcuts.
+  - Sparse Rips and weighted filtrations | Approximating full Vietoris-Rips persistence diagrams within provable (1+epsilon) multiplicative interleaving error using O(n) edges.
+  - Sliding-window (Takens) time-series persistence | Embedding 1D physiological or mechanical time series into R^d delay coordinates so quasi-periodic cycles show up as crisp H_1 persistence loops.
+  - Directed flag complexes (Flagser) | Extending simplicial complexes to asymmetric directed networks (like neural connectomes and citation graphs) to count directed cliques and cavities.
+  - Graph-level persistent homology (extended persistence on graphs) | Extracting multi-scale cycle and branch invariants from molecular graphs and road networks for GNN feature augmentation.
+  - Merge trees and Reeb graphs | Tracking exact birth, merge, and split connectivity of level sets of scalar fields for scientific visualization and fluid vortex tracking.
+  - Persistence-guided topological simplification | Surgically cancelling low-persistence noisy saddle-extremum pairs in 3D scalar volumes before isosurface extraction.
+  - Euler Characteristic Curves (ECC) and Transform (ECT) | Ultra-fast lightweight topological summary tracking V - E + F across sweeping directional height filtrations (sufficient to reconstruct 3D shapes uniquely)
+  - Vineyards (time-varying persistence diagrams) | Updating persistence diagrams dynamically as a filtration changes continuously over time by tracking transpositions in the boundary matrix.
+  - Optimal transport for persistence barycenters | Computing Fréchet means of ensembles of persistence diagrams via Sinkhorn-regularized Wasserstein matching.
+  - Dowker complex for asymmetric relations | Extracting dual persistent homology cleanly from rectangular bipartite incidence matrices (such as user-item or drug-target tables)
+  - Persistence-weighted kernels and Wasserstein stability | Choosing arctan or polynomial persistence weights so tiny noise points near the diagonal contribute vanishingly small kernel influence.
+  - Zigzag persistence for dynamic networks | Tracking appearing and disappearing communities or loops cleanly in streaming graphs where edges both insert and delete.
+- Manifold learning and comparing datasets | Core concepts and practitioner terminology spanning Dimensionality reduction, PCA, Manifold learning, Isomap.
+  - Dimensionality reduction | Mapping data to fewer dimensions. | wiki=Dimensionality_reduction
+  - PCA | Principal component analysis, linear projection onto directions of variance. | wiki=Principal_component_analysis
+  - Manifold learning | Nonlinear dimensionality reduction assuming data lies on a manifold. | wiki=Nonlinear_dimensionality_reduction
+  - Isomap | Approximating intrinsic geodesic distances via shortest paths on k-NN graphs before running classical MDS. | wiki=Isomap
+  - Locally linear embedding (LLE) | Manifold learning preserving local linear relationships. | wiki=Nonlinear_dimensionality_reduction
+  - Diffusion Maps (Coifman and Lafon) | Modeling multi-scale random-walk diffusion distances that remain robust to noise and non-uniform sampling density. | wiki=Diffusion_map
+  - Laplacian eigenmaps | Manifold learning using graph Laplacian eigenvectors. | wiki=Nonlinear_dimensionality_reduction
+  - t-SNE | Visualization method preserving local neighborhoods. | wiki=T-distributed_stochastic_neighbor_embedding
+  - UMAP (fuzzy simplicial sets) | Modeling local manifold metrics as fuzzy simplicial graphs and minimizing cross-entropy layout loss against a low-dimensional target. | wiki=Nonlinear_dimensionality_reduction
+    - Intrinsic dimension | Dimension of the manifold underlying data. | wiki=Intrinsic_dimension | prompt=Estimate intrinsic dimension before choosing embedding size.
+    - Geodesic distance | Distance along the manifold. | wiki=Geodesic
+    - k-nearest neighbor graph | Graph connecting each point to its k nearest neighbors. | wiki=Nearest_neighbor_graph
+    - Manifold alignment | Aligning datasets by shared manifold structure. | wiki=Manifold_alignment
+    - Procrustes analysis | Aligning shapes by rotation, translation and scaling. | wiki=Procrustes_analysis
+    - Optimal transport | Finding the cheapest way to move one distribution to another. | prompt=Use optimal transport to compare the two embedding distributions.
+    - Gromov-Wasserstein | Optimal transport distance comparing metric spaces without shared coordinates. | prompt=Use Gromov-Wasserstein to align two datasets living in different spaces.
+      - Representational similarity | Comparing representations across models or datasets by their geometry.
+      - Canonical correlation analysis | Finding linear relationships between two sets of variables. | wiki=Canonical_correlation
+  - Intrinsic dimensionality estimation | Estimating the true low-dimensional manifold dimension hidden inside high-dimensional ambient embeddings (Levina-Bickel MLE, TwoNN)
+  - Non-linear manifold embedding methods | Unfolding curved datasets into low-dimensional coordinates while trading local versus global fidelity.
+    - Locally Linear Embedding (LLE) and Laplacian Eigenmaps | Preserving local linear reconstruction weights or graph-Laplacian smoothness via sparse eigendecomposition.
+  - Comparing shapes and metric spaces | Measuring structural distance between two unlabeled datasets or 3D surfaces without requiring point-to-point correspondence.
+    - Gromov-Hausdorff distance | Measuring the tightest isometric distortion when embedding two metric spaces into a shared ambient space.
+    - Gromov-Wasserstein optimal transport | Probabilistic relaxation aligning internal pairwise distance matrices across mismatched point clouds and cross-lingual embeddings.
+    - Bottleneck and Wasserstein distances on diagrams | Matching birth-death points optimally between two persistence diagrams (with diagonal projection for unmatched noise features)
+  - Topological autoencoders | Adding a persistence-matching regularization term to neural autoencoders so latent bottlenecks preserve multi-scale loops and connected components of input data.
+  - Circular coordinates via cohomology (de Silva, Morozov, Vejdemo-Johansson) | Turning a prominent H_1 persistence class directly into a smooth circle-valued coordinate (S^1) parametrizing periodic data like circadian rhythms or robot joint angles.
+  - Harmonic and Hodge decomposition on simplicial complexes | Splitting edge flows on graphs and meshes orthogonally into gradient (curl-free), curl (divergence-free), and harmonic (topological loop) components.
+  - Topological Graph Neural Networks (Simplicial & Cell Complex NNs) | Passing messages across triangles and higher-order cells rather than pairwise edges alone to surpass 1-WL expressivity limits.
+  - Gromov-Hausdorff approximations on real datasets | Using lower bounds from persistence diagrams and curvature distributions to compare massive unlabeled point clouds rapidly.
+  - Curvature on graphs (Ollivier-Ricci and Forman-Ricci) | Defining discrete edge curvature to detect community bottlenecks (negative curvature bridges) and oversquashing in GNNs.
+  - Tangent-space alignment (LTSA) | Stitching local PCA tangent frames globally to unfold curved manifolds without geodesic shortest-path distortion.
+  - PHATE (Potential of Heat-diffusion for Affinity-based Transition Embedding) | Combining diffusion-operator information distance with MDS to preserve both local branching and global developmental trajectories cleanly.
+- TDA computational bottlenecks and statistical stability | Turning persistence diagrams into reliable ML features without blowing up RAM.
+  - Combinatorial explosion of Vietoris-Rips complexes | Number of k-simplices grows as O(N^(k+1)), exhausting memory on even moderate point clouds. | fail=Building full 3D Vietoris-Rips filtration on 50,000 points -> out-of-memory crash before computing H2.
+    - Sparse filtrations, witness complexes and Ripser | Using cohomology with clearing optimization (Ripser) or subsampled witness/alpha complexes to compute persistence orders of magnitude faster.
+  - Combinatorial blowup of Vietoris-Rips complexes | Number of k-simplices grows as O(n^(k+1)) in dense point clouds, forcing sparse-Rips approximations, Alpha complexes, or Ripser cohomology optimizations.
+  - Sensitivity of single-parameter VR to single outliers | One stray noise point dropped inside the center of a clean ring can collapse its H_1 loop death scale dramatically unless density-filtered or DTM (Distance-to-Measure) filtrations are used.
+  - Curse of dimensionality in ambient distances | Pairwise Euclidean distances concentrate narrowly in high dimensions, washing out topological signal unless preceded by meaningful metric learning or cosine/geodesic distances.
+  - Statistical significance and null models for topological loops | Testing whether a persistence point is genuine structure rather than random Poisson noise via bootstrap confidence bands (Fasy et al.) or permutation null distributions.
+  - Interpretability of representative cycles | Recognizing that homology classes are equivalence classes; computing shortest optimal cycle representatives (minimal generators) is needed to localize which exact data points form a loop.
+  - Mapper parameter instability trap | Cherry-picking one bin-and-overlap setting that shows a dramatic flare without running multi-scale stability checks produces irreproducible visual artifacts.
+  - Interleaving distance for persistence modules | Algebraic generalization of bottleneck distance that extends cleanly to multiparameter persistence where barcodes do not exist.
+  - Sampling density bias in point-cloud homology | Sparse regions along a true loop can break a circle into an open arc before its interior fills, requiring adaptive k-NN or density-normalized filtrations.
+  - High-dimensional H_2 and H_3 memory walls | Computing void and 3-cavity homology on thousands of points exhausts RAM rapidly unless alpha complexes, witness subsampling, or cohomology clearing are applied.
+  - Vectorization hyperparameter sensitivity | Persistence images and landscapes depend strongly on bandwidth sigma and weighting function; cross-validation against null permutations is required.
+  - Distinguishing geometry from pure topology | Persistent homology detects both topological holes and geometric curvature/bottlenecks (short-lived H_1 bars reflect local shape), so domain interpretation requires care.
+  - Computational cost of exact Wasserstein matching | Full Hungarian bipartite matching between large diagrams scales cubically unless sliced Wasserstein or Sinkhorn approximations are used.
+  - Reproducibility across TDA libraries | Verifying open-vs-closed filtration conventions and infinity-bar truncation rules cleanly across Ripser, GUDHI, Dionysus, and Giotto-TDA.
+  - Filtration-scale normalization across cohorts | Rescaling point-cloud diameters or using k-NN quantile filtrations so persistence diagrams remain comparable across datasets with different measurement units.
+  - Cycle-localization ambiguity mitigation | Comparing minimal-length (L1) optimal generators against harmonic Hodge representatives to avoid misleading arbitrary cycle paths.

@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro'
+import AtlasTree from '../../components/AtlasTree.astro'
+import { loadAtlas, shortDomainName } from '../../lib/atlas'
+import '../../styles/atlas.css'
+
+export function getStaticPaths() {
+  return loadAtlas().domains.map((domain) => ({ params: { domain: domain.id } }))
+}
+
+const atlas = loadAtlas()
+const domain = atlas.domains.find((item) => item.id === Astro.params.domain)
+if (!domain) throw new Error(`Unknown atlas domain ${Astro.params.domain}`)
+const index = atlas.domains.findIndex((item) => item.id === domain.id)
+const prev = atlas.domains[index - 1]
+const next = atlas.domains[index + 1]
+---
+
+<Base
+  title={`${shortDomainName(domain.name, domain.id)} · Atlas`}
+  description={domain.overview}
+>
+  <nav class="atlas-page-crumb" aria-label="Breadcrumb">
+    <a href="/atlas">atlas</a>
+    <span>/</span>
+    <span>{shortDomainName(domain.name, domain.id)}</span>
+  </nav>
+  <article class="atlas-domain-page">
+    <h1>{domain.name}</h1>
+    <p class="atlas-domain-count">{domain.termCount.toLocaleString()} terms · depth {domain.maxDepth}</p>
+    <p>{domain.overview}</p>
+    <p class="atlas-page-actions">
+      <a href={`/atlas?id=${domain.id}`}>Open on the map</a>
+    </p>
+    {domain.refs.length > 0 && (
+      <section>
+        <h2>References</h2>
+        <ul class="atlas-ref-list">
+          {domain.refs.map((ref) => (
+            <li><a href={ref.url} rel="noopener noreferrer">{ref.title}</a></li>
+          ))}
+        </ul>
+      </section>
+    )}
+    <section>
+      <h2>Terms</h2>
+      <AtlasTree terms={domain.terms} />
+    </section>
+    <nav class="atlas-domain-nav" aria-label="Adjacent domains">
+      {prev ? <a href={`/atlas/${prev.id}`}>{shortDomainName(prev.name, prev.id)}</a> : <span></span>}
+      {next ? <a href={`/atlas/${next.id}`}>{shortDomainName(next.name, next.id)}</a> : <span></span>}
+    </nav>
+  </article>
+</Base>

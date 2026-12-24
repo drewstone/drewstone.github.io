@@ -1,0 +1,271 @@
+# geometry | Geometry
+O | Geometry studies shape, size, position and the properties of space. It starts with Euclidean plane geometry (points, lines, angles, congruence), moves through analytic geometry (coordinates, vectors), and branches into differential geometry (curves, surfaces, curvature, manifolds), algebraic geometry (shapes defined by polynomial equations), projective and affine geometry, and discrete and computational geometry. Experts distinguish intrinsic properties (measurable within a surface) from extrinsic ones (depending on embedding), and they specify which geometry, Euclidean or otherwise, a statement lives in.
+R | Euclid, Elements | https://en.wikipedia.org/wiki/Euclid%27s_Elements
+R | H. S. M. Coxeter, Introduction to Geometry | https://en.wikipedia.org/wiki/Harold_Scott_MacDonald_Coxeter
+R | Tristan Needham, Visual Complex Analysis | https://en.wikipedia.org/wiki/Visual_Complex_Analysis
+R | 3Blue1Brown | https://www.3blue1brown.com/
+R | Wikipedia: Geometry | https://en.wikipedia.org/wiki/Geometry
+R | Wolfram MathWorld | https://mathworld.wolfram.com/
+R | MIT OpenCourseWare: Mathematics | https://ocw.mit.edu/search/?d=Mathematics
+R | Cut the Knot | https://www.cut-the-knot.org/
+
+- Foundations | Core concepts and practitioner terminology spanning Point, Line, Plane, Angle.
+  - Point | Zero-dimensional primitive specifying an exact position in space with no length, area, or volume. | wiki=Point_(geometry)
+  - Line | Straight one-dimensional extent. | wiki=Line_(geometry)
+  - Plane | Flat two-dimensional surface. | wiki=Euclidean_plane
+  - Angle | Figure formed by two rays sharing an endpoint. | wiki=Angle
+  - Polygon | Closed shape with straight sides. | wiki=Polygon
+    - Computational geometry robustness and predicates | Guaranteeing topological consistency in intersections, triangulations, and Boolean operations despite finite IEEE-754 floating-point precision. | wiki=Computational_geometry
+      - Exact geometric predicates (Shewchuk adaptive expansion) | Evaluating orientation (orient2d / orient3d) and in-circle tests using exact floating-point expansion arithmetic only when fast error-bound filters fail.
+        - Delaunay triangulation and Voronoi duality | Maximizing minimum triangle angles via the empty circumcircle property, dual to the Voronoi diagram of nearest-site regions. | wiki=Delaunay_triangulation
+          - Constrained Delaunay triangulation (CDT) and Ruppert refinement | Preserving mandatory boundary edges while inserting circumcenter Steiner points to bound minimum element angles for finite-element meshing.
+            - Co-circular degeneracy and Simulation of Simplicity (SoS) | Perturbing vertex coordinates symbolically by infinitesimal powers of epsilon so degenerate four-point cocircular or collinear inputs resolve consistently without special-case branching. | fail=Naive epsilon-tolerance snapping breaks transitivity of geometric predicates and causes half-edge data structures to tear open during CSG Booleans
+    - Isotropic Remeshing with Inter-Angle Optimization | Optimizing triangle mesh edge flips and vertex tangential smoothing directly against inter-angle quality criteria to eliminate slivers while preserving sharp features. | src=https://arxiv.org/abs/2507.13641 | frontier=2025
+    - FreBIS Frequency-Based Stratification for Neural Implicit Surfaces | Decomposing neural signed distance fields across stratified spatial frequency bands to recover crisp high-frequency geometric detail without ringing. | src=https://arxiv.org/abs/2504.20222 | frontier=2025
+  - Triangle | Three-sided polygon forming the simplest rigid 2D primitive and the building block of 3D polygon meshes. | wiki=Triangle
+  - Circle | Set of points at fixed distance from a center. | wiki=Circle
+  - Radius | Distance from center to edge of a circle. | wiki=Radius
+  - Congruence | Geometric equivalence between two shapes that coincide exactly under rigid rotation, translation, and reflection. | wiki=Congruence_(geometry)
+  - Similarity | Same shape, possibly different size. | wiki=Similarity_(geometry)
+  - Parallel | Lines or planes in Euclidean space maintaining constant separation and never intersecting. | wiki=Parallel_(geometry)
+  - Perpendicular | Lines, vectors, or planes intersecting at an exact 90-degree right angle (zero dot product). | wiki=Perpendicular
+  - Pythagorean theorem | a squared + b squared = c squared for right triangles. | wiki=Pythagorean_theorem
+  - Euclidean geometry | Geometry based on Euclid's axioms. | wiki=Euclidean_geometry
+  - Axiom | Statement accepted as true without proof. | wiki=Axiom
+  - Theorem | Statement proven from axioms. | wiki=Theorem
+  - Area | Measure of surface extent. | wiki=Area
+  - Volume | Measure of space occupied. | wiki=Volume
+  - Symmetry | Invariance under transformations. | wiki=Symmetry
+  - Axiomatic Euclidean foundations | Building metric geometry rigorously from incidence, betweenness, congruence, and the parallel postulate (Euclid, Hilbert, Birkhoff)
+    - Parallel postulate independence | Recognizing that replacing Euclid's fifth postulate yields self-consistent hyperbolic and elliptic geometries.
+    - Congruence, similarity and rigid motions | Classifying plane isometries completely into translations, rotations, reflections, and glide reflections.
+    - Compass-and-straightedge constructibility | Linking classical geometric constructions directly to quadratic field extensions (explaining why trisecting an arbitrary angle and doubling the cube are impossible)
+    - Erlangen Program (Felix Klein) | Defining every geometry (Euclidean, affine, projective, hyperbolic) cleanly by the transformation group whose invariants it preserves. | wiki=Erlangen_program
+  - Classical triangle and circle theorems | High-leverage synthetic invariants still powering CAD solvers and computer vision.
+    - Triangle centers (centroid, circumcenter, incenter, orthocenter) | Concurrent cevians and perpendicular bisectors aligned along the Euler line.
+    - Power of a point and radical axis | Invariant product of secant segments governing circle intersections, inversions, and Apollonius tangency problems.
+    - Menelaus and Ceva theorems | Projective-invariant product ratios characterizing collinearity of points and concurrency of lines.
+    - Inscribed angle and Thales theorem | Relating central arcs to boundary angles and right-triangle circumcircles.
+    - Circle inversion | Conformal reflection across a reference circle mapping lines through the center to themselves and generalized circles to generalized circles. | wiki=Inversive_geometry
+  - Polyhedra, symmetry and Coxeter groups | Classifying regular and semi-regular 3D solids and higher-dimensional polytopes.
+    - Platonic and Archimedean solids | Five convex regular polyhedra and thirteen vertex-transitive uniform polyhedra.
+    - Euler's polyhedron formula (V - E + F = 2) | Topological invariant connecting vertices, edges, and faces for convex polyhedra and planar graphs.
+    - Dual polyhedra | Swapping vertices and faces cleanly (cube <-> octahedron, dodecahedron <-> icosahedron, tetrahedron self-dual) | wiki=Dual_polyhedron
+    - Wallpaper and crystallographic space groups | Exactly 17 planar frieze-extending symmetry groups and 230 3D crystal space groups governing tilings and minerals.
+    - Symmetry groups and Coxeter reflections | Generating polyhedral and higher-dimensional symmetries via products of mirror reflections across hyperplanes.
+  - Pick's theorem for lattice polygons | Computing exact area of any integer-vertex simple polygon purely from interior and boundary lattice point counts (A = I + B/2 - 1)
+  - Isoperimetric inequality | Proving the circle (and n-sphere) encloses the maximum possible area/volume for any given boundary perimeter. | wiki=Isoperimetric_inequality
+  - Napoleon's and Morley's trisector theorems | Classic triangle symmetries revealing hidden equilateral triangles embedded inside arbitrary triangles.
+  - Steiner-Lehmus and Ptolemy's theorem | Cyclic quadrilateral diagonal product identity (AC * BD = AB * CD + BC * DA) central to trigonometry and conformal geometry.
+  - Packing and kissing numbers | Maximum number of non-overlapping unit spheres touching one central sphere (6 in 2D, 12 in 3D, 24 in 4D, 240 in E8, 196560 in Leech lattice)
+  - Dehn invariant and Hilbert's third problem | Proving a regular tetrahedron cannot be dissected by finitely many planar cuts and reassembled into a cube of equal volume.
+  - Helical and screw symmetry | Combining translation along an axis with rotation around it to classify springs, DNA strands, and cylindrical crystals.
+  - Reflection principles and billiards | Unfolding polygonal reflection paths across edges to solve shortest-path and billiard-trajectory problems cleanly.
+  - Apollonius circle tangency problem | Constructing circles simultaneously tangent to three given points, lines, or circles via circle inversion.
+  - Nine-point circle (Feuerbach) | Circle passing cleanly through triangle side midpoints, altitude feet, and orthocenter midpoints, tangent to the incircle and all three excircles. | wiki=Nine-point_circle
+  - Spherical excess (Girard's theorem) | Exact area of a spherical triangle equals R^2 times the sum of its interior angles minus pi. | wiki=Spherical_trigonometry
+  - Polyhedral nets and unfolding | Flattening convex polyhedron faces into a single non-overlapping planar sheet for origami and sheet-metal fabrication.
+- Analytic and vector geometry | Core concepts and practitioner terminology spanning Cartesian coordinates, Polar coordinates, Vector, Dot product.
+  - Cartesian coordinates | Coordinates using perpendicular axes. | wiki=Cartesian_coordinate_system
+  - Polar coordinates | Coordinates using radius and angle. | wiki=Polar_coordinate_system
+  - Vector | Quantity with magnitude and direction. | wiki=Euclidean_vector
+    - Projective and geometric algebra formulations | Unifying affine transformations, intersections, reflections, and rigid-body screw motions without gimbal singularities.
+      - Homogeneous coordinates and Plücker line coordinates | Representing points at infinity, perspective projection, and 3D line-line orientation tests via linear algebra in projective space. | wiki=Plücker_coordinates
+        - Projective Geometric Algebra (PGA / R(3,0,1)) motors | Encoding combined 3D rotation and translation as a single normalized multivector (motor) whose sandwich product transforms points, lines, and planes uniformly.
+          - Dual quaternion vs matrix skinning and screw linear interpolation (ScLERP) | Interpolating rigid body poses along constant-pitch helical screws without intermediate scaling shear or gimbal artifacts.
+  - Dot product | Product giving a scalar measuring alignment. | wiki=Dot_product
+  - Cross product | Product giving a vector perpendicular to two vectors. | wiki=Cross_product
+  - Basis | Set of vectors spanning a space independently. | wiki=Basis_(linear_algebra)
+  - Coordinate transformation | Mapping that converts point coordinates between reference frames such as local, world, and camera space.
+  - Transformation | Mapping of space to itself. | wiki=Transformation_(function)
+  - Translation | Shifting all points by the same vector. | wiki=Translation_(geometry)
+  - Rotation | Turning around a point or axis. | wiki=Rotation
+  - Reflection | Flipping across a line or plane. | wiki=Reflection_(mathematics)
+  - Affine transformation | Transformation preserving parallelism, including translation, scaling and shear. | wiki=Affine_transformation
+  - Homogeneous coordinates | Coordinates adding a dimension to represent projective transformations and translations as matrices. | wiki=Homogeneous_coordinates | prompt=Use homogeneous coordinates so translations can be composed as 4x4 matrices.
+  - Conic section | Curve from intersecting a plane with a cone: ellipse, parabola, hyperbola. | wiki=Conic_section
+  - Quadric | Surface defined by a second-degree equation. | wiki=Quadric
+  - Barycentric coordinates | Expressing any point inside a triangle or tetrahedron as a weighted sum of vertices summing to 1, powering raster interpolation and FEM. | wiki=Barycentric_coordinate_system
+  - Inner products, norms and orthogonality | Translating geometric length, angle, and projection cleanly into linear algebra.
+    - Dot product and orthogonal projection | Measuring signed alignment and decomposing vectors into parallel and perpendicular components.
+    - Cross product and oriented area (3D) | Producing perpendicular normal vectors whose magnitude equals parallelogram area.
+    - Scalar triple product and signed volume | Determinant giving oriented parallelepiped volume and testing coplanarity or handedness.
+    - Gram-Schmidt orthonormalization | Constructing orthogonal coordinate frames iteratively from linearly independent basis vectors. | wiki=Gram–Schmidt_process
+  - Transformations, rotations and frames | Representing 2D and 3D rigid-body motion cleanly without singularities.
+    - Homogeneous coordinates and 4x4 affine matrices | Unifying rotation, scaling, shear, and translation into single matrix multiplications.
+    - Special Orthogonal group SO(3) and Rodrigues' formula | Parameterizing 3D rotations cleanly via axis-angle exponential map exp([omega]_x)
+    - Unit quaternions (Spin(3)) | Double-covering SO(3) on the 3-sphere S^3 for gimbal-lock-free rotation composition and smooth SLERP interpolation.
+    - Dual quaternions and screw theory (SE(3)) | Representing coupled rotation and translation around a screw axis cleanly for robotics kinematics and character skinning.
+    - SVD and Procrustes alignment (Kabsch algorithm) | Computing the exact optimal rigid rotation and translation aligning two corresponding 3D point clouds.
+  - Geometric Algebra (Clifford Algebra) | Unifying vectors, bivectors (oriented planes), trivectors (oriented volumes), and rotors cleanly across arbitrary dimensions.
+    - Wedge (outer) product and blades | Generalizing the 3D cross product to arbitrary dimensions via antisymmetric oriented subspaces.
+    - Rotors and sandwich product (R v R_tilde) | Expressing reflections and rotations uniformly across scalars, vectors, planes, and spheres without matrix conversion.
+    - Projective Geometric Algebra (PGA) and Conformal GA (CGA) | Encoding points, lines, planes, circles, and rigid motions as algebraic multivectors with unified meet and join operators.
+  - Conic sections and quadric surfaces | Second-degree implicit curves (ellipse, parabola, hyperbola) and 3D quadrics (ellipsoid, paraboloid, hyperboloid)
+    - Focal reflection properties | Elliptical whisper galleries, parabolic radio dishes, and hyperbolic Cassegrain telescope mirrors.
+    - Implicit vs parametric vs explicit representations | Trading fast point-in-shape testing (implicit) against easy curve sampling (parametric) in CAD and rendering.
+  - Plücker coordinates for 3D lines | Representing 3D rays as 6-tuples satisfying the Klein quadric so ray-triangle and line-line intersection tests become simple dot products.
+  - Bilinear, trilinear and spherical interpolation | Smoothly blending attributes across quads, voxel grids, and unit spheres without normalization bias.
+  - Principal Component Analysis (PCA) geometric view | Fitting the best-approximating orthogonal k-plane through a point cloud by diagonalizing the covariance ellipsoid.
+  - Minimum bounding primitives (AABB, OBB, bounding sphere) | Trading fast axis-aligned box tests against tight rotated oriented boxes (PCA/rotating calipers) and Welzl's linear-time minimal enclosing sphere.
+  - Ray-primitive intersection math | Closed-form Möller-Trumbore ray-triangle, Kay-Kajiya slab ray-AABB, and quadratic ray-sphere/cylinder intersections.
+  - Frenet vs Darboux surface-curve frames | Adapting moving frames directly to a curve lying on a surface using surface normal and geodesic tangent normal.
+    - Differential invariants of space curves | Intrinsic local geometry determined by arc-length parameterization, curvature kappa, and torsion tau via the Frenet-Serret frame. | wiki=Frenet–Serret_formulas
+      - Rotation-minimizing frames (Bishop / parallel transport frame) | Eliminating sudden 180-degree normal flips at inflection points where curvature vanishes by parallel-transporting the frame along the curve tangent.
+        - Principal curvatures and Dupin indicatrix on surfaces | Maximum and minimum normal curvatures (k1, k2) defining Gaussian curvature K = k1*k2 (intrinsic) and mean curvature H = (k1+k2)/2 (extrinsic) | wiki=Gaussian_curvature
+          - Discrete exterior calculus (DEC) and cotangent Laplacian | Discretizing differential operators on triangle meshes using dual Voronoi/barycentric cells and cotangent edge weights so harmonic maps and heat-method geodesics remain mesh-consistent.
+            - Obtuse-triangle negative cotangent weight instability | Triangle angles exceeding 90 degrees yielding negative off-diagonal Laplacian entries that break discrete maximum principles and produce oscillating heat-method geodesic distances. | fail=Unchecked obtuse slivers in CAD-exported STL meshes cause flipped normals and NaN spikes in cotangent-based mesh smoothing and UV conformal mapping
+              - Intrinsic Delaunay triangulation (iDT) edge flips | Flipping internal mesh diagonals in intrinsic metric space (preserving vertex positions and surface geometry) until all cotangent weights become strictly non-negative before solving PDEs.
+  - Lie groups and Lie algebras (SO(3), SE(3), so(3), se(3)) | Performing smooth perturbation optimization (SLAM, bundle adjustment) in flat tangent Lie algebras before retracting onto curved pose manifolds.
+  - Covariance ellipsoid and Mahalanobis distance | Scaling Euclidean distance by inverse covariance so correlated multivariate point clouds become isotropic.
+  - Givens rotations and Householder reflections | Orthogonal elementary transformations used for numerically stable QR factorization and tridiagonalization.
+  - Spherical harmonics (SH) | Orthonormal angular basis functions on the unit sphere S^2 powering diffuse IBL, quantum orbitals, and geodesy. | wiki=Spherical_harmonics
+  - Bezier de Casteljau evaluation | Numerically stable recursive linear interpolation evaluating and subdividing polynomial curves cleanly.
+- Differential geometry | Core concepts and practitioner terminology spanning Curve, Tangent, Curvature, Arc length.
+  - Curve | Continuous image of an interval. | wiki=Curve
+  - Tangent | Line touching a curve at a point with the same direction. | wiki=Tangent
+  - Curvature | Measure of how much a curve or surface bends. | wiki=Curvature
+  - Arc length | Exact distance measured along a curved path, computed by integrating the magnitude of its tangent vector. | wiki=Arc_length
+  - Frenet-Serret frame (T, N, B) | Moving orthonormal triad tracking tangent, principal normal, and binormal via curvature (kappa) and torsion (tau) | wiki=Frenet–Serret_formulas
+  - Torsion | Measure of how a curve twists out of a plane. | wiki=Torsion_of_a_curve
+  - Surface | Two-dimensional manifold. | wiki=Surface_(topology)
+  - Normal vector | Vector perpendicular to a surface. | wiki=Normal_(geometry)
+  - Tangent plane | Plane tangent to a surface at a point. | wiki=Tangent_space
+  - First fundamental form (metric tensor I) | Encoding intrinsic arc length, angles, and surface area purely from tangent-plane inner products. | wiki=First_fundamental_form
+  - Second fundamental form (shape operator II) | Measuring how fast the unit surface normal tilts along tangent directions (extrinsic bending) | wiki=Second_fundamental_form
+    - Gaussian curvature (K = k1 * k2) | Intrinsic bending invariant distinguishing domes (K > 0), saddles (K < 0), and developable cylinders/cones (K = 0) | wiki=Gaussian_curvature
+    - Mean curvature | Average of principal curvatures. | wiki=Mean_curvature
+    - Principal curvature | Maximum and minimum normal curvatures. | wiki=Principal_curvature
+    - Geodesics (shortest and straightest paths) | Zero-geodesic-curvature curves generalizing straight lines onto spheres, saddles, and spacetime. | wiki=Geodesic
+    - Theorema egregium | Gauss's theorem that Gaussian curvature is intrinsic. | wiki=Theorema_Egregium
+    - Gauss-Bonnet theorem | Linking the total integral of Gaussian curvature across a closed surface directly to its topological Euler characteristic (2 * pi * chi) | wiki=Gauss–Bonnet_theorem
+    - Developable surface | Zero-Gaussian-curvature ruled surfaces (cylinders, cones, tangent developables) that unroll flat from sheet metal or paper without stretching. | wiki=Developable_surface
+    - Minimal surface | Surface with zero mean curvature. | wiki=Minimal_surface
+    - Riemannian manifold | Manifold with a metric defining lengths and angles. | wiki=Riemannian_manifold
+    - Metric tensor | Tensor defining distances on a manifold. | wiki=Metric_tensor
+    - Connection | Rule for differentiating vector fields on a manifold. | wiki=Connection_(mathematics)
+    - Parallel transport | Moving vectors along a curve while keeping them parallel. | wiki=Parallel_transport
+      - Holonomy | Change in a vector after parallel transport around a loop. | wiki=Holonomy
+      - Ricci curvature | Curvature measuring volume distortion. | wiki=Ricci_curvature
+      - Sectional curvature | Curvature of 2D sections of a manifold. | wiki=Sectional_curvature
+  - Curves in 2D and 3D space | Measuring local bending and twisting independently of parameterization.
+    - Arc-length parameterization | Reparameterizing curves at unit speed so tangent vectors have constant length 1.
+    - Parallel transport (Bishop) frames | Smoothly transporting normal frames along curves without sudden flips at inflection points where curvature vanishes.
+    - Evolute, involute and osculating circle | Locus of centers of curvature and the best-fitting tangent circle at any point along a curve.
+  - Surfaces in 3D space | Analyzing intrinsic surface stretching separately from extrinsic bending in ambient space.
+    - Principal curvatures (k1, k2) and principal directions | Orthogonal maximum and minimum normal curvature directions at every smooth surface point.
+    - Mean curvature (H = (k1 + k2)/2) | Extrinsic average curvature governing soap-film minimal surfaces (H = 0) and surface-tension flow.
+    - Gauss's Theorema Egregium | Landmark proof that Gaussian curvature K depends strictly on intrinsic surface distances, explaining why no flat map of Earth can avoid distortion. | wiki=Theorema_Egregium
+    - Umbilic points and asymptotic lines | Points where all directional curvatures are equal (like spheres) and zero-normal-curvature curves on saddle surfaces.
+  - Riemannian manifolds and geodesics | Generalizing curved surfaces to intrinsic n-dimensional spaces without requiring an embedding in Euclidean space.
+    - Levi-Civita connection and covariant derivative | Differentiating tangent vector fields intrinsically along curved manifolds while preserving metric lengths and angles.
+    - Parallel transport and holonomy | Carrying a vector around a closed loop on a curved surface and measuring the angle defect caused by enclosed curvature.
+    - Riemann curvature tensor, Ricci curvature and scalar curvature | Full multi-directional curvature machinery underpinning General Relativity and Ricci flow.
+    - Exponential and logarithmic maps | Projecting tangent vectors cleanly onto manifold geodesics and back for Riemannian optimization and statistics on spheres/SPD matrices.
+  - Differential forms and exterior calculus | Coordinate-free integration machinery generalizing gradient, curl, and divergence via the exterior derivative d and Stokes' theorem.
+  - Minimal surfaces and Plateau's problem | Zero-mean-curvature surfaces (catenoid, helicoid, Enneper, Costa, gyroid) locally minimizing surface area for a given wire boundary.
+  - Constant Mean Curvature (CMC) surfaces | Pressurized soap bubbles and Delaunay unduloids balancing uniform internal pressure against surface tension.
+  - Ruled and swept surfaces | Generating architectural shells, turbine blades, and hyperbolic paraboloids by sweeping straight lines along guide curves.
+  - Geodesic curvature vs normal curvature | Decomposing a surface curve's total 3D acceleration cleanly into intrinsic sideways turning (geodesic) and extrinsic bending into ambient space (normal)
+  - Conjugate points and cut locus | Where families of geodesics emitted from a point first refocus or stop being globally shortest paths (such as the antipode on a sphere)
+  - Ricci flow and uniformization | Deforming a manifold's metric tensor proportionally to negative Ricci curvature to smooth irregularities into constant-curvature spaces (used to prove the Poincaré conjecture)
+  - Isometric embedding (Nash embedding theorem) | Surprising theorem proving every smooth Riemannian manifold embeds isometrically into flat Euclidean space of sufficient dimension.
+  - Symplectic geometry and phase space | Even-dimensional manifolds equipped with a closed non-degenerate 2-form governing Hamiltonian mechanics and Liouville volume conservation.
+  - Kähler and Calabi-Yau manifolds | Spaces where Riemannian, complex, and symplectic structures interlock compatibly, central to string theory and algebraic geometry.
+  - Index theorem (Poincaré-Hopf) | Sum of indices of isolated zeros of any smooth tangent vector field on a closed surface equals its Euler characteristic. | wiki=Atiyah–Singer_index_theorem
+  - Christoffel symbols | Coordinate representation of the Levi-Civita connection encoding how basis vectors twist across curved coordinates. | wiki=Christoffel_symbols
+  - Bonnet's fundamental theorem of surfaces | First and second fundamental forms satisfying Gauss-Codazzi equations uniquely determine a 3D surface up to rigid motion.
+  - Isothermal (conformal) coordinates | Local surface parameterization where the metric tensor becomes a scalar multiple of the flat Euclidean identity. | wiki=Isothermal_coordinates
+  - Brachistochrone and cycloid geometry | Steepest-descent gravity curve proving the inverted cycloid minimizes travel time and exhibits tautochrone equal-period oscillation.
+- Non-Euclidean, projective and algebraic | Core concepts and practitioner terminology spanning Non-Euclidean geometry, Hyperbolic geometry, Spherical geometry, Parallel postulate.
+  - Non-Euclidean geometry | Geometry where the parallel postulate fails. | wiki=Non-Euclidean_geometry
+  - Hyperbolic geometry | Constant negative curvature geometry where circumference and area grow exponentially with radius. | wiki=Hyperbolic_geometry
+    - Poincaré disk and upper half-plane models | Conformal models mapping infinite hyperbolic space into bounded Euclidean disks with circular-arc geodesics.
+    - Klein (Beltrami) and hyperboloid (Lorentz) models | Representing hyperbolic geodesics as straight chords or Minkowski hyperboloid sheets used in hierarchical graph embeddings.
+    - Ideal triangles and angle defect | Triangles whose interior angles sum strictly below 180 degrees by an amount equal to their hyperbolic area.
+  - Spherical geometry | Non-Euclidean geometry on the surface of a sphere where great circles act as shortest-path geodesics. | wiki=Spherical_geometry
+  - Parallel postulate | Euclid's fifth postulate. | wiki=Parallel_postulate
+  - Projective geometry (RP^2 and RP^3) | Adding points and lines at infinity so every pair of distinct lines intersects uniquely and perspective projection becomes linear. | wiki=Projective_geometry
+    - Cross-ratio invariance | Four-point projective invariant preserved under any perspective camera projection.
+    - Duality principle | Swapping "point" and "line" cleanly turns every valid planar projective theorem into another valid theorem.
+    - Desargues' and Pappus's theorems | Foundational incidence theorems characterizing projective planes and homography alignment.
+    - Homographies and epipolar geometry | Mapping planes between camera views (PGL(3)) and relating stereo camera pairs via fundamental and essential matrices.
+  - Projective plane | Plane extended with points at infinity. | wiki=Projective_plane
+    - Algebraic geometry | Study of geometric shapes defined by polynomial equations. | wiki=Algebraic_geometry
+    - Algebraic variety | Solution set of polynomial equations. | wiki=Algebraic_variety
+    - Scheme | Generalization of varieties in modern algebraic geometry. | wiki=Scheme_(mathematics)
+    - Grassmannian | Space of all k-dimensional subspaces of a vector space. | wiki=Grassmannian
+      - Tropical geometry | Degenerating polynomials into piecewise-linear max-plus skeletons that turn algebraic curves into balanced polyhedral graphs. | wiki=Tropical_geometry
+  - Elliptic and spherical geometry | Constant positive curvature geometry on spheres and projective planes where great circles serve as geodesics and triangles exhibit positive angle excess.
+  - Algebraic geometry essentials | Studying solution sets (varieties) of systems of polynomial equations.
+    - Affine and projective varieties | Zero loci of polynomials and homogeneous polynomials over real and complex fields.
+    - Bezout's theorem | Two projective plane curves of degrees d and e intersect in exactly d * e points counted with multiplicity and complex/infinite intersections. | wiki=Bézout's_theorem
+    - Gröbner bases and elimination theory | Algorithmic polynomial-system reduction used in inverse robotics kinematics and CAD intersection solvers.
+  - Camera calibration and pinhole projection (K[R|t]) | Factoring 3x4 projective camera matrices cleanly into intrinsic focal/principal-point parameters and extrinsic rigid pose.
+  - Plücker and trifocal tensors | Extending two-view epipolar geometry cleanly to three calibrated cameras for robust 3D structure-from-motion.
+  - Möbius transformations on the Riemann sphere | Angle-preserving fractional linear maps (az+b)/(cz+d) isomorphic to 3D hyperbolic isometries and Lorentz transformations.
+  - Hyperbolic embeddings of tree-like graphs | Embedding deep hierarchical taxonomies and social networks into Poincaré disks with exponentially lower distortion than Euclidean space.
+  - Rational Bézier and NURBS curves | Representing exact circles, ellipses, and conic arcs inside projective homogeneous polynomial bases.
+  - Algebraic curves (elliptic curves) | Smooth genus-1 cubic curves whose geometric chord-and-tangent law forms an abelian group underpinning modern elliptic-curve cryptography. | wiki=Algebraic_curve
+  - Real algebraic geometry and cylindrical algebraic decomposition | Decomposing R^n into sign-invariant semi-algebraic cells for exact robotics motion planning and CAD solid modeling.
+  - Grassmannian and Stiefel manifolds | Parameterizing all k-dimensional linear subspaces or orthonormal k-frames inside R^n for subspace tracking and low-rank optimization.
+  - Fundamental matrix vs Essential matrix | Uncalibrated pixel-space epipolar constraint (F) versus calibrated metric-ray constraint (E = [t]_x R) in stereo vision.
+  - Poncelet's porism | Projective closure theorem showing that if one polygon inscribes one conic and circumscribes another, infinitely many such polygons exist. | wiki=Poncelet's_closure_theorem
+  - Moduli spaces of curves | Geometric spaces parameterizing equivalence classes of algebraic curves or Riemann surfaces of fixed genus g.
+  - Plücker embedding of Grassmannians | Mapping k-planes cleanly into projective space via decomposable k-vectors satisfying quadratic Plücker relations.
+- Discrete, convex and computational | Core concepts and practitioner terminology spanning Convex hull, Convex set, Polyhedron, Platonic solid.
+  - Convex hull | Smallest convex set containing a set of points. | wiki=Convex_hull
+  - Convex set | Set containing the segment between any two of its points. | wiki=Convex_set
+  - Polyhedron | Three-dimensional solid bounded by flat polygonal faces, straight edges, and sharp vertices. | wiki=Polyhedron
+  - Platonic solid | Regular convex polyhedron. | wiki=Platonic_solid
+  - Euler characteristic | Topological invariant V - E + F. | wiki=Euler_characteristic
+  - Tessellation | Complete covering of a plane or surface by repeating geometric tiles with no gaps or overlaps. | wiki=Tessellation
+  - Voronoi diagram | Partition into regions nearest to sites. | wiki=Voronoi_diagram
+  - Delaunay triangulation | Triangulation maximizing minimum angles. | wiki=Delaunay_triangulation
+    - Computational geometry | Algorithms for geometric problems. | wiki=Computational_geometry
+    - Point in polygon | Test whether a point lies inside a polygon. | wiki=Point_in_polygon
+    - Convex optimization | Optimizing convex functions over convex sets. | wiki=Convex_optimization
+    - Discrete Differential Geometry (DDG) | Preserving smooth geometric conservation laws directly on triangle meshes.
+      - Cotangent Laplace-Beltrami operator | Standard finite-element discrete Laplacian on triangle meshes powering heat-method geodesics, spectral clustering, and fairing.
+      - Discrete Gaussian curvature (angle defect) | Defining vertex curvature as 2*pi minus the sum of incident triangle corner angles so discrete Gauss-Bonnet holds identically.
+      - Discrete Exterior Calculus (DEC) | Storing 0-, 1-, and 2-forms cleanly on vertices, edges, and faces with dual Voronoi Hodge stars for structure-preserving simulation. | wiki=Discrete_exterior_calculus
+      - Geodesic heat method (Crane) | Computing fast approximate all-source surface geodesics on meshes by diffusing heat briefly and integrating its normalized gradient.
+      - Mean-curvature flow and mesh fairing | Smoothing noisy scanned meshes while guarding against volume shrinkage (Taubin lambda-mu filtering)
+      - Surface parameterization and conformal flattening (LSCM, ABF++, BFF) | Mapping 3D meshes onto 2D UV sheets while minimizing angular or area distortion.
+      - Optimal transport and Wasserstein geometry on meshes | Computing intrinsic shape interpolation and density matching across curved discrete surfaces.
+    - Discrete curvature | Curvature computed on meshes, e.g. angle deficit.
+      - Geometric deep learning | Learning on non-Euclidean data such as graphs and manifolds.
+  - Convex geometry | Studying sets containing every line segment between their points. | wiki=Convex_geometry
+    - Convex hull algorithms (Graham scan, Quickhull, Chan's algorithm) | Computing the tightest convex boundary around 2D/3D point clouds cleanly.
+    - Supporting hyperplanes and separation theorems | Proving disjoint convex sets can always be separated by a hyperplane (foundation of SVMs and linear programming)
+    - Minkowski sum and difference | Sweeping one shape along another to compute robot configuration-space obstacles and GJK collision margins.
+    - Polar duality and polytope face lattices | Linking vertex representations (V-rep) and half-space intersection representations (H-rep) of convex polytopes.
+    - Helly's, Carathéodory's and Radon's theorems | Classical combinatorial theorems governing intersections and convex combinations in R^d.
+  - Computational geometry algorithms and data structures | Robust exact geometric predicates for CAD, GIS, and real-time engines.
+    - Orientation and in-circle predicates (Shewchuk adaptive precision) | Evaluating exact floating-point sign determinants so near-collinear points never crash mesh triangulation.
+    - Sweep-line algorithms (Bentley-Ottmann, Fortune's Voronoi) | Advancing a virtual scan line across sorted events to find all segment intersections or Voronoi diagrams in O(n log n)
+    - Delaunay triangulation and empty-circle property | Maximizing the minimum triangle angle across all triangulations of a point set to avoid sliver triangles in FEM and graphics.
+    - Constrained Delaunay Triangulation (CDT) | Respecting mandatory input boundary segments while keeping interior triangles as well-shaped as possible. | wiki=Constrained_Delaunay_triangulation
+    - Spatial partitioning (BVH, k-d tree, R-tree, quadtree/octree) | Accelerating ray intersection, nearest-neighbor search, and collision detection from O(n) to O(log n)
+    - Polygon triangulation (ear clipping, monotone decomposition) | Splitting arbitrary simple polygons with holes reliably into renderable triangles.
+    - Collision detection (GJK, EPA, SAT) | Testing separating axes or Minkowski-difference origin containment rapidly for convex 3D game and robotics shapes. | wiki=Collision_detection
+    - Point-in-polygon tests (ray casting vs winding number) | Handling self-intersecting and degenerate boundaries robustly via generalized winding numbers.
+  - Rotating calipers algorithm | Sweeping parallel supporting lines around a convex polygon in O(n) time to find exact diameter, width, and minimum-area bounding rectangle.
+  - Medial axis and Voronoi skeletonization | Computing the locus of centers of maximal inscribed disks for 2D/3D shape recognition, offset toolpaths, and font-stroke extraction.
+  - Half-edge (DCEL) mesh data structure | Representing manifold polygon meshes via directed half-edges so vertex-ring, face-adjacency, and edge-flip queries run in O(1)
+  - Quadric Error Metrics (QEM / Garland-Heckbert) | Collapsing mesh edges iteratively in order of minimal squared plane-distance error to build crisp LOD hierarchies.
+  - Poisson surface reconstruction (Kazhdan) | Turning oriented noisy 3D point clouds into watertight smooth implicit meshes by solving a sparse octree Poisson PDE.
+  - Signed Distance Functions (SDF) and Fast Marching / Eikonal solver | Computing exact or approximate distance fields across grids for CSG booleans, offset shells, and collision queries.
+  - Centroidal Voronoi Tessellation (CVT) | Generating uniform high-quality isotropic remeshes by placing every generator at the mass center of its Voronoi cell. | wiki=Centroidal_Voronoi_tessellation
+  - Exact CSG booleans and BSP/arrangement engines | Performing union, intersection, and difference reliably on arbitrary triangle meshes without floating-point cracks using exact arithmetic predicates.
+  - Spectral geometry (Laplace-Beltrami eigenfunctions) | Generalizing Fourier harmonics onto curved 3D meshes for shape matching (Heat Kernel Signature), fairing, and intrinsic neural networks. | wiki=Spectral_geometry
+  - Discrete conformal equivalence (circle packings) | Approximating smooth conformal maps cleanly via tangent circle patterns on triangulated surfaces.
+  - Quad-remeshing and cross-field alignment | Computing smooth 4-way directional fields aligned with principal curvatures to trace clean animation- and CAD-ready all-quad meshes.
+  - Art gallery problem and visibility graphs | Bounding minimum guards needed to see an entire n-vertex polygon (floor(n/3) by Chvátal/Fisk) and finding shortest obstacle-avoiding paths.
+  - Range searching and fractional cascading | Answering orthogonal 2D/3D window queries rapidly in GIS and databases via range trees and k-d trees.
+  - Arrangement of lines and zone theorem | Partitioning the plane into O(n^2) faces by n lines to solve geometric duality, half-space counting, and motion-planning problems.
+  - Optimal transport (semi-discrete Laguerre / power diagrams) | Computing weighted Voronoi tessellations whose cell areas match exact target masses for blue-noise stippling and fluid simulation.
+  - Alpha-complex shape reconstruction | Carving out large empty Delaunay circumspheres to recover concave boundaries and holes from 2D/3D point clouds.
+  - Winding-number robust inside-outside segmentation | Separating interior from exterior cleanly even on messy open or self-intersecting triangle soups (Jacobson et al.)
+  - Spring-energy Tutte embedding | Mapping any 3-connected planar graph cleanly into a convex polygon with strictly crossing-free straight edges.
+  - Minkowski portal refinement (MPR) | Fast iterative collision-normal and penetration-depth solver widely used in real-time physics engines.

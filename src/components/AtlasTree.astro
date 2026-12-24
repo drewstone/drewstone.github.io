@@ -1,0 +1,26 @@
+---
+import type { AtlasTerm } from '../lib/atlas'
+
+interface Props {
+  terms: AtlasTerm[]
+}
+
+const { terms } = Astro.props
+---
+
+<ul class="atlas-tree">
+  {terms.map((term) => (
+    <li id={term.id}>
+      <p class="atlas-tree-name">
+        <a href={`/atlas?id=${encodeURIComponent(term.id)}`}>{term.name}</a>
+      </p>
+      <p class="atlas-tree-def">{term.definition}</p>
+      {term.source && (
+        <p class="atlas-tree-src">
+          <a href={term.source} rel="noopener noreferrer">{term.source.replace(/^https?:\/\//, '')}</a>
+        </p>
+      )}
+      {term.children.length > 0 && <Astro.self terms={term.children} />}
+    </li>
+  ))}
+</ul>

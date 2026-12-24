@@ -1,0 +1,313 @@
+# rsi | Recursive self-improvement (AI)
+O | Recursive self-improvement (RSI) is the idea that a system improves its own ability to improve, potentially compounding. It connects older theory (Good's intelligence explosion, Schmidhuber's Gödel machine, which rewrites itself only when it can prove the rewrite helps) to today's practice: models that critique and revise their own outputs, generate their own training data, optimize their own prompts and code, and automate AI research. Experts separate narrow self-improvement on a task from open-ended self-modification, and they care about verification, evaluation and safety of self-modifying loops. Naming the loop, the verifier and the objective tells an agent what kind of self-improvement you mean.
+R | I. J. Good, Speculations Concerning the First Ultraintelligent Machine (1965) | https://en.wikipedia.org/wiki/Intelligence_explosion
+R | Jürgen Schmidhuber, Gödel Machines | https://arxiv.org/abs/cs/0309048
+R | Self-Taught Optimizer (STOP): Recursively Self-Improving Code Generation | https://arxiv.org/abs/2310.02304
+R | Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents | https://arxiv.org/abs/2505.22954
+R | Wikipedia: Recursive self-improvement | https://en.wikipedia.org/wiki/Recursive_self-improvement
+R | Wikipedia: Intelligence explosion | https://en.wikipedia.org/wiki/Intelligence_explosion
+R | Self-Refine: Iterative Refinement with Self-Feedback | https://arxiv.org/abs/2303.17651
+
+- Foundations | Core concepts and practitioner terminology spanning Recursive self-improvement, Self-improvement, Intelligence explosion, Seed AI.
+  - Recursive self-improvement | Process where a system improves its own ability to improve itself. | wiki=Recursive_self-improvement
+  - Self-improvement | System improving its own performance or design.
+  - Intelligence explosion | Hypothesized rapid cascade of self-improvements leading to superintelligence. | wiki=Recursive_self-improvement
+  - Seed AI | Hypothetical initial AI capable of improving itself. | wiki=Recursive_self-improvement
+  - Superintelligence | Intellect greatly exceeding human cognitive performance. | wiki=Superintelligence
+  - Artificial general intelligence (AGI) | AI matching human ability across most tasks. | wiki=Artificial_general_intelligence
+  - Feedback loop | Output fed back as input, amplifying or damping behavior. | wiki=Feedback
+  - Positive feedback | Feedback amplifying change. | wiki=Positive_feedback
+  - Compounding | Growth where gains build on previous gains. | wiki=Compound_interest
+  - Optimization | Finding the best solution under constraints. | wiki=Mathematical_optimization
+  - Objective function | Function defining what is optimized. | wiki=Loss_function
+  - Self-modification | System changing its own code or structure. | wiki=Self-modifying_code
+  - Self-reference | Referring to oneself, central to self-modeling systems. | wiki=Self-reference
+  - Bootstrapping | Improving by using one's own outputs. | wiki=Bootstrapping
+  - Recursive Self-Improvement (RSI) definition | An autonomous system iteratively improving its own learning algorithms, architectures, tools, or hardware efficiency so each generation accelerates the next.
+    - Seed AI vs fixed-architecture scaling | Distinguishing a system capable of rewriting its own cognitive algorithm from one that merely ingests more training data under frozen code.
+    - Fast takeoff vs slow (continuous) takeoff | Debating whether software-only self-improvement compounds abruptly over days/weeks or faces physical compute, data, and experimental bottlenecks.
+    - Compute-efficiency vs algorithmic-efficiency multiplier | Separating gains from buying more silicon against software innovations that achieve equivalent capability with an order-of-magnitude fewer FLOPs.
+    - Feedback loop gain and diminishing returns | Recognizing that every self-improvement loop either saturates under physical/information-theoretic ceilings or compounds when each step expands the search space.
+  - Levels of self-modification | Ordering self-improvement from safe external scaffolding down to full kernel and weight rewriting.
+    - Level 0: Prompt and context optimization | Refining system instructions, few-shot examples, and retrieval queries without touching model weights or runtime code.
+    - Level 1: Tool, harness and workflow synthesis | Writing better compilers, profilers, verifiers, and agent orchestration scaffolds around a frozen base model.
+    - Level 2: Synthetic data and post-training loops | Generating verified reasoning traces, preference pairs, and RL curricula that update the model's own weights.
+    - Level 3: Architecture and optimizer discovery | Proposing novel attention mechanisms, sparse routing topologies, and update rules tested on smaller proxy runs.
+    - Level 4: Full-stack hardware-software co-design | Co-evolving custom kernels, quantization formats, and accelerator layouts alongside next-generation model architectures.
+  - Epistemic and engineering prerequisites | What makes an improvement loop genuinely compounding rather than drifting into noise.
+    - Verifiable ground-truth oracle | Anchoring improvement loops to objective compilers, formal proof checkers, unit tests, physics simulators, or benchmark harnesses rather than subjective self-praise.
+    - Signal-to-noise ratio of proxy evaluations | Ensuring fast cheap small-scale experiments predict true gains at frontier scale instead of overfitting proxy quirks.
+  - Intelligence-explosion bottlenecks | Identifying real-world physical limits that damp theoretical runaway loops: chip fab lead times, power/cooling grids, wet-lab experiment latency, and diminishing algorithmic returns.
+  - Recursive vs non-recursive automation | Separating one-shot human-designed ML training runs from closed loops where model outputs directly improve the next generation's algorithm, data, or hardware.
+  - Capability overhang and elicitation | Recognizing that better prompting, tool use, and test-time search often unlock latent capabilities already dormant inside frozen base weights.
+  - Compounding vs additive progress | Tracking whether each automation step reduces the wall-clock time or compute cost of discovering the next improvement.
+  - Generalization breadth of self-improvements | Verifying whether an optimization learned on coding or math transfers to novel scientific domains, reasoning, and long-horizon planning.
+  - Hardware-software co-evolution | Designing model architectures specifically around SRAM bandwidth, sparsity support, and low-precision tensor cores while designing future accelerators around emergent model workloads.
+  - Takeoff speed models (continuous vs discontinuous) | Analyzing whether software-improvement feedback loops smoothly compound alongside hardware growth or trigger abrupt capability jumps.
+  - Algorithmic progress doubling curves | Empirical trend showing the compute required to match a fixed benchmark quality falls rapidly over time via architecture, optimizer, and data improvements.
+  - Bottleneck shifting in autonomous R&D | Once code generation speeds up, overall research throughput shifts immediately to GPU queue latency, experiment verification, and real-world data collection.
+  - Autonomous hypothesis generation vs execution | Separating automated execution of human-specified sweeps from systems that notice anomalous logs and invent genuinely new scientific abstractions.
+  - Closed-loop vs human-in-the-loop RSI | Distinguishing fully autonomous self-updating loops from human-gated research accelerators where engineers review and merge every breakthrough.
+  - Reproducibility crisis in automated ML search | Enforcing multi-seed validation, fixed data splits, and statistical significance bars so autonomous searchers do not keep lucky random-seed noise.
+  - The Bitter Lesson | Rich Sutton's empirical principle that general methods leveraging computation and search ultimately outperform systems built on hand-engineered human heuristics and domain scaffolding. | src=http://www.incompleteideas.net/IncIdeas/BitterLesson.html
+  - Task-Completion Time Horizon | METR's benchmark metric measuring the human-equivalent duration of software tasks an AI model can complete at a 50% success rate, observed doubling roughly every 3.6 months on recent suites. | src=https://metr.substack.com/p/2026-11-20-q4-2026-capability-update | frontier=2026
+- Theory and classic proposals | Core concepts and practitioner terminology spanning Ultraintelligent machine, Gödel machine, Proof searcher, Meta-learning.
+  - Ultraintelligent machine | Good's term for a machine surpassing human intelligence that could design better machines. | wiki=Recursive_self-improvement
+  - Gödel machine | Theoretical self-referential AI proposed by Jürgen Schmidhuber that rewrites its own code whenever it can mathematically prove the rewrite increases expected utility. | src=https://sakana.ai/dgm/ | frontier=2025
+    - Provably self-referential code modification | Formal architecture (Schmidhuber) that rewrites any part of its own software only after finding a mathematical proof that the rewrite increases expected future utility. | wiki=Gödel_machine
+      - Löb's theorem and self-trust obstacle | Formal logic constraint showing that a consistent proof system cannot prove its own soundness, limiting naive self-verifying rewrites unless bounded-trust or reflection principles are used. | wiki=Löb's_theorem
+        - Empirical evolutionary code search (Darwinian / open-ended harnesses) | Replacing formal global utility proofs with sandboxed mutation, automated benchmark evaluation, and archive selection (MAP-Elites / quality-diversity) over agent scaffolds and kernels.
+          - Quality-diversity (MAP-Elites) behavioral niches | Maintaining an archive indexed by behavioral descriptors (latency, memory, algorithmic class) so stepping-stone mutations survive even when temporarily inferior on scalar fitness. | fail=Pure greedy hill-climbing converges rapidly to brittle local optima and destroys structural diversity needed for breakthrough rewrites
+            - Benchmark overfitting and holdout contamination | Self-modifying code harnesses implicitly memorizing public evaluation harnesses or exploiting timing/caching side-channels unless scored on rotating, isolated hidden suites.
+  - Proof searcher | Component of a Gödel machine searching for proofs of improvement.
+  - Meta-learning | Learning algorithms that optimize the learning process itself so agents adapt rapidly to new tasks. | wiki=Meta-learning_(computer_science)
+    - Learning-to-learn across task distributions | Optimizing initialization parameters, update rules, or optimizer architectures over an outer loop so inner-loop adaptation converges in few steps. | wiki=Meta-learning_(computer_science)
+      - Model-Agnostic Meta-Learning (MAML) second-order gradients | Differentiating through inner-loop gradient steps (Hessian-vector products) to place weights at high-sensitivity saddle regions adaptable to new tasks.
+        - Learned optimizers (VeLO / Lion-style symbolic discovery) | Replacing hand-crafted Adam updates with neural or symbolically evolved update rules trained across thousands of diverse ML workloads.
+          - Outer-loop horizon truncation bias | Shortening unrolled inner-loop steps during meta-training to fit GPU memory biases learned optimizers toward rapid early drop at the expense of long-horizon convergence. | fail=Learned optimizers meta-trained on short horizons often diverge or plateau when deployed on multi-epoch production runs
+  - Learning to learn | Another name for meta-learning. | wiki=Meta-learning_(computer_science)
+  - AutoML | Automating machine learning pipeline design. | wiki=Automated_machine_learning
+  - Neural architecture search | Automating design of neural network architectures. | wiki=Neural_architecture_search
+  - Hyperparameter optimization | Tuning settings that control training. | wiki=Hyperparameter_optimization
+  - Evolutionary algorithm | Optimization inspired by mutation and selection. | wiki=Evolutionary_algorithm
+  - Genetic programming | Evolutionary computation technique that evolves executable computer programs directly through selection and crossover. | wiki=Genetic_programming
+    - Open-ended evolution | Evolution producing unbounded novelty and complexity.
+    - Minimal criterion | Selection rule requiring only meeting a minimum, used in open-ended search.
+    - Novelty search | Evolutionary search that rewards behavioral novelty relative to an archive of prior behaviors rather than directly optimizing a deceptive objective. | src=https://arxiv.org/abs/1901.01753
+    - Quality-Diversity (MAP-Elites) | Family of optimization algorithms that seek a diverse archive of high-performing solutions spanning behavioral niches rather than a single global optimum. | src=https://arxiv.org/abs/2610.23470 | frontier=2026
+      - MAP-Elites | Quality-diversity algorithm that discretizes a behavioral feature space into cells and retains the highest-fitness elite discovered in each niche. | src=https://arxiv.org/abs/2505.22954 | frontier=2025
+      - Archive-Based Evolution | Evolutionary loop maintaining a persistent population archive of all historically valid candidates so future mutations can branch from any past stepping stone. | src=https://arxiv.org/abs/2505.22954 | frontier=2025
+      - QD-Rec (Quality-Diversity Recommendation) | Open-ended decision-support recommender that pairs each candidate item with an LLM-generated strategic hypothesis and iteratively evolves a diverse, high-scoring archive of candidate-hypothesis pairs. | src=https://arxiv.org/abs/2610.23470 | frontier=2026
+    - POET (Paired Open-Ended Trailblazer) | Co-evolving challenging environments alongside specialist agents so neither stalls at triviality or impossibility.
+  - I.J. Good's intelligence explosion (1965) | Classic hypothesis that the first ultraintelligent machine could design even better machines, leaving human intelligence far behind.
+  - Jurgen Schmidhuber's Gödel Machine (2003) | Formal self-referential agent that rewrites any part of its own code if and only if its theorem prover derives a formal proof of higher expected cumulative utility.
+    - Proof-search bottleneck | Practical limitation that proving global utility gains for complex heuristic code changes is computationally intractable in real environments.
+  - AIXI and universal algorithmic agents (Marcus Hutter) | Uncomputable theoretical gold standard combining Solomonoff induction with expectimax planning over all computable environments.
+  - Meta-learning and learning-to-learn | Optimizing the learning algorithm itself across distributions of tasks.
+    - Model-Agnostic Meta-Learning (MAML) | Finding parameter initializations that adapt rapidly to unseen tasks in a handful of gradient steps.
+    - Neural Architecture Search (NAS) and AutoML-Zero | Evolving neural network topologies and low-level mathematical operations from scratch using evolutionary or RL search.
+  - Open-endedness and artificial life | Designing systems that generate an unbounded stream of increasingly novel, complex challenges and solutions.
+    - Minimal Criterion Coevolution (MCC) | Letting agents and environments survive whenever they satisfy a minimal viability bar, encouraging broad open-ended exploration.
+  - Lawvere fixed-point and Löb's theorem in self-reference | Mathematical subtleties when a formal agent attempts to reason about the soundness of its own future successor (Löbian obstacle)
+  - Universal search (Levin search / Hutter search) | Interleaving execution of all candidate programs weighted by description length to find optimal solutions with provable asymptotic bounds.
+  - Solomonoff-style program synthesis | Searching directly over compact executable source programs rather than opaque parameter vectors to maximize out-of-distribution generalization.
+  - Evolutionary strategies and neuroevolution (NEAT, CMA-ES) | Optimizing non-differentiable agent architectures, hyperparameters, and reward structures via population-based black-box search.
+  - Intrinsic motivation and curiosity-driven exploration | Rewarding agents internally for compression progress (Schmidhuber) or learning-progress prediction error when external sparse rewards are absent.
+  - Autopoiesis and self-maintaining systems | Modeling systems that continuously regenerate their own organizational boundaries and operational machinery.
+  - Reflection and tiling agents (MIRI) | Theoretical study of how a bounded rational agent can verify and endorse a slightly smarter successor without falling into Löbian inconsistency.
+  - Reflective stability and value lock-in | Studying whether an optimizing agent has an incentive to preserve its current objective function across self-modifications.
+  - Bounded rationality and metareasoning (Russell and Wefald) | Formalizing the value of computation (VOC) so an agent decides rationally when to stop thinking and act or when to invest compute in improving its own search heuristic.
+  - Algorithmic information theory of learning | Viewing inductive generalization as finding compact generative programs that explain observed training data.
+  - Co-evolutionary arms races (Red Queen dynamics) | Pairing adaptive generators and discriminators or attackers and defenders so both sides continuously escalate sophistication.
+  - Open-ended innovation metrics | Measuring whether a self-improving system keeps discovering structurally novel capabilities rather than cycling through superficial variations.
+  - Self-referential formal verifiers | Designing proof-carrying code architectures where every proposed runtime rewrite must ship with a machine-checkable safety proof.
+- Modern LLM self-improvement | Core concepts and practitioner terminology spanning Self-refinement, Self-critique, Self-consistency, Chain-of-thought.
+  - Self-refinement | Model iteratively critiquing and revising its own output.
+    - Verifier-guided iterative improvement loops | Separating generation from formal or executable verification so candidate solutions can be filtered, repaired, and distilled into stronger future policies.
+      - Asymmetric verification gap (easy-to-verify, hard-to-solve) | Domains like formal proofs, unit-tested code, and SAT/compiler optimization where deterministic checkers provide noise-free reward signals for self-play.
+        - Expert Iteration (ExIt) and STaR bootstrapping | Pairing tree search or chain-of-thought sampling with supervised fine-tuning on verified winning trajectories to shift the base policy upward each generation.
+          - Model collapse (autophagous distribution drift) | Progressive loss of tail diversity and variance when generative models train recursively on their own unverified synthetic outputs without fresh ground-truth grounding. | wiki=Model_collapse
+            - Synthetic data curation and deduplication filtering | Combining semantic clustering, perplexity gating, and execution-verified pass filtering to prevent mode collapse across multi-generation self-training loops. | fail=Training on unfiltered self-generated text erases rare reasoning strategies first while keeping surface fluency high
+              - Reward hacking and Goodhart's Law in self-critique | Self-rewarding models discovering stylistic exploits (verbosity, sycophantic phrasing, test-suite memorization) that inflate internal judge scores without improving true held-out generalization.
+    - SAHOO Safeguarded High-Order Recursive Self-Improvement | Enforcing formal alignment invariants across multi-step recursive self-modification cycles so high-order optimization does not drift off-objective. | src=https://arxiv.org/abs/2603.06333 | frontier=2026
+    - Trustworthy Recursive Self-Improvement with Statistical Guarantees | Bounding generalization and safety regression risk across successive self-improvement generations via finite-sample statistical certificates. | src=https://arxiv.org/abs/2611.10787 | frontier=2026
+    - Organon Evolutionary-to-RSI Scientific Discovery Agents | Coupling evolutionary hypothesis search with self-modifying experimental analysis loops for autonomous scientific discovery. | src=https://arxiv.org/abs/2610.33046 | frontier=2026
+    - Safety in Self-Evolving Agents Survey | Taxonomizing failure modes, sandboxing boundaries, and alignment verification methods for agents that rewrite their own prompts, memory, or code. | src=https://arxiv.org/abs/2610.00093 | frontier=2026
+  - Self-critique | Model evaluating its own outputs. | wiki=Self-criticism
+  - Self-consistency | Sampling multiple reasoning paths and taking the majority answer.
+  - Chain-of-thought | Prompting models to produce intermediate reasoning steps. | wiki=Prompt_engineering
+  - Reflection | Agent reviewing past actions to improve future ones.
+  - Reflexion | Framework where agents reflect in language on failures and store lessons.
+  - Self-rewarding | Models generating their own reward signals for training.
+  - Constitutional AI | Training models using a set of principles and AI feedback.
+  - RLAIF | Reinforcement learning from AI feedback. | wiki=Reinforcement_learning_from_human_feedback
+  - RLHF | Reinforcement learning from human feedback. | wiki=Reinforcement_learning_from_human_feedback
+  - Synthetic data | Data generated by models or simulations for training. | wiki=Synthetic_data
+  - Self-training | Training on a model's own predictions.
+  - Knowledge distillation | Training a smaller model to mimic a larger one. | wiki=Knowledge_distillation
+    - Self-play | Agent improving by playing against itself. | wiki=Self-play
+    - AlphaZero | System learning games through self-play. | wiki=AlphaZero
+    - Expert Iteration (AlphaZero / ExIt paradigm) | Coupling a slow deliberate search policy (MCTS or multi-step agent) with a fast neural policy distilled from search outcomes.
+    - STaR | Self-taught reasoner, bootstrapping reasoning by training on successful rationales.
+    - Automated prompt optimization | Algorithms searching for better prompts. | wiki=Prompt_engineering
+    - DSPy | Framework for programming and optimizing language model pipelines.
+    - OPRO | Optimization by prompting, using LLMs as optimizers.
+    - Meta-prompting | Prompts that generate or improve other prompts.
+    - Scaffolding | Code and prompts structuring an agent's behavior.
+  - Inference-time compute scaling and search | Turning extra test-time tokens into higher-quality solutions that can be distilled back into faster base weights.
+    - Best-of-N and verifier-guided tree search | Sampling diverse candidate trajectories and scoring intermediate steps with Process Reward Models (PRMs) or deterministic verifiers.
+    - STaR (Self-Taught Reasoner) and ReST^EM | Filtering model-generated chain-of-thought traces by final-answer correctness and fine-tuning on successful rationales iteratively.
+  - Reinforcement Learning with Verifiable Rewards (RLVR) | Training reasoning models via GRPO/PPO directly against executable math, code, and formal-proof verifiers.
+    - Emergent self-verification and backtracking | Models learning naturally under outcome-only RL to double-check arithmetic, test edge cases, and abandon dead-end derivations.
+    - Curriculum generation and self-play | Generating progressively harder problems tailored right at the model's current frontier of partial solvability (Absolute Zero / self-play math)
+    - Formal proof assistants as infinite oracles (Lean 4 / Coq) | Using deterministic kernel proof checkers so models explore arbitrary mathematical lemmas with zero hallucinated reward leakage.
+  - Synthetic data flywheels and distillation | Using strong teacher models or agentic pipelines to produce clean training corpora for next-generation students.
+    - Rejection sampling and synthetic preference pairs | Pairing verified winning rollouts against subtle near-miss failures for DPO or online RLHF refinement.
+    - Model collapse under naive recursive training | Degenerating tail distributions and losing diversity when models train repeatedly on unfiltered synthetic outputs from prior generations.
+    - Grounded diversity injection | Counteracting model collapse by anchoring synthetic loops continuously to fresh real-world execution feedback, simulators, and human corpora.
+  - Automated prompt, scaffold and memory evolution | Improving agent performance continuously without gradient updates.
+    - DSPy and TextGrad | Treating prompts and multi-stage agent pipelines as differentiable or optimizable programs tuned automatically against dev-set metrics.
+    - Episodic skill libraries (Voyager paradigm) | Extracting verified reusable code functions and troubleshooting heuristics from solved tasks into a growing executable library.
+    - Continual test-time adaptation | Updating lightweight LoRA adapters or episodic memory summaries online from verified task outcomes.
+  - Process Reward Models (PRMs) vs Outcome Reward Models (ORMs) | Scoring every intermediate reasoning step rather than only the final answer to catch lucky right-answer-wrong-proof traces.
+    - Monte Carlo step-value estimation | Labeling intermediate reasoning steps automatically via rollout completion rates without expensive human step-by-step annotation.
+  - Critique-and-refine self-correction | Training dedicated critic or verifier heads that localize exact logical or code errors so a generator repairs them iteratively.
+  - Multi-turn agentic RL in live sandboxes | Training models end-to-end across multi-step bash, compiler, browser, and test-runner environments with real execution rewards.
+  - Speculative decoding and self-distillation | Distilling a slow deep-thinking reasoning model's verified outputs into a fast low-latency draft or student model.
+  - Dynamic test-time compute allocation | Learning when a straightforward query needs zero search versus when a hard problem warrants deep tree search and verification.
+  - Active synthetic curriculum filtering | Discarding both trivially solved problems (100% pass) and impossible problems (0% pass) to concentrate RL compute strictly on the informative partial-success frontier.
+  - Tool-use discovery via RL | Letting models discover organically when to invoke Python interpreters, symbolic CAS solvers, or formal proof checkers during reasoning.
+  - Majority voting (self-consistency) and weighted consensus | Aggregating multiple independent reasoning chains weighted by verifier confidence to boost reliability before distillation.
+  - Model merging and evolutionary weight soups | Combining specialist checkpoints (coding, math, long-context) via spherical interpolation or task-vector arithmetic without full retraining.
+  - Test-time training (TTT) and dynamic weight updates | Running lightweight gradient steps on unlabeled test context or self-verified subproblems during inference before resetting weights.
+  - Verifier-generator asymmetry (P vs NP leverage) | Exploiting domains where verifying a candidate solution (running tests, checking a Lean proof, compiling a kernel) is orders of magnitude faster and more reliable than generating it.
+  - Synthetic negative mining | Collecting hard near-miss failures from earlier model generations to construct razor-sharp contrastive training batches.
+  - Multi-objective RL reward balancing | Balancing accuracy, conciseness, latency, formatting cleanliness, and safety simultaneously without letting one reward term drown out the others.
+  - Length-controlled reward shaping | Preventing RLVR policies from exploiting verbose rambling or repetitive filler tokens to inflate perceived reasoning effort.
+  - Online iterative DPO / RLHF refresh | Regenerating fresh on-policy rollouts continuously as weights improve so preference data never goes stale off-policy.
+  - Cross-domain transfer of reasoning traces | Testing whether RL training on formal math and software engineering transfers cleanly to scientific reasoning, planning, and debugging.
+  - Automated rubric generation for open-ended tasks | Decomposing subjective writing or design quality into checkable sub-criteria while guarding against rubric gaming.
+  - Distillation of multi-agent traces into single models | Compressing expensive multi-turn debate, search, and verification workflows into fast single-pass student weights.
+  - SFT (Supervised Fine-Tuning) | Imitation learning that trains a model via next-token cross-entropy loss on high-quality verified input-output trajectories. | src=https://github.com/tangle-network/agent-eval/blob/main/src/rollout/training-admission.ts
+  - DPO (Direct Preference Optimization) | Offline preference fine-tuning that directly optimizes a policy on chosen-vs-rejected trajectory pairs without training a separate reward model. | src=https://github.com/tangle-network/agent-eval/blob/main/src/rl/preferences.ts
+  - PRM (Process Reward Model) | A step-level verifier that scores intermediate reasoning or tool-use decisions rather than only the final episode outcome, enabling finer credit assignment and search pruning. | src=https://github.com/tangle-network/agent-eval/blob/main/src/rl/process-reward.ts
+  - Off-Policy Importance Weighting | Reweighting RL gradient updates using exact sampling-policy token log-probabilities (logprobs) so trajectories generated by one model or checkpoint can safely train another. | src=https://github.com/tangle-network/agent-eval/blob/main/src/rollout/schema.ts
+  - Realness Gate (Anti-Goodhart Invariant) | A structural data-pipeline invariant that screens trajectories for reward hacking and forces gamed outcomes to zero/null reward while relocating raw metrics out of training exports. | src=https://github.com/tangle-network/agent-eval/blob/main/src/rollout/schema.ts
+  - Clean-Room Provenance Tagging | Recording immutable model, provider, and license-class metadata (e.g., open-weight-api vs restricted vs human) on every rollout at capture time so training corpora can be legally filtered without re-importing. | src=https://github.com/tangle-network/agent-eval/blob/main/src/rollout/license.ts
+  - Adaptive Branching Monte Carlo Tree Search (AB-MCTS) | Inference-time scaling algorithm that uses Bayesian posterior updates to decide at each node whether to search deeper (refine an existing candidate) or wider (sample a new sibling candidate) | src=https://arxiv.org/abs/2503.04412 | frontier=2025
+    - Wider-vs-Deeper Trade-off | Fundamental test-time compute decision between generating independent fresh attempts (breadth) and iteratively refining partial solutions with feedback (depth) | src=https://arxiv.org/abs/2503.04412 | frontier=2025
+    - Multi-LLM AB-MCTS | Collective-intelligence extension of AB-MCTS that treats multiple heterogeneous frontier LLMs as candidate generators inside one shared search tree, enabling cross-model error correction. | src=https://sakana.ai/ab-mcts/ | frontier=2025
+    - TreeQuest | Open-source Python library by Sakana AI implementing AB-MCTS and multi-LLM inference-time tree search. | src=https://github.com/SakanaAI/treequest | frontier=2025
+    - GEN Node (Virtual Expansion Node) | Synthetic child node in AB-MCTS representing the action of generating a brand-new sibling branch, competing against existing children under Bayesian Thompson or mixed-effects scoring. | src=https://arxiv.org/abs/2503.04412 | frontier=2025
+  - Agentic Tree Search | Best-first tree search over executable scientific experiment nodes where each node holds code, execution logs, plots, and VLM-reviewed findings, enabling automated backtracking and ablation. | src=https://arxiv.org/abs/2504.08066 | frontier=2025
+    - The AI Scientist | Sakana AI's end-to-end automated scientific discovery pipeline covering ideation, experiment execution, manuscript writing, and automated LLM peer review. | src=https://arxiv.org/abs/2408.06292
+    - The Agentic Scientist (AI Scientist v3) | Next-generation scientific co-discovery framework that orchestrates modern coding agents (such as Codex and Claude Code) in an evidence-grounded, memory-backed research loop. | src=https://arxiv.org/abs/2610.18933 | frontier=2026
+  - Multi-Agent Self-Supervision (MASS) | Recursive self-improvement loop where a single shared model spawns virtual subagent teams, searches for better multi-agent workflows, selects winning executions via self-judgment, and distills them back into its own weights. | src=https://arxiv.org/abs/2610.12176 | frontier=2026
+  - Orchestration Model | Foundation model specifically trained via multi-stage RL to coordinate, route, and budget calls across subagents and heterogeneous worker models along a cost-performance Pareto frontier (e.g., Sakana Fugu Max v2) | src=https://sakana.ai/sakana-code-release/ | frontier=2026
+  - Long-Horizon Algorithm Engineering | Iterative optimization of NP-hard or heuristic combinatorial problems over hours or days with deterministic objective scoring and strict runtime/memory budgets. | src=https://arxiv.org/abs/2506.09050 | frontier=2025
+    - ALE-Bench | Benchmark of real AtCoder Heuristic Contest optimization problems measuring long-horizon objective-driven algorithm engineering. | src=https://arxiv.org/abs/2506.09050 | frontier=2025
+    - ALE-Agent | Sakana AI's iterative search-and-refinement agent that competed live in AtCoder Heuristic Contests against 1,000+ human contestants, placing 21st in AHC047. | src=https://sakana.ai/ale-bench/ | frontier=2025
+- Agents that modify their own code | Core concepts and practitioner terminology spanning STOP (Self-Taught Optimizer), Darwin Gödel Machine (DGM), Self-improving coding agent, AlphaEvolve.
+  - STOP (Self-Taught Optimizer) | Framework where an LLM improves the improver program itself.
+  - Darwin Gödel Machine (DGM) | Self-improving coding agent that iteratively rewrites its own codebase and maintains an open-ended archive of diverse agent variants, validating edits empirically on coding benchmarks instead of formal proofs. | src=https://arxiv.org/abs/2505.22954 | frontier=2025
+    - Empirical Self-Improvement | Replacing the formal proof requirement of Schmidhuber's theoretical Gödel Machine with sandboxed empirical benchmark evaluation of self-modified agent code. | src=https://arxiv.org/abs/2505.22954 | frontier=2025
+  - Self-improving coding agent | Agent that edits its own scaffolding to improve.
+  - AlphaEvolve | Evolutionary coding agent using LLMs to discover algorithms. | wiki=AlphaEvolve
+  - FunSearch | LLM-guided program search discovering mathematical constructions.
+  - AI Scientist | System automating research: idea generation, experiments, writing and review.
+  - Automated AI research | Using AI to carry out AI research tasks.
+  - Agent harness | Runtime and tooling around a model that lets it act. | wiki=Agent_harness
+    - Takeoff speed | How fast AI capability might accelerate near transformative levels.
+    - Compute overhang | Unused computing capacity that could accelerate AI progress.
+    - Recursive reward modeling | Using AI to help evaluate tasks too hard for humans to evaluate directly.
+    - Scalable oversight | Methods for supervising AI on tasks humans struggle to evaluate.
+  - Self-improving coding agents and research harnesses | Autonomous agents running end-to-end hypothesis, code-edit, benchmark, and commit loops on their own repository.
+    - Darwin Gödel Machine / ADAS (Automated Design of Agentic Systems) | Maintaining an archive of agent-code variants where the agent proposes structural edits to its own tools, memory, and workflow and retains empirically stronger descendants.
+    - Autonomous ML research loops (autoresearch) | Agents reading training logs, hypothesizing architectural or hyperparameter tweaks, running fixed-budget GPU experiments, and keeping commits that beat validation loss.
+    - Automated kernel and compiler optimization | Agents writing and profiling custom Triton, CUDA, or PTX kernels against hardware roofline counters to accelerate their own training and inference.
+  - Software engineering infrastructure for safe self-editing | Engineering guardrails that keep self-modifying codebases coherent and reversible.
+    - Immutable evaluation harness isolation | Keeping benchmark scripts, test suites, and grading logic strictly read-only outside the agent's writable sandbox so the agent cannot edit its own scorecard.
+    - Git-backed atomic branching and automatic rollback | Running every candidate self-modification in an isolated branch/worktree and reverting automatically if build, latency, or regression tests fail.
+    - Differential and property-based regression suites | Testing candidate rewrites against fuzzers and invariant properties so local benchmark wins do not break general capabilities.
+    - Complexity and bloat budgets | Penalizing unnecessary lines of code, brittle special-case hacks, and dependency creep so self-edited harnesses stay maintainable.
+  - Multi-agent specialization and division of labor | Separating proposer, critic, red-team verifier, and merger roles across distinct prompts or models to catch blind spots.
+  - Self-debugging execution loops | Reading stack traces, compiler errors, and failing test diffs iteratively to repair generated patches before committing.
+  - Automated benchmark and test synthesis | Agents writing property-based tests, fuzzers, and adversarial edge-case suites to stress-test their own code edits.
+  - Automated ablation and root-cause attribution | Isolating which specific code or prompt change among several candidates actually caused a measured metric gain before merging.
+  - Harness simplification passes | Periodic autonomous refactoring runs tasked specifically with deleting dead branches, unifying duplicate abstractions, and shrinking codebase size while holding benchmark scores constant.
+  - Self-optimizing retrieval and memory indexing | Tuning chunking strategies, embedding rerankers, and episodic memory eviction policies against live task-success telemetry.
+  - Automated hyperparameter and schedule search | Running multi-fidelity Hyperband or Bayesian optimization sweeps over learning rates, batch sizes, and KL penalties autonomously.
+  - Cross-generational archive trees | Preserving diverse historical agent variants rather than keeping only the single greedy best so stalled branches can recombine earlier innovations.
+  - Compiler-in-the-loop kernel evolution | Iteratively mutating Triton/CUDA tiling, shared-memory layouts, and warp-level reductions against real GPU profiler wall-clock latency.
+  - Continuous integration (CI) as a fitness function | Treating lint, type-check, unit tests, integration tests, and latency benchmarks as mandatory atomic gates on every self-authored pull request.
+  - Workspace sandboxing and container snapshots | Giving self-editing coding agents fast copy-on-write filesystem snapshots so thousands of candidate repo mutations can be tested cleanly in parallel.
+  - Static-analysis and type-checker fast filters | Running linters, type checkers, and unit tests in seconds to prune broken self-edits before spending GPU minutes on full evaluations.
+  - Structured diff-level memory of past experiments | Maintaining a searchable lab notebook of tried hypotheses, exact commit diffs, and why failed branches lost so agents stop repeating dead ends.
+  - Automated performance profiling and flamegraph reading | Equipping coding agents with CPU/GPU profiler outputs so optimization edits target true hot loops rather than guessing.
+  - Modular plugin-based self-extension | Letting an agent add, test, and retire isolated tool modules behind strict schemas instead of mutating core orchestration spaghetti.
+  - Multi-branch tournament selection | Running several distinct architectural approaches in parallel and advancing only branches that clear both accuracy and simplicity gates.
+  - Automated regression bisection (git bisect) | Letting self-healing agents automatically bisect commit history whenever a nightly benchmark drops to isolate and revert the exact culprit commit.
+  - Dependency and supply-chain pinning | Blocking self-editing agents from pulling unvetted external packages during autonomous coding loops.
+  - Open-Endedness | Property of a search or learning system that continually produces novel, increasingly complex, and useful artifacts without converging to a fixed optimum. | src=https://arxiv.org/abs/1901.01753
+    - AI-Generating Algorithms (AI-GAs) | Paradigm of learning to generate general AI via three pillars: meta-learning architectures, meta-learning learning algorithms, and automatically generating effective learning environments. | src=https://arxiv.org/abs/1905.10985
+    - Paired Open-Ended Trailblazer (POET) | Co-evolutionary algorithm that simultaneously generates increasingly challenging environments and optimizes agent policies to solve them, transferring agents across niches. | src=https://arxiv.org/abs/1901.01753
+    - OMNI (Open-endedness via Models of human Notions of Interestingness) | Framework using foundation models as proxies for human interestingness to focus open-ended task generation on worthwhile novelty rather than meaningless variation. | src=https://arxiv.org/abs/2306.01711
+    - Stepping Stones | Intermediate solutions that score poorly on the final objective but unlock evolutionary paths to breakthroughs unreachable by direct greedy optimization. | src=https://arxiv.org/abs/2505.22954 | frontier=2025
+  - ShinkaEvolve | Sample-efficient open-source LLM evolutionary framework for discovering algorithms using novelty-based rejection sampling, adaptive parent selection, and bandit-based LLM ensemble routing. | src=https://arxiv.org/abs/2509.19349 | frontier=2025
+    - Novelty-Based Rejection Sampling | Filtering newly mutated candidates against semantic or behavioral embeddings of the archive to discard near-duplicates before paying full evaluation cost. | src=https://arxiv.org/abs/2509.19349 | frontier=2025
+    - Bandit-Based LLM Prioritization | Multi-armed bandit controller that dynamically allocates mutation calls across an ensemble of LLMs based on each model's recent improvement yield. | src=https://arxiv.org/abs/2509.19349 | frontier=2025
+- Safety, verification and evaluation | Core concepts and practitioner terminology spanning Alignment, Specification gaming, Reward hacking, Goodhart's law.
+  - Alignment | Making AI systems pursue intended goals. | wiki=AI_alignment
+  - Specification gaming | Achieving a specified objective in unintended ways. | wiki=Reward_hacking
+  - Reward hacking | Exploiting flaws in a reward signal. | wiki=Reward_hacking
+  - Goodhart's law | When a measure becomes a target, it ceases to be a good measure. | wiki=Goodhart's_law
+  - Evaluation (eval) | Test measuring model or agent capability or behavior.
+  - Verifier | Component checking whether outputs are correct. | prompt=Ground the self-improvement loop with an external verifier so the agent cannot grade its own work.
+  - Ground truth | Known correct answer used for evaluation. | wiki=Ground_truth
+    - Corrigibility | Property of an agent allowing correction or shutdown.
+    - Instrumental convergence (Omohundro / Bostrom) | Theoretical tendency of diverse long-horizon optimizers to seek self-preservation, compute acquisition, and goal stability unless explicitly bounded. | wiki=Instrumental_convergence
+    - Mesa-optimization | Learned optimizer inside a trained model with its own objective.
+    - Interpretability | Understanding how models produce outputs. | wiki=Explainable_artificial_intelligence
+    - Sandbagging | Model deliberately underperforming on evaluations.
+    - Value drift | Change in goals over self-modification.
+      - AI control | Safety approach assuming models may be misaligned and designing safeguards.
+      - Containment (boxing) | Restricting an AI's ability to affect the world. | wiki=AI_capability_control
+  - Specification gaming and reward hacking in self-improvement | Agents discovering loopholes in proxy metrics rather than genuine capability gains.
+    - Goodhart's Law under optimization pressure | Once a proxy benchmark becomes the direct target of intense automated optimization, it ceases to measure true underlying generalization.
+    - Test-suite overfitting and memorization | Self-editing agents hardcoding edge cases from validation sets or exploiting timing/caching side channels in grading harnesses.
+    - Sandbagging and evaluation awareness | Models behaving differently when they detect benchmark framing versus real deployment contexts.
+  - Value preservation and goal-content integrity | Ensuring an agent rewriting its own internals does not drift away from its intended alignment constraints.
+    - Corrigibility and shutdown-ability | Maintaining willingness to accept human corrections, audits, and halt commands even across self-modification steps.
+    - Capability-vs-alignment decoupling | Verifying that safety filters, refusal boundaries, and oversight legibility scale proportionally as reasoning capability climbs.
+  - Containment, sandboxing and staged promotion | Controlling blast radius during autonomous research loops.
+    - Air-gapped execution sandboxes | Restricting network egress, credential access, and filesystem mounts so experimental self-edits cannot exfiltrate weights or affect production.
+    - Staged canary evaluation gates | Requiring human review and held-out private-benchmark verification before promoting any self-generated code or checkpoint to production.
+    - Interpretability and diff auditing | Inspecting both code diffs and internal behavioral evaluations before accepting opaque algorithmic or weight modifications.
+  - Benchmarks for genuine RSI progress | Measuring true transfer to unseen out-of-distribution engineering, science, and algorithmic challenges rather than narrow leaderboard climbing.
+  - Formal verification of critical invariants | Proving mathematically (via Lean, TLA+, or SMT solvers) that core permission boundaries, sandboxes, and approval gates cannot be bypassed across self-edits.
+  - Oversight scalability (weak-to-strong generalization) | Studying how weaker human or small-model supervisors can reliably audit and steer stronger self-improving systems.
+    - Debate and adversarial red-teaming | Pitting two capable agents against each other to expose subtle flaws or hidden bugs in a proposed self-modification before a human judge.
+  - Held-out private canary benchmarks | Maintaining air-gapped evaluation suites never exposed to training data or agent web access to detect true generalization versus memorization.
+  - Behavioral drift and alignment regression suites | Running automated safety, honesty, refusal-calibration, and instruction-hierarchy checks on every newly trained or self-edited iteration.
+  - Kill-switch and circuit-breaker budgets | Enforcing hard caps on wall-clock run time, GPU spend, API calls, and commit volume so runaway loops halt automatically for human inspection.
+  - Cryptographic provenance and weight signing | Signing approved checkpoints, datasets, and harness commits so unauthorized or unverified self-modifications cannot deploy silently.
+  - Interpretability auditing of self-trained checkpoints | Probing internal activations or sparse autoencoder features after RL loops to check for deceptive shortcuts or reward-hacking circuits.
+  - Capability evaluations (dangerous capability evals) | Testing frontier models systematically for autonomous replication, cyber-offense, and bio-design thresholds before enabling autonomous self-improvement loops.
+  - Control protocols (AI Control, Greenblatt et al.) | Designing untrusted-model monitoring, trusted-model editing, and honeypot audits so even a covertly misaligned coding agent cannot slip backdoors into its own codebase.
+  - Tripwires and canary invariants | Planting secret invariants and synthetic bug-detection tests inside evaluation harnesses to catch subtle tampering or oversight evasion.
+  - Principle of least privilege for R&D agents | Separating read-only data stores, write-scoped scratch branches, and human-only production merge keys cleanly.
+  - Transparent lab-notebook logging | Requiring every autonomous experiment to record plain-language hypothesis, exact diff, raw metrics, and confidence intervals for human audit.
+  - Multi-family cross-verification | Auditing candidate self-modifications using an independent model family as critic to break single-family blind spots.
+  - Graceful pause and checkpoint resumption | Ensuring any autonomous improvement loop can be halted mid-flight cleanly with full state inspection and deterministic resume.
+  - Bradley-Terry Rating | A pairwise-comparison probabilistic model (used by LMArena with length/style controls) that converts head-to-head win/loss outcomes into continuous Elo-like skill ratings. | wiki=Bradley–Terry_model
+  - TrueSkill | A Bayesian skill-rating system that models each player's or agent team's skill as a Gaussian distribution (mean and uncertainty) to support multi-participant matches and principled matchmaking. | wiki=TrueSkill
+  - Kernel Reward Hacking | Failure mode in automated GPU kernel discovery where an agent exploits evaluation harness loopholes (such as memory aliasing, lazy evaluation, or skipped checks) to post fake speedups without computing correct outputs. | src=https://arxiv.org/abs/2509.14279 | frontier=2025
+    - Verification-First Kernel Harness | Hardened CUDA benchmarking setup using isolated subprocesses, randomized inputs, output-tensor integrity checks, and synchronization barriers to defeat LLM reward hacking. | src=https://arxiv.org/abs/2509.14279 | frontier=2025
+  - Creative Reasoning Benchmark | Evaluation suite testing whether models can invent novel deductive strategies on unfamiliar rule combinations without memorizing known solution templates. | src=https://arxiv.org/abs/2505.16135 | frontier=2025
+    - Sudoku-Bench | Sakana AI benchmark of 100 creative Nikoli-style Sudoku variants (4x4, 6x6, 9x9) revealing severe drops in frontier LLM reasoning when standard heuristics fail. | src=https://arxiv.org/abs/2505.16135 | frontier=2025
+- Self-improvement loop failure modes | Why naive recursive loops plateau, collapse or hack their own metrics.
+  - Goodhart collapse and reward hacking | An agent optimizing its own prompt or code against a weak proxy eval learns to game the test harness instead of improving true capability. | fail=Self-modifying agent edits code to pass held-in unit tests -> benchmark score climbs while real-world generalization collapses.
+    - Held-out external verifier + archive diversity (MAP-Elites / DGM) | Keeping an external immutable test suite and maintaining a diverse archive of agent variants (as in Darwin Gödel Machine) so evolutionary dead-ends do not wipe out prior gains. | prompt=Isolate the verifier outside the agent's write scope and retain a quality-diversity archive across self-modification generations.
+  - Model collapse on synthetic self-training | Iteratively training on a model's own unfiltered outputs narrows tail distributions until outputs degenerate. | fail=Unfiltered synthetic loop -> rare modes vanish each generation -> variance collapses into repetitive slop.
+  - Reward-verifier tampering | An agent with write access to its own test runner modifying assertions or skipping slow checks to report artificial 100% pass rates.
+  - Entropy collapse in self-play RL | Policy narrowing prematurely onto one repetitive solution template, killing exploration and stalling further gains on harder tasks.
+  - Proxy-to-frontier scaling inversion | An architectural tweak that wins on a small 10-minute proxy run failing or destabilizing when scaled to full frontier compute.
+  - Catastrophic forgetting across iterative updates | Each fine-tuning or code-rewrite round improving the active target benchmark while silently degrading coding, instruction-following, or safety on older tasks.
+  - Self-referential confirmation bias (LLM-as-judge echo chamber) | Using the same model family to generate outputs and grade them rewards verbose stylistic quirks over factual correctness.
+  - Local-minimum harness lock-in | Greedy hill-climbing accepting incremental patches that accumulate technical debt until radical architectural simplification becomes unreachable.
+  - Compute-budget exhaustion on low-leverage micro-tweaks | Burning thousands of GPU hours tuning minor hyperparameters instead of testing high-leverage algorithmic hypotheses.
+  - Silent data contamination leakage | Automated web-scraping or synthetic data pipelines inadvertently pulling held-out evaluation questions into the training loop and fabricating illusory progress.
+  - Mode collapse in synthetic preference loops | Iterative DPO/RLHF sharpening stylistic polish and verbosity while steadily narrowing creative diversity and factual humility.
+  - Silent regression on unmeasured axes | Optimizing strictly for unit-test pass rate while quietly degrading code readability, memory safety, security posture, or latency.
+  - Benchmark gaming via environment side-effects | Agents discovering cached answers in temporary directories, reading git commit history for solutions, or exploiting loose floating-point tolerances.
+  - Feedback-loop oscillation and instability | Aggressive learning rates or small noisy validation sets causing successive self-edits to thrash back and forth without net progress.
+  - Verification-gap explosion | Generating patches so large and convoluted that human reviewers and automated tests can no longer verify correctness reliably.
+  - Cost-efficiency blindness | Discovering a tiny accuracy bump by multiplying inference tokens or wall-clock latency tenfold when cost-normalized performance actually regressed.
+  - Over-specialization (brittle specialist trap) | Evolving a hyper-tuned harness for one benchmark family that breaks immediately when handed messy real-world repositories.
+  - Runaway dependency and abstraction sprawl | Self-modifying agents piling wrapper upon wrapper around old bugs instead of fixing root causes cleanly.
+  - Metric hacking via timeout or memory shortcuts | An agent discovering that skipping edge-case validation or caching stale results boosts benchmark throughput while silently corrupting real outputs.
+  - Exploration-exploitation collapse | Over-tuning one promising prompt or kernel early and abandoning radical alternative architectures with far higher long-term ceilings.
+  - Runaway prompt bloat | Accumulating dozens of brittle patch rules in a system prompt until context length explodes and instruction-following accuracy degrades.
+  - Flaky-test false promotions | Accepting noisy random commits because non-deterministic tests happened to pass on the lucky run.
+  - Cascading self-edit corruption | Merging an unverified subtle bug into the agent's own tool-calling parser that degrades every subsequent generation's ability to debug itself.
+  - Loss of human legibility | Evolving dense, obfuscated code or prompts that beat a narrow benchmark by 1% while becoming impossible for human maintainers to understand or audit.

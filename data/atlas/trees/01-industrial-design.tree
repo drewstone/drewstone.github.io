@@ -1,0 +1,797 @@
+# industrial-design | Industrial design, molding, CMF and Class A surfacing
+O | Industrial design at production scale is a negotiation between aesthetics, human factors, tooling physics and unit cost. Mid-level terms like draft, Class A, GD&T and CMF each branch into shop-floor rules, named molding defects, CAD kernel constraints and validation gates. The four lenses that govern real hardware are failure modes (sink, warp, flash, oil canning), physical bottlenecks (tooling lead time, cycle time, NDE), unit economics (slide/lifter cost, multi-cavity molds, yield) and causal chains (thick wall -> slow cooling -> volumetric shrinkage -> sink read-through on A-surface).
+R | Karl T. Ulrich and Steven Eppinger, Product Design and Development | https://www.mheducation.com/highered/product/Product-Design-and-Development-Ulrich.html
+R | Wikipedia: Injection moulding | https://en.wikipedia.org/wiki/Injection_moulding
+R | Wikipedia: Geometric dimensioning and tolerancing | https://en.wikipedia.org/wiki/Geometric_dimensioning_and_tolerancing
+R | Wikipedia: ASME Y14.5 | https://en.wikipedia.org/wiki/ASME_Y14.5
+R | Wikipedia: Draft (engineering) | https://en.wikipedia.org/wiki/Draft_(engineering)
+R | Wikipedia: Class A surface | https://en.wikipedia.org/wiki/Class_A_surface
+R | Wikipedia: Color difference | https://en.wikipedia.org/wiki/Color_difference
+R | Wikipedia: Industrial design | https://en.wikipedia.org/wiki/Industrial_design
+R | Pekago Injection Moulding Design Guide (DIN 16742, VDI 3400) | https://www.pekago.com/en/design-guide-injection-moulding
+R | MIL-PRF-8625F Anodic Coatings Guide (Saola) | https://saolamfg.com/guides/mil-a-8625-anodize-types
+
+- DFMA and injection molding physics | Designing plastic and metal parts so molds fill, cool and eject cleanly without defects or excessive tooling cost. | wiki=Design_for_manufacturability
+  - Wall-thickness uniformity | Keeping nominal wall thickness consistent across a molded part so melt freezes evenly. | why=Uneven walls cool at different rates, causing residual stress and visible defects. | fail=Thick section next to thin wall -> delayed freeze -> differential shrinkage -> warpage and sink marks. | cost=Thick walls lengthen cooling time, which dominates injection-molding cycle time and part cost. | prompt=Enforce uniform nominal wall thickness across the enclosure and core out every thick boss.
+    - Sink marks | Localized surface depression on the exterior face opposite a thick internal feature such as a rib or boss. | wiki=Injection_moulding | fail=Thick rib-wall junction -> core shrinks after skin freezes -> outer A-surface pulls inward -> visible dimple under raking light.
+      - Sink and read-through | Subtle gloss or flatness distortion visible on a glossy A-surface even when depth is tiny. | why=High-gloss and dark-colored surfaces reveal read-through that matte textures hide.
+        - Rib-to-wall thickness ratio | Sizing internal stiffening ribs thinner than the nominal wall to avoid mass buildup at the root. | rule=Keep rib base thinner than the nominal wall; coring out thick junctions prevents sink. | prompt=Thin the internal ribs relative to the nominal wall and add modest root fillets.
+          - Boss coring and gussets | Hollowing screw bosses and using thin radial gussets instead of solid cylinders. | fail=Solid boss -> thick molten core -> internal void or A-surface sink -> stripped thread or cosmetic reject.
+            - Packing-pressure profile and gate freeze-off | Tuning second-stage holding pressure before the gate solidifies to feed volumetric shrinkage. | fail=Gate freezes too early -> packing cannot compensate shrinkage -> internal voids and sink marks. | cost=Longer packing increases cycle time; hot runners avoid premature gate freeze but raise mold cost.
+              - Gas-assisted injection molding (GAIM) | Injecting pressurized nitrogen into thick structural channels to hollow them out from inside. | wiki=Gas-assisted_injection_molding | why=Eliminates sink on thick handles or ribs while cutting resin weight and clamping force. | cost=Requires gas-injection unit and specialized mold vents, justified at medium-to-high volume.
+                - Green Conformal Cooling Layouts for Slender Molded Parts | Multi-objective optimization of additively manufactured conformal cooling channels to cut cycle time and warpage on high-tolerance slender polymeric parts. | src=https://arxiv.org/abs/2507.17723 | frontier=2025
+                - Variable-TPMS Lattice Heat Exchanger Flow-Priority Optimization | Designing spatially graded triply periodic minimal surface (TPMS) metal lattices via macroscopic flow-priority optimization for compact thermal hardware. | src=https://arxiv.org/abs/2512.10207 | frontier=2025
+                - Gas fingering | Unintended branching of the nitrogen bubble into thin adjacent walls. | fail=Excessive gas pressure or premature gas delay -> hollow streaks -> structural weakness
+                - Spillover well | Sacrificial cavity receiving displaced molten polymer ahead of the gas channel. | cost=Adds secondary degating or trimming step
+      - Packing pressure profile | Holding elevated melt pressure after cavity fill to compensate for volumetric shrinkage. | why=Forces extra resin into cooling thick sections before the gate freezes
+        - Gate freeze-off study | Weighing parts molded across increasing hold times until part weight plateaus. | why=Reveals the exact second the gate solidifies so hold time is neither too short nor wasted
+          - Packing-to-holding switchover (V/P transfer) | Moment the press shifts from velocity-controlled filling to pressure-controlled packing. | fail=Late switchover -> cavity overpacking -> flash and stuck parts; early switchover -> sink and short shots
+            - Cavity pressure transducer | Piezoelectric sensor flush-mounted in the mold steel measuring real melt pressure. | why=Provides closed-loop V/P switchover immune to resin viscosity lot drift
+      - Internal voids (vacuum bubbles) | Hollow bubbles inside a thick section when the outer skin freezes rigid before the core shrinks. | why=Same root cause as sink marks, except stiff outer skin resists collapsing inward | fail=Thick clear polycarbonate lens cools fast on outside -> internal vacuum void ruins optics
+      - Sink-and-read-through diagnostics | Measuring subtle A-surface depressions opposite hidden ribs using optical deflectometry or glossy raking light. | prompt=Run Moldflow volumetric shrinkage and sink-mark index analysis across all boss and rib intersections
+        - Moldflow sink-mark index | Simulation metric estimating surface depression depth from local volumetric shrinkage. | why=Flags cosmetic defects before cutting steel
+        - Glossy witness check | Inspecting T0 parts under a darkroom grid light before applying mold texture. | why=Glossy steel reveals subtle sink read-through that matte texture can partially mask
+    - Warping | Out-of-plane twisting or bowing of a molded part after ejection. | wiki=Injection_moulding | fail=Asymmetric cooling or fiber orientation -> differential shrinkage across part -> part bows toward the hotter mold half.
+      - Glass-fiber orientation anisotropy | Short glass fibers aligning with melt flow, shrinking less along flow than across flow. | fail=Flow-aligned fibers -> anisotropic shrinkage -> severe warpage on flat housings.
+        - Moldflow warpage simulation | Finite-element simulation predicting fill pattern, weld lines, cooling and warpage before cutting steel. | cost=Upfront simulation costs less than a single steel weld-and-recut tooling revision.
+      - Differential shrinkage | Uneven contraction across a part due to wall thickness, cooling, or fiber orientation differences. | wiki=Injection_moulding
+        - Semi-crystalline vs amorphous shrinkage | Crystalline polymers (PP, PA, POM, HDPE) shrink and warp far more than amorphous ones (ABS, PC, PS, PMMA) | rule=Pekago notes crystalline materials increase the required tolerance field due to higher shrinkage and warpage
+          - Anisotropic fiber orientation | Glass or carbon fibers aligning with melt flow, shrinking less along flow than across flow. | fail=Gate placement causes radial fiber alignment -> potato-chip warpage on flat housings
+            - Gate-location flow balancing | Positioning single or multiple gates so melt fills all extremities at the same pressure and time. | cost=Multi-gate hot runners add tooling cost and create knit lines where fronts meet
+        - Differential mold cooling | Temperature mismatch between cavity and core halves bending the part toward the hotter side. | fail=Hotter core shrinks later after ejection -> part bows inward
+          - Conformal cooling channels | Additive-manufactured cooling passages that follow curved cavity contours to equalize surface temperature and cut warpage. | cost=Higher insert cost paid back by shorter cycle time and lower warpage scrap
+        - Residual molded-in stress | Frozen molecular shear stress from high injection speed or low melt temperature. | fail=Part passes inspection at T1, then warps or stress-cracks months later after thermal cycling or chemical exposure
+          - Environmental stress cracking (ESC) | Brittle crazing when stressed amorphous plastic contacts oils, cleaners, or threadlocker. | wiki=Environmental_stress_cracking | fail=Polycarbonate boss with brass press-fit insert + threadlocker -> delayed radial crack
+          - Annealing fixture | Heat-soak jig used to relax residual stress in precision parts. | cost=Adds oven batch labor; indicates process window is too tight
+        - Cooling fixture (shrink jig) | Rigid frame holding an ejected warm part to shape while it finishes cooling. | why=Emergency warpage fix when steel rework cannot eliminate bow | cost=Adds operator cycle work and masks tooling root causes
+    - Nominal wall ratio | Keeping the entire housing near one constant nominal wall thickness so melt freezes uniformly. | why=Differential cooling rates drive both sink and warpage | fail=Thick-to-thin transitions freeze thin sections early, starving thick sections of packing pressure
+      - Coring out thick bosses | Replacing solid mounting cylinders with hollow bosses plus thin gussets. | rule=Keep boss walls thinner than the adjacent nominal wall so the A-surface stays flat | fail=Solid boss -> localized thermal mass -> delayed solidification -> visible dimple on cosmetic face
+        - Stand-off boss gussets | Thin triangular ribs bracing a tall boss without thickening the root intersection. | cost=Adds small EDM electrode detail in core steel
+        - Core pin cooling | Routing a bubbler or baffle water channel inside a deep core pin. | fail=Uncooled core pin runs hot -> boss shrinks onto pin -> ejection cracking
+          - Baffle cooling channel | Flat metal blade dividing a drilled water line into up-and-down flow. | why=Cools deep narrow cores where two parallel drills will not fit
+          - Bubbler cooling tube | Concentric tube feeding chilled water to the tip of a slender core pin. | fail=Scale buildup clogs narrow annulus -> hot spot -> localized sink and longer cycle time
+      - Gradual thickness transitions | Blending unavoidable wall changes with long tapers instead of abrupt steps. | fail=Abrupt step -> flow hesitation -> jetting or trapped air -> cosmetic blemish
+        - Hesitation effect | Melt stalling in a thin rib while racing through an adjacent thick runner. | why=Flow follows the path of least resistance | fail=Thin feature freezes before filling -> short shot
+        - Racetracking | Melt rushing around a thick perimeter rim and enclosing an air pocket in the center. | fail=Enclosed pocket compresses -> dieseling burn mark on part surface
+          - Dieseling (burn mark) | Charred dark streak where trapped compressed air ignites resin gases. | why=Adiabatic compression of trapped gas exceeds polymer degradation temperature | prompt=Check Moldflow air-trap predictions and add parting-line or ejector-pin vents
+      - Rib geometry rules | Sizing structural ribs thin enough to stiffen a wall without causing sink. | wiki=Injection_moulding | rule=Keep rib base thickness well below nominal wall thickness and add generous root fillets
+        - Rib root fillet | Small radius at the base of a rib where it meets the nominal wall. | why=Eliminates sharp notch stress concentration while avoiding an oversized inscribed circle at the junction
+          - Inscribed circle check | Drawing the largest circle that fits inside a wall-rib junction to measure effective local thickness. | fail=Oversized inscribed circle -> hot spot -> A-surface sink mark directly opposite the rib
+        - Rib spacing and height | Limiting rib height and spacing so core steel blades stay strong and coolable. | fail=Tall thin rib -> deep narrow steel slot -> hard to vent, weak steel, ejection sticking
+        - Corrugated wall stiffening | Replacing tall ribs with gentle sinusoidal wall waves when A-surface sink is unacceptable. | cost=Requires matching cavity and core contour machining
+  - Draft angles and ejection | Tapering vertical walls perpendicular to the parting line so parts release cleanly from steel without dragging. | wiki=Draft_(engineering) | rule=Typical smooth-wall draft is around 1 to 2 degrees per side; deeper mold textures require extra draft so textured steel does not scrape the plastic.
+    - Drag marks and scuffing | Parallel streaks on side walls caused by insufficient draft against textured steel. | fail=Too little draft on textured wall -> part scrapes steel during ejection -> white stress streaks and cosmetic rejection.
+      - Texture-compensated draft | Increasing draft angle proportionally to Mold-Tech or VDI texture depth. | prompt=Add extra draft to all textured exterior walls to match the chosen VDI finish depth.
+        - Zero-draft and negative-draft zones | Vertical walls with no taper or reverse taper that lock the part in the cavity. | fail=Zero draft -> high ejection force -> ejector-pin witness marks, whitening or cracked ribs.
+          - Ejector-pin witness and push-through | Circular marks or stress whitening where ejector pins push a stuck part off the core. | cost=Adding sleeves or stripper plates raises mold complexity and maintenance cost.
+    - VDI 3400 EDM texture draft matrix | Required draft increases steeply with deeper spark-eroded mold texture. | rule=Pekago VDI 3400 table: ABS/PC/PMMA/PS need 1.0 deg for VDI 21, 1.5 deg for VDI 24, 2.0 deg for VDI 27, 2.5 deg for VDI 30, 3.0 deg for VDI 33, 4.0 deg for VDI 36, 5.0 deg for VDI 39
+      - Cavity vs core draft asymmetry | Exterior cavity walls need more draft than interior core walls or vice versa depending on shrink grip. | rule=Pekago recommends 2-3 deg on cavity front-side edges, 5 deg on front pockets/holes and sliders, and 0.5-2 deg on rear core faces
+      - Pinch-face parting-line draft | Extra draft on shutoff/pinch faces to prevent steel-on-steel galling. | rule=Pekago specifies 7 deg on steel pinch faces (10 deg recommended on aluminum molds) and minimal 2 mm solid parting face width
+      - Mold-Tech chemical etch texture | Acid-etched grain patterns applied to cavity steel for leather, bead, or geometric CMF finishes. | fail=Insufficient draft for Mold-Tech depth -> texture smears into shiny drag streaks on ejection
+    - Ejection system design | Mechanical hardware that pushes the solidified part off the core without whitening or bending.
+      - Ejector pin witness mark | Circular faint ring left on the B-surface where an ejector pin pushes the part. | why=Must sit on hidden B-surface pads, never on cosmetic A-surfaces or datum pads
+        - Stress whitening (blushing) | Pale hazy mark where excessive ejection force yields the polymer locally. | wiki=Stress-whitening | fail=Undersized pin area or insufficient draft -> high local stress -> visible white spot bleeding to A-surface
+      - Ejector sleeve | Hollow tubular ejector sliding around a core pin to push evenly around a boss. | why=Prevents thin bosses from distorting or punching through during ejection
+      - Stripper plate | Full-perimeter plate that pushes a deep cup or cylindrical wall off the core uniformly. | wiki=Die_(manufacturing) | cost=More complex mold stack than pins, but eliminates pin marks and lip distortion
+      - Air poppet valve | Spring-loaded valve injecting compressed air between core and deep part to break vacuum. | why=Prevents thin-walled enclosures from collapsing under vacuum during ejection
+      - Two-stage ejection | Staged ejector movement freeing deep ribs before releasing outer walls. | why=Prevents delicate snap features from shearing on release
+  - Parting lines, shutoffs and flash | Where mold halves and moving actions meet, determining seam visibility and plastic leakage. | wiki=Parting_line
+    - Shutoffs | Metal-to-metal contact faces inside a mold that block melt flow to form holes or windows without side actions. | fail=Insufficient shutoff angle (steep telescoping shutoff) -> steel rubs steel every cycle -> rapid wear -> flash.
+      - Telescoping (pass-through) shutoff | Angled overlapping steel faces sliding past each other to seal a window or snap opening. | rule=Give telescoping shutoffs a generous angle (often 3 to 5 degrees or more) to prevent steel galling.
+        - Flash | Thin fin of excess plastic escaping into gaps between mold steel faces. | fail=Worn shutoff, inadequate clamping tonnage or over-packing -> melt leaks into parting gap -> sharp flash requiring manual trimming. | cost=Manual deflashing destroys unit economics and damages A-surface edges.
+          - Clamping-tonnage margin | Press closing force needed to resist projected cavity area times peak injection pressure. | fail=Under-sized press -> mold breathes open during pack -> flash along parting line and oversized part height.
+    - Parting-line placement | Routing the mold split seam along natural aesthetic break lines or hidden edges. | why=Hides unavoidable witness seams and step mismatch between cavity and core halves
+      - Stepped parting line | Non-planar mold split following a contoured product silhouette. | cost=Requires precision interlocks to resist side thrust during high-pressure injection
+        - Mold interlocks (taper locks) | Hardened tapered blocks aligning cavity and core halves against lateral shift. | fail=Worn interlocks -> parting-line mismatch step palpable to a fingernail
+      - Witness line mismatch | Small step or ridge across a parting line from core-to-cavity alignment tolerance. | prompt=Hide the parting line inside a shadow gap or chamfered break line so mismatch never reads as a defect
+    - Shutoff types | Metal-to-metal sealing surfaces inside the mold that form through-holes without slides.
+      - Kiss-off (butt shutoff) | Flat face-to-face contact between cavity and core steel. | fail=Zero draft means any clamping deflection opens a gap -> heavy flash and fast steel wear
+    - Flash root causes | Thin unwanted plastic fin escaping between mold faces.
+      - Clamp tonnage insufficiency | Injection cavity pressure pushing mold halves slightly apart. | fail=Projected part area times cavity pressure exceeds press clamp force -> parting-line flash
+      - Vent depth overflow | Gas vents ground too deep for low-viscosity resins like nylon or acetal. | fail=Resin shoots into air vents -> thin whiskers requiring manual trimming
+      - Steel-safe vs steel-off strategy | Designing initial mold steel slightly oversize on fit features so metal can be removed after T0 measurements. | rule=Pekago notes "steel off" positions must be defined on 2D drawings so one iteration can tune fit without welding steel
+  - Undercuts, slides and lifters | Features that cannot release along the main mold pull direction and require moving mold mechanisms. | wiki=Undercut_(manufacturing)
+    - Side-action slides | Cam-driven or hydraulic steel blocks that pull laterally before ejection to clear external undercuts. | cost=Each slide adds thousands to tooling cost, increases mold footprint and adds wear parts.
+      - Lifter (angled ejector) | Angled rods that travel upward and inward during ejection to release internal undercuts like snap hooks. | fail=Lifter travel collides with adjacent ribs -> mold crash or bent lifter rod.
+        - Pass-through core shutoffs | Designing snap-fit windows so the core pokes through from behind, eliminating lifters entirely. | why=Classic DFMA move that cuts tooling cost and cycle risk while keeping the snap function. | prompt=Redesign the internal snap hooks with pass-through shutoffs to eliminate lifters.
+        - Lifter travel clearance | Internal empty space required behind an undercut so the lifter can translate sideways while rising. | why=Often forces relocating nearby ribs or screw bosses
+    - Side-action slide mechanics | Cam-driven mold blocks that retract perpendicular to mold opening to clear exterior undercuts.
+      - Horn pin (angle pin) | Angled hardened steel dowel driving a slide outward as the mold opens. | cost=Sets maximum slide stroke; long strokes require hydraulic cylinders instead
+      - Heel block (wedge lock) | Heavy angled steel backing block holding a slide shut against injection pressure. | fail=Under-supported slide -> deflection during packing -> flash around button cutouts
+      - Slide witness line | Faint rectangular seam around the perimeter of a side-action feature. | why=Must be planned with CMF so it aligns with a bezel or recessed detail
+    - Collapsible core | Segmented inner core that shrinks radially inward to release internal threads or circular undercuts. | cost=High tooling cost and maintenance, but avoids unscrewing gearboxes
+    - Bumpoff (forced demold) | Intentionally flexing a shallow rounded undercut off the core without moving steel. | rule=Works only for ductile resins (PP, PE, soft TPE) with shallow, generously radiused undercuts and room to expand
+    - Pass-through snap window | Designing a small hole in the wall behind a snap hook so a simple telescoping shutoff replaces a lifter. | why=Classic DFMA cost-down move that deletes moving mold steel
+  - Melt flow, gates and weld lines | How molten polymer enters the cavity, fills thin sections and rejoins around obstacles.
+    - Knit lines (weld lines) | Visible seam and mechanical weak spot where two melt fronts meet after flowing around a hole or boss. | fail=Cool melt fronts meet -> poor polymer entanglement -> cosmetic line and reduced tensile strength at the seam.
+      - Gate location and gate vestige | Where melt enters the cavity and the small scar left after trimming the gate. | prompt=Place a submarine gate on a B-surface rib so gate vestige is hidden from the A-surface.
+        - Submarine (tunnel) gate and hot-tip gate | Self-degating sub-surface gate versus heated nozzle gating directly into the part. | cost=Hot runners eliminate cold-runner scrap and cycle waste at high volume but raise initial tool cost.
+          - Air traps and diesel effect (burn marks) | Trapped air compressed by advancing melt heats up and chars the plastic at last-to-fill corners. | fail=Blocked or missing vents -> compressed air ignites resin -> black burn mark and short shot.
+            - Short shot | Incomplete cavity fill caused by frozen thin walls, trapped air, low shot volume, or insufficient injection pressure. | fail=Wall too thin for flow length, low melt temperature or trapped air -> freeze-off before fill completes.
+    - Gate types and vestige | Entry orifice where melt enters the cavity, determining flow pattern and cosmetic scar.
+      - Edge gate | Rectangular gate on the parting line feeding the side wall. | cost=Simple to machine, but leaves a visible cut vestige on the outer perimeter
+      - Sub-gate (tunnel gate) | Angled subsurface tunnel that automatically shears the runner from the part during ejection. | why=Eliminates manual degating labor in high-volume production
+        - Banana (cashew) gate | Curved sub-gate feeding the underside of a hidden B-surface boss. | why=Keeps gate vestige completely off the exterior silhouette
+      - Hot-runner valve gate | Heated nozzle with a reciprocating pin that seals the gate flush at the end of packing. | why=Near-zero vestige, zero cold-runner scrap, and sequential filling control | cost=Major tooling cost driver and requires skilled hot-runner maintenance
+        - Sequential valve gating (SVG) | Opening multiple valve gates in timed order as the melt front passes. | why=Eliminates weld lines on large cosmetic panels like automotive fascia and laptop decks
+      - Fan gate | Wide thin gate spreading melt into a broad sheet. | why=Minimizes jetting and fiber orientation warpage on flat optical or structural plates
+    - Knit line (weld line) mechanics | Seam formed where two melt fronts meet and fail to fully entangle polymer chains.
+      - Cold weld vs hot weld | Meeting angle below ~135 deg forms a weak V-notch seam; higher convergence angles knit stronger. | fail=Low melt temperature + trapped air at confluence -> visible hairline crack and drastically reduced impact strength
+      - Overflow tab (dump well) | Sacrificial pocket past a knit line that lets cold leading-edge melt flow out so hotter resin fuses. | cost=Requires post-mold trimming
+      - Rapid heat-cycle molding (RHCM / steam molding) | Heating the cavity surface above Tg during fill, then rapidly chilling it. | why=Erases knit lines and produces piano-black gloss directly out of the mold without painting
+    - Jetting | Worm-like squiggle defect when high-speed melt shoots across an open cavity without touching a wall. | fail=Small gate aimed into open space -> frozen snake embedded in finished part -> fixed by aiming gate at a core pin or lowering initial fill speed
+    - Flow leaders and flow deflectors | Subtle local thickening or thinning used to steer melt fronts and shift a knit line to a hidden zone. | prompt=Use Moldflow fill-time contours to move the knit line off the load-bearing snap and into the hidden lower corner
+  - Sheet metal and structural forming defects | Failure modes specific to stamped, bent and thin-walled metal housings.
+    - Oil canning | Visible waviness or elastic buckling across large flat sheet-metal or thin molded panels. | fail=Residual stress or thermal expansion in an unstiffened flat panel -> panel pops between bowed states like an oil can. | prompt=Add subtle crown or internal stiffening beads to prevent oil canning across the flat back panel.
+      - Crown (imperceptible dome) | Slight intentional convexity added to a visually flat panel so it reads flat and resists oil canning. | why=True mathematical flats look concave under studio reflections and buckle easily.
+    - Material transitions and extrusion/assembly gaps | Joints where dissimilar materials (metal to plastic, glass to aluminum) meet. | fail=Different coefficients of thermal expansion (CTE) -> gap opens or part binds across temperature swings.
+      - Shadow gap (reveal) | Intentional recessed channel between mating parts that masks tolerance variation and creates a crisp dark line. | why=A deliberate 0.5–1.0 mm reveal looks engineered, whereas a flush butt joint exposes tiny step and gap errors. | prompt=Replace the flush butt joint with a controlled shadow gap reveal so tolerance variation reads as intentional.
+    - Oil canning mechanics | Elastic buckling of wide flat thin sheet metal panels under compressive residual stress. | wiki=Sheet_metal
+      - Stiffening beads and embosses | Stamped shallow ribs or crowns that raise panel bending inertia and eliminate oil-canning pop. | why=Adds rigidity without increasing sheet gauge or weight
+      - Hemmed edges | Folding sheet metal back 180 deg onto itself to stiffen perimeter edges and eliminate sharp burrs. | cost=Adds progressive-die stations
+      - Springback compensation | Over-bending sheet metal past target angle so elastic recovery lands on nominal. | wiki=Springback_compensation | fail=High-strength steel or aluminum batch yield-strength drift -> out-of-tolerance flange angles
+    - Extrusion and assembly gaps | Visual seam quality where dissimilar materials (extruded aluminum, molded plastic, glass) meet.
+      - Coefficient of thermal expansion (CTE) mismatch | Plastic expands several times more than aluminum or glass across temperature swings. | fail=Tight zero-gap plastic bezel bonded to aluminum frame -> buckles or cracks in hot car / cold shipping
+      - Flush-and-gap spec | Paired aesthetic tolerance defining both the gap width and step height between adjacent panels. | prompt=Specify flush-and-gap targets separately for A-surface seams and run an RSS stack-up across every mating datum
+  - Mold maintenance and production wear | Keeping a multi-million-shot production mold holding tolerance over years.
+    - Preventive maintenance (PM) shot counter | Scheduled mold tear-down every fixed shot interval to clean vent carbon, grease slides, and inspect O-rings.
+    - Vent carbon buildup (plate-out) | Waxy polymer additives condensing inside micro-vents until gas cannot escape and parts start burning.
+    - Core shift (deflection) | Unbalanced melt pressure pushing a tall slender core pin sideways, making one wall thick and the opposite wall paper-thin. | fail=Long deep tube gated on one side -> core bends -> asymmetric wall thickness and early cracking
+    - Parting-line peening (hobbing) | Excessive clamp tonnage crushing soft mold steel around small shutoff areas until flash becomes permanent.
+  - Leather, vegan leather and coated textiles | Soft-touch wraps for headphones, cameras, and automotive interiors.
+    - Full-grain vs top-grain vs split leather | Natural uncut hide surface vs buffed/embossed hide vs lower-layer suede split.
+    - Silicone-leather (Si-PU) vs PU vs PVC vegan wraps | Silicone-coated fabrics resist hydrolysis peeling and staining far better than cheap PU faux leather.
+    - Skiving and edge-paint wrapping | Thinning leather edges before folding around tight radii so seams stay flat without bunching.
+    - Hydrolysis aging (jungle test) | High-heat, high-humidity accelerated test predicting whether PU synthetic leather will crumble and peel within two years.
+  - Titanium, stainless steel and magnesium finishes | High-strength metals with unique machining and cosmetic quirks.
+    - Titanium Grade 5 (Ti-6Al-4V) machining galling | Low thermal conductivity traps heat at the cutting edge, demanding rigid setups, flood coolant, and sharp uncoated/AlTiN carbide.
+    - Titanium color anodizing (interference oxide) | Voltage-controlled transparent TiO2 thickness creating iridescent interference colors without dye. | fail=Finger oils alter refractive index -> color shifts visually until wiped clean
+    - Brushed hairline stainless (No. 4 finish) | Directional abrasive-belt grain hiding micro-scratches along the brush axis while amplifying perpendicular scratches.
+    - PVD fingerprint-resistant (AFP) topcoat | Nano-scale fluoropolymer/oleophobic vacuum layer over brushed PVD stainless so dark metal stays smudge-free.
+  - Sinker EDM (ram EDM) graphite vs copper electrodes | Burning deep narrow ribs and sharp internal corners where rotating end mills cannot reach. | cost=Multiple roughing/finishing electrodes add weeks to mold lead time
+    - EDM recast layer (white layer) | Brittle micro-cracked martensitic skin left by spark erosion that must be stoned off before SPI mirror polishing.
+    - Orbiting EDM finish | Circular micro-orbiting of the electrode to hold uniform VDI 3400 spark texture across vertical walls.
+  - Wire EDM (WEDM) | Cutting hardened steel ejector-blade slots and tight sliding-shutoff pockets with a continuously fed brass wire.
+  - Mold polishing stone grit progression | Working sequentially from coarse silicon-carbide stones through finer grits and diamond paste without skipping steps. | fail=Skipping grit steps leaves subsurface scratches that reappear as hazy halos under glossy reflection
+  - Laser texturing (5-axis ablation) | Digitally vaporizing complex micro-textures directly onto curved 3D cavity steel instead of hand-masked acid etching. | why=Eliminates chemical-etch seam lines on deep curved contours
+  - Shot-size to barrel-capacity ratio | Matching press barrel size so resin neither degrades from overly long residence time nor runs out of cushion.
+  - Melt cushion | Small reserve of molten resin kept ahead of the screw tip at the end of packing. | fail=Zero cushion means screw bottomed out -> no packing pressure reached the cavity -> guaranteed sink and dimensional undersize
+  - Back pressure and screw recovery | Resistance applied as the screw rotates backward to melt pellets, expel air, and homogenize pigment.
+  - Intensification ratio | Ratio of hydraulic pressure to actual plastic melt pressure at the screw tip (needed to translate recipes between presses)
+  - Cycle time breakdown | Fill + pack/hold + cooling (usually the longest slice) + mold open/eject/close; cooling time scales with wall thickness squared.
+  - Boss OD-to-ID ratio and counterbore | Adding a small lead-in counterbore at the top of a plastic screw boss so the first thread does not raise a volcano burr that props mating parts apart.
+  - Self-tapping vs thread-cutting vs machine screws | Thread-forming displaces ductile plastic; thread-cutting flutes carve chips in brittle thermosets/glass-filled resins.
+  - Washer head vs countersunk (CSK) screw in plastic | Countersunk conical heads act like wedges splitting plastic bosses; always use flat pan/washer heads on plastic.
+  - Captive nut / PEM self-clinching stud | Pressing hardened serrated steel nuts/studs into thin sheet metal where tapped threads would have too few turns to hold torque.
+  - Thread-locking patch vs liquid Loctite near plastics | Pre-applied dry nylon patch on screws prevents backing out without liquid anaerobic monomer crazing nearby polycarbonate or ABS.
+  - Compression limiter (brass/steel sleeve) | Rigid metal bushing inside a plastic mounting ear carrying bolt clamp load so creep never loosens structural joints.
+  - Tooling ownership and asset tagging | Stamping buyer-owned asset plaques onto mold bases so tools can legally be pulled and transferred if a supplier fails.
+  - Multi-cavity vs family mold trade-off | Dedicated single-part molds hold tight Cpk; family molds (left+right shells in one base) cut tooling cost but suffer flow-balance and asymmetric scrap headaches.
+  - Runner-shutoff insert | Rotatable steel plug in a family mold letting a press run one cavity alone when the partner part has excess inventory.
+  - Mold trial golden recipe sheet | Signed T2 process parameter sheet locking barrel zones, mold temp, fill profile, V/P transfer, pack pressure, and cooling time so factories cannot secretly speed up cycle time and ruin warpage.
+  - ECN / ECO (Engineering Change Notice / Order) | Formal revision control tracking CAD, 2D drawing, BOM, and mold steel cut-in dates across EVT, DVT, and PVT.
+  - Deviation / Waiver (concession) | Time-limited or lot-limited sign-off allowing slightly out-of-spec parts on the line with documented root cause and permanent corrective action (CAPA / 8D)
+  - MUD (Master Unit Die) quick-change inserts | Sliding custom cavity/core inserts into a shared standard mold base to slash bridge-tooling cost and lead time.
+  - 3D-printed photopolymer short-run mold inserts | Printing high-temp SLA inserts for 20-50 real thermoplastic test shots before cutting aluminum or steel.
+  - First-off-tool (FOT) warpage reverse-compensation | Warping the CAD cavity slightly in the opposite direction of measured T1 bow ("pre-bending steel") when process tuning alone cannot flatten a long panel.
+  - Texture-depth steel allowance | Leaving extra stock on EDM-textured or acid-etched faces before graining so final wall thickness and fit clearances stay nominal.
+  - Mold-flow gate-vestige witness review | Checking shear-vestige height on automated sub-gates and hot-tip gates so vestige never protrudes above a datum seating face.
+  - Mold cooling and temperature control | Thermal circuit details governing cycle time and dimensional stability.
+    - Reynolds number turbulent cooling flow | Sizing chiller pump flow so water runs turbulent (not laminar) inside mold lines to maximize heat transfer.
+    - Mold thermolator (TCU) dual-zone differential | Running cavity slightly hotter than core (or vice versa) to balance warpage on asymmetric enclosures.
+    - Cascade vs parallel cooling manifold | Parallel circuits keep uniform inlet temperature across cavities; series cascades heat up progressively and skew cavity dimensions.
+    - Quick-disconnect Jiffy plugs and O-ring viton seals | High-temp Viton seals required when molding PC, PEI, or PEEK above 100C mold temperatures.
+  - Die-casting biscuit and runner gate velocity | Controlling plunger slow-shot/fast-shot transition so molten aluminum fills without entraining air pockets.
+  - Die-casting solder (aluminum-to-steel sticking) | Molten aluminum chemically welding to H13 die cores -> mitigated by nitriding or PVD CrN die coating.
+  - Sheet-metal springback overbend die relief | Relief-grinding punch faces so high-strength stainless bends past 90 deg and springs back dead square.
+  - PEM stud minimum edge-to-centerline distance | Keeping self-clinching nuts far enough from sheet edges so pressing does not bulge the outer perimeter.
+  - Spot-weld vs laser-weld heat distortion | Laser stitch welding thin stainless brackets cuts heat-affected zone distortion versus resistance spot welding.
+  - Living hinge orientation | Aligning polypropylene polymer chains perpendicular to the hinge crease via gated flow across the thin web so flexing work-hardens rather than fractures the hinge.
+    - Coining the hinge | Cold-pressing or flexing a newly ejected living hinge immediately after molding to orient crystalline chains along the bend axis.
+  - Melt-flow index (MFI) selection | Choosing polymer viscosity grade to balance thin-wall fill pressure against impact strength and environmental stress-crack resistance.
+  - Mold-flow weld-line relocation | Shifting gate positions or adding overflow tabs so cosmetic weld lines move out of structural load paths and A-surface sightlines.
+  - Hot-runner thermal expansion clearance | Accounting for steel manifold growth at operating temperature so nozzle tips align concentrically with cavity gates at steady state.
+- Class A surfacing and CAD patch topology | Creating exterior geometry with controlled reflection flow and mathematically clean patches that downstream CAD kernels can shell and offset. | wiki=Class_A_surface
+  - Surface continuity (G0, G1, G2, G3) | Geometric smoothness where two NURBS patches meet along a shared boundary. | wiki=Smoothness
+    - G0 positional continuity | Surfaces touch with no gap, creating a sharp crease or break line. | why=Used deliberately for crisp styling character lines and mechanical chamfers
+    - G1 tangent continuity | Surfaces share tangent planes across the seam, but curvature jumps abruptly. | fail=G1 break -> reflection highlight suddenly kinks or pinches at the fillet seam, looking cheap.
+      - G1 break (acceleration break) | Visible visual kink in a reflection even though no physical ridge exists. | why=Human eye detects curvature discontinuity immediately on specular surfaces
+    - G2 curvature continuity | Both tangent and curvature radius match across the boundary, giving smooth highlight transitions. | why=Minimum standard for consumer electronics housings and automotive Class A exteriors | prompt=Rebuild the primary exterior blends to G2 curvature continuity with no reflection kinks.
+      - G3 curvature-rate continuity | Rate of change of curvature also matches across the seam, required on automotive and flagship consumer exteriors. | why=Eliminates subtle reflection acceleration bands visible on high-gloss curved panels.
+      - Variable-radius G2 blend | Curvature-continuous fillet whose radius tapers gracefully along a character line. | prompt=Replace circular G1 fillets on the A-surface with G2 curvature-continuous blends and verify with curvature combs
+    - Parametric continuity (C0-C3) vs geometric continuity (G0-G3) | C-continuity matches exact derivative vectors; G-continuity matches visual direction, curvature, and rate of curvature regardless of parameterization. | wiki=Smoothness
+      - G3 torsion / curvature-rate continuity | First derivative of curvature matches across the seam so reflections accelerate with zero kink. | why=Required on large glossy automotive hoods, roofs, and flagship hardware domes
+        - Class A surfacing workflow | Iterative Alias / ICEM Surf sculpting with low-degree single-span Bezier patches evaluated under studio reflection rigs. | cost=Takes specialized surfacing talent and far longer than parametric solid modeling
+        - Highlight control and bone lines | Sculpting invisible structural ridges ("bone lines") that guide specular reflections cleanly across a body. | why=Makes a product read crisp and taut from across the room instead of blobby
+  - Reflection diagnostics | Tools used to inspect surface quality before cutting a single tool.
+    - Zebra analysis | Mapping alternating black-and-white reflection stripes onto a surface to expose continuity breaks. | wiki=Zebra_analysis | why=G0 breaks stripes, G1 kinks them sharply, G2 bends them smoothly, G3 flows without inflection kinks.
+    - Isophotes | Curves of equal light intensity on a surface, mathematically equivalent to reflection bands from a light source.
+    - Curvature comb | Hedgehog-like plot of curvature magnitude along a curve or surface section. | fail=Inflection spikes or double-bellied combs -> unintended flat spot or S-wobble in the reflection.
+      - Highlight control and studio light-rig inspection | Evaluating how specular reflection bands accelerate, widen and terminate across a form. | prompt=Check highlight flow across the bone line with a curvature comb and zebra stripes before shelling.
+        - Bone lines (character lines) | Primary structural ridges that catch light and define a product's silhouette and stance.
+    - Zebra analysis diagnostics | Projecting alternating black-and-white reflection stripes onto a NURBS surface in CAD.
+      - Zebra G0 signature | Stripes break and jump abruptly across the seam.
+      - Zebra G1 signature | Stripes meet at the seam with a sharp V-shaped angle kink.
+      - Zebra G2 signature | Stripes cross the seam smoothly with a tangent match, though stripe width rate may still shift slightly.
+      - Zebra G3 signature | Stripes flow across the seam with smooth width and curvature acceleration.
+      - Tessellation artifact check | Refining display mesh density before judging zebra stripes. | fail=Coarse display mesh mimics bad continuity and wastes hours re-surfacing clean NURBS
+    - Isophote diagnostics | Mapping curves of constant angle between surface normal and a directional light vector. | wiki=Isophote
+      - Light-direction sweep | Rotating the virtual light source across multiple angles to uncover hidden inflection ripples. | why=A surface can look clean from one angle and show a flat spot from another
+    - Curvature comb diagnostics | Plotting normal quills proportional to local curvature (1/R) along curves and surface sections.
+      - Inflection point | Place where curvature crosses zero and reverses sign (convex to concave) | wiki=Inflection_point | fail=Unintended inflection ("S-kink") creates a dented reflection in glossy parts
+      - Acceleration spike | Sudden sharp peak in curvature comb height near a patch boundary. | why=Signals an over-constrained control polygon or too-high span count
+      - Gaussian and mean curvature plots | False-color surface maps exposing saddle points, flat spots, and tight radii smaller than planned shell thickness. | fail=Minimum radius smaller than shell thickness causes CAD shelling self-intersection
+  - NURBS patch topology and kernel robustness | Structuring four-sided spline patches so geometry stays lightweight, editable and watertight. | wiki=Non-uniform_rational_B-spline
+    - Topologically watertight | Closed solid boundary with zero naked edges or micro-gaps within kernel tolerance. | fail=Gap larger than CAD kernel tolerance -> boolean and shelling operations fail downstream.
+    - Unmanageable spline patches | Over-parameterized, high-span trimmed patches that ripple and break fillets.
+      - Single-span Bezier patches | Lowest-degree patches without internal knots, standard in Alias Class A surfacing for pure highlight flow.
+    - Clean N-sided patches around intersecting fillets | Decomposing 3-way or 5-way fillet corners into clean four-sided NURBS patches instead of pinched triangles. | why=Prevents degenerate normals at corner singularities where three fillets converge.
+      - Shelling and kernel choke | Hollowing a solid exterior into a uniform-wall housing via offset surfaces. | fail=Tight fillet radius smaller than wall thickness or pinched N-sided patch -> self-intersecting offset -> CAD kernel chokes during shelling. | prompt=De-feature micro-radii and resolve the 3-way fillet corner into clean four-sided patches before shelling.
+        - De-featuring | Temporarily stripping small fillets, logos and holes to simplify shelling, simulation or CAM toolpaths.
+    - Break edges and chamfers | Small edge treatments that remove razor-sharp corners, catch specular light and prevent chipping. | wiki=Chamfer
+      - Tactile break-edge spec | Specifying exact micro-chamfer/radius on drawings instead of vague "break all sharp edges" | rule=Pekago recommends R0.3 mm or better on injection-molded radii to reduce stress concentration and improve flow
+      - Light-catching chamfer | Precision diamond-cut 45 deg chamfer on anodized aluminum that creates a bright metallic highlight line. | cost=Requires dedicated post-anodize CNC diamond-cutting fixture and clean-edge protection
+    - Single-span vs multi-span NURBS | Single-span patches have polynomial degree = CV count - 1 and zero internal knots; multi-span patches carry internal knots that can harbor hidden ripples. | wiki=Non-uniform_rational_B-spline
+      - Control vertex (CV) hull hygiene | Keeping control-point rows evenly spaced and smoothly progressing. | fail=Clustered or zig-zagging CVs -> hidden micro-ripples and unstable offset surfaces
+      - Degree elevation vs knot insertion | Raising patch degree (commonly degree 5 or 6 for G2/G3) instead of inserting knots. | why=Preserves smooth mathematical flow across the entire patch
+      - Trimmed vs untrimmed surfaces | Trimmed surfaces keep an underlying oversized rectangular UV grid clipped by a boundary curve. | fail=Heavy trimming across degenerate poles breaks downstream filleting and mold-split offsets
+    - Clean four-sided patch decomposition | Splitting 3-sided and 5-sided fillet intersections ("Y-corners" and "suitcase corners") into clean four-sided NURBS quilts.
+      - Suitcase corner (3-way blend) | Intersection of three rounded edges meeting at a box corner. | why=Classic Class A test; naive rolling-ball fillets leave pinched triangular poles
+      - Degenerate pole | Edge of a 4-sided patch collapsed to zero length. | fail=Zero-length edge yields undefined surface normal -> CAD kernel (Parasolid/ACIS) fails during Shell or Offset
+      - Topologically watertight solid | Closed B-rep whose every edge is shared by exactly two faces within kernel stitching tolerance. | fail=Micro-gap or sliver face -> CAM toolpaths gouge and Moldflow mesher crashes
+        - Sliver face | Hair-thin accidental face left by sloppy Boolean or trim operations. | prompt=Run B-rep geometry check to eliminate sliver faces, short edges, and self-intersecting offsets before releasing STEP files
+      - De-featuring for simulation and tooling | Suppressing cosmetic micro-fillets, logos, and text before FEA meshing or shelling. | why=Prevents millions of tiny degenerate elements and kernel shelling failures
+  - Studio reflection and form-review rig | Physical and digital evaluation methods for Class A hardware.
+    - Overhead linear light-bar rig | Parallel fluorescent/LED tubes suspended over a dark matte turntable revealing every micro-dent and G1 kink on painted appearance models.
+    - Silhouette and negative-space read | Evaluating a product as a pure black cutout at 3 meters, 1 meter, and 30 cm to verify distinct iconic proportion.
+    - Chamfer-to-fillet hierarchy | Pairing crisp machined chamfers on metal frames with softer G2 blends on hand-contact areas so visual tension feels intentional.
+  - GD&T inspection and tolerance pitfalls | Subtle mistakes that pass CAD checks and fail on the CMM.
+    - Virtual Condition (VC) boundary | Worst-case collective envelope combining MMC size plus geometric tolerance (e.g., hole MMC minus position tolerance) | why=Directly determines minimum clearance pin diameter that always assembles
+    - Composite vs two-single-segment position | Controlling tight hole-to-hole pattern spacing while letting the whole pattern float looser relative to outer datums. | cost=Huge cost saver on multi-screw PCB mounting bosses
+    - Free-state variation (F modifier) | Specifying whether a thin flexible plastic or rubber part is measured unrestrained on the CMM or clamped into a simulated assembly fixture.
+    - Projected tolerance zone (P modifier) | Extending a threaded hole's perpendicularity zone outward to the height of the mating thick flange so long bolts never tilt and bind. | wiki=Projected_tolerance_zone
+  - MatchSrf / Align curvature tolerance | Setting position, tangent, and curvature continuity tolerances explicitly in Alias or Rhino before declaring a quilt G2/G3.
+  - Explicit control-point sculpting (MoveUVN) | Nudging control vertices along normal (N) and tangent (U/V) axes while watching live curvature combs and zebra stripes.
+  - Draft-angle real-time shader | Coloring cavity/core faces green/yellow/red against the pull vector while sculpting A-surfaces so zero-draft surprises never reach DFM.
+  - Wall-thickness sphere-rolling analysis | Computing maximum inscribed sphere diameter across a B-rep solid to expose hidden thick bosses and thin knife-edges.
+  - Tangent-edge propagation failure | Rolling-ball fillet crashing where an input edge chain has a tiny G0 kink or radius smaller than the requested fillet.
+  - Chordal-width vs constant-radius fillet | Holding constant visual highlight width (chordal fillet) across changing face angles instead of constant rolling-ball radius. | why=Looks far cleaner on automotive character lines and hardware perimeters
+  - Variable-section sweep spine control | Aligning sweep profile frames to a smooth reference plane so twisted ribbon surfaces do not develop wavy highlights.
+  - Rebuilding degree-3 multi-span to degree-5 single-span | Raising polynomial degree and dropping internal knots to eliminate subtle reflection ripples on domes.
+  - Lead-in and crown control | Shaping subtle positive curvature across flat-looking automotive and enclosure panels so reflections never read as oil-canned or concave.
+  - Theoretical sharp intersection | Constructing the unfilleted primary surface intersection first so downstream blends stay anchored to a clean mathematical spine.
+  - Curvature-comb inflection check | Inspecting curvature combs for unintended sign reversals that betray flat spots or ripples under specular lighting.
+- GD&T, datums and tolerance stack-up | Controlling part geometry and assembly fit mathematically using ASME Y14.5 so parts from different suppliers mate reliably. | wiki=Geometric_dimensioning_and_tolerancing
+  - ASME Y14.5 | Primary US standard defining GD&T symbols, datum frames and feature control frames. | wiki=ASME_Y14.5
+    - Feature control frame (FCF) | Standardized rectangular callout specifying geometric symbol, tolerance zone shape/size, material condition modifier, and datum references. | wiki=Geometric_dimensioning_and_tolerancing
+      - True position (position tolerance) | Cylindrical tolerance zone around a theoretically exact basic dimension. | wiki=Position_tolerance | why=Gives 57% more usable circular tolerance area than a square plus/minus coordinate box of the same worst-case diagonal
+      - Profile of a surface | 3D uniform boundary envelope wrapping a complex freeform Class A surface. | why=Only clean way to control sculpted NURBS housings in ASME Y14.5
+      - Flatness, parallelism, perpendicularity | Form and orientation controls constraining warping and squareness independent of or relative to datums.
+      - Maximum Material Condition (MMC) and bonus tolerance | Allowing extra position tolerance as a hole grows larger or a pin shrinks smaller. | cost=Drastically reduces scrap on non-critical fastener patterns while guaranteeing assembly fit
+      - Rule #1 (Envelope Principle) | Default ASME Y14.5 rule requiring perfect form at MMC so a feature of size never exceeds its maximum-material boundary.
+    - Basic dimensions | Exact theoretical boxed dimensions carrying no direct tolerance; tolerance comes solely from the FCF. | why=Eliminates tolerance accumulation inside a hole pattern
+  - Datum structure (3-2-1 datum reference frame) | Establishing exact reference geometry rather than dimensioning from arbitrary edges. | why=Locks all six degrees of freedom (3 translation, 3 rotation) consistently across CAD, tooling and CMM inspection.
+    - Primary datum (plane, 3 points) | Main seating surface locking 1 translation and 2 rotations.
+    - Secondary datum (line/axis, 2 points) | Alignment feature perpendicular to primary locking 1 translation and 1 rotation.
+    - Tertiary datum (point/stop, 1 point) | Final stop feature locking the last translational degree of freedom.
+      - Witness lines and datum targets | Specific small contact pads used on cast or molded parts whose full surfaces are never perfectly flat. | fail=Using an entire warped molded face as Primary Datum A -> CMM rocks on the part -> irreproducible inspection readings.
+    - Six degrees of freedom (6-DOF) locking | Constraining 3 translations (X, Y, Z) and 3 rotations (Rx, Ry, Rz) unambiguously for machining and CMM inspection. | wiki=Datum_reference
+      - Primary datum A (3 points) | Largest stable functional mating plane locking Z translation and Rx/Ry tilt. | fail=Choosing a warped thin cosmetic face as Datum A makes every CMM reading unrepeatable
+      - Secondary datum B (2 points) | Edge, rail, or perpendicular plane locking Y translation and Rz rotation.
+      - Tertiary datum C (1 point) | Stop face or hole locking final X translation.
+    - Datum targets | Specific small points, lines, or areas on rough cast or molded parts where fixtures make contact. | why=Prevents rocking on irregular drafted plastic or cast surfaces
+    - Datum shift | Extra assembly wiggle available when a datum feature of size is referenced at MMB (Maximum Material Boundary) | why=Can be harvested to loosen costly tolerances when functional alignment allows
+  - Tolerance stack-up analysis | Calculating cumulative gap, flushness or interference across a chain of mating parts. | wiki=Engineering_tolerance
+    - Worst-case stack | Summing absolute tolerances of every part in the loop; guarantees 100% assembly if parts are in spec. | cost=Forces overly tight, expensive tolerances when more than 3–4 parts stack up.
+    - Root sum square (RSS) stack | Statistical stack taking the square root of the sum of squared tolerances, assuming independent centered distributions. | fail=Using RSS when a vendor's process is off-center (low Cpk) -> real assembly interference exceeds RSS prediction.
+      - Six-sigma / Cp-Cpk adjusted stack | Scaling RSS by process capability (Cpk) to account for real manufacturing mean shift.
+        - Perceived quality (gap and flush) | How tight, parallel and uniform exterior seams look and feel to the end user. | why=Users judge hardware quality first by seam alignment, step/flushness and absence of creaks.
+    - Worst-case (WC) stack-up | Arithmetic sum of all contributing tolerances assuming every part hits its extreme simultaneously. | why=Guarantees 100% assembly interchangeability at the cost of tight, expensive tolerances
+    - Root Sum Square (RSS) stack-up | Statistical stack assuming independent normal distributions: T_rss = sqrt(sum(Ti^2)) | why=Allows wider, cheaper tolerances on high-volume assemblies with many parts | fail=Breaks down if tool wear or mold cavity bias shifts means off-center
+      - Bender / 1.5-sigma shift (modified RSS) | Scaling RSS by an empirical factor (commonly 1.5x) to account for real-world mean drift and non-normal tooling shifts. | prompt=Run both worst-case and modified RSS stack-ups on the screen-to-bezel gap and show which dimension dominates variance
+      - Process capability (Cp and Cpk) | Cp measures spread vs tolerance width; Cpk penalizes off-center mean. | wiki=Process_capability_index
+        - Six-sigma / 1.33 Cpk gate | Manufacturing release threshold confirming a mold cavity holds tolerance reliably over production runs.
+        - Multi-cavity balance | Verifying Cpk across every cavity in a 4-, 8-, or 16-cavity mold separately. | fail=Pooled stats look fine while Cavity #7 produces out-of-spec snap fits
+      - Monte Carlo tolerance simulation | Running tens of thousands of random draws with skewed distributions and 3D geometric kinematics. | why=Captures nonlinear angular tilt and GD&T bonus tolerance that 1D spreadsheets miss
+    - Witness lines and reveal gaps | Designing intentional step/gap offsets so tolerance stack variation stays visually invisible. | why=Human eye spots a 0.1 mm unintended flushness step immediately, but ignores a 0.5 mm deliberate step
+  - Measurement and quality control frameworks | Standardized automotive and consumer-electronics factory release tools.
+    - PPAP (Production Part Approval Process) | Automotive-origin supplier release dossier covering DFMEA, PFMEA, control plan, MSA, Cpk, and golden samples.
+    - DFMEA and PFMEA (Failure Mode and Effects Analysis) | Scoring Severity, Occurrence, and Detection (RPN / Action Priority) to eliminate high-risk design and assembly failure modes before PVT.
+    - Control Plan and CTQ (Critical to Quality) | Linking every starred CTQ dimension on the 2D drawing to its exact factory inspection gauge, sample frequency, and reaction plan.
+    - AQL (Acceptable Quality Limit / ISO 2859-1) | Lot-sampling inspection tables setting accept/reject counts for Critical, Major, and Minor cosmetic defects on incoming shipments.
+    - Golden-unit fixture correlation | Running one serialized master housing across all factory CMMs and leak testers weekly to detect drift between shifts and contract manufacturers.
+    - Incoming Quality Control (IQC), IPQC and OQC | Three-gate factory inspection flow: incoming sub-parts, in-process station checks, and outgoing finished-box audits.
+  - Assembly line fixture and ergonomic engineering | Designing products so factory operators assemble them fast with zero errors.
+    - Poka-yoke nest fixture | Custom Delrin/aluminum cradle holding a curved Class A shell scratch-free during screw driving and adhesive pressing.
+    - Pneumatic press-fit / PSA wet-out jig | Timed constant-pressure press ensuring VHB tapes reach full bond strength consistently across shifts.
+    - Takt time and line balancing | Matching station work content to target output rate so no single adhesive cure or torque step bottlenecks the whole line.
+    - Tear-down yield (FPY vs RTY) | First-Pass Yield at one station vs Rolled Throughput Yield (product of all stations), showing how tiny 2% defects across 15 stations destroy factory margin.
+  - Step-up / step-down intentional offset | Designing mating shells with a deliberate directional step so worst-case tolerance never reverses sign.
+  - Shadow-line groove depth-to-width ratio | Keeping decorative reveal grooves deep enough to cast a crisp shadow without trapping pocket lint or breaking mold steel blades.
+  - Corner-radius concentricity (R_outer = R_inner + t) | Matching inner and outer corner radii around uniform wall thickness so corners never thicken into sink-prone hot spots.
+  - Acoustic/LED light-leak labyrinth | Tongue-and-groove stepped overlap along housing seams blocking internal status LEDs from glowing through the parting line in a dark room.
+  - Button wobble (angular rock) minimization | Increasing button skirt guide length relative to radial clearance so tall keys never tilt or bind when pressed off-center.
+  - SIM tray / port bezel datum alignment | Referencing USB-C and button cutouts directly to the PCB mounting bosses rather than outer housing walls so connectors stay dead-centered.
+  - Specular Component Included (SCI) vs Excluded (SCE) | Spectrophotometer measurement modes: SCI captures true pigment color independent of gloss; SCE matches what the human eye sees including texture haze.
+  - 20 / 60 / 85 degree glossmeter geometry | Selecting 20 deg for high-gloss piano black, 60 deg for satin/semi-gloss, and 85 deg for dead-matte surfaces per ASTM D523.
+  - Salt-spray corrosion test (ASTM B117) | Exposing anodized, plated, and painted hardware to continuous warm sodium-chloride fog to expose pinholes and galvanic weak points.
+  - Xenon-arc accelerated UV weathering (ASTM G155) | Simulating years of sunlight and rain cycles to verify Delta E fade and chalking stability on outdoor housings.
+  - Steel-wool / eraser abrasion test | Standardized reciprocating rub cycles measuring oleophobic topcoat survival on cover glass and matte anti-fingerprint coatings.
+  - Surface profilometer (stylus vs optical white-light interferometry) | Measuring Ra (arithmetic average), Rz (peak-to-valley), and Rsk (skewness) to verify bead-blast and EDM texture consistency.
+  - Peel-strength 90-deg and 180-deg Instron test | Quantifying adhesive VHB bond strength in N/cm across aluminum, glass, and primed plastic coupons before and after 85C/85% RH aging.
+  - Color-difference CMC(l:c) vs CIE76 vs CIEDE2000 | Why modern CMF teams standardize on CIEDE2000 (weighting lightness, chroma, and hue non-uniformity) rather than outdated Euclidean CIE76.
+  - RTV silicone mold shore-hardness matching | Matching vacuum-cast urethane hardness and flexural modulus to target ABS/PC so EVT drop tests predict DVT behavior.
+  - Optical comparator (shadowgraph) | Projecting magnified 2D silhouette of tiny springs, snap hooks, and threads against tolerance overlay templates. | wiki=Optical_comparator
+  - Pin-gage and thread-ring Go/No-Go sets | Fast calibrated cylindrical pins verifying hole diameter and tapped thread pitch classes (2B/6H) at IQC.
+  - Surface energy contact-angle goniometer | Measuring water droplet contact angle to verify oleophobic coating (>105-110 deg) vs plasma-activated adhesive prep (<30 deg)
+  - Helium mass-spectrometer leak test | Ultra-sensitive hermetic seal verification for submerged dive computers, medical implants, and aerospace housings.
+  - Acoustic stethoscope / laser Doppler vibrometer | Pinpointing exact millimeter of a rattling chassis rib during sine-sweep BSR diagnostics.
+  - Drop-test high-speed 10,000 fps camera review | Recording corner impacts in slow motion to watch snap hooks unclip and cover glass flex dynamically.
+  - Thermal imaging (FLIR) emissivity calibration | Applying matte black Kapton/electrical tape to shiny anodized aluminum before measuring real skin temperature with an IR camera.
+  - Torque-watch / rotary torque transducer | Measuring exact static breakaway and dynamic running torque curves of laptop hinges and tactile rotary dials.
+  - Color-blindness and low-light legibility audit | Checking debossed tactile icons and subtle gray-on-black CMF legends under dim living-room lux.
+  - Ergonomic clay buck (Chavant / industrial clay) | Hand-sculpting warm industrial styling clay over foam armatures to iterate hand-feel and highlights in real time.
+  - 3D-printed fixture nests with soft Urethane pads | Preventing CNC-machined anodized shells from getting micro-scratched on EVT/DVT assembly benches.
+  - Mold-release silicone contamination ban | Banning silicone-based aerosol mold release anywhere near parts destined for painting, pad printing, or VHB bonding. | fail=Invisible silicone migration causes paint fish-eyes and adhesive delamination
+  - Fish-eye (cratering) paint defect | Circular bare craters in wet paint caused by silicone oil or airborne compressor oil droplets on the substrate.
+  - Blush / haze in clearcoat | Milky moisture condensation trapped in spray paint during high-humidity booth runs.
+  - Peel-ply and protective transit film | Low-tack static-cling film applied to Class A glossy faces immediately at press ejection until customer unboxing.
+  - Statistical RSS vs Monte Carlo stack-up | Comparing root-sum-square analytical estimates against simulated part distributions when assembly features have non-normal skew or geometric bonus.
+  - Gage R&R (Repeatability and Reproducibility) | Quantifying measurement system variation across operators and repeated trials before trusting capability indices on tight tolerances.
+- CMF, surface finishes and cosmetic specs | Specifying color, material, finish, surface classes and haptic feel so mass production matches the industrial design intent.
+  - A-surface, B-surface and C-surface | Cosmetic zoning that sets inspection strictness by visibility to save cost. | cost=Treating hidden C-surfaces with A-surface polish wastes tooling and scrap budget.
+    - A-surface | Primary customer-facing exterior surfaces; zero visible sink, weld lines, gate vestige or scuffs.
+    - B-surface | Secondary visible surfaces (sides, underside, inside lids); minor parting lines or subtle texture shifts allowed.
+    - C-surface | Internal structural surfaces hidden in normal use; ejector marks, ribs and gates go here.
+  - Color matching and metamerism | Ensuring painted, molded and anodized parts match across suppliers and lighting conditions.
+    - Delta E (CIEDE2000) | Numeric color difference in CIELAB; CIE76 JND is ~2.3 and CIEDE2000 is scaled near 1.0 for JND. | wiki=Color_difference | rule=Hold tight Delta E tolerances between mating A-surface parts and measure under multiple illuminants (D65, TL84, A).
+      - Commercial pass/fail tolerance | Tight CMF programs hold adjacent mating parts far tighter than standalone parts because side-by-side eyes spot tiny shifts.
+    - Metamerism | Two materials matching under D65 daylight but clashing under store fluorescent (TL84) or warm incandescent (A) light. | wiki=Metamerism_(color) | why=Caused by different spectral reflectance curves hitting the same tristimulus under one illuminant | fail=Different pigment chemistry on PC housing vs anodized metal -> matches in D65 lightbox -> visibly mismatched in customer living room.
+      - Light-booth audit | Inspecting golden samples side by side under D65, TL84, CWF, and Illuminant A in a calibrated viewing booth.
+    - Witness coupon and golden sample | Approved physical reference plaques (witness coupons) and master assemblies (golden samples) signed off by ID and vendor QA. | why=Digital renders and Pantone books drift; only a signed physical golden sample settles factory disputes.
+  - Production finishes and materials | Real-world processes with distinct cost, durability and cosmetic signatures.
+    - Bead blasting and anodized aluminum | Glass-bead or zirconium-oxide media blasting followed by electrolytic anodizing for matte metallic finish. | fail=Alloy impurity or inconsistent blast media wear -> streaky anodizing and batch-to-batch color drift. | cost=Tight cosmetic anodizing yields drop sharply on large enclosures.
+    - PVD coating (physical vapor deposition) | Vacuum-deposited thin hard metallic/ceramic film (TiN, DLC, CrN) for jewelry-grade durability and rich tones. | wiki=Physical_vapor_deposition | cost=Batch vacuum-chamber cycle limits throughput and drives high per-part cost.
+      - DLC (Diamond-Like Carbon) | Ultra-hard low-friction dark PVD coating used on watches and premium hardware. | cost=High batch chamber cost and strict pre-cleaning requirements
+      - Line-of-sight shadow | PVD vapor travels straight in vacuum so deep blind holes receive thinner coating. | fail=Deep recessed logos show lighter color than outer bezel
+    - Injection-molded polycarbonate (PC) and PC/ABS | Tough engineering thermoplastics used for housings; PC is impact-resistant, PC/ABS improves flow and lowers cost.
+    - Woven textiles and acoustic mesh | Fabrics laminated or stretched over consumer devices for warmth and acoustic transparency. | fail=Adhesive bleed-through or edge fraying at wrap radii -> cosmetic reject.
+  - Ergonomics, affordances and haptics | Human interaction quality beyond generic ergonomic clichés.
+    - Anthropometrics and cognitive affordances | Sizing for population percentiles while making physical cues communicate operation without labels. | wiki=Anthropometry
+    - Haptic force-displacement curves | Plotting button or switch force against travel distance to engineer crisp tactile click. | why=Peak force, drop-off (snap ratio) and bottom-out stiffness determine whether a button feels flagship or mushy.
+      - Snap ratio (click ratio) | Percentage drop from peak actuation force to tactile valley; higher snap ratio feels crisper. | fail=Low snap ratio -> vague mushy button that users double-press accidentally
+    - Anthropometric percentile design | Sizing controls and grips across 5th-percentile female to 95th-percentile male body dimensions. | wiki=Anthropometry
+      - Ergonomic cliche trap | Designing for the hypothetical "average 50th-percentile user" who fits almost nobody well. | fail=Cockpit or grip sized to averages leaves small hands unable to reach and large hands cramped
+      - Pinch vs power grip clearance | Separating precision finger-tip controls from palm-braced high-force grips.
+    - Affordances and signifiers | Physical cues (Norman) communicating how to push, twist, slide, or lift without printed instructions. | wiki=Affordance
+      - Cognitive affordance | Mental model clarity from tactile ridges, recessed thumb wells, and asymmetric keying (poka-yoke)
+      - Poka-yoke (mistake-proofing) | Asymmetric bosses, guide ribs, or keyed connectors that make wrong assembly physically impossible. | wiki=Poka-yoke
+    - Haptics and force-displacement curves | Engineering the tactile "click" of buttons, switches, and latches quantitatively.
+      - Peak force (F_max) and bottom-out force | Force required to snap a metal dome or rubber keypad over center.
+      - Pre-travel, actuation point, and over-travel | Millimeter distances before click, at electrical contact, and past contact to hard stop. | fail=Electrical contact firing before tactile snap feels broken and cheap
+      - Tactile dome / elastomer preload | Controlling tolerance stack between keycap plunger and switch dome so buttons neither rattle nor self-actuate. | prompt=Plot the force-displacement curve across worst-case preload stack to verify zero rattle and consistent snap ratio
+      - Acoustic signature | Tuning click frequency spectrum and damping housing resonance so a product sounds solid rather than hollow. | wiki=Acoustic_signature
+  - CMF production pitfalls | Real-world failure modes between DVT sign-off and mass production.
+    - Paint orange peel (DOI / wave-scan) | Subtle wavy paint texture measured by Distinctness of Image (DOI) and long-wave/short-wave BYK scan. | fail=High viscosity or wrong booth humidity -> orange-peel haze ruins piano-black parts
+    - Cross-hatch adhesion test (ASTM D3359) | Cutting a grid through paint/PVD, pulling calibrated tape, and grading flaking 0B to 5B.
+    - Pencil hardness test (ASTM D3363) | Pushing calibrated graphite leads (6B to 9H) at 45 deg across clearcoat to verify scratch hardness.
+    - Color batch lot-to-lot drift | Resin supplier pigment masterbatch shifting slightly across quarterly lots -> caught only by incoming spectrophotometer checks against the master plaque.
+  - Wood veneer, cork and stone composites | Organic tactile materials requiring moisture and grain-match control.
+    - Quarter-sawn vs flat-sawn grain | Quarter-sawn cuts yield straight calm architectural lines and resist humidity cupping.
+    - Stabilized resin-impregnated veneer | Pressing thin wood plies with acrylic/phenolic resin to prevent cracking across desert-to-monsoon shipping climates.
+    - Book-matching | Opening consecutive veneer slices like book pages to create symmetrical mirrored grain across paired speaker cabinets.
+  - Melt Flow Index (MFI / MVR) | Grams of melt extruded through a standard die in 10 minutes; higher MFI fills thin walls easier but signals shorter chains and lower impact toughness.
+  - Heat Deflection Temperature (HDT) vs Vicat softening | Temperature where a loaded test bar bends vs where a needle penetrates; critical for hot-car dashboard and charger enclosures.
+  - Notched Izod vs Charpy impact strength | Measuring crack-propagation toughness; polycarbonate has high unnotched toughness but sharp internal corners tank its notched impact score.
+  - Flexural modulus vs tensile elongation at break | Stiffness of a wall under bending vs how far a snap-fit can stretch before snapping.
+  - Comparative Tracking Index (CTI) | Voltage where wet contaminated plastic surfaces form conductive carbon tracks -> dictates creepage distance in high-voltage enclosures. | wiki=Comparative_Tracking_Index
+  - Glass transition temperature (Tg) vs melting point (Tm) | Amorphous resins soften at Tg; semi-crystalline resins keep stiffness above Tg up to Tm.
+  - Gesture and visual tension | Balancing taut primary surfaces against tightly controlled transition blends so an object looks sculpted rather than inflated.
+  - Primary, secondary, and tertiary form hierarchy | Organizing overall silhouette (primary), major functional volumes (secondary), and buttons/vents/chamfers (tertiary) so details never fight the main volume.
+  - 10-foot / 3-foot / 1-foot read | Checking that silhouette reads clearly across a room (10 ft), proportion and material contrast at arm's length (3 ft), and chamfer/texture precision up close (1 ft)
+  - CMF story board and material palette limit | Restraining a product to a disciplined primary, secondary, and accent material/color ratio (often 70/25/5) so finishes feel cohesive.
+  - Out-of-box experience (OOBE) unboxing choreography | Engineering rigid box lid air-release descent speed, paper pull-tabs, and molded pulp trays so first physical contact reinforces product quality.
+  - Molded fiber (wet-press pulp) vs thermoformed tray | Smooth wet-pressed sugarcane/bamboo pulp trays replacing PET blisters with tight draft and zero-plastic sustainability compliance.
+  - Center-of-gravity moment arm | Minimizing lever-arm torque on wrist-worn or head-worn hardware so a slightly heavier balanced device feels lighter than a front-heavy one.
+  - Pinch-point safety clearance | Keeping moving hinge gaps either too narrow to enter a finger or wide enough never to crush skin.
+  - Thermal comfort threshold for wearables | Skin-contact sensors and earpieces face stricter continuous-contact IEC temperature limits than brief-touch handhelds.
+  - Texture-induced friction coefficient | Matching grip bead-blast or micro-knurl pitch to hand sweat conditions so devices feel secure without collecting dead skin grime.
+  - Acoustic rattle and buzz-squeak-rattle (BSR) testing | Sweeping sine-wave shaker tables across audio frequencies in an anechoic box to hunt down loose ribbon cables, battery tape, and button skirts.
+  - Micro-knurl pitch and diamond vs straight knurl | Choosing diamond knurl for wet-finger torque grip vs fine straight axial knurl for silky optical-lens focus rings.
+  - Master plaque storage (dark, nitrogen/desiccant) | Storing signed ABS/PC golden plaques in dark sleeves so UV does not drift the reference standard itself.
+  - Multi-angle spectrophotometer (5-angle metallic) | Measuring flop index (face brightness vs grazing flop) on metallic and pearlescent paints where 1-angle readings miss sparkle.
+  - Flop index | Quantitative metric of how dramatically metallic paint shifts lightness between 15 deg near-specular and 110 deg grazing angles.
+  - Dye-lot drawdown and spray-out card | Requiring paint vendors to spray metal/plastic witness cards from every new mixed batch before opening the production booth.
+  - Ink-adhesion tape-pull after IPA/MEK rub | Verifying pad-printed and silk-screened legends survive isopropyl alcohol and sweat wipes without smearing.
+  - Pad printing (tampography) silicone cliches | Transferring fine crisp legends onto curved 3D housings via etched steel cliche and flexible silicone pad.
+  - Laser Direct Structuring (LDS) | Doping thermoplastic with organometallic additive so laser activation creates plated 3D PCB antenna traces directly on the housing interior.
+  - Delta E (CIEDE2000) color tolerance | Perceptual color-difference metric used on CMF control plans to judge whether production lots match the master plaque under standard illuminants.
+  - Gloss-unit (GU) viewing geometry | Measuring specular reflectance at 20, 60, or 85 degrees per ASTM D523 depending on whether a surface is high-gloss, semi-gloss, or matte.
+- Hardware validation gates and cost-down | The structured build stages from early engineering prototypes to mass production, plus value engineering.
+  - EVT, DVT, PVT | Industry-standard hardware development build gates. | why=Separates functional risk (EVT), design/tooling maturity (DVT) and manufacturing line yield (PVT).
+    - EVT (Engineering Validation Test) | Early functional builds validating core electronics, thermals and architecture, often with CNC or soft-tooled enclosures. | why=Catches architecture-level failures before committing to expensive hard steel molds
+      - Soft tooling (bridge / aluminum molds) | Faster, cheaper aluminum molds used for low-volume early builds before cutting hardened P20/H13 production steel.
+    - DVT (Design Validation Test) | Builds from hard production tooling verifying full reliability, drop/environmental tests, CMF and regulatory compliance.
+      - Reliability qualification matrix | Drop test, thermal shock, 85C/85% RH damp heat, salt spray, UV aging, and button life-cycle testing.
+    - PVT (Production Validation Test) | Pilot run on the actual mass-production line verifying cycle time, test fixtures, assembly line balance and yield.
+      - Golden line audit | Signing off assembly work instructions, torque-driver settings, and end-of-line automated test stations.
+  - T0, T1, T2 tooling samples | Sequential mold-trial shots pulled from new hard steel tools.
+    - T0 sample | First shot out of raw steel proving mold closes and fills; usually kept at the toolmaker.
+    - T1 sample | First full dimensional inspection (FAI / CMM report) against 2D drawings and 3D CAD, generating the DFM/steel-off rework list.
+    - T2 sample | Parts after first round of steel-safe tuning and DFM redlines, targeting nominal dimensions and textured A-surfaces.
+      - Steel-safe design | Intentionally cutting initial mold steel slightly oversize on dimensions where removing steel later is easy, avoiding welding steel back on. | cost=Removing steel is fast EDM/milling; adding steel requires welding and re-heat-treating, risking tool life and visible weld witnesses.
+      - DFM redlines | Annotated engineering review slides from the mold maker calling out draft violations, wall-thickness spikes, gate locations, parting lines, and ejector pins. | prompt=Review every DFM redline item by item and never approve gate or parting-line moves without checking Class A aesthetics
+  - Cost-down engineering without soul loss | Value engineering (VAVE) that cuts BOM and assembly cost without degrading perceived quality on A-surfaces and touchpoints. | why=Protect tactile touchpoints, sound, weight and A-surface gaps; cut hidden C-surface fasteners, part count and secondary operations. | cost=Eliminating one secondary painting step or one slide often saves more than downgrading resin grade.
+    - Value Analysis / Value Engineering (VA/VE) | Systematically questioning every part's function-to-cost ratio: consolidating fasteners into snaps, eliminating secondary paint, or switching resin grades. | wiki=Value_engineering
+    - Soul-preserving vs soul-destroying cuts | Saving money on hidden internal brackets and mold cycle time while refusing to thin the outer enclosure, cheapen switch domes, or degrade flush-and-gap seams.
+    - Bill of Materials (BOM) cost roll-up | Tracking resin weight, press tonnage/cycle time, secondary operations, yield scrap, and amortized tooling per unit.
+  - Mold trial stages (T0, T1, T2) | Progressive sampling iterations from a newly cut injection mold.
+    - T0 (First-Off-Tool / FOT) | Raw initial shots proving the mold fills, cools, and ejects; usually untextured and glossy so engineers can spot sink and weld lines.
+- Foundations | Foundational concepts covering Industrial design, Form, Function, Ergonomics.
+  - Industrial design | Designing mass-produced products for function, form and user experience. | wiki=Industrial_design
+  - Form | Three-dimensional shape of a product.
+  - Function | Intended operational purpose a product or component must perform for its user.
+  - Ergonomics | Fitting products to human bodies and abilities. | wiki=Ergonomics
+  - Sketch | Quick drawing used to explore ideas. | wiki=Sketch_(drawing)
+  - Ideation | Generating many concepts early in design. | wiki=Ideation_(creative_process)
+  - Concept | Early visual and functional design direction exploring form, ergonomics, and architecture before engineering lock.
+  - Prototype | Early physical or digital model for testing. | wiki=Prototype
+  - Mockup | Model showing appearance, often non-functional. | wiki=Mockup
+  - Rendering | Realistic image of a design. | wiki=Rendering_(computer_graphics)
+  - CAD | Computer-aided design of geometry. | wiki=Computer-aided_design
+  - Orthographic projection | Views showing an object from perpendicular directions. | wiki=Orthographic_projection
+  - Exploded view | Drawing showing parts separated along assembly axes. | wiki=Exploded-view_drawing
+  - Material | Physical substance selected for a part based on mechanical strength, thermal limits, aesthetics, and unit cost. | wiki=Material
+  - Finish | Surface treatment affecting look and feel. | wiki=Surface_finish
+  - Color, material and finish (CMF) | Design discipline specifying a product's colors, materials and surface finishes. | prompt=Prepare a CMF board with matte anodized aluminum, soft-touch TPE and a single accent color.
+    - Anodized aluminum (MIL-PRF-8625F) | Electrolytic conversion coating growing aluminum oxide into and onto the substrate. | wiki=Anodizing | rule=MIL-PRF-8625F (Nov 2020) defines Types I/IB/IC (0.5-18 um), Type II conventional sulfuric (1.8-25 um, preferred for Class 2 dyeing), Type IIB thin sulfuric (0.5-18 um), and Type III hardcoat (13-114 um)
+      - Alloy-to-anodize color matching | 6061, 6063, and 7075 oxidize to different tones even in the exact same dye bath. | fail=Machined 6061 housing paired with extruded 6063 trim -> noticeable color mismatch under store lighting
+        - Extrusion streak (structural grain) | Subtle directional banding visible after bead blast and clear anodize on extruded profiles.
+      - Dye sealing and UV fade | Closing anodic pores in hot deionized water or nickel acetate after dyeing. | fail=Poor seal -> fingerprint staining and rapid outdoor UV fading on black or red anodize
+      - Racking mark | Uncoated contact point where titanium rack clips hold the part during immersion. | why=Must be specified on hidden internal screw bosses or non-cosmetic B-surfaces
+      - Hardcoat (Type III) dimensional growth | Thick oxide layer grows roughly half into the aluminum and half outward. | fail=Uncompensated tight bearing bores shrink out of spec after Type III anodize
+    - Bead blasting and mechanical pre-finish | Media blasting metal before anodizing to create uniform matte satin texture.
+      - Zirconia vs glass bead vs aluminum oxide | Round glass/ceramic beads peen a smooth satin sheen; angular aluminum oxide cuts a darker, rougher matte texture. | cost=Fine zirconia media wears out and must be sieved constantly to prevent gloss drift
+      - Ra and gloss unit (GU) spec | Pairing surface roughness (Ra) with 60-degree specular gloss units to lock texture objectively. | prompt=Specify both Ra range and 60-degree gloss units on the CMF callout alongside the golden sample serial number
+    - Injection-molded polycarbonate and blends | Engineering thermoplastics chosen for impact strength, optical clarity, or flame retardancy.
+      - PC/ABS blend | Combines polycarbonate toughness and heat resistance with ABS melt flow and lower cost. | why=Workhorse housing resin for laptops, chargers, and enclosures
+      - Mold-in color vs spray paint | Compounding pigment directly into resin pellets vs painting after molding. | cost=Mold-in color avoids paint line scrap and chipping, but struggles with metallic flake flow lines
+        - Metallic flake swirl (flow marks) | Aluminum flakes aligning unevenly around gates and weld lines in mold-in metallic resin. | fail=Ugly dark tiger stripes around button holes -> forces either paint or fine mica pigments
+    - Woven textiles and soft goods | Acoustic meshes, knit wraps, and coated fabrics bonded to rigid consumer housings.
+      - Acoustic transparency (open-area ratio) | Fraction of open weave allowing sound waves through speaker grilles with minimal high-frequency attenuation.
+      - Martindale abrasion test | Standardized rub-cycle test quantifying fabric pilling and wear resistance. | wiki=Martindale_(unit)
+      - Oleophobic / DWR coating | Surface treatment repelling skin oils and spills on light-colored fabric wraps.
+    - Color metrology and quality control | Quantitative optical instruments ensuring parts from different vendors match under every light source.
+      - Witness coupon | Flat standard plaque molded or coated in the exact same batch/rack as production parts. | why=Provides a clean flat surface for spectrophotometer, cross-hatch adhesion, and salt-spray testing without destroying housings
+      - Golden sample (master boundary sample) | Signed physical limit samples defining nominal, light/dark, and gloss/matte pass-fail boundaries. | why=Resolves vendor disputes faster than numbers alone when texture interacts with color
+    - Cosmetic surface zoning (A, B, C surfaces) | Dividing a product into strict inspection zones with tiered defect allowances.
+      - Class A surface | Primary customer-facing exterior inspected at arm's length under bright diffuse light; zero visible knit lines, sink, or gate marks. | wiki=Class_A_surface | prompt=Keep visible exterior surfaces Class A with G2 curvature continuity.
+      - Class B surface | Secondary exterior (bottom feet, rear ports, inside battery door) allowing minor ejector marks or subtle parting lines.
+      - Class C surface | Fully hidden interior walls and ribs where functional dimensions matter and cosmetic marks are ignored. | cost=Over-specifying C-surfaces as Class A explodes mold polishing and scrap cost
+      - Cosmetic inspection specification (CIS) | Table defining allowable pit, scratch, and speck diameters per zone, viewing distance, lux level, and inspection duration.
+- Human factors | Foundational concepts covering Anthropometry, Percentile, Reach envelope, Grip. | wiki=Ergonomics
+  - Anthropometry | Measurement of human body dimensions. | wiki=Anthropometry
+  - Percentile | Statistical position in a population used to size for ranges of users, e.g. 5th to 95th percentile. | wiki=Percentile | prompt=Size the grip for the 5th to 95th percentile hand breadth.
+  - Reach envelope | Space a user can reach comfortably.
+  - Grip | How a hand holds an object; power grip versus precision grip. | wiki=Grasp
+  - Affordances | Cues suggesting how to use an object. | wiki=Affordance
+  - Usability testing | Evaluating a product by observing users. | wiki=Usability_testing
+  - Haptic feedback | Touch-based feedback such as clicks or vibration. | wiki=Haptic_technology
+  - Biomechanics | Mechanics of the human body. | wiki=Biomechanics
+  - Posture | Body position, considered for comfort and strain.
+  - Universal design | Design usable by all people to the greatest extent. | wiki=Universal_design
+- Form, surfacing and CAD | Foundational concepts covering Surface modeling, Solid modeling, NURBS, Spline.
+  - Surface modeling | Creating shapes as surfaces rather than solids.
+  - Solid modeling | Representing objects as solid volumes. | wiki=Solid_modeling
+  - NURBS | Non-uniform rational B-splines, curves and surfaces used in CAD. | wiki=Non-uniform_rational_B-spline
+  - Spline | Smooth curve defined by control points. | wiki=Spline_(mathematics)
+  - Fillet | Rounded transition between surfaces or edges. | wiki=Fillet_(mechanics)
+  - Chamfer | Beveled flat angled cut along an edge to ease assembly, remove sharp burrs, and catch specular highlights. | wiki=Chamfer
+  - Loft | Surface created through a series of cross-sections.
+  - Sweep | Surface or solid created by moving a profile along a path.
+  - Draft angle | Slight taper allowing a part to release from a mold. | wiki=Draft_(engineering) | prompt=Add 1.5 degrees of draft to all vertical walls for injection molding.
+  - Parting line | Line where mold halves meet, leaving a seam. | wiki=Parting_line | prompt=Hide the parting line along a natural edge break.
+  - Rib | Thin reinforcing wall perpendicular to a primary shell that increases bending stiffness without thickening the nominal wall. | wiki=Rib
+  - Boss | Cylindrical feature for screws or locating.
+  - Continuity (G0, G1, G2, G3) | Levels of smoothness where surfaces meet: position, tangent, curvature, curvature rate. | wiki=Smoothness
+  - Zebra striping | Reflection analysis showing surface continuity. | wiki=Zebra_striping | prompt=Check zebra striping across the panel transitions for G2 continuity.
+  - Highlight lines | Reflection lines used to evaluate surface quality.
+  - Parametric modeling | Geometry driven by parameters and constraints. | wiki=Parametric_design
+  - Generative design | Algorithms generating design options against constraints and goals. | wiki=Generative_design
+  - Topology optimization | Removing material where it is not needed under loads. | wiki=Topology_optimization
+- Manufacturing and engineering interface | Foundational concepts covering Design for manufacturing (DFM), Design for assembly (DFA), Tolerance, Injection molding.
+  - Design for manufacturing (DFM) | Designing so products are easy and cheap to make. | wiki=Design_for_manufacturability
+  - Design for assembly (DFA) | Designing so parts are easy to assemble. | wiki=Design_for_assembly
+  - Tolerance | Allowed variation in a dimension. | wiki=Engineering_tolerance
+  - Injection molding | Forming plastic by injecting molten material into a mold. | wiki=Injection_moulding
+  - Die casting | Forcing molten metal into a mold under pressure. | wiki=Die_casting
+  - Sheet metal | Metal formed into thin flat pieces, bent and stamped. | wiki=Sheet_metal
+  - Snap-fit | Joint where flexible features interlock without fasteners. | wiki=Snap-fit | prompt=Replace screws with cantilever snap-fits on the battery cover.
+  - Living hinge | Thin flexible plastic hinge molded with the part. | wiki=Living_hinge
+  - Undercut | Feature that prevents straight removal from a mold. | wiki=Undercut_(manufacturing)
+  - Texture (mold) | Surface pattern applied to molds, often VDI or Mold-Tech grades.
+  - GD&T | Geometric dimensioning and tolerancing, a symbolic language for tolerances. | wiki=Geometric_dimensioning_and_tolerancing
+  - Bill of materials (BOM) | List of parts and materials in a product. | wiki=Bill_of_materials
+  - Tooling | Molds, dies and fixtures used in production.
+  - Rapid prototyping | Quickly fabricating models, often by 3D printing. | wiki=Rapid_prototyping
+  - 3D printing | Additive manufacturing layer by layer. | wiki=3D_printing
+- Process, lifecycle and sustainability | Foundational concepts covering Product development process, Design brief, Requirements, Stakeholder.
+  - Product development process | Stages from opportunity to launch. | wiki=New_product_development
+  - Design brief | Document defining goals, constraints and requirements. | wiki=Design_brief
+  - Requirements | Conditions a product must satisfy. | wiki=Requirement
+  - Stakeholder | Anyone affected by or influencing a product. | wiki=Stakeholder_(corporate)
+  - Lifecycle assessment | Evaluating environmental impact across a product's life. | wiki=Life-cycle_assessment
+  - Design for disassembly | Designing so products can be taken apart for repair or recycling.
+  - Planned obsolescence | Designing products to become outdated or fail. | wiki=Planned_obsolescence
+  - Circular economy | System keeping materials in use through reuse and recycling. | wiki=Circular_economy
+  - Biomimicry | Design inspired by nature's forms and processes. | wiki=Biomimetics
+  - Digital twin | Virtual replica of a physical product or system kept in sync with data. | wiki=Digital_twin
+  - Mass customization | Producing customized goods at near mass-production cost. | wiki=Mass_customization
+- Multi-shot molding, overmolding and inserts | Combining rigid substrates with soft elastomers, graphics, or metal threads in one assembly.
+  - Two-shot (2K) molding | Sequential injection of two resins in a rotary-platen or index-plate mold. | wiki=Injection_moulding
+    - Rotary platen mold | Rotating core half 180 deg between first-shot rigid cavity and second-shot elastomer cavity. | cost=Requires specialized two-barrel press and matched dual-cavity precision
+    - Core-back (retracting core) molding | Sliding a core pin back inside one cavity to open space for the second shot. | why=Avoids rotating platen alignment error on tight cosmetic seams
+    - Chemical vs mechanical bonding | Matching polar polymer chemistry (e.g. PC/ABS + TPU) for molecular fusion vs adding dovetail undercuts for incompatible pairs (e.g. PP + silicone) | fail=Relying on weak chemical bond alone -> TPE grip peels off after hand-lotion exposure
+      - Through-hole rivet interlock | Molding elastomer through small substrate holes to anchor it mechanically from the B-surface.
+      - Shutoff crush seal | Slight positive interference ridge on the first-shot substrate so the second-shot cavity seals without flashing TPE onto cosmetic faces. | fail=Under-compressed first shot -> thin rubber flash bleeds across rigid bezel
+  - Liquid Silicone Rubber (LSR) molding | Cold-runner injection of two-part platinum-cured liquid silicone into a heated mold. | wiki=Silicone_rubber
+    - Flashless venting tolerance | LSR has water-like viscosity so parting lines require ultra-tight grinding and vacuum venting. | fail=Standard thermoplastic mold clearances -> severe LSR web flash on every seam
+    - Vacuum-assisted cavity evacuation | Pulling cavity air down before injection so low-viscosity LSR fills micro-ribs without air traps.
+    - Post-cure oven bake | Heating demolded LSR parts to drive off volatile siloxanes and stabilize compression set. | cost=Required for medical/food-contact compliance and low-outgassing optics
+  - In-Mold Decoration (IMD) and In-Mold Labeling (IML) | Forming a pre-printed polycarbonate film inside the cavity and back-molding resin behind it.
+    - Film registration drift | Thermal stretch of thermoformed graphic film shifting icons relative to button cutouts. | fail=Misaligned dead-front LED icon ruins cosmetic yield
+    - Dead-front (secret-til-lit) graphic | Translucent dark ink layer hiding LED legends completely until backlit. | prompt=Specify dead-front optical density, LED light-pipe baffling, and zero-bleed light blockers around adjacent indicators
+    - In-Mold Electronics (IME) | Printing conductive silver traces and capacitive touch pads directly onto thermoformed 3D IMD films. | cost=Eliminates separate rigid PCB and light-pipe stack in curved automotive consoles
+  - Threaded metal inserts | Anchoring durable metal machine threads into plastic housings for repeated serviceability.
+    - Heat-set (thermal) brass insert | Pressing a heated knurled brass insert into a tapered molded boss so resin melts into undercuts. | why=Low molded-in stress compared to cold press-fit inserts
+      - Opposing diagonal knurls and undercut grooves | Knurls resist rotational torque-out while radial grooves resist axial pull-out.
+      - Boss wall thickness around insert | Keeping adequate plastic annulus around the brass OD to prevent hoop-stress cracking. | fail=Thin boss wall -> radial split after thermal cycling
+    - Ultrasonic insert installation | Vibrating an insert at high frequency to melt surrounding plastic rapidly. | fail=Excess amplitude or wrong horn contact -> melted resin clogs internal threads
+    - Mold-in (insert-molded) fastener | Loading metal inserts onto core pins before each press cycle. | cost=Slows press cycle time or requires robotic pick-and-place, but gives highest pull-out strength
+    - Cold press-fit expansion insert | Slotted brass insert expanded into a boss when the screw enters. | fail=High sustained hoop stress causes environmental stress cracking in amorphous polycarbonate
+- Joining, fastening and enclosure mechanics | How industrial-designed housings stay shut, survive drops, and seal against dust and water.
+  - Snap-fit joints | Integrated flexible plastic hooks locking mating shells without screws. | wiki=Snap-fit
+    - Cantilever snap-fit | Tapered beam with a barbed catch flexing during assembly and snapping into an undercut. | rule=Taper beam thickness from root to tip to distribute bending strain uniformly instead of concentrating stress at the root
+      - Permissible material strain limit | Maximum elastic deflection strain before a resin yields or whitens (lower for glass-filled and brittle styrenics, higher for unfilled PP/POM) | fail=Exceeding yield strain -> permanent set after first assembly -> loose rattling housing
+      - Lead-in ramp angle vs retention return angle | Shallow entry angle keeps assembly force low; steep return angle sets disassembly force or makes the snap permanent.
+      - Disassembly service slot | Hidden pry slot or release tab letting repair techs unclip snaps without chewing the parting line.
+    - Annular snap-fit | 360-degree circumferential bead snapping a circular cap onto a cylinder (like bottle caps and pen lids)
+    - Torsion snap-fit | Twisting a bar instead of bending a cantilever to actuate a latch lever.
+  - Thread-forming screws for plastics | Specialized coarse-pitch, low-flank-angle screws (e.g., EJOT PT / Delta PT) that displace plastic cleanly without cutting chips.
+    - Flank angle (30 deg vs 60 deg) | Narrow 30-degree thread flank reduces radial bursting hoop stress in plastic bosses compared to standard 60-degree sheet-metal screws.
+    - Drive torque vs strip torque window | Maintaining a wide ratio between seating torque and boss-stripping torque so factory electric drivers never crack bosses. | prompt=Run a torque-to-failure study on T1 bosses and set driver clutch torque squarely in the safe window
+    - Boss engagement depth | Threading deep enough to develop full screw tensile load without bottoming out and jacking the boss off the housing.
+  - Ultrasonic plastic welding | High-frequency mechanical vibration melting a targeted joint interface between two thermoplastic shells. | wiki=Ultrasonic_welding
+    - Energy director | Triangular raised ridge concentrating ultrasonic friction energy so melt initiates cleanly at the apex. | why=Best for amorphous resins (ABS, PC, PS) that soften gradually
+    - Shear (step) joint | Interference-fit telescoping wall that melts along a vertical shear plane. | why=Required for semi-crystalline resins (PA, PP, POM) and hermetic waterproof seals
+    - Far-field vs near-field welding | Distance from sonotrode horn to joint interface; semi-crystalline resins attenuate vibration rapidly and need near-field contact.
+    - Acoustic horn witness mark | Scuffing or melting where the titanium horn contacts the A-surface. | fail=Improper fixture support or mismatched horn contour -> glossy burn ring on exterior housing
+    - Flash trap (melt trap) | Recessed groove beside the weld seam capturing squeezed molten flash so it never oozes onto the exterior.
+  - Laser transmission welding | Passing near-infrared laser light through a laser-transparent upper shell to melt a carbon-black absorbing lower shell. | why=Zero vibration, zero particulate flash, safe near sensitive MEMS sensors and optics
+  - Structural adhesives and die-cut tapes | Bonding glass, metal, and plastic where mechanical fasteners would ruin sleek silhouettes.
+    - Acrylic foam VHB / PSA die-cut gasket | Pressure-sensitive tape cut to narrow bezel geometry with pull-tab release liners. | fail=Insufficient wet-out pressure or uncleaned mold-release oil -> screen lifts during drop test
+    - Surface energy and plasma/corona treatment | Raising low-surface-energy plastics (PP, PE, silicone) so inks and adhesives wet out instead of beading. | wiki=Surface_energy
+      - Dyne pen test | Quick shop-floor ink test checking whether substrate surface energy is high enough for reliable bonding.
+    - Cyanoacrylate blooming (frosting) | White powdery haze deposited on clear polycarbonate lenses and dark anodized bezels by outgassing superglue vapors. | fail=Using standard CA near camera glass ruins optical yield -> switch to alkoxy low-bloom CA or UV-cure acrylic
+    - Two-part structural epoxy / MMA | Toughened reactive adhesives for metal-to-composite structural frames. | cost=Requires metering mix nozzles, cure fixtures, and open-time control on the line
+  - Ingress protection (IP67 / IP68) sealing | Elastomeric O-rings, radial seals, and acoustic membranes blocking dust and water. | wiki=IP_code
+    - O-ring squeeze and gland fill | Compressing an elastomer enough to seal across worst-case tolerance stack while leaving gland volume for thermal expansion. | fail=Overfilled gland -> incompressible rubber cracks housing screws; under-squeezed -> leaks under IP67 immersion
+    - Compression set | Permanent flattening of a silicone or EPDM gasket after months of heat and clamp load. | wiki=Compression_set | fail=Cheap high-compression-set rubber loses sealing force after one hot summer
+    - Acoustic ePTFE vent membrane | Microporous waterproof film (e.g., Gore) letting speaker sound and barometric pressure pass while blocking liquid water.
+    - Leak decay tester (air pressure decay) | End-of-line PVT station pressurizing sealed enclosures and measuring micro-Pa pressure drop to screen IP68 yield at 100%.
+- CNC machining, die casting and MIM | Metal fabrication processes behind flagship industrial design enclosures.
+  - CNC subtractive machining | Cutting solid billet aluminum, titanium, or stainless steel on 3-axis, 3+2, or 5-axis mills. | wiki=Computer_numerical_control
+    - Internal corner radius vs tool L/D ratio | Deep pockets need large corner radii so rigid end mills do not chatter. | fail=Tiny internal radius in a deep pocket -> slender end mill deflects -> chatter marks and broken tools -> skyrocketing cycle time
+    - Thin-wall chatter and oil-canning | Vibrating thin aluminum housing walls during high-speed milling. | cost=Requires vacuum fixtures, sacrificial stiffening tabs, or slow light-pass finishing
+    - Fixture datum and setup flip | Minimizing the number of vise re-clampings so front and back features stay concentric. | cost=Every extra setup adds operator touch time and datum stack-up error
+    - T-slot and undercut toolpaths | Using lollipop or woodruff cutters to machine hidden internal side undercuts without 5-axis tilting.
+    - Machining witness lines (step-over cusps) | Tiny scalloped ridges left by ball-nose end mills on 3D contoured surfaces. | fail=Coarse step-over shows right through bead blast and anodize as zebra-like striping
+  - High-Pressure Die Casting (HPDC) | Injecting molten aluminum, zinc (Zamak), or magnesium into hardened steel dies at high velocity. | wiki=Die_casting
+    - Gas porosity and blistering | Trapped air bubbles inside cast walls that expand into surface blisters during powder-coat baking or anodizing. | fail=Standard HPDC aluminum cannot take cosmetic Type II clear anodize because silicon alloy turns muddy gray and pores bleed acid
+    - Vacuum-assisted HPDC | Evacuating die cavity air before shot to produce structural, heat-treatable, low-porosity castings.
+    - Overflow wells and chill vents | Sacrificial pockets at the end of fill capturing oxidized skin and gas-rich leading metal.
+    - Thixomolding (semi-solid magnesium) | Injecting semi-solid thixotropic magnesium slurry like plastic molding for ultra-thin, light laptop and camera chassis. | why=Lower shrinkage, less porosity, and longer die life than liquid magnesium die casting
+    - Die heat checking (thermal fatigue) | Network of fine raised spiderweb cracks on old die-casting steel transferred onto parts. | cost=Defines die shot-life budget before cavity re-polishing or insert replacement
+  - Metal Injection Molding (MIM) | Molding metal powder + polymer binder like plastic, then debinding and furnace sintering to near-full density. | wiki=Metal_injection_molding
+    - Isotropic sintering shrinkage | Green MIM parts shrink dramatically (often a substantial fraction linearly depending on feedstock) in the sintering furnace. | fail=Unsupported overhangs sag during sintering -> requires ceramic setter trays
+    - Green part vs brown part vs sintered part | Stages from molded feedstock (green), binder-removed porous fragile body (brown), to dense metallic final part (sintered)
+    - Coining (secondary sizing) | Cold-pressing sintered MIM parts in a precision die to tighten critical hinge or watch-lug tolerances.
+- Mold architecture, steel selection and scientific molding | Shop-floor toolmaking vocabulary that separates veteran hardware engineers from CAD-only designers.
+  - Mold steel grades and hardness | Matching cavity steel to resin abrasiveness, polish level, and production shot volume.
+    - P20 pre-hardened steel | Versatile medium-volume mold steel easy to machine and weld-repair, but cannot hold mirror optical polish long-term.
+    - H13 hot-work tool steel | Hardened high-toughness steel for long-life molds and glass-filled abrasive resins.
+    - S136 / Stavax stainless mold steel | Corrosion-resistant ESR stainless steel capable of SPI A-1 optical mirror polish and resisting corrosive PVC/flame-retardant off-gassing.
+    - Beryllium-copper (BeCu) thermal inserts | High-conductivity copper-alloy inserts placed in hot-spot cores to pull heat out faster than steel. | cost=Expensive insert material, but can cut cycle time dramatically on thick bosses
+  - SPI mold finish standards | Society of the Plastics Industry surface polish grades from optical mirror to coarse matte blast.
+    - SPI A-1 / A-2 / A-3 diamond buff | Optical and high-gloss mirror polishes using fine diamond paste on hardened stainless steel. | cost=Hand-polishing A-1 takes skilled toolmakers days and scratches easily on the shop floor
+    - SPI B-1 / B-2 / B-3 paper finish | Semi-gloss directional grit-paper finishes suited for general non-optical glossy surfaces.
+    - SPI C-1 / C-2 / C-3 stone finish | Matte stone-polished surfaces common on hidden B/C functional walls.
+    - SPI D-1 / D-2 / D-3 dry-blast finish | Glass-bead or oxide-blasted matte finishes requiring added draft angle.
+  - Runner and cold-slug architecture | Channels carrying molten plastic from the press nozzle to each cavity gate.
+    - Cold-slug well | Small dead-end pocket opposite the sprue and runner turns catching the chilled leading plug of resin. | fail=Missing cold-slug well -> frozen slug jams the gate or scars the A-surface
+    - Naturally balanced H-runner | Geometric runner layout where every cavity in a multi-cavity mold has identical flow length and pressure drop. | fail=Unbalanced fishbone runner -> inner cavities overpack and flash while outer cavities short-shot
+    - Shear-induced cavity imbalance | Asymmetric viscous heating in 90-degree runner turns causing inner vs outer cavities in a geometrically balanced H-runner to fill unevenly. | why=Solved by MeltFlipper runner rotation inserts
+  - Scientific molding (RJG Decoupled Molding) | Data-driven process development locking in polymer behavior rather than press-specific dial settings. | wiki=Injection_moulding
+    - In-mold rheology (viscosity curve) | Measuring effective melt viscosity across injection speeds to pick a flat, insensitive fill-speed plateau.
+    - Cavity balance study | Molding sequential short shots (e.g. 95% full) and weighing every cavity to verify simultaneous fill.
+    - Pressure-drop study | Recording peak hydraulic pressure at nozzle, sprue, runner, gate, and end-of-fill to confirm press headroom. | fail=Running at 95% max injection pressure -> any resin lot viscosity drift causes short shots
+    - Cosmetic process window (DOE) | Box-plot testing combinations of melt temp, mold temp, and pack pressure to find a wide defect-free operating center.
+  - Resin handling and material defects | Shop-floor polymer prep mistakes that masquerade as mold defects.
+    - Hygroscopic resin drying | Baking moisture-absorbing resins (PC, PA, PET, ABS, TPU) in desiccant dryers before molding. | fail=Wet polycarbonate hydrolyzes in the barrel -> silver splay streaks and brittle parts that shatter on drop test
+      - Splay (silver streaks) | Silvery fan-shaped surface streaks radiating from the gate caused by steam or degraded gas bubbles.
+    - Regrind ratio control | Limiting percentage of ground-up runner scrap mixed back into virgin pellets. | fail=Excess regrind shortens polymer chains -> color yellowing and impact-strength collapse
+    - Black specks and barrel purge | Carbonized degraded resin flaking off screw flights into clear or white parts.
+- Perceived quality, studio craft and reliability qualification | How flagship hardware feels unmistakable in the hand and survives shipping and daily abuse.
+  - Perceived quality (PQ) engineering | Systematic alignment of visual, tactile, acoustic, and weight cues that signal craftsmanship before the product even powers on.
+    - Center-of-mass and ballast tuning | Placing batteries, metal frames, or tungsten weights so a handheld feels balanced rather than hollow or top-heavy.
+    - Acoustic solidity (tap test) | Eliminating thin hollow drum-like shell resonance with internal ribs, foam pads, or damped mid-frames.
+    - Zero-rattle tolerance discipline | Preloading buttons, SIM trays, kickstands, and battery doors with tiny silicone bumpers or leaf springs.
+    - Seam hierarchy | Intentionally ordering visible split lines, chamfers, and material transitions so primary surfaces stay calm and uninterrupted.
+  - Industrial design prototyping ladder | Choosing the right physical fidelity for each design question.
+    - Foamcore / blue-foam volume study | Rapid hand-shaped ergonomic blocks validating hand reach and silhouette in hours.
+    - SLA / PolyJet appearance model | High-resolution resin prints sanded, primed, and automotive-painted to review Class A highlights and CMF under studio lights.
+    - SLS / MJF Nylon functional prototype | Powder-bed sintered PA12 parts testing snap fits, drop survival, and internal PCB packaging without tooling.
+    - Urethane vacuum casting (silicone mold) | Pouring two-part polyurethane into silicone molds cast from an SLA master for 10-50 EVT-grade elastomer and rigid parts.
+  - Packaging and reliability testing | Ensuring the product arrives pristine and survives real-world abuse.
+    - ISTA 2A / 3A drop and vibration test | Standardized parcel-shipping drop sequences (corners, edges, faces) and random vibration spectra.
+    - Cosmetic wear and chemical resistance | RCA tape abrasion, Taber wear, sunscreen/DEET/hand-lotion/sebum chemical rub tests, and artificial sweat corrosion tests. | fail=Soft-touch PU paint looks gorgeous at DVT, then turns sticky and peels after 3 weeks of skin oils and sunscreen
+    - Thermal shock and damp heat (85C/85% RH) | Cycling housings between extreme cold and hot humidity to expose adhesive creep, CTE buckling, and anodize crazing.
+    - Electrostatic discharge (ESD) seam creepage | Routing internal air-gap and creepage paths at housing parting lines so finger sparks cannot jump to the PCB. | prompt=Check air-gap and creepage distance at every button bezel and USB-C cutout during DFM review
+- Optical molding, glass, ceramics and composites | High-precision cosmetic and transparent materials beyond standard thermoplastics.
+  - Optical-grade injection molding | Molding PMMA, optical polycarbonate, and cyclic olefin polymer (COP/COC) for lenses and light pipes.
+    - Birefringence (stress-induced optical distortion) | Frozen molecular orientation splitting polarized light into double images or rainbow fringes under cross-polarizers. | fail=High packing shear in a camera window -> blurry fringes and autofocus degradation
+      - Injection-compression molding (ICM) | Injecting into a slightly open mold then clamping shut to distribute packing pressure evenly. | why=Drastically lowers birefringence on thick optical lenses and automotive headlamp bezels
+    - Light-pipe total internal reflection (TIR) | Routing LED light through clear acrylic rods via critical-angle wall reflections. | fail=Sharp 90-degree bends or rough side walls leak light prematurely -> dim icon and stray light bleed
+      - Prism extraction facets | Micro-stepped 45-degree teeth molded on the back of a light bar to scatter uniform illumination forward.
+      - Diffuser film and optical haze | Balancing PMMA bead-diffused masterbatch concentration to hide individual LED hotspots without killing luminance.
+    - Optical gate vestige and anti-reflective coating | Placing optical gates on sacrificial perimeter tabs and vacuum-depositing AR + oleophobic topcoats.
+  - Cover glass and chemically strengthened glass | Aluminosilicate glass (Gorilla/Dragontrail class) shaped and finished for displays and trackpads.
+    - Ion-exchange chemical strengthening | Immersing soda-lime or aluminosilicate glass in molten potassium nitrate so larger K+ ions replace Na+ ions, creating a compressive surface layer (DOL / CS) | wiki=Chemically_strengthened_glass
+      - Depth of Layer (DOL) and Compressive Stress (CS) | Key metrology specs controlling scratch vs deep-flaw drop resistance.
+    - 2.5D edge polish vs 3D thermoformed glass | CNC grinding a subtle curved perimeter lip on flat glass vs hot-slumping whole glass sheets into curved molds. | cost=3D curved glass multiplies grinding, polishing, and yield-loss scrap
+    - Ceramic frit black-mask printing | Screen-printing opaque black border ink onto the backside of cover glass to hide display bezels and adhesive seams. | fail=Pinholes in black mask leak backlight -> inspected on bright lightbox tables at 100%
+    - Acid-etched anti-glare (AG) glass | Chemically micro-roughening glass surface to diffuse specular glare without plastic film haze. | fail=Coarse AG crystal pitch creates "sparkle" rainbow noise against high-PPI OLED subpixels
+  - Technical ceramics and zirconia (ZrO2) | Sintered ceramic housings prized for scratch-proof gloss, RF transparency, and cool weighty hand-feel.
+    - Slip casting vs Ceramic Injection Molding (CIM) | Molding zirconia feedstock and high-temp sintering followed by multi-hour diamond CNC grinding. | cost=Brittle diamond grinding and sintering warpage drive huge cycle cost
+    - RF transparency advantage | Zirconia and glass pass 5G/Wi-Fi/UWB/Qi wireless charging cleanly without needing ugly plastic antenna split lines required in metal unibodies.
+  - Fiber-reinforced composites | Carbon-fiber and glass-fiber prepreg laminates and forged SMC/BMC panels.
+    - Autoclave prepreg layup vs compression-molded forged carbon | Woven unidirectional plies cured under vacuum/pressure vs chopped-tow sheet molding compound (SMC) pressed in heated steel dies. | cost=Forged SMC enables complex 3D bosses and ribs that woven prepreg cannot form
+    - Print-through (weave telegraphing) | Resin curing shrinkage exposing the underlying carbon weave pattern through glossy clearcoat. | fail=Thin gelcoat + fast hot cure -> wavy fabric texture ruins Class A automotive hoods
+    - Galvanic corrosion isolation | Placing a thin fiberglass barrier ply between carbon fiber and aluminum inserts. | fail=Direct carbon-to-aluminum contact + moisture -> rapid galvanic pitting corrosion
+- Metrology, inspection and Moldflow CAE diagnostics | How veteran engineers prove geometry, diagnose hidden defects, and close the loop with factories.
+  - Coordinate Measuring Machine (CMM) inspection | Tactile ruby-stylus or optical probe measuring 3D features against the 3-2-1 datum reference frame. | wiki=Coordinate-measuring_machine
+    - First Article Inspection (FAI / AS9102) | Ballooned 2D drawing numbering every single dimension with measured actuals from T1 parts.
+    - Go / No-Go attribute check fixture | Custom machined aluminum or Delrin nesting jig verifying assembly fit and flush-and-gap in seconds on the factory floor.
+  - Non-destructive 3D scanning and CT metrology | Capturing full-surface point clouds and internal hidden geometry.
+    - Structured-light blue-laser 3D scan | Projecting fringe patterns onto a part to generate a color-coded CAD deviation heat map (GOM Inspect / PolyWorks) | why=Reveals whole-body warpage twist that point-by-point CMM probing misses
+    - Industrial X-ray CT scan | Tomographic volume scan inspecting internal wall thickness, internal vacuum voids, solder joints, and hidden snap engagement inside an assembled housing.
+  - Moldflow / Moldex3D simulation checks | Pre-tooling finite-element analysis of plastic filling, packing, cooling, and warpage.
+    - Fill-time and pressure contour | Checking that all flow paths terminate simultaneously at low, balanced pressure.
+    - Shear-rate and shear-heating check | Flagging narrow gates or thin walls where melt shear rate exceeds the resin datasheet limit and degrades polymer chains.
+    - Volumetric shrinkage and warpage decomposition | Splitting predicted warpage into differential cooling, differential shrinkage, and fiber-orientation components so engineers fix the true root cause.
+    - Air-trap and weld-line overlay | Mapping exact X/Y/Z locations of trapped air pockets and cold knit lines to place vents and move gates before cutting steel.
+- Thermal, acoustic and EMC constraints in industrial design | Invisible physics that dictate vent slots, wall thicknesses, and material splits.
+  - Thermal design interface | Shaping vents, heat spreaders, and skin temperatures so high-power hardware never burns fingers.
+    - Touch-temperature limit (IEC 62368-1) | Standards-governed maximum exterior skin temperature based on material thermal conductivity (metal feels hotter than plastic at the exact same temperature)
+    - Thermal conductivity vs tactile warmth | Aluminum and copper spread hotspots evenly; low-conductivity plastic insulates internal heat but traps local hot spots.
+    - Intake/exhaust recirculation baffle | Internal foam dam preventing hot exhaust air from short-circuiting straight back into the intake louver.
+  - Acoustic and speaker-box industrial design | Integrating drivers and microphones without buzz, rattle, or cavity resonance.
+    - Back-volume airtight sealing | Sealing the rear acoustic chamber of micro-speakers so bass frequencies do not acoustically short-circuit. | fail=Tiny parting-line leak in speaker box -> thin tinny sound and audible air-chuffing buzz
+    - Grille open-area ratio and hole-to-wall pitch | Punching speaker perforations wide enough to avoid high-frequency diffraction while keeping metal bridges strong enough not to tear during stamping.
+    - Microphone acoustic boot | Soft silicone gasket coupling a PCB MEMS mic cleanly to the outer housing port with zero internal air leak.
+  - EMC shielding and antenna integration | Keeping metal enclosures from killing wireless radios or leaking EMI.
+    - Antenna split-line (nano-molding / NMT) | Chemically etching aluminum and injection-molding PPS/PBT plastic directly into micro-pores to bridge antenna slots seamlessly.
+    - EMI fingerstock and conductive gasket | Springy beryllium-copper fingers or conductive foam bridging painted/anodized metal panels to form a continuous Faraday cage. | fail=Anodized aluminum is electrically insulating -> must laser-ablate or mask grounding pads before anodizing
+    - Conductive spray paint / nickel-acrylic coating | Spraying interior plastic C-surfaces with conductive nickel/copper paint to pass FCC Class B radiated emissions.
+- Polymer selection, additives and resin engineering | Choosing exact thermoplastic families and compound grades to balance aesthetics, strength, flame rating, and cost.
+  - Amorphous thermoplastics | Transparent or low-shrinkage resins softening gradually across a wide glass-transition range (Tg) | wiki=Amorphous_solid
+    - ABS (Acrylonitrile Butadiene Styrene) | Economical, easy-molding, electroplatable housing resin with strong impact and gloss control. | fail=Poor UV outdoor stability -> yellows unless capped with ASA or UV-stabilized paint
+    - Polycarbonate (PC) | High-impact transparent resin used for lenses, visors, and flame-retardant enclosures. | fail=Notch-sensitive and prone to chemical stress cracking from oils and solvents
+    - PMMA (Acrylic) | Superior optical clarity and UV weatherability over PC, plus harder scratch-resistant surface. | fail=Brittle under sharp drop impacts compared to polycarbonate
+    - ASA (Acrylonitrile Styrene Acrylate) | Weatherable UV-resistant cousin of ABS for outdoor cameras, EV chargers, and exterior trim.
+    - PEI (Ultem) and PSU | High-heat amber amorphous super-polymers surviving solder reflow and autoclave sterilization.
+  - Semi-crystalline thermoplastics | Sharp-melting, chemical-resistant, fatigue-tough resins with higher mold shrinkage and warpage. | wiki=Crystallization_of_polymers
+    - Polypropylene (PP) | Low-cost, chemical-resistant resin famous for living hinges that flex millions of cycles.
+      - Living hinge molding rule | Gate perpendicular to the hinge line so polymer chains orient across the thin web and flex the hinge immediately after ejection while warm.
+    - Acetal (POM / Delrin) | Low-friction, stiff, dimensionally stable gear and snap-fit resin. | fail=Cannot be easily bonded with adhesives due to low surface energy and solvent resistance
+    - Polyamide (Nylon PA6 / PA66 / PA12) | Tough structural resin for brackets, gears, and glass-filled housings. | fail=Moisture absorption swells dimensions and softens stiffness by up to half between dry-as-molded (DAM) and conditioned states
+    - PBT and PET | Rigid, low-moisture-absorption polyesters used for electrical connectors and thermally conductive housings.
+    - PEEK and PPS | Ultra-high-temperature chemical-resistant engineering resins for aerospace, surgical, and precision gears.
+  - Functional additives and regulatory grades | Modifying base resins for safety, aesthetics, and processing.
+    - UL 94 flame-retardant ratings (HB, V-2, V-1, V-0, 5VA) | Vertical burn-test classes required for mains-powered and battery-enclosure plastics. | wiki=UL_94
+      - Halogen-free flame retardants (HFFR) | Phosphorus/nitrogen packages replacing brominated FRs to meet eco-labels without corroding mold steel.
+    - Glass-fiber (GF) vs mineral-filled reinforcement | Short/long glass fibers boost tensile modulus and HDT at the cost of anisotropic warpage and rough fiber-bloom surface; talc/mineral fill cuts warpage with smoother finish.
+      - Fiber bloom (tiger striping) | Exposed white glass fibers protruding on the A-surface when mold temperature is too cold.
+    - UV stabilizers (HALS) and titanium dioxide (TiO2) | Preventing outdoor chalking and yellowing in white consumer products.
+    - Recycled PCR (Post-Consumer Recycled) resin | Sustainable feedstock requiring tighter incoming MFI (Melt Flow Index) and color-shift QC due to lot variability.
+    - Bio-compatibility (ISO 10993 / USP Class VI) | Skin-contact cytotoxicity and sensitization certification mandatory for wearables, earbuds, and medical handhelds.
+- Sheet metal, stamping, extrusion and forming | Metal-forming vocabulary for brackets, laptops, appliances, and architectural hardware.
+  - Sheet-metal bending and stamping | Progressive-die and press-brake forming of aluminum, stainless steel, and spring steel. | wiki=Stamping_(metalworking)
+    - Bend allowance and K-factor | Neutral-axis shift ratio (K-factor) used to compute exact flat-pattern blank length before bending. | wiki=Bending_(metalworking)
+    - Minimum bend radius vs grain direction | Bending parallel to rolling grain cracks hard aluminum (like 6061-T6); bend perpendicular to grain or switch to formable 5052-H32.
+    - Bend relief notch | Small slot cut beside a flange root so adjacent material does not tear or bulge during bending.
+    - Hole-to-bend distortion clearance | Keeping punched holes far enough from bend lines so circular holes do not stretch into ovals.
+    - Progressive die vs transfer die vs stage tooling | High-speed coiled-strip multi-station dies for millions of brackets vs cheaper soft-stage tooling for low volume.
+    - Burr side (die rollover vs shear break) | Every stamped edge has a smooth rollover side and a sharp break/burr side -> drawings must call out burr direction away from fingers and cables.
+    - Coining, embossing and lancing | High-tonnage local thinning (coining), raised stiffening domes (embossing), and partial-cut tabs (lancing)
+  - Deep drawing and hydroforming | Pulling flat sheet metal blanks into deep seamless cups, cans, and doubly curved shells. | wiki=Deep_drawing
+    - Drawing ratio and earing | Limiting blank-to-punch diameter ratio per draw stage; sheet anisotropy causes wavy rim "ears" requiring trim.
+    - Wrinkling vs tearing (blank-holder force window) | Too little hold-down pressure wrinkles the flange; too much tears the cup bottom off.
+  - Aluminum extrusion | Pushing heated billet through a steel die to create constant cross-section profiles. | wiki=Extrusion
+    - Hollow multi-void porthole die | Splitting billet flow around steel bridges that re-weld under pressure to form internal channels. | fail=Charge weld seams can show up as faint streaks after clear anodizing
+    - Circumscribing circle diameter (CCD) | Smallest circle enclosing the extrusion profile, which sets press tonnage and cost tier.
+    - Tongue ratio | Depth-to-width ratio of cantilevered steel tongues in the extrusion die; deep narrow channels break dies.
+  - Metal surface treatments beyond anodizing | Protecting and styling steel, titanium, magnesium, and zinc.
+    - Electropolishing (stainless steel) | Reverse-electroplating anodic dissolution that removes microscopic peaks to leave a bright, passive, burr-free medical/cosmetic finish. | wiki=Electropolishing
+    - Passivation (ASTM A967 / citric or nitric) | Dissolving free surface iron from machined stainless steel to prevent rust spots.
+    - Electroplating (nickel, chrome, gold, zinc) | Depositing metallic layers for corrosion resistance, solderability, or mirror chrome styling.
+      - Current-density dog-boning | Plating builds thicker on sharp outer corners and thinner inside deep recesses -> round external edges.
+    - Powder coating vs wet liquid paint | Electrostatically sprayed dry polymer powder baked into a thick, chip-resistant film. | cost=Thicker film buildup requires masking threaded holes and tight bearing bores
+    - Micro-Arc Oxidation (MAO / PEO) | High-voltage plasma ceramic coating for magnesium and aluminum giving extreme wear and ceramic-like matte tactile feel.
+    - Laser marking vs annealing vs engraving | Surface color-change annealing on stainless steel without breaking the passive oxide layer vs deep ablation engraving.
+- Industrial mechanisms, hinges, latches and elastomers | Moving hardware sub-assemblies where tactile luxury is won or lost.
+  - Friction hinges and torque mechanisms | Holding laptop screens, kickstands, and camera tilts smoothly at any angle.
+    - Static vs dynamic torque ratio | Minimizing breakaway stiction spike so a laptop lid opens smoothly with one finger without lifting the base.
+    - Torque decay over life cycles | Specifying retention percentage after 20,000+ open/close cycles in DVT qualification.
+    - Detent cam and spring plunger | Tactile indexed stops snapping a dial, knob, or kickstand into discrete positions.
+  - Rotary encoders, knobs and magnetic interfaces | High-touch controls defining studio audio, camera, and appliance feel.
+    - Hall-effect magnetic detent vs mechanical encoder | Contactless magnetic sensing paired with precision bearing preload for zero-wear silky rotation.
+    - Halbach magnet array | Alternating magnet polarity orientation concentrating pull force on one side while shielding internal compasses/batteries on the back side. | wiki=Halbach_array
+    - Magnetic self-alignment shear stop | Adding subtle mechanical shear pins or raised lips so magnetic attachments never slide sideways under pocket shear.
+  - Elastomer and rubber engineering | Specifying Shore hardness, rebound, and abrasion for feet, grips, bumpers, and keypads.
+    - Shore A and Shore D durometer | Indentation hardness scales (e.g., soft gel ~20A, phone bumper ~70A-85A, rigid TPU ~55D) | wiki=Shore_durometer
+    - TPE vs TPU vs Silicone trade-offs | TPE molds cheap over PP/ABS; TPU gives superior abrasion resistance and clarity; LSR silicone gives best heat, UV, and silky dust-repelling feel (with parylene or UV-cured anti-dust coating)
+    - Elastomer blooming and plasticizer migration | Oily additives migrating to the surface over time, leaving sticky film or staining adjacent white plastics.
+    - Silicone keypad webbing (skirt) geometry | Tuning angled rubber skirt thickness and angle to dial exact actuation force and snap ratio.
+  - Thermal and structural mid-frames | Hidden chassis skeletons carrying drop loads and spreading heat.
+    - Magnesium vs stamped stainless vs glass-filled PC mid-frame | Balancing thinness, drop stiffness, EMI grounding, weight, and die/tool investment.
+    - Drop-test energy management | Designing controlled sacrificial crush ribs, floating PCB grommets, and corner elastomer bumpers so impact G-loads never fracture BGA solder balls or cover glass.
+    - Boss gusset and rib load path | Tracing drop impact vectors from exterior corners into the internal mid-frame instead of letting cosmetic A-surface clips carry structural shear.
+- Design for serviceability, circularity and compliance | Engineering products that pass global safety, repairability, and end-of-life regulations without ugly compromises.
+  - Design for Disassembly (DfD) and Right-to-Repair | Enabling battery, screen, and port swaps without destructive prying or toxic solvent baths.
+    - Stretch-release adhesive pull-tabs | Elastomeric PSA strips that lose tack cleanly when pulled parallel to the bond plane. | fail=Sharp internal metal rib nicking the tab during pull -> tab snaps mid-removal and leaves battery trapped
+    - Captive fasteners and single-driver BOM | Using one Torx/Pentalobe drive size across the entire housing to speed assembly and service.
+    - Mono-material recycling design | Avoiding incompatible molded-in metal inserts, painted coatings, and mixed-polymer overmolds so housings shred into clean single-resin PCR regrind.
+    - ISO 11469 polymer recycling mark | Molding resin family code (e.g. >PC+ABS-FR(40)<) into hidden C-surface steel for automated optical sorting.
+  - Regulatory and safety geometry constraints | Mandatory physical rules from UL, IEC, CE, and FCC that quietly shape every industrial design.
+    - IEC 62368-1 accessibility finger probe | Jointed articulated test finger verifying users cannot reach hazardous voltage or spinning fan blades through vent slots.
+    - Ball-pressure heat distortion test | Pressing a steel sphere into a heated enclosure at elevated temperature to prove mains-adjacent plastic will not soften and expose live conductors.
+    - Glow-wire flammability test (IEC 60695) | Touching a glowing heated wire to unattended appliance plastics to verify self-extinguishing ignition resistance.
+    - RoHS and REACH SVHC compliance | Banning lead, hexavalent chromium (driving MIL-PRF-8625F Type IC / IIB non-chromate anodizing), phthalates, and PFAS across every BOM sub-component.
+    - Prop 65 and conflict-mineral (3TG) declarations | Supply-chain material disclosure audits required before retail launch.
+- Advanced Class A surfacing, CAD interoperability and visualization | Deep studio-to-engineering CAD craft that prevents translation disasters.
+  - Alias / ICEM Surf / Rhino / SolidWorks surfacing bridge | Moving master A-surface NURBS cleanly from styling studios into parametric mechanical CAD.
+    - Master-model (skeleton) top-down architecture | Publishing one frozen A-surface master file that drives every split enclosure part, PCB outline, and gasket groove parametrically. | fail=Copying static surfaces into separate parts -> one late styling tweak breaks 14 downstream parts
+    - IGES vs STEP AP242 vs native kernel exchange | STEP AP242 preserves topological B-rep stitching, PMI (Product Manufacturing Information), and color/layer metadata far better than legacy IGES.
+    - Model-Based Definition (MBD) | Embedding 3D ASME Y14.5 GD&T annotations directly inside the STEP AP242 solid instead of maintaining error-prone 2D PDF drawings.
+    - Stitching tolerance mismatch | Exporting from a loose-tolerance surfacing tool into a tight-tolerance solid kernel -> micro-gaps prevent solid knitting.
+  - Styling proportion and light-line vocabulary | Classic automotive and flagship consumer-hardware form language terms.
+    - Tumblehome | Inward lean of side glass and upper body walls toward the roof/top plane, making a silhouette feel sleek and athletic. | wiki=Tumblehome
+    - Plan-view crown and section crown | Dual-axis gentle curvature preventing flat slab-sided reflections from any viewing angle.
+    - Negative vs positive feature line | Concave sculpted crease catching dark shadow vs convex sharp ridge catching a bright specular highlight.
+    - Chamfer washout (fade-out) | Gracefully tapering a crisp character crease down to zero height into a smooth surrounding surface without leaving a pinched pole.
+    - Accelerated curve (lead-in) | Starting a curve slowly from a straight line and tightening curvature progressively so the human eye perceives tension and motion.
+    - Visual lightness (undercut plinth) | Shadowed recessed base or chamfered bottom belly making a heavy desktop device appear to float off the table.
+  - Physical-to-digital CMF visualization | Closing the gap between KeyShot/Blender renders and real anodized/molded hardware.
+    - Measured BRDF / AxF material scanning | Capturing real physical metal, textile, and painted plaques with an X-Rite TAC7 goniophotometer instead of eyeballing roughness sliders.
+    - HDRI studio light-tent calibration | Matching digital softbox reflection strips to the physical CMF evaluation booth so executives never approve impossible renders.
+    - Micro-normal grain tiling check | Ensuring procedural bead-blast or Mold-Tech normal maps match real physical grain pitch in millimeters rather than arbitrary UV scale.
+- Advanced injection molding troubleshooting and specialty processes | Deep shop-floor root-cause vocabulary for high-volume plastics.
+  - Specialty thermoplastic molding processes | Specialized press techniques solving geometry limits of standard molding.
+    - Micro-molding | High-speed precision molding of sub-gram medical, optical, and gear parts using tiny plungers to prevent long barrel residence degradation.
+    - Structural Foam Molding (SFM) | Injecting resin with chemical or physical blowing agent to form a solid skin over a cellular foam core. | why=Produces huge rigid zero-sink enclosures at low clamp tonnage | rule=Pekago cites DIN 16742 TG7 tolerances for SFM vs TG5 for standard injection molding
+    - MuCell microcellular foaming | Supercritical nitrogen/CO2 dissolved in melt creating microscopic closed cells that eliminate packing warpage and cut part weight.
+    - Thin-wall high-speed molding | Molding ultra-thin enclosures at extreme injection velocity and high L/t (flow-length-to-thickness) ratios using accumulator-assisted presses.
+    - Blow molding (EBM / IBM / ISBM) | Inflating a heated parison or preform against a split cavity for hollow bottles, ducts, and ergonomic double-wall cases.
+    - Thermoforming (vacuum / pressure forming) | Drawing heated thermoplastic sheet over a single-sided tool for large low-volume medical carts and kiosks. | cost=Fraction of injection-mold tooling cost, with secondary 5-axis CNC trimming
+    - Rotational molding (rotomolding) | Tumbling powdered polyethylene inside a heated biaxial oven mold for huge stress-free seamless tanks and coolers. | wiki=Rotational_molding
+  - Shop-floor molding defect taxonomy | Exact names veteran process techs use on the press floor.
+    - Flow lines (record grooves / hesitation marks) | Concentric rippled bands near the gate from cold melt pulsating across the cavity wall.
+    - Gate blush (halo) | Dull hazy ring immediately surrounding the gate caused by excessive shear fracturing melt at entry.
+    - Cold slug streak | Stretched glossy or dull comet tail from a chilled nozzle droplet shooting into the cavity.
+    - Delamination (peeling skin) | Flaking surface layers caused by incompatible resin contamination in the hopper or excessive shear rate.
+    - Drag marks (scuffing) | Parallel matte scratches along the pull direction where textured walls rub against cavity steel during ejection.
+    - Ejector pin push-through (dimple/bump) | Raised bump on the A-surface when pins push a still-soft part too early in the cooling cycle.
+    - Warpage twist vs bow vs dish | Separating torsional twist (corner lift), longitudinal bow (banana), and center dish (oil-canning) to diagnose cooling vs fiber vs packing cause.
+    - Stringing (drool) | Thin cobweb plastic strand pulled from the hot-runner nozzle tip on mold open due to overheated tip or missing decompression (suck-back)
+    - Contamination / color streaks | Unmelted pigment masterbatch specks or foreign pellets from inadequate screw back-pressure or dirty hopper lines.

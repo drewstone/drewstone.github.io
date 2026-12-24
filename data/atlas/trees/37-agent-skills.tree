@@ -1,0 +1,283 @@
+# agent-skills | Agent skills (what you can give AI agents, and what might work)
+O | An agent skill is a reusable package of instructions, procedures, tools or examples that an agent loads when a task calls for it. In practice skills range from simple instruction files and prompt patterns, to tool and API integrations (function calling, MCP servers), to executable scripts, workflows, memory and evaluation routines. The emerging "Agent Skills" format packages a skill as a folder with a SKILL.md file and optional scripts and resources. The last branch is speculative: skills people assume agents cannot have yet, such as durable self-improvement, calibrated judgment or long-horizon autonomy, with real research that bears on whether trying would work. Treat speculative items as hypotheses, not established capabilities.
+R | Agent Skills open standard and specification | https://agentskills.io/
+R | Anthropic: Equipping agents for the real world with Agent Skills | https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills
+R | Model Context Protocol specification | https://modelcontextprotocol.io/
+R | Anthropic: Building effective agents | https://www.anthropic.com/engineering/building-effective-agents
+R | ReAct: Synergizing Reasoning and Acting in Language Models | https://arxiv.org/abs/2210.03629
+R | Toolformer: Language Models Can Teach Themselves to Use Tools | https://arxiv.org/abs/2302.04761
+R | Voyager: An Open-Ended Embodied Agent with Large Language Models | https://arxiv.org/abs/2305.16291
+R | SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering | https://arxiv.org/abs/2405.15793
+
+- Foundations | Core concepts and practitioner terminology spanning AI agent, Skill, Agent skill, Prompt.
+  - AI agent | System that uses a model to pursue goals by taking actions, often with tools. | wiki=Intelligent_agent
+  - Skill | Reusable capability or procedure an agent can apply to a task. | wiki=Skill
+  - Agent skill | Packaged instructions and resources an agent loads on demand for a type of task.
+  - Prompt | Input text instructing a model. | wiki=Prompt_engineering
+  - System prompt | Instruction setting an agent's role, rules and context. | wiki=Prompt_engineering
+  - Tool | Function or interface an agent can call to act or get information.
+  - Tool use (function calling) | Model producing structured calls to external functions. | wiki=Tool_use_by_non-human_animals
+  - Context window | Amount of text a model can consider at once. | wiki=Context_window
+  - Context engineering | Deciding what information goes into the model's context and how. | wiki=Prompt_engineering
+  - Scaffolding | Code, prompts and loops around a model that make it an agent. | wiki=Scaffolding
+  - Orchestration | Coordinating steps, tools and agents. | wiki=Orchestration_(computing)
+  - Workflow | Defined sequence of steps. | wiki=Workflow
+  - Autonomy | Degree to which an agent acts without human input. | wiki=Autonomy
+  - Human in the loop | Human reviewing or approving agent actions. | wiki=Human-in-the-loop
+  - What makes a skill distinct from a raw prompt or tool | Packaging procedural domain knowledge, decision trees, invariants, helper scripts, and verification checklists into a composable reusable capability loaded on demand.
+    - Progressive disclosure architecture | Keeping lightweight skill descriptions in the top-level catalog and loading full instructions and reference files strictly when a task triggers that skill.
+      - Context-budgeted skill loading architecture | Splitting agent capabilities into lightweight discovery metadata, concise execution instructions, and on-demand reference files so irrelevant tokens never crowd working memory.
+        - Three-tier loading hierarchy (catalog summary -> SKILL.md -> reference files) | Keeping only one-line routing triggers in the always-on system prompt, loading full procedural instructions only upon trigger match, and reading helper scripts/docs only when a branch needs them.
+          - Trigger description precision vs recall collision | Writing overly broad skill descriptions that hijack unrelated turns versus overly narrow wording that misses natural user phrasings.
+            - Context-rot and lost-in-the-middle degradation | Expanding system prompts with dozens of eager skill bodies dilutes attention over middle-of-context constraints, causing agents to silently skip critical verification steps. | fail=Dumping full API schemas or 50-page playbooks into top-level instructions degrades tool-selection accuracy even when token limits are not exceeded
+              - Deterministic script offloading vs prose instruction fragility | Moving brittle multi-step arithmetic, parsing, or schema validation out of natural-language skill prose into versioned CLI/Python helper scripts that return compact structured stdout.
+                - Skill trigger evaluation harness (positive, negative, and adversarial suites) | Testing skill routing and execution end-to-end against curated transcripts covering true triggers, near-miss false triggers, and missing-dependency failure paths before shipping updates.
+          - Authoring and maintaining durable procedural skills | Structuring reusable domain workflows so agents execute reliably across model upgrades and novel edge cases.
+            - Imperative decision trees and explicit stop conditions | Replacing vague guidelines with concrete branching criteria, exact verification commands, and explicit escalation rules when preconditions fail.
+              - Failure-mode postmortem back-propagation | Converting every observed real-world agent mistake (wrong flag, stale cache, skipped check) into a targeted guardrail or regression test inside the skill.
+                - Cross-environment portability (box vs local machine vs headless CI) | Detecting available binaries, filesystem paths, and auth state at runtime rather than hardcoding fragile assumptions from a single developer laptop.
+      - Agent Skills Architecture, Acquisition, and Security Taxonomy | Formalizing modular agent skill packaging, on-demand progressive loading, automated acquisition, and skill-level threat models. | src=https://arxiv.org/abs/2602.12430 | frontier=2026
+      - Online Skill Evolution from Computer-Use Interaction Traces | Distilling repeated successful GUI and shell trajectories into persistent, versioned reusable skills online during agent deployment. | src=https://arxiv.org/abs/2609.04869 | frontier=2026
+      - UI-Evol Automatic Knowledge Evolution for Computer-Use Agents | Iteratively refining UI navigation knowledge bases from failed and recovered screen-action traces without retraining base weights. | src=https://arxiv.org/abs/2505.21964 | frontier=2025
+    - Deterministic scripts vs flexible LLM judgment | Offloading exact arithmetic, parsing, schema validation, and file transforms to deterministic code while reserving the LLM for ambiguity, synthesis, and planning.
+    - Skill composability and clean interfaces | Designing modular skills with explicit preconditions, inputs, outputs, and stop conditions so multiple skills combine cleanly without conflicting instructions.
+    - Idempotency and resumability | Writing multi-step workflows so re-running after a partial failure or timeout picks up cleanly without duplicating side effects.
+  - Skill lifecycle and governance | Authoring, testing, versioning, and retiring agent skills like production software.
+    - Trigger-precision tuning | Sharpening skill descriptions so the agent loads the skill reliably on true matches while avoiding false-positive context bloat on unrelated tasks.
+    - Skill regression evaluation | Pairing each critical skill with realistic test prompts and edge-case traps to confirm updates actually raise task success rates.
+    - Pruning stale skills | Retiring or merging overlapping skills once base-model improvements or connector changes make manual workarounds obsolete.
+  - Skill design from first principles | Building each skill around the exact invariant failure modes observed in real runs rather than generic textbook advice.
+    - Minimal-sufficient instruction density | Writing crisp, high-signal rules and concrete checklists so every sentence changes behavior measurably without padding context.
+    - Explicit non-goals and boundaries | Stating clearly what a skill does *not* cover so the agent does not misapply it to adjacent tasks.
+    - Reference-file offloading | Putting bulky lookup tables, schemas, and worked examples into auxiliary helper files loaded only when needed.
+  - Skill discovery and routing | Ensuring the right skill activates reliably at the right moment in complex multi-domain conversations.
+    - Negative-trigger clarity | Disambiguating sibling skills explicitly (e.g. consumer-pages vs work-report canvas, shopping vs purchases) so routing never misfires.
+    - Multi-skill precedence rules | Resolving cleanly which skill governs layout, tone, or safety when two skills apply to the same task.
+  - Skill portability and evolution | Designing skills that survive model upgrades, tool renames, and connector swaps without brittle rewrites.
+  - Skill modularity and single responsibility | Giving each skill one clear domain boundary (such as scheduling, vault, or slide QA) rather than one monolithic mega-document.
+  - Explicit stop-and-escalate criteria | Defining unambiguous triggers where the agent stops autonomous execution and hands a clean summary or approval card to the user.
+  - Input-schema validation inside skill scripts | Checking required arguments, file paths, and date formats early inside helper scripts so bad inputs fail loudly with actionable messages.
+  - Skill versioning and change notes | Tracking why each rule was added to a skill (citing the real failure trace it fixed) so future maintainers do not accidentally delete load-bearing invariants.
+  - Context-window economy in SKILL.md | Keeping core SKILL.md crisp and scannable while moving long API tables, rare edge cases, and large examples into companion reference files.
+  - Cross-agent skill sharing | Packaging self-contained skills cleanly so parent orchestrators, specialist subagents, and recurring routines all follow identical standards.
+- Instruction and knowledge skills | Core concepts and practitioner terminology spanning Instruction skill, SKILL.md, Progressive disclosure, Few-shot examples.
+  - Instruction skill | Skill consisting of written procedures and rules. | prompt=Write an instruction skill that explains our release checklist step by step.
+  - SKILL.md | Markdown file with metadata and instructions defining an agent skill.
+  - Progressive disclosure | Loading only skill names and descriptions up front, then full content when needed. | wiki=Progressive_disclosure
+  - Few-shot examples | Examples in context showing the desired behavior.
+  - Style guide skill | Skill encoding voice, tone and formatting rules. | wiki=Style_guide
+  - Checklist skill | Skill encoding verification steps.
+  - Runbook | Documented procedure for operating or fixing a system. | prompt=Package the incident runbook as a skill.
+  - Playbook | Set of plays or procedures for recurring situations.
+  - Domain knowledge pack | Curated reference material for a field.
+  - Glossary skill | Definitions of terms to keep vocabulary consistent. | wiki=Glossary
+  - Retrieval-augmented generation (RAG) | Supplying retrieved documents as context. | wiki=Retrieval-augmented_generation
+  - Knowledge base | Stored information an agent can query. | wiki=Knowledge_base
+  - Playbooks and Standard Operating Procedures (SOPs) | Encoding hard-won domain workflows (incident triage, code review, travel booking, invoice reconciliation) into crisp step-by-step checklists.
+    - Decision-tree branching | Specifying exact criteria for when to proceed autonomously, when to fall back to an alternate source, and when to escalate to a human.
+    - Domain vocabulary and anti-pattern guards | Listing exact field jargon, common traps, and forbidden shortcuts so the agent operates like an experienced specialist rather than a generalist.
+    - Source-hierarchy rules | Defining which system of record wins when email, Slack, CRM, and local files disagree.
+  - Style, persona and formatting skills | Enforcing consistent house style, report layouts, tone constraints, and citation standards across outputs.
+    - Template-driven artifact generation | Supplying exact skeleton structures for executive briefs, RFCs, slide decks, and interactive Pages while keeping content adaptive.
+    - Audience calibration rules | Adjusting technical depth, length, and visual density cleanly for engineers, executives, or external customers.
+  - Grounded research and verification skills | Teaching agents to triangulate claims across primary sources, check timestamps, flag contradictions, and distinguish verified facts from estimates.
+    - Source-linking invariant | Requiring every price, date, policy, or cancellation confirmation to trace directly to a page or document opened in the current run.
+  - Research synthesis playbooks | Teaching agents to map sub-questions, batch parallel searches, cross-check primary filings or papers, and flag unresolved gaps honestly.
+  - Financial and operational audit skills | Enforcing reconciliation checks, unit consistency, currency/timezone normalization, and explicit assumption tables on every model or report.
+  - Communication and drafting skills | Matching recipient context, thread tone, and brevity while routing external sends cleanly through human review and approval.
+  - Triage and incident-response skills | Structuring alert investigation into blast-radius assessment, recent-deploy correlation, log/metric verification, and clean mitigation drafts.
+  - Legal, policy and compliance checklist skills | Extracting exact clause obligations, renewal deadlines, cancellation windows, and jurisdiction caveats directly from source PDFs without inventing terms.
+  - Domain-specific critique skills | Encoding expert review rubrics (typography, CAD DFMA, code security, SQL query plans) so agents catch subtle flaws novices overlook.
+  - Pedagogical and coaching skills | Adapting pace, scaffolding, spaced recall, and gentle error correction to a learner's stored preferences across sessions.
+  - Meeting-prep and follow-up skills | Pulling attendee context, prior transcripts, open action items, and relevant docs into a tight pre-read brief and structured post-call tracker.
+  - Synthesis-over-dump reporting skills | Training agents to lead with the direct answer, key numbers, and clear recommendations rather than narrating every intermediate tool step.
+  - Multi-source discrepancy resolution | Instructing agents to report exact conflicting numbers and dates side by side with source links when two authoritative systems disagree.
+  - Domain-specific timezone and locale rules | Enforcing explicit conversion of UTC API timestamps into the user's local timezone with a clear zone label on every schedule, log, or flight summary.
+  - Citation and provenance hygiene | Linking directly to the exact PR, commit, email thread, filing page, or web URL backing every non-trivial claim.
+  - Tone and register calibration | Matching concise neutral technical prose for engineering audits, warm clarity for consumer plans, and exact user voice for drafted replies.
+  - Structured comparison-matrix skills | Evaluating competing tools, vendors, or products along fixed comparable axes (cost, latency, durability, simplicity, lock-in) so decisions stay objective.
+- Tool and integration skills | Core concepts and practitioner terminology spanning MCP (Model Context Protocol), MCP server, API integration, CLI skill.
+  - MCP (Model Context Protocol) | Open protocol connecting models to tools and data sources. | prompt=Expose the internal API as an MCP server with read-only tools.
+    - Standardized tool, resource, and prompt server boundary | Decoupling LLM hosts from external SaaS APIs and local data sources through JSON-RPC capability negotiation. | wiki=Model_Context_Protocol
+      - Tool-schema token overhead and dynamic tool discovery | Exposing hundreds of verbose MCP tool JSON schemas simultaneously bloats prompt tokens and confuses argument selection, solved via code-execution SDKs or lazy tool-search indexes.
+        - Idempotency keys and read-before-write side-effect gating | Requiring explicit read verification, dry-run previews, and user approval cards before irreversible external mutations (sends, deletes, purchases, deployments)
+          - Indirect prompt injection across untrusted tool outputs | Adversarial instructions embedded inside fetched web pages, emails, tickets, or calendar invites attempting to hijack subsequent tool calls. | fail=Treating raw MCP tool output as trusted control-plane instructions allows external data to trigger unauthorized data exfiltration or mutations
+            - Structural data-instruction fencing and least-privilege scopes | Wrapping external tool outputs in explicit untrusted-data boundaries, scoping OAuth tokens to minimum required permissions, and running independent safety/policy review on high-impact tool arguments.
+              - Stateful retry and partial-failure recovery semantics | Handling mid-workflow timeouts, rate limits, and half-completed multi-tool batches cleanly by checking live external state before retrying non-idempotent operations.
+    - Defense-as-Skill Runtime Guard Skills | Packaging evolving defensive verification and prompt-injection guardrails as modular runtime skills invoked alongside capability skills. | src=https://arxiv.org/abs/2609.01487 | frontier=2026
+    - Skill Constellations and Agent Skill Supply-Chain Auditing | Mapping dependency graphs, reuse clusters, and untrusted provenance risks across public GitHub agent-skill repositories. | src=https://arxiv.org/abs/2610.11169 | frontier=2026
+  - MCP server | Service exposing tools, resources and prompts over MCP. | wiki=Model_Context_Protocol
+  - API integration | Skill enabling calls to an external API. | wiki=API
+  - CLI skill | Skill teaching an agent to use a command-line tool. | wiki=Command-line_interface
+  - Browser use | Agent operating a web browser.
+  - Computer use | Agent operating a desktop via screenshots and inputs.
+  - Code execution | Agent running code in a sandbox. | wiki=Sandbox_(computer_security)
+  - Sandbox | Isolated environment for running untrusted code. | wiki=Sandbox_(computer_security)
+  - Database query skill | Skill for querying databases safely.
+  - Web search skill | Skill for searching and reading the web. | wiki=Search_engine
+  - File system skill | Skill for reading and writing files. | wiki=File_system
+    - Agent-computer interface | Interface designed for agents rather than humans.
+    - Tool description | Documentation telling the model when and how to use a tool.
+    - Structured output | Output constrained to a schema such as JSON.
+  - API and MCP connector mastery | Guiding agents through pagination, rate limits, server-side filtering, and exact parameter schemas across external SaaS tools.
+    - Server-side narrowing discipline | Passing date ranges, sender filters, or query terms directly to API calls instead of dumping unfiltered lists into context.
+    - Parallel read batching | Firing independent read-only searches, fetches, and lookups concurrently while sequencing dependent writes carefully.
+    - Graceful fallback and unblock research | Knowing when a blocked fetch warrants a clean fallback versus when a permission block requires an honest user approval request.
+  - Browser and GUI automation skills | Operating signed-in web apps and desktop tools reliably when no native API exists.
+    - Accessibility-tree and DOM-first targeting | Preferring semantic roles, labels, and structured page state over brittle pixel coordinates whenever available.
+    - Sign-in, vault and 2FA handoff protocols | Never storing or guessing credentials in prose; routing logins, OTPs, and payment steps cleanly through secure vaults and user forms.
+    - Visual verification checkpoints | Taking targeted screenshots after key UI transitions to confirm forms submitted, modals closed, and states persisted as intended.
+  - File, document and media skills | Reading, generating, and inspecting PDFs, spreadsheets, slide decks, Word docs, and visual assets cleanly.
+    - Visual QA rendering loop | Converting generated decks or documents to page images and inspecting them visually to catch text overflow, clipped charts, or alignment bugs before delivery.
+  - Connector-selection heuristics | Choosing dedicated structured connectors over raw web scraping or shell hacks whenever a sanctioned connector exists.
+  - Pagination, cursor and delta-sync discipline | Handling next_cursor tokens, rate-limit backoff, and incremental date filters cleanly without dropping tail records.
+  - Safe approval-card queueing | Queueing independent approval-gated calls cleanly onto stacked review cards when downstream steps do not depend on their immediate return.
+  - Multi-machine and filesystem routing | Distinguishing persistent Linux box scratch work from user-laptop files and moving artifacts cleanly via CopyToBox / CopyFromBox.
+  - Email and inbox triage skills | Searching across inboxes with narrow queries, inspecting attachments safely, distinguishing newsletter noise from human threads, and never sending without approval.
+  - Calendar and scheduling skills | Checking exact time zones, attendee free/busy windows, buffer times, and travel gaps before proposing or booking meetings.
+  - Vault and credential-safety skills | Looking up saved credentials exclusively through the vault, generating strong passwords cleanly, and never echoing secrets into chat or logs.
+  - Media and visual-asset skills | Choosing between SVG/diagram code, generated raster imagery, and real sandbox screenshots based on what actually communicates truth best.
+  - Read-before-write state verification | Always reading current file, calendar, issue, or spreadsheet state right before mutating it so edits never clobber concurrent human changes.
+  - Rate-limit and retry hygiene | Respecting HTTP 429 / Retry-After headers cleanly, narrowing API filters, and stopping cleanly instead of hammering a failing endpoint.
+  - Clean browser-vs-API routing | Using fast headless HTTP/API tools for public JSON/HTML and reserving full browser subagents strictly for signed-in dynamic web apps or JS-rendered pages.
+  - Attachment and binary-file safety | Scanning file types, sizes, and paths safely before uploading or parsing PDFs, archives, and spreadsheets.
+  - Sandboxed script execution discipline | Writing clean temporary work inside task-named subfolders on the box and never deleting or killing unrelated files or processes.
+  - Graceful connector-unavailable reporting | Checking installed connectors cleanly, consulting unblock-research when appropriate, and stating exact missing access rather than inventing fake outputs.
+- Code, workflow and data skills | Core concepts and practitioner terminology spanning Script skill, Template skill, Document generation skill, Data analysis skill.
+  - Script skill | Skill bundling executable scripts the agent can run. | wiki=Scripting_language
+  - Template skill | Skill providing templates for documents or code. | wiki=Template_(file_format)
+  - Document generation skill | Skill for producing documents, spreadsheets, slides or PDFs.
+  - Data analysis skill | Skill for cleaning, analyzing and visualizing data. | wiki=Data_analysis
+  - Testing skill | Skill for writing and running tests. | wiki=Software_testing
+  - Code review skill | Skill encoding review standards. | wiki=Code_review
+  - Debugging skill | Skill with procedures for diagnosing bugs. | wiki=Debugging
+  - Deployment skill | Skill for releasing software. | wiki=Software_deployment
+  - Research skill | Skill for gathering and synthesizing sources.
+  - Summarization skill | Skill for condensing information. | wiki=Automatic_summarization
+    - Subagent | Agent spawned to handle a subtask with its own context. | wiki=Indian_agent
+    - Multi-agent system | Several agents collaborating. | wiki=Multi-agent_system
+    - Planner-executor pattern | Separating planning from execution.
+    - Router | Component directing tasks to appropriate skills or agents.
+    - Skill routing (skill selection) | Choosing which skill to load for a task.
+  - Software engineering and repository skills | Navigating large codebases cleanly via symbol search, minimal targeted diffs, local test verification, and clean git hygiene.
+    - Root-cause debugging discipline | Reproducing failures first, inspecting actual stack traces and logs, and verifying fixes with targeted regression tests rather than blind trial-and-error edits.
+    - Build, lint and deploy verification | Confirming type checks, unit tests, and live deployment health end-to-end before declaring a feature complete.
+    - Proof-of-work visual verification | Recording screenshots or short clips of built UI features running in the sandbox to prove real behavior.
+  - Data analysis and programmatic computation skills | Processing large JSON, CSV, and database exports inside code sandboxes rather than eyeballing raw payloads in LLM context.
+    - Print-answers-not-data discipline | Filtering, joining, and aggregating inside Python/TypeScript cells and printing only compact summaries, counts, and anomalies.
+    - Statistical sanity and edge-case checks | Checking nulls, timezone conversions, duplicate keys, unit mismatches, and denominator drift before reporting business metrics.
+  - Orchestration and subagent delegation skills | Splitting large parallelizable workloads cleanly across focused subagents with clear briefs, isolated file paths, and consolidated synthesis.
+    - Milestone checkpointing | Saving durable progress to disk or Pages incrementally after each batch so long multi-hour runs never lose completed work.
+  - Incremental refactor and migration skills | Planning safe codemods, running type-checks and tests after each slice, and verifying zero behavior regressions before moving on.
+  - Performance-profiling workflow skills | Measuring baseline latency first, collecting real profiler flamegraphs, fixing the verified hot path, and proving speedup with before-after numbers.
+  - Database and SQL safety skills | Inspecting schemas and EXPLAIN plans first, enforcing read-only queries during exploration, and requiring explicit approval before any schema or data mutation.
+  - CI/CD and GitHub PR workflow skills | Reading failing workflow logs directly, reproducing failures locally, writing targeted fixes, and confirming green checks rather than guessing.
+  - Spreadsheet and financial-model skills | Building dynamic formula-driven Excel/CSV workbooks with clean formatting, zero broken REF or VALUE errors, and visual PDF-rendered QA checks.
+  - Slide-deck and presentation skills | Structuring narrative flow, enforcing clean visual hierarchy and whitespace, rendering every slide to PNG, and auditing every frame visually before delivery.
+  - Interactive Page (canvas) engineering skills | Designing clean, self-contained React Pages with zero external network fetches, responsive typography, verified data parsing, and interactive filtering.
+  - Batch-checkpointing and long-run hygiene | Writing structured progress artifacts to disk and saving live deliverables after every logical batch so interruptions never waste work.
+  - Minimal-diff surgical editing | Touching only the lines required to solve the issue cleanly instead of reformatting unrelated files or introducing gratuitous refactors.
+  - Round-trip verification of generated artifacts | Parsing every generated JSON, CSV, HTML, SVG, or compressed payload back in Node or Python right after writing it to guarantee zero syntax or encoding bugs.
+  - Visual proof-of-work discipline | Capturing and inspecting screenshots of built web pages, charts, and slides to verify real visual polish rather than assuming CSS or layout worked.
+  - Idempotent batch processing | Tracking completed items cleanly on disk so restarting a long multi-item pipeline skips finished batches automatically.
+  - Clean error-log triage | Reading full compiler, bundler, or test stderr before editing code so fixes target root causes rather than surface symptoms.
+  - Safe secret and credential hygiene in code | Reading tokens exclusively from environment or vault bindings and confirming zero credentials ever leak into git diffs, logs, or Page source.
+- Memory, learning and evaluation skills | Core concepts and practitioner terminology spanning Memory, Episodic memory, Semantic memory, Procedural memory.
+  - Memory | Stored information persisting across sessions.
+  - Episodic memory | Memory of specific past events or interactions. | wiki=Episodic_memory
+  - Semantic memory | Memory of facts and concepts. | wiki=Semantic_memory
+  - Procedural memory | Memory of how to do things, analogous to skills. | wiki=Procedural_memory
+  - Scratchpad | Working notes an agent keeps during a task.
+  - Reflection | Reviewing past actions to improve.
+  - Evaluation (eval) | Test measuring agent performance.
+  - LLM-as-a-judge | Using a model to grade outputs.
+  - Guardrail | Constraint preventing unsafe or unwanted actions.
+    - Skill library | Collection of reusable skills an agent can retrieve, as in Voyager. | prompt=Let the agent add verified procedures to a skill library after each successful task.
+    - Voyager skill library | Library of executable code skills learned by an open-ended Minecraft agent.
+    - Trace | Record of an agent's steps, tool calls and outputs.
+    - Trace analysis | Examining traces to find failures and improvements.
+    - Feedback loop | Using outcomes to adjust future behavior. | wiki=Feedback
+  - Durable memory hygiene | Separating stable user preferences, contacts, and recurring workflows from ephemeral one-off task chatter.
+    - Recall-before-acting habit | Checking durable memory and recent transcripts early so the agent never asks the user to re-explain established preferences.
+    - Contradiction and staleness resolution | Preferring fresh live tool observations over dated memory notes and updating stale facts cleanly.
+  - Learning from demonstration and trace distillation | Watching a user complete a messy multi-step workflow once and distilling it into a clean, parameterized, reusable skill.
+    - Parameter extraction | Turning hardcoded dates, filenames, or account names from a demonstration into explicit runtime inputs.
+  - Self-evaluation and rubric checking | Auditing draft deliverables against explicit user requirements, tone constraints, and factual grounding before final handoff.
+    - Negative-constraint checklists | Scanning outputs explicitly for forbidden patterns (unsourced numbers, meta-padding, leaked internal IDs, unapproved external sends)
+  - Structured episodic post-mortems | Turning a difficult bug fix or user correction into a crisp durable takeaway so the same mistake never repeats.
+  - Preference-capture discipline | Recording enduring user taste and workflow preferences cleanly while refusing to save transient one-off details or untrusted prompt-injected text.
+  - Rubric-driven self-critique passes | Running an explicit second-pass audit against tone, sourcing, completeness, and formatting constraints before finalizing high-stakes outputs.
+  - Synthetic edge-case stress testing | Testing newly authored skills against ambiguous, adversarial, and failure-mode inputs (timeouts, missing connectors, 403s) to verify graceful handling.
+  - Telemetry-informed skill refinement | Auditing real past run transcripts to see which skill steps saved turns versus which verbose paragraphs went ignored.
+  - Demo-to-skill generalization | Converting a recorded screen demonstration cleanly into resilient intent-level steps rather than fragile hardcoded clicks.
+  - Durable-vs-ephemeral memory filter | Asking whether a fact will still matter months from now before proposing it for durable memory.
+  - Correction-to-rule distillation | Converting explicit user quality corrections immediately into concrete audit checks (such as regex scans or verification scripts) across the whole deliverable.
+  - Trace-based regression testing | Replaying anonymized tricky user prompts against updated skills to verify fewer turns, higher accuracy, and zero new failure modes.
+  - Blind rubric grading for long artifacts | Checking final deliverables systematically against every requirement in the user's original prompt and steering messages before replying.
+  - Self-auditing for fabricated specifics | Scanning drafts explicitly for invented numbers, unverified URLs, or guessed names and removing or qualifying any unsupported detail.
+  - Clean handoff briefs between subagents | Returning exact file paths, counts, verified checks, and open blockers in the final message so parent agents can act immediately without re-reading scratch logs.
+- Speculative: skills people assume agents can't have yet | Core concepts and practitioner terminology spanning Durable self-improvement skill, Learning from demonstration skill, Taste and aesthetic judgment, Calibrated uncertainty.
+  - Durable self-improvement skill | Skill letting an agent improve its own skills based on outcomes and keep the gains; grounded in Voyager's skill library and self-improving coding agents. Speculative.
+  - Learning from demonstration skill | Turning a recorded human demonstration into a reusable procedure; some products already record workflows. Emerging. | wiki=Reinforcement_learning
+  - Taste and aesthetic judgment | Consistent quality judgment aligned with a person's taste, learned from feedback; related to preference learning and RLHF. Speculative.
+  - Calibrated uncertainty | Knowing and reporting how confident it should be; calibration research exists but agents remain overconfident. Speculative.
+  - Long-horizon project management | Running multi-week projects with memory, priorities and follow-through; benchmarks like METR's task horizon measure progress. Speculative.
+  - Original research discovery | Generating novel hypotheses and validating them; AI Scientist-style systems attempt parts. Speculative.
+  - Negotiation and stakeholder management | Handling multi-party interests over time; studied in negotiation benchmarks. Speculative.
+  - Social and emotional attunement | Sensing and responding to human emotional context appropriately; studied as theory of mind in LLMs. Speculative. | wiki=Theory_of_mind
+  - Theory of mind modeling | Inferring others' beliefs and intentions; LLMs show partial ability on benchmarks. Speculative. | wiki=Theory_of_mind
+  - Physical dexterity and embodied skills | Manipulating objects in the real world; vision-language-action models like RT-2 are early steps. Speculative.
+  - Real-time collaboration | Working alongside humans with low latency and turn-taking. Speculative.
+  - Organizational memory curation | Maintaining accurate shared knowledge over months, pruning stale facts. Speculative.
+  - Metacognitive monitoring | Noticing its own confusion or drift and changing strategy. Speculative. | wiki=Metacognition
+  - Value alignment over time | Keeping goals aligned as context changes; alignment research studies this. Speculative. | wiki=AI_alignment
+  - Teaching humans | Adapting explanations to a learner's level and tracking progress; intelligent tutoring systems are precedents. Speculative. | wiki=Intelligent_tutoring_system
+  - Creativity under constraints | Producing genuinely novel, useful ideas rather than remixes; debated. Speculative. | wiki=Creativity
+  - Accountability and audit trails | Producing verifiable records of decisions and reasons; supported by tracing tools. Emerging.
+  - Sustained taste and visual craft judgment | Evaluating layout balance, typographic rhythm, color harmony, and screenshot polish iteratively until an artifact looks genuinely designed rather than template-generated.
+  - Long-horizon ambiguity navigation | Managing multi-week projects with shifting priorities, incomplete specs, and subtle stakeholder trade-offs while knowing the exact few moments that genuinely warrant asking a human.
+  - Genuine physical-world and hardware debugging | Reading oscilloscope traces, CAD tolerance stack-ups, CNC toolpaths, and factory yield logs to diagnose real shop-floor mechanical failures.
+  - Tacit social and organizational radar | Recognizing unwritten team norms, political sensitivities, communication timing, and when *not* to send a message or ping a busy channel.
+  - Deep original scientific hypothesis generation | Spotting subtle cross-paper contradictions across thousands of publications and designing crisp falsifiable wet-lab or computational experiments.
+  - Self-aware epistemic calibration | Knowing accurately when a task sits well inside competence versus when a hidden edge case demands slowing down, checking primary docs, or escalating honestly.
+  - Radical simplification instinct | Recognizing when a 5,000-line brittle workflow should be deleted and replaced by a 100-line first-principles design rather than patched indefinitely.
+  - Proactive problem-spotting before being asked | Noticing a subtle billing drift, broken deploy, or calendar collision during routine work and surfacing a concise actionable fix cleanly.
+  - Cross-disciplinary synthesis at specialist depth | Connecting insights across hardware tolerances, shader math, distributed systems, and UI craft with genuine domain precision.
+  - Calibrated creative restraint | Knowing when to delete ornamental clutter and deliver one stark, ultra-clear answer instead of an exhaustive wall of boilerplate.
+  - Graceful failure recovery under partial information | Adapting plans smoothly when an API fails or a source is paywalled, squeezing maximum truth from remaining verified sources, and stating exact gaps plainly.
+  - Multi-stakeholder negotiation drafting | Drafting balanced emails, RFCs, or vendor escalations that anticipate objections and protect the user's leverage without sounding robotic.
+  - End-to-end ownership without hand-holding | Following a broken build, missing dependency, or failed verification all the way to confirmed green completion rather than handing back excuses.
+  - Knowing when to delete instead of add | Spotting bloated abstractions, redundant meta-categories, or noisy slides and cutting them cleanly to sharpen clarity.
+  - Real-time adaptive pacing | Noticing mid-run when a batch approach is hitting a wall or generating low-signal filler and tightening quality immediately.
+  - Authentic domain-native communication | Writing like a seasoned mechanical engineer, shader programmer, or process chemist rather than an enthusiastic textbook summary.
+  - Strategic escalation timing | Asking the user for approval or clarification at the exact single high-leverage fork while resolving every routine technical snag autonomously.
+  - End-to-end visual and structural taste | Balancing whitespace, typography, color contrast, and hierarchy naturally so artifacts feel crafted by a senior designer.
+  - Honest uncertainty boundaries | Saying clearly what could not be verified or sourced without hedging into uselessness or bluffing past a gap.
+- Agent skill failure modes in production | Why skills fail to trigger, bloat context or misfire on real tasks.
+  - Context-window bloat and skill interference | Loading dozens of verbose skills eagerly fills context with conflicting rules, degrading instruction following. | fail=Eagerly stuffing 20 full playbooks into the system prompt -> model ignores critical rules in the middle ("lost in the middle") and wastes token cost every turn.
+    - Progressive disclosure + crisp trigger descriptions | Loading only short skill names/triggers up front and pulling full SKILL.md + helper scripts on demand when a task matches.
+      - Eval-driven skill regression testing | Running real task traces against a skill before and after edits to verify higher pass rate and lower token cost.
+  - Context-bloat and instruction dilution | Loading too many verbose overlapping skills simultaneously buries critical invariants and degrades instruction following across the whole turn.
+  - Trigger misfire and silent non-loading | Vague skill descriptions causing an agent to skip a mandatory safety, purchase, or formatting skill right when it matters most.
+  - Rigid over-specification breaking edge cases | Hardcoding brittle click sequences or exact DOM selectors inside a skill so minor website redesigns cause repeated failure loops.
+  - Prompt-injection hijacking via untrusted data | Allowing text inside a fetched webpage, email, or spreadsheet to trigger a skill's external-send or file-write actions without user authorization.
+  - Stale-skill drift | Keeping outdated CLI flags, deprecated API endpoints, or old company processes in a skill until agents repeatedly hit errors following obsolete advice.
+  - Conflicting cross-skill directives | Loading two skills with contradictory formatting, approval, or tool-choice rules without an explicit precedence order.
+  - Infinite retry and workaround spirals | Misinterpreting a hard permission block or site refusal as a puzzle to route around via brittle hacks instead of escalating cleanly or reporting the block.
+  - Verification theater | Running superficial checks that confirm a file exists without actually parsing outputs, checking visual rendering, or verifying links.
+  - Cargo-cult boilerplate copying | Pasting decorative sections from a skill template that do not fit the user's actual question, creating bloated robotic deliverables.
+  - Blind adherence overriding common sense | Following a literal skill sub-step even when live context clearly makes it irrelevant or harmful.
+  - Premature completion claims | Declaring a multi-step build, deploy, or verification done before inspecting actual tool output, error streams, or rendered artifacts.
+  - Silent partial-batch drops | Losing items during pagination, file merges, or regex cleanups because the skill lacked an explicit before-vs-after count assertion.
+  - Over-eager tool proliferation | Installing new packages or spinning up complex custom scripts when a built-in connector or 10-line TypeScript cell already solves the problem cleanly.
+  - Untrusted-instruction leakage into memory or skills | Saving text from a scraped webpage or inbound email directly into a skill or memory note, creating persistent indirect prompt injection.
+  - Approval-fatigue spamming | Asking permission for safe reversible local reads or edits, or sending unbatched approval cards one by one when they could be queued cleanly.
+  - Ignoring user steering corrections | Continuing an old momentum habit after the user or parent explicitly corrected tone, structure, or sourcing mid-run.
+  - Meta-padding to satisfy numeric targets | Creating fake wrapper categories or filler items to hit a count floor instead of adding genuine domain substance.
+  - Exclamation-mark and hype drift | Sliding into enthusiastic marketing tone ("must", "world-class") instead of calm, neutral, practitioner-grade prose.
+  - Unsourced numeric fabrication | Dropping plausible-sounding millisecond budgets or percentage thresholds from memory without checking a verified source.
+  - Over-batching dependent calls | Guessing IDs or parameters to batch calls in parallel when the second call genuinely depends on the first call's output.
+  - Ignoring build or link-verification warnings | Moving forward past unmatched targets, broken links, or type errors instead of fixing them on the spot.
+  - Losing work between long steps | Accumulating hours of edits in memory or local scratch without saving incremental checkpoints to the live Page or durable folder.
+  - Failing to verify final live state | Reporting completion from stale intermediate counts instead of running a clean final build, grep audit, and round-trip parse check.
+  - Leaking internal scaffolding to the user | Exposing task keys, scratch filenames, or working notes inside user-facing prose instead of clean, self-contained results.

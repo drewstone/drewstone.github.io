@@ -1,0 +1,270 @@
+# mech-interp-llm | LLM mechanistic interpretability
+O | Mechanistic interpretability tries to reverse-engineer neural networks into understandable algorithms. For language models the core objects are features (directions in activation space that represent concepts), circuits (subgraphs of attention heads and MLPs computing a behavior) and the residual stream (the shared communication channel). Key findings include superposition (models represent more features than dimensions) and induction heads (heads that copy patterns). Key methods include activation patching, logit lens, sparse autoencoders and steering vectors. Experts distinguish correlational evidence from causal interventions and track faithfulness of explanations.
+R | Transformer Circuits Thread (Anthropic) | https://transformer-circuits.pub/
+R | A Mathematical Framework for Transformer Circuits | https://transformer-circuits.pub/2021/framework/index.html
+R | Toy Models of Superposition | https://transformer-circuits.pub/2022/toy_model/index.html
+R | Towards Monosemanticity: Sparse autoencoders | https://transformer-circuits.pub/2023/monosemantic-features/index.html
+R | Scaling Monosemanticity: Extracting interpretable features from Claude 3 Sonnet | https://transformer-circuits.pub/2024/scaling-monosemanticity/
+R | ARENA interpretability curriculum | https://www.arena.education/
+R | Neuronpedia | https://www.neuronpedia.org/
+R | Neel Nanda, A Comprehensive Mechanistic Interpretability Explainer | https://www.neelnanda.io/mechanistic-interpretability/glossary
+
+- Foundations | Core concepts and practitioner terminology spanning Mechanistic interpretability, Interpretability, Transformer, Token.
+  - Mechanistic interpretability | Reverse-engineering neural networks into human-understandable mechanisms. | wiki=Mechanistic_interpretability
+  - Interpretability | Ability to understand why a model produced an output. | wiki=Explainable_artificial_intelligence
+  - Transformer | Neural architecture based on attention, used by LLMs. | wiki=Transformer_(deep_learning)
+  - Token | Unit of text processed by a language model. | wiki=Lexical_analysis
+  - Embedding | Vector representation of a token or item. | wiki=Word_embedding
+  - Activation | Output value of a neuron or layer. | wiki=Activation_function
+  - Layer | Stacked processing block in a network.
+  - Attention | Mechanism weighting other tokens when computing a representation. | wiki=Attention_(machine_learning)
+  - Attention head | One attention computation within a layer. | wiki=Attention_(machine_learning)
+  - MLP (feedforward layer) | Position-wise multilayer perceptron in a transformer block. | wiki=Multilayer_perceptron
+  - Logits | Unnormalized scores for next-token predictions. | wiki=Logit
+  - Neuron | Individual scalar activation unit inside an MLP layer, often polysemantic across multiple unrelated concepts. | wiki=Artificial_neuron
+  - Weight | Learned scalar matrix parameter adjusted during training that scales information flow between neural layers.
+  - Black box | System whose internal workings are not understood. | wiki=Black_box
+  - Mechanistic interpretability vs black-box explainability | Reverse-engineering the exact internal algorithms, feature directions, and causal circuits inside neural network weights rather than producing post-hoc saliency heatmaps.
+    - Reverse-engineering analogy (compiled binaries) | Treating trained transformer weights as an obfuscated compiled program whose source primitives (features and circuits) can be decompiled and verified causally.
+    - Bottom-up vs top-down interpretability | Discovering atomic features and micro-circuits first (bottom-up) versus starting from a target behavior like refusal or hallucination and tracing backward (top-down)
+    - Falsifiability and causal faithfulness | Requiring every proposed mechanistic explanation to make concrete interventional predictions (ablation, patching, steering) that hold on unseen prompts.
+  - Linear Representation Hypothesis (LRH) | Hypothesis that high-level human-interpretable concepts are encoded predominantly as linear directions (1D subspaces) inside activation space.
+    - Feature direction vs neuron basis | Recognizing that meaningful concepts rarely align with individual axis-aligned MLP neurons because orthogonal rotations leave linear transformations invariant.
+    - Multi-dimensional circular and manifold features | Exceptions to pure 1D linear features such as days of the week, months of the year, and modular-arithmetic Fourier circles embedded in 2D planes.
+  - Superposition and polysemanticity | Explaining why individual neurons fire for unrelated concepts (cats, URLs, and legal citations)
+    - Packing more features than dimensions (Johnson-Lindenstrauss) | A d-dimensional space can hold exponentially many nearly orthogonal unit vectors if features are sparse (rarely active simultaneously)
+    - Interference vs representational capacity | Trading tiny cross-feature dot-product noise (suppressed by ReLU/GELU thresholds) to represent vastly more sparse concepts than residual-stream width.
+    - Toy Models of Superposition (Elhage et al.) | Showing clean geometric phase transitions from monosemanticity to polygons and antipodal pairs as feature sparsity increases.
+    - Computation in superposition | Performing useful downstream matrix operations directly on compressed overlapping features without ever unpacking them cleanly first.
+  - Universality hypothesis (Olah et al.) | Asking whether different model families, seeds, and scales converge onto the exact same internal features and circuits (like induction heads and curve detectors)
+  - Developmental interpretability (SLT / Singular Learning Theory) | Tracking phase transitions during training via Local Learning Coefficient (LLC) and loss-landscape degeneracy rather than only inspecting final converged weights.
+  - Distributed vs localist representations | Recognizing that concepts can live in sparse 1D directions, low-dimensional geometric subspaces, or compositional binding schemes across tokens.
+  - Granularity and abstraction levels | Choosing the right unit of analysis: individual neurons, attention heads, SAE latents, MLP transcoders, or multi-layer circuit motifs: for the question at hand.
+  - Faithfulness vs plausibility of explanations | Distinguishing an explanation that sounds intuitive to humans (plausible) from one that accurately predicts the model's output under causal interventions (faithful)
+  - Minimal sufficient circuits | Seeking the smallest subgraph whose output closely matches the full model on a task distribution while tracking how much completeness is lost to backup pathways.
+    - Causal intervention and mechanistic verification | Proving that a hypothesized subgraph actually drives behavior rather than merely correlating with activations.
+      - Activation patching (causal mediation / interchange intervention) | Running a clean prompt and a corrupted counterfactual prompt, then swapping specific layer/head/position activations from clean into corrupted to measure recovery of target logits. | wiki=Causal_inference | prompt=Run activation patching from the clean to the corrupted prompt to find heads responsible.
+        - Path patching and knockouts (mean vs resample ablation) | Intervening on a single edge between sender head A and receiver head B while holding all other paths fixed, using resample ablation instead of zero ablation to stay on the natural activation distribution. | fail=Zero ablation pushes downstream LayerNorms far off-distribution and creates false-positive causal importance scores
+          - Causal scrubbing and faithfulness testing | Recursively resampling activations along all paths not required by a formal causal hypothesis to measure how much of the model's true behavioral metric the circuit actually explains.
+        - Denoising (corrupted -> clean) vs Noising (clean -> corrupted) | Distinguishing sufficiency (patching clean into corrupted restores behavior) from necessity (patching corrupted into clean breaks behavior)
+        - Attribution patching (AtP / AtP*) | Fast first-order gradient approximation to activation patching that scores every component in two forward-backward passes before validating top candidates with exact patching.
+        - Edge Attribution Patching with Integrated Gradients (EAP-IG) | Fixing zero-gradient saturation blind spots in plain attribution patching to discover full sparse circuit subgraphs cleanly.
+  - Weight-space vs activation-space interpretability | Comparing static structural analysis of parameter matrices (W_Q, W_K, W_O, W_V, W_in, W_out) against dynamic data-dependent activation analysis.
+  - Feature geometry and polytope structure | Analyzing how correlated concepts (such as countries and capitals, or singular and plural nouns) form parallel parallelogram offsets and hierarchical cones in residual space.
+  - Linear vs nonlinear feature interactions | Distinguishing additive linear superposition from multiplicative gating (attention softmax, SwiGLU) that computes logical ANDs and conditional routing.
+  - Scaling laws of interpretability | Studying whether larger frontier models learn cleaner, more modular abstract features or pack denser superposition that requires wider dictionaries.
+  - Circuit motif taxonomy | Cataloging recurring algorithmic building blocks across models: copying, inhibition, bracket counting, entity binding, key-value lookup, and calibration suppression.
+  - Mechanistic vs behavioral safety assurance | Combining external red-team evaluations with internal activation monitors to catch covert failure modes that surface outputs hide.
+  - Open-weight interpretability testbeds | Standardizing experiments on reproducible open model suites (Pythia, Gemma Scope, Llama Scope, OLMo) with published training checkpoints and pre-trained SAEs.
+  - Circuit modularity vs distributed holism | Testing empirically which language behaviors decompose into clean reusable sub-circuits versus diffuse dense weight ensembles.
+  - Activation-space superposition geometry | Studying regular simplex and antipodal polytope packing of correlated token and concept vectors in deep residual streams.
+- Core objects | Core concepts and practitioner terminology spanning Residual stream, Residual connection, Unembedding, Query, key, value.
+  - Residual stream | Shared vector space per token that layers read from and write to. | prompt=Decompose the residual stream contribution of each attention head to the logits.
+    - Linear representation hypothesis and superposition | Viewing the transformer residual stream as a shared communication bus where layers read and write overlapping, nearly orthogonal feature directions. | wiki=Transformer_(deep_learning)
+      - Polysemanticity and interference geometry (Toy Models of Superposition) | Packing more sparse features than residual dimensions via almost-orthogonal unit vectors, accepting small dot-product interference noise compensated by ReLU/GeLU nonlinearities.
+        - Sparse Autoencoders (SAEs) for monosemantic dictionary learning | Training wide overcomplete autoencoders (TopK, JumpReLU, or Gated SAEs) on residual or MLP activations to decompose polysemantic neurons into interpretable sparse latent directions.
+          - Feature splitting and feature absorption | Increasing SAE dictionary width causes a single concept to fracture into finer sub-features, while rare specific concepts get partially absorbed into broader parent latents, hurting probe recall. | fail=Evaluating SAEs solely on L0 sparsity vs MSE reconstruction loss misses feature absorption and dead-latent pathologies
+            - Transcoders and Crosscoders (circuit-level sparse replacement) | Replacing dense MLP layers with sparse linear-to-sparse-to-linear transcoders (or cross-layer crosscoders) so attribution paths become sparse, input-invariant, and directly traceable across layers.
+              - Attribution graphs and circuit pruning (activation patching / ACDC) | Computing causal edge weights between sparse transcoder features and attention heads via path patching or integrated gradients, then pruning to the minimal subgraph that preserves target logit difference.
+    - Transcoder Adapters for Reasoning-Model Diffing | Training sparse transcoder adapter layers between a base model and an RL-tuned reasoning model to isolate newly emerged reasoning features directly. | src=https://arxiv.org/abs/2602.20904 | frontier=2026
+    - Sparse Autoencoder Attribution Graphs at the Margin | Demonstrating that sparse attribution graph edges are governed by small margin sensitivities around active decision boundaries rather than bulk activation magnitude. | src=https://arxiv.org/abs/2611.00606 | frontier=2026
+    - Full-Patch Native Readout for Sparse Transcoders | Comparing local Jacobian slopes against full donor activation replacement inside sparse transcoders to audit nonlinear faithfulness in circuit tracing. | src=https://arxiv.org/abs/2612.06206 | frontier=2026
+    - Transcoders vs Sparse Autoencoders for Circuit Interpretability | Showing that input-to-output MLP transcoders produce sparser, more causally faithful circuit features than reconstruction-only residual SAEs. | src=https://arxiv.org/abs/2501.18823 | frontier=2025
+    - Cross-Layer Transcoder Circuit Tracing in Protein Models | Extending cross-layer transcoders beyond text LLMs to trace residue-interaction circuits inside protein language models. | src=https://arxiv.org/abs/2602.12026 | frontier=2026
+  - Residual connection | Skip connection adding a layer's output to its input. | wiki=Residual_neural_network
+  - Unembedding | Matrix mapping residual stream to logits.
+  - Query, key, value | Vectors used by attention to decide what to attend to and what to copy. | wiki=Attention_(machine_learning)
+  - QK circuit (W_Q^T W_K) | Determines *where* information flows by scoring which earlier source tokens the current destination token attends to.
+  - OV circuit (W_O W_V) | Determines *what* information gets copied or transformed from attended source tokens into the destination's residual stream.
+  - Feature | Direction in activation space corresponding to a concept.
+  - Direction | Vector in activation space.
+  - Polysemantic neuron | Neuron responding to multiple unrelated concepts.
+  - Monosemantic feature | Feature corresponding to a single interpretable concept.
+  - Superposition | Representing more features than dimensions using nearly orthogonal directions.
+  - Interference | Overlap between superposed features causing crosstalk.
+  - Privileged basis | Basis in which neurons align with features, often absent in superposition.
+    - Feature geometry | Arrangement of features in activation space, e.g. as polytopes. | wiki=Feature_geometry
+    - Toy model of superposition | Small model used to study superposition.
+  - Residual stream as a shared communication bus | Viewing the transformer's hidden state x_l as a persistent linear memory channel that every attention head and MLP reads from and adds into.
+    - Additive decomposition (virtual weights) | Expanding any downstream activation directly as a sum of token embeddings plus every earlier attention head and MLP output. | wiki=Additive_state_decomposition
+    - Residual-stream bandwidth contention | Different layers and heads writing into orthogonal subspaces of the residual stream: or overwriting earlier features (erasure / deletion)
+    - LayerNorm / RMSNorm folding | Folding linear gain weights cleanly during analysis while respecting the non-linear vector-norm rescaling that couples feature magnitudes.
+  - Attention head mathematical anatomy | Splitting every attention head cleanly into two independent low-rank circuits (Elhage et al., Mathematical Framework)
+    - Composition across layers (Q-, K-, and V-composition) | Tracing how an earlier head's output shifts a later head's query, key, or value vector to form multi-step algorithms.
+    - Positional encoding mechanics (RoPE, ALiBi) | How rotary phase shifts let QK circuits compute relative token distances and decay long-range attention.
+  - MLP layers as key-value memories and nonlinear compute | Interpreting feed-forward blocks as massive associative lookup tables (Geva et al.) plus feature-conjunction gates.
+    - SwiGLU / GeGLU gated bilinear interactions | Multiplicative gating between two linear projections enabling crisp conditional feature activation and quadratic interactions.
+    - Factual recall localization (ROME / MEMIT) | Middle-layer MLP down-projections writing entity attributes into the last token of a subject name before late attention moves it to the answer position.
+    - Unembedding and logit-space geometry | Projecting intermediate residual states directly through the final unembedding matrix W_U to inspect vocabulary-token contributions.
+  - Logit Lens and Tuned Lens | Decoding early and middle layers directly into next-token probability distributions to watch iterative refinement from syntax to final answer.
+    - Direct Logit Attribution (DLA) | Computing exact inner products between individual attention-head or MLP outputs and the target-minus-distractor unembedding direction.
+  - Attention sinks and BOS-token parking | Discovering that early attention heads dump unused softmax probability mass onto the first token (BOS) as a default no-op register.
+  - Positional vs content attention heads | Separating heads that attend purely by relative offset (previous-token, diagonal) from heads driven by semantic token matching.
+  - Duplicate-token and inhibition heads | Heads detecting repeated entities in context and suppressing earlier copies so later heads focus on the correct referent.
+  - Entropy neurons and confidence-calibration units | Late-layer MLP neurons whose output directions project orthogonally to specific words and instead scale overall unembedding norm to sharpen or flatten output entropy.
+  - Dark-matter residual subspaces | High-norm outlier dimensions (massive activations / Sun et al.) that act as global bias offsets and attention-sink anchors rather than semantic features.
+  - Key-value cache interpretability | Inspecting which past token keys retain causal influence across long contexts versus redundant tokens safe to evict or compress.
+  - Layer-wise functional staging | Empirical pattern where early layers handle detokenization and multi-token word assembly, middle layers build abstract world/entity state, and late layers format and select output tokens.
+  - Detokenization and multi-token entity assembly | Early MLP layers fusing subword pieces ("San" + "Fran" + "cisco") into unified semantic concept vectors before middle-layer reasoning begins.
+  - Re-tokenization and output-space translation | Late layers converting abstract language-neutral semantic thoughts back into specific target-language vocabulary logits.
+  - Virtual attention heads | Effective multi-layer attention pathways formed by composing an earlier head's OV circuit directly into a later head's QK circuit.
+  - Previous-token and n-gram heads | Early attention heads copying immediate neighbor tokens to assemble multi-token phrases and bigram statistics.
+  - Name-mover vs backup-name-mover heads | Parallel late-layer copying heads where secondary heads stay dormant under normal operation and activate automatically if primary heads are ablated.
+  - Unembedding nullspace and write-only subspaces | Residual dimensions orthogonal to the final vocabulary unembedding matrix that serve purely as private scratchpad communication between intermediate layers.
+  - Rotary positional phase interference | Studying how RoPE frequency bands allocate high-frequency channels to local syntax and low-frequency channels to long-range document retrieval.
+  - Mixture-of-Experts (MoE) router interpretability | Inspecting whether sparse expert routers specialize by syntax, programming language, domain topic, or token position.
+- Circuits and behaviors | Core concepts and practitioner terminology spanning Circuit, Induction head, Previous token head, In-context learning.
+  - Circuit | Subgraph of model components implementing a behavior.
+  - Induction head | Attention head that finds previous occurrences of a token and copies what followed, enabling in-context learning. | prompt=Check whether layer 2 heads implement induction by measuring prefix matching and copying scores.
+    - In-context learning circuit mechanics | Two-layer attention composition where a previous-token head writes position-shifted keys into the residual stream so a second-layer induction head copies the token following a prior match.
+      - K-composition and Q/V-composition pathways | Decomposing multi-layer attention interactions into whether an upstream head modifies the Query, Key, or Value subspace read by a downstream head.
+        - Direct Logit Attribution (DLA) and logit lens | Projecting intermediate residual states and individual head outputs directly through the unembedding matrix W_U to measure per-component contribution to next-token log-odds.
+          - Tuned lens affine alignment | Training lightweight per-layer affine translators to correct rotational/scaling basis drift across early layers that makes raw logit-lens projections noisy. | fail=Direct logit attribution measures linear additive effect at the final unembedding but misses indirect nonlinear mediation through downstream MLPs and LayerNorm
+            - LayerNorm folding and scaling-factor linearization | Absorbing LayerNorm gamma/beta weights into adjacent linear projections and freezing denominator variance during causal attribution passes so path decompositions remain exact.
+  - Previous token head | Head attending to the previous token, a component of induction circuits.
+  - In-context learning | Learning from examples in the prompt without weight updates.
+  - Copying | Behavior of reproducing earlier tokens.
+  - Logit lens | Decoding intermediate residual stream states with the unembedding. | prompt=Apply the logit lens to track when the correct token becomes likely across layers.
+  - Tuned lens | Learned affine version of the logit lens.
+    - Indirect object identification (IOI) | 26-head circuit in GPT-2 Small combining Duplicate Token Heads, S-Inhibition Heads, Name Mover Heads, and Negative Name Mover (backup/calibration) Heads.
+    - Greater-than circuit | Circuit computing numeric comparisons.
+    - Name mover head | Head copying names to output in the IOI circuit.
+    - Negative head | Head writing against a prediction.
+    - Backup behavior | Other components compensating when a component is ablated.
+    - Universality | Whether different models learn similar circuits.
+      - Attribution graph | Graph of feature-to-feature causal interactions explaining an output.
+      - Cross-layer transcoders (CLTs) | Sparse feature modules reading from one layer's residual stream and writing linearly to all subsequent layers, collapsing messy multi-layer MLP interactions into readable attribution graphs.
+      - Transcoder | Sparse model approximating an MLP with interpretable features.
+  - Induction heads and in-context learning (ICL) | Classic two-layer circuit where a previous-token head writes predecessor identity and an induction head matches [A][B] ... [A] -> [B].
+    - Phase change during pretraining | Sharp sudden loss drop and emergence of few-shot in-context learning coinciding directly with induction-head formation.
+    - Function vectors and task vectors | Compact mid-layer attention-head outputs that encode an entire few-shot task (e.g. "translate to French" or "antonym") and transfer it zero-shot when added to new prompts.
+  - Canonical studied transformer circuits | Benchmark end-to-end algorithms reverse-engineered in real language models.
+    - Greater-Than and arithmetic circuits | MLP-driven numerical comparison and carry-propagation circuits discovered in GPT-2 and Pythia.
+    - Modular arithmetic and grokking (Nanda et al.) | Small transformers memorizing early then suddenly generalizing cleanly by learning discrete Fourier transform trigonometric identities (cos(a+b), sin(a+b))
+    - Entity binding and tracking | Separating entity-attribute binding ID subspaces so models keep track of who owns which object across multi-sentence stories.
+    - Copy-suppression and self-repair (Hydra effect) | Discovering backup heads that attenuate overconfident predictions or dynamically compensate when a primary circuit component is ablated.
+  - Safety-relevant and alignment behaviors | Tracing internal mechanisms behind instruction following, truth, and refusal.
+    - Single-direction refusal mediation (Arditi et al.) | Discovering a low-rank refusal direction across many chat models whose ablation removes refusal on harmful prompts and whose addition induces refusal on benign prompts.
+    - Truthfulness and belief vs sycophancy probes | Separating internal representations of factual truth from user-pleasing surface agreement.
+    - Chain-of-thought faithfulness vs post-hoc rationalization | Testing whether stated reasoning steps genuinely drive the final answer or rationalize an already-computed latent shortcut.
+    - Sleeper-agent and backdoor trigger circuits | Studying how deceptive triggers activate dormant behavioral pathways inside fine-tuned models.
+  - Multilingual shared conceptual space | Evidence that frontier LLMs process meaning in an intermediate language-neutral (often English-biased) conceptual geometry in middle layers before translating into target languages at the output.
+  - Planning ahead in generation | Circuit-tracing proof that models compute future targets (such as a rhyming end-of-line word) several tokens in advance rather than purely myopic greedy next-token improvisation.
+  - Multi-hop factual reasoning circuits | Bridging "capital of the state containing Dallas" by resolving the intermediate entity ("Texas") inside middle layers before querying its capital ("Austin")
+  - In-context vs in-weights knowledge arbitration | Tracing how context-copying induction heads compete directly against parametric MLP memory heads when a prompt contradicts pretrained facts.
+  - World-model spatial and temporal coordinates | Linear probes and causal patches revealing coherent latitude/longitude maps and historical timeline axes inside Llama and GPT residual streams.
+  - Code-execution and variable-tracking circuits | Attention heads and binding subspaces tracking mutable variable values, loop indices, and bracket nesting depth across source code.
+  - Syntax and agreement circuits | Dedicated heads tracking subject-verb number agreement, pronoun coreference, and long-distance filler-gap dependencies across embedded clauses.
+  - Persona and role-play subspaces | Low-dimensional activation directions modulating assistant tone, expertise framing, and persona consistency across turns.
+  - Honesty, uncertainty and "I don't know" circuits | Internal entity-familiarity features detecting whether a queried person or fact is known, gating whether refusal/abstention or confabulation fires.
+  - Jailbreak and prompt-injection bypass mechanics | Tracing how adversarial suffixes, base64 encoding, or role-play framing steer activations away from the refusal direction while preserving capability circuits.
+  - Arithmetic carry and digit-alignment circuits | Tracing how transformers decompose multi-digit addition into parallel per-column sum heuristics plus dedicated carry-propagation heads.
+  - Boolean logic and negation circuits | Locating attention heads and MLP gates that flip polarity cleanly on "not", "except", and double-negation phrasing.
+  - Temporal and causal ordering circuits | Probing internal representations that track event sequences ("before", "after") and narrative timelines across multi-paragraph text.
+  - Tool-use and structured-output formatting circuits | Identifying late-layer syntax heads that enforce valid JSON brackets, XML tags, and function-call schemas reliably.
+  - Reasoning-model backtracking features | Discovering sparse SAE latents inside RL-trained reasoning models that fire specifically at self-correction pivots ("Wait, let me double-check...")
+  - Context-length degradation ("lost in the middle") mechanics | Diagnosing how softmax attention dilution and RoPE decay weaken retrieval from middle-context positions compared to start and end anchors.
+  - Deception and strategic-compliance probes | Studying whether internal honesty or evaluation-awareness features diverge from overt assistant outputs under conflicting system and user prompts.
+  - Format-following and schema-adherence heads | Dedicated late-layer attention heads enforcing bullet structure, markdown tables, and strict JSON punctuation.
+  - Analogical and proportional reasoning offsets | Linear vector-arithmetic directions mediating "A is to B as C is to D" transitions across middle transformer layers.
+- Causal methods | Core concepts and practitioner terminology spanning Ablation, Mean ablation, Zero ablation, Resampling ablation.
+  - Ablation | Removing or disabling a component to measure its effect.
+  - Mean ablation | Replacing activations with their mean.
+  - Zero ablation | Setting activations to zero.
+  - Resampling ablation | Replacing activations with those from another input.
+  - Causal tracing | Patching method localizing where factual information is stored.
+  - Path patching | Restricting an activation patch so it flows exclusively along one specific edge (e.g. Head A -> Head B's Query) while freezing all other parallel paths.
+  - Causal scrubbing | Testing hypotheses by resampling activations that should not matter.
+    - Attribution patching | Gradient-based approximation to activation patching.
+    - Edge attribution patching | Approximating importance of edges between components.
+    - Automatic circuit discovery (ACDC) | Algorithm finding circuits by iteratively pruning edges.
+    - Interchange intervention | Swapping internal representations to test causal alignment with a high-level model.
+    - Distributed alignment search | Learned interchange interventions finding aligned subspaces.
+    - Faithfulness | Degree to which an explanation reflects actual model computation.
+  - Ablation methodologies | Turning off components carefully without pushing activations out of distribution.
+    - Zero ablation vs mean ablation | Replacing a head's output with its dataset mean rather than literal zero so downstream LayerNorms and biases do not break from distribution shift.
+    - Resample (interchange) ablation | Swapping a component's activation with its value from a matched counterfactual prompt to test exact causal role cleanly.
+  - Automated circuit discovery (ACDC, Subnetwork Probing, Masks) | Algorithmically pruning edges in the computational graph while preserving KL divergence to the full model's output distribution.
+  - Causal Scrubbing and Interchange Intervention Training (IIT) | Formal equivalence tests verifying that a hypothesized high-level causal graph matches the neural network's behavior across arbitrary counterfactual swaps.
+  - Subspace activation patching (DAS / Distributed Alignment Search) | Learning an orthogonal rotation matrix to find the exact rotated linear subspace mediating a high-level causal variable cleanly.
+  - Causal Mediation Analysis (direct vs indirect effects) | Separating a component's direct effect on final logits from its indirect effect mediated through downstream attention heads and MLPs.
+  - Counterfactual dataset engineering | Designing minimal-pair prompt templates that change exactly one target variable while holding token length, syntax, and base rates strictly constant.
+  - Necessary vs sufficient circuit evaluation (faithfulness, completeness, minimality) | Formal three-metric audit verifying a discovered circuit matches full-model logits, leaves no major missing backup paths, and contains no redundant dead nodes.
+  - Knockouts on attention patterns (freezing QK vs OV) | Freezing attention weights from a clean run while letting values come from a corrupted run to isolate positional routing cleanly from copied content.
+  - Gradient-based vs perturbation-based attribution | Knowing when fast first-order gradients (Integrated Gradients, AtP) fail due to LayerNorm or softmax saturation and require exact forward patching verification.
+  - Causal scrubbing across distribution shifts | Testing whether a proposed circuit generalizes outside the narrow synthetic prompt template used to discover it.
+  - Integrated Gradients vs Activation Patching calibration | Verifying fast gradient attributions against exact interventional patching on random subsets to prevent silent approximation errors.
+  - Multi-token and long-horizon patching | Extending single-token next-word patching to multi-step chain-of-thought rollouts by patching across reasoning pivot tokens.
+  - Mean-shift and Gaussian-noise corruption traps | Avoiding naive Gaussian noise corruption in activation patching (which knocks LayerNorm out of distribution) in favor of matched natural-language counterfactuals.
+  - Circuit-overlap and polysemantic head sharing | Measuring how extensively distinct tasks (IOI, Greater-Than, coreference) reuse overlapping sets of general-purpose copying and inhibition heads.
+  - Automated edge pruning with KL-divergence fidelity | Stopping circuit pruning strictly when KL divergence between subgraph logits and full-model logits stays within a tight tolerance.
+  - Cross-checkpoint developmental patching | Running identical causal probes across early, middle, and late training checkpoints to pinpoint the exact training step where a circuit snaps into place.
+  - Multi-layer simultaneous ablation | Ablating primary and backup heads together to expose full causal necessity hidden by single-head self-repair.
+  - Distribution-matched counterfactual sampling | Generating clean and corrupted prompt pairs with matched perplexity so patching scores never reflect OOD shock.
+- Sparse autoencoders and steering | Core concepts and practitioner terminology spanning Sparse autoencoder (SAE), Dictionary learning, Sparsity penalty, Reconstruction loss.
+  - Sparse autoencoder (SAE) | Autoencoder trained to reconstruct activations with a sparse latent, extracting interpretable features. | wiki=Autoencoder | prompt=Train a sparse autoencoder on layer 8 residual stream activations with L1 sparsity.
+  - Dictionary learning | Learning a set of basis elements representing data sparsely. | wiki=Sparse_dictionary_learning
+  - Sparsity penalty | Loss term encouraging few active features. | wiki=Neural_coding
+  - Reconstruction loss | Error between input and reconstructed activations.
+  - Dead feature | SAE feature that never activates.
+  - Feature splitting | Phenomenon where larger SAEs split features into finer ones.
+  - TopK SAE | SAE keeping only the k largest activations.
+  - JumpReLU SAE | SAE using JumpReLU activation to control sparsity.
+    - Activation steering | Adding vectors to activations to change model behavior.
+    - Steering vector | Vector added to activations to induce a behavior.
+    - Activation addition | Steering by adding activation differences between contrastive prompts.
+    - Contrastive Activation Addition (CAA) | Computing a steering vector from the mean activation difference between paired positive and negative behavioral prompts.
+    - Representation engineering | Framework for reading and controlling representations.
+    - Linear probe | Linear classifier trained on activations to detect information.
+    - Probing | Training classifiers on representations to test what they encode.
+    - Refusal direction | Direction mediating refusal behavior in chat models.
+      - Automated interpretability (AutoInterp) | Using strong LLMs to generate natural-language descriptions of top-activating SAE feature examples and scoring faithfulness via activation-simulation prediction.
+      - Sparse feature circuits | Circuits built from SAE features rather than neurons.
+      - Dark matter of interpretability | Information not captured by current sparse decompositions, including SAE error.
+  - Sparse Autoencoders (SAEs) for dictionary learning | Training wide overcomplete autoencoders (with L1, TopK, JumpReLU, or Gated sparsity) on residual-stream or MLP activations to unpack superposed features into monosemantic latents.
+    - L0 sparsity vs reconstruction fidelity (Pareto frontier) | Balancing active feature count per token (L0) against cross-entropy loss recovered when splicing the SAE back into the live model.
+    - Dead latents and resampling/aux-loss fixes | Preventing large fractions of SAE dictionary features from never firing during training.
+    - Feature splitting and absorption | Observing a broad concept ("base64" or "starts with letter S") split into narrower sub-features as SAE width scales, or get absorbed asymmetrically by specific child features.
+      - Attribution graphs and cross-layer transcoders | Replacing MLP blocks with sparse transcoders so causal paths from input tokens to output logits can be traced end-to-end and validated by targeted ablation. | prompt=Verify the candidate circuit's faithfulness by measuring logit-difference recovery under resampling ablation.
+    - Attribution graphs and circuit tracing (Anthropic) | Replacing MLP layers with sparse transcoders so entire multi-step reasoning paths (such as planning a rhyming poem or multi-hop geography) trace cleanly as sparse linear feature graphs.
+  - Activation steering and representation engineering | Adding scaled concept directions or clamping SAE latents during inference to shift style, truthfulness, safety, or refusal without gradient updates.
+    - Inference-Time Intervention (ITI) | Shifting attention-head outputs gently along truthfulness directions to curb hallucinations on QA benchmarks.
+    - Model diffing (base vs RLHF / reasoning) | Comparing sparse representations between pretrained base models and post-trained checkpoints to see exactly what RL added or suppressed.
+  - SAE architecture taxonomy | Comparing standard ReLU+L1 SAEs against Gated SAEs (decoupling detection from magnitude), TopK SAEs (exact L0 control), BatchTopK, and JumpReLU SAEs (learned per-feature thresholds)
+  - Matryoshka SAEs | Training nested prefix dictionaries simultaneously so coarse general concepts stay cleanly separated from fine-grained child specializations without feature absorption.
+  - SAE evaluation benchmarks (SAEBench) | Scoring sparse dictionaries across unsupervised reconstruction, sparse probing, concept erasure (SHIFT), automated interpretability, and causal steering efficacy.
+  - Feature-level clamping and ablation | Setting a single interpretable SAE latent to zero (erasure) or a positive constant (clamping, e.g. Golden Gate Claude) to verify causal behavioral control cleanly.
+  - Steering vector normalization and layer selection | Choosing middle-layer injection points and norm-preserving projections so steering shifts target behavior smoothly without breaking fluency.
+  - LoRA and fine-tuning diff interpretability | Applying crosscoders or sparse probes to the delta between base and fine-tuned models to audit exactly which skills or flaws post-training introduced.
+  - Linear Concept Erasure (LEACE) | Provably removing all linear information about a protected or undesired concept from activations with minimal geometric distortion to unrelated features.
+  - Ghost gradients and auxiliary top-k loss | Training tricks that revive dead SAE features smoothly without distorting active feature magnitudes.
+  - Dictionary-size scaling and feature-density histograms | Inspecting log-frequency distributions of SAE latents to distinguish ultra-common syntactic features from ultra-sparse specific entities.
+  - Concept-cone and multi-feature steering | Steering complex behaviors by adjusting a coordinated cluster of related SAE latents rather than pushing one isolated direction to extreme norms.
+  - Real-time SAE safety probes (linear monitors) | Running cheap linear classifiers directly over sparse SAE latents during serving to flag prompt injections, jailbreaks, or deceptive reasoning cheaply.
+  - Feature-centric circuit visualization (Neuronpedia) | Interactive web dashboards linking every SAE latent to its top-activating corpus excerpts, logit-boosted output tokens, and upstream/downstream attribution edges.
+  - Sparse probing vs dense probing | Comparing single-latent sparse classifiers against full-dimension logistic probes to measure how cleanly a concept aligns with learned dictionary atoms.
+  - Activation-capping and clamping hygiene | Scaling steering interventions proportionally to local residual-stream norm so interventions transfer smoothly across prompts of varying length and style.
+- Mechanistic interpretability failure modes and causal rigor | Separating real algorithmic discovery from post-hoc storytelling.
+  - SAE reconstruction error ("dark matter") | Fraction of residual-stream variance left unexplained by a sparse autoencoder, which can still drive critical model behavior. | fail=Explaining a circuit using only SAE features while ignoring the error term -> circuit looks clean on paper but fails causal faithfulness tests.
+  - Cherry-picking top-activating examples (interpretability illusion) | Looking only at the top 5 maximum-activating tokens of a neuron or SAE latent creates convincing stories that fail completely on mid-range activations across general text.
+  - Correlation-vs-causation in linear probes | A linear probe achieving 99% accuracy on a concept proves only that information is *extractable*, not that the model's downstream circuits actually *use* it.
+  - Self-repair and backup-circuit masking | Ablating one important head can show misleadingly tiny logit drop because downstream backup heads dynamically compensate unless multi-component or path patching is run.
+  - SAE reconstruction error dark matter | Significant cross-entropy loss still resides inside the SAE's unmodeled residual error term, meaning current dictionaries miss subtle high-precision circuits.
+  - Feature absorption and shrinkage bias | L1-penalized SAEs systematically shrink feature magnitudes and let narrow entity features absorb general rules, breaking clean linear-probe substitution.
+  - Out-of-distribution steering collapse | Cranking steering-vector multipliers too high pushes residual norms off-manifold and degrades outputs into repetitive gibberish rather than clean semantic control.
+  - Automated-explanation overconfidence | LLM-generated feature labels frequently sound fluent and plausible while scoring poorly under blind causal intervention tests.
+  - Toy-model over-extrapolation | Assuming neat single-layer circuits found in 2-layer synthetic transformers scale unchanged into 80-layer frontier models without verifying empirically.
+  - Polysemanticity surviving inside narrow SAEs | Under-sized sparse autoencoders still pack multiple unrelated rare concepts onto shared dictionary latents.
+  - Feature-splitting instability across random seeds | Two SAEs trained with different seeds on the same layer can split broad concepts differently, complicating canonical "atom" inventories.
+  - Prompt-template overfitting in circuit papers | Discovering a tidy 20-head circuit on rigid synthetic templates that fails to explain how the model solves the same task in natural free-form prose.
+  - LayerNorm nonlinearity leakage | Treating LayerNorm naively as linear during logit attribution hides cross-feature suppression mediated through residual-stream norm inflation.
+  - Unfaithful steering evaluations | Claiming a steering vector "controls honesty" based on cherry-picked transcripts instead of blind automated benchmarks measuring side-effect degradation.
+  - Over-claiming safety guarantees from partial circuits | Knowing one refusal direction exists does not guarantee an adversarial prompt cannot route around it through alternate unmapped pathways.
+  - Compute-scaling mismatch in dictionary learning | Training ultra-wide SAEs across trillion-token frontier models demands massive compute and storage, pushing research toward targeted task-specific transcoders and probes.
+  - Confusing mechanistic understanding with mechanistic control | Being able to steer a behavior reliably via a linear vector does not by itself prove we understand the upstream algorithm that computed that vector.
+  - Unverified AutoInterp hallucination | Automated LLM labellers latching onto surface formatting coincidences (like punctuation or markdown) rather than the latent's true causal trigger.
+  - Token-position confounding | Mistaking a position-sensitive BOS or end-of-sentence feature for a semantic topic feature because evaluation prompts share rigid template lengths.
+  - Negative-result publication bias | Remembering that clean toy circuits often represent the easiest 5% of model behavior while dense, distributed world-knowledge integration remains much harder to decompose.
+  - Intervention side-effect blindness | Measuring only target-prompt logit shift after ablation or steering while failing to verify that general fluency, MMLU, and unrelated capabilities stayed intact.
+  - Dictionary non-identifiability | Recognizing that multiple distinct overcomplete sparse bases can reconstruct the same activation cloud equally well unless grounded by downstream causal utility.
+  - Confusing probe accuracy on training-like splits with OOD generalization | Always validating truth, refusal, or world-model probes on held-out topics, languages, and adversarial paraphrases.

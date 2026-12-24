@@ -1,0 +1,348 @@
+body[data-route="/atlas"] > main.container-wide,
+body[data-route="/atlas/"] > main.container-wide {
+  max-width: none;
+  width: 100%;
+  padding: 0;
+}
+
+.atlas-app {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 7.5rem);
+}
+
+.atlas-toolbar {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr minmax(12rem, 22rem);
+  gap: 0.6rem 1rem;
+  align-items: end;
+  padding: 0.4rem var(--space-lg) 0.7rem;
+}
+
+.atlas-heading h1 {
+  font-size: 1.35rem;
+  margin: 0;
+}
+
+.atlas-heading p,
+.atlas-kicker,
+.atlas-domain-count,
+.atlas-domain-meta,
+.atlas-tree-src,
+.atlas-page-crumb,
+.atlas-crumb {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--fg-faint);
+  letter-spacing: 0.02em;
+}
+
+.atlas-search-wrap input {
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  padding: 0.4rem 0.1rem;
+  border: 0;
+  border-bottom: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--fg);
+  outline: none;
+}
+
+.atlas-search-wrap input:focus {
+  border-bottom-color: var(--fg);
+}
+
+.atlas-search-out {
+  position: absolute;
+  z-index: 8;
+  top: calc(100% - 0.2rem);
+  right: var(--space-lg);
+  width: min(28rem, calc(100% - 2 * var(--space-lg)));
+  max-height: min(60vh, 28rem);
+  overflow: auto;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.atlas-search-out button {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.atlas-search-out button:hover,
+.atlas-search-out button:focus-visible {
+  background: var(--bg-alt);
+}
+
+.atlas-search-out small {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--fg-faint);
+}
+
+.atlas-empty {
+  margin: 0;
+  padding: 0.7rem 0.75rem;
+  color: var(--fg-muted);
+}
+
+.atlas-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: min(82dvh, 900px);
+  background: var(--bg-sink);
+}
+
+#atlas-canvas {
+  display: block;
+  width: 100%;
+  height: min(82dvh, 900px);
+  cursor: grab;
+  touch-action: none;
+}
+
+.atlas-crumb {
+  position: absolute;
+  left: 0.8rem;
+  top: 0.7rem;
+  right: 5.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.4rem;
+  pointer-events: none;
+}
+
+.atlas-crumb a,
+.atlas-crumb button,
+.atlas-crumb span {
+  pointer-events: auto;
+  color: var(--fg-muted);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  border: 0;
+  padding: 0.1rem 0.2rem;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.atlas-zoom {
+  position: absolute;
+  left: 0.7rem;
+  bottom: 0.8rem;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.atlas-zoom button,
+.atlas-close {
+  min-width: 2.2rem;
+  min-height: 2.2rem;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.atlas-panel {
+  position: absolute;
+  right: 0.7rem;
+  top: 0.7rem;
+  width: min(22.5rem, calc(100% - 1.4rem));
+  max-height: calc(100% - 5.2rem);
+  overflow: auto;
+  padding: 0.85rem 0.95rem 1rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.atlas-panel h2 {
+  margin: 0.15rem 0 0.55rem;
+  font-size: 1.15rem;
+}
+
+.atlas-panel h3 {
+  margin-top: 1rem;
+  font-size: 0.95rem;
+}
+
+.atlas-panel-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  align-items: start;
+}
+
+.atlas-note {
+  margin: 0.45rem 0;
+  font-size: 0.92rem;
+}
+
+.atlas-note span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--fg-faint);
+}
+
+.atlas-children,
+.atlas-refs,
+.atlas-ref-list {
+  list-style: none;
+  padding: 0;
+}
+
+.atlas-children button {
+  display: block;
+  width: 100%;
+  padding: 0.35rem 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: transparent;
+  color: var(--fg);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.atlas-index {
+  max-width: var(--max-width-wide);
+  margin: 0 auto;
+  padding: 1.6rem var(--space-lg) 2.4rem;
+}
+
+.atlas-domain-list {
+  list-style: none;
+  padding: 0;
+}
+
+.atlas-domain-list li {
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.atlas-domain-list a {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  text-decoration: none;
+}
+
+.atlas-domain-name {
+  font-size: 1.05rem;
+}
+
+.atlas-page-crumb,
+.atlas-domain-page,
+.atlas-domain-nav {
+  max-width: var(--max-width);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--space-lg);
+  padding-right: var(--space-lg);
+}
+
+.atlas-page-crumb {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 1.2rem;
+}
+
+.atlas-tree {
+  list-style: none;
+  padding-left: 0.9rem;
+}
+
+.atlas-tree > li {
+  padding: 0.55rem 0 0.2rem;
+  border-top: 1px solid var(--border);
+}
+
+.atlas-tree-name {
+  margin: 0;
+}
+
+.atlas-tree-def {
+  margin: 0.15rem 0 0.2rem;
+  color: var(--fg-muted);
+}
+
+.atlas-domain-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@media (max-width: 719px) {
+  .atlas-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .atlas-search-out {
+    left: var(--space-lg);
+    right: var(--space-lg);
+    width: auto;
+  }
+
+  .atlas-stage,
+  #atlas-canvas {
+    min-height: 68dvh;
+    height: 68dvh;
+  }
+
+  .atlas-panel {
+    top: auto;
+    bottom: 0;
+    right: 0;
+    left: 0;
+    width: 100%;
+    max-height: 42%;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+  }
+
+  .atlas-zoom {
+    left: auto;
+    right: 0.7rem;
+    bottom: auto;
+    top: 2.6rem;
+  }
+
+  .atlas-crumb {
+    right: 3.4rem;
+  }
+
+  .atlas-crumb {
+    right: 0.8rem;
+  }
+
+  .atlas-domain-list a {
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+}

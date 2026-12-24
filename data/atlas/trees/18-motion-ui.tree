@@ -1,0 +1,265 @@
+# motion-ui | UI animation and motion design
+O | Motion in interfaces is functional: it shows where things came from, what changed, and what to do next. Designers describe motion with duration, easing, choreography and continuity, and engineers implement it with CSS transitions, keyframes, springs and timelines. Expert motion work is judged by perceived performance and by respecting reduced-motion preferences. Using words like "spring with slight overshoot", "shared element transition" or "staggered entrance" tells an agent exactly what feel to build.
+R | Material Design: Motion | https://m3.material.io/styles/motion/overview
+R | Apple Human Interface Guidelines: Motion | https://developer.apple.com/design/human-interface-guidelines/motion
+R | MDN: CSS animations | https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_animations
+R | MDN: CSS transitions | https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_transitions
+R | Val Head, Designing Interface Animation | https://rosenfeldmedia.com/books/designing-interface-animation/
+R | Wikipedia: Twelve basic principles of animation | https://en.wikipedia.org/wiki/Twelve_basic_principles_of_animation
+R | web.dev: Animations guide | https://web.dev/articles/animations-guide
+
+- Foundations | Core concepts and practitioner terminology spanning Motion design, Transition, Animation, Duration.
+  - Motion design | Designing movement, often for screens, combining animation and graphic design. | wiki=Motion_graphic_design
+  - Transition | Animated change between two states.
+  - Animation | Change over time creating the illusion of motion. | wiki=Animation
+  - Duration | How long an animation takes. | prompt=Keep micro-interaction durations between 150 and 250 ms.
+  - Delay | Time before an animation starts.
+  - Easing | How speed changes over an animation's duration.
+  - Ease-in (acceleration curve) | Starting gently and accelerating out of view, suited for departing elements clearing the viewport.
+  - Ease-out (deceleration curve) | Starting briskly and settling softly into place, standard for entering elements and user-triggered responses. | prompt=Use ease-out for elements entering the screen.
+  - Ease-in-out (symmetric S-curve) | Accelerating smoothly and decelerating smoothly for elements moving persistently within the viewport.
+  - Linear | Constant speed; often feels mechanical.
+  - Keyframe | Defined state at a point in an animation. | wiki=Key_frame
+  - Frame rate | Number of distinct animation frames rendered per second, typically 60 or 120 fps for smooth UI motion. | wiki=Frame_rate
+  - Micro-interactions (toggles, checkboxes, likes) | Immediate, tight local feedback confirming direct manipulation on a single control.
+  - Feedback | Visual response confirming an action. | wiki=Feedback
+  - Purposeful functional motion | Using animation strictly to clarify spatial relationships, state changes, and system feedback rather than decorative delay.
+    - Spatial continuity orientation | Showing where a new panel, modal, or item came from and where it returns so users maintain a stable mental map.
+    - Causality signaling | Connecting a user's click, drag, or keyboard command directly to the resulting layout change with zero ambiguity.
+    - Attention direction without distraction | Guiding the eye gently toward newly inserted or updated content while leaving unchanged regions calm.
+  - Motion taxonomy in product UI | Categorizing transitions by scope so timing and physics stay consistent across the entire app.
+    - Container and panel transitions | Smoothly expanding, collapsing, or sliding drawers, popovers, and sheets relative to their trigger anchor.
+    - View and route transitions | Coordinating exit and entrance choreography across full-page or tab-level navigation changes.
+    - Ambient and loading motion | Calm, low-contrast shimmer or progress motion communicating active background work without inducing impatience.
+  - Duration and distance scaling | Scaling transition timing naturally with travel distance and surface area so small icons snap briskly while large sheets glide smoothly.
+    - Asymmetric enter vs exit timing | Letting entering elements settle deliberately while exiting elements clear out slightly faster so users are never blocked.
+    - Rapid-repeat acceleration | Shortening or skipping redundant animations when power users step rapidly through lists or keyboard shortcuts.
+  - Interruptibility as a first-class invariant | Allowing users to reverse, redirect, or cancel any transition mid-flight without waiting for animations to finish.
+    - Velocity-preserving retargeting | Passing the current in-flight velocity directly into a spring solver when a target changes mid-transition so motion never snaps or stalls.
+  - Spatial mental model preservation | Mapping tabs left-to-right, drill-downs forward-and-back, and sheets bottom-to-top so directional motion reinforces hierarchy.
+    - Directional axis consistency | Keeping peer navigation along the horizontal axis and parent-child drill-in along depth or vertical axes consistently across views.
+    - Origin-to-destination vector | Moving dialogs and floating previews straight along the visual ray connecting their trigger button to their resting position.
+  - State-transition completeness | Defining clean transitions not only for happy-path open/close, but also loading-to-data, empty-to-populated, and error-shake recovery.
+    - Skeleton-to-content crossfade | Dissolving shimmer placeholders smoothly into loaded cards without abrupt layout shifts or flash of empty white space.
+    - Optimistic item insertion and deletion | Sliding newly created rows open smoothly while collapsing deleted rows cleanly so sibling items glide into place without teleporting.
+  - Tactile press and release symmetry | Depressing interactive surfaces slightly on pointer-down and springing cleanly back on pointer-up or pointer-leave.
+    - Active-press scale restraint | Keeping button press compression subtle so labels stay sharp and crisp rather than shrinking awkwardly.
+    - Hover lift vs press sink | Raising clickable cards gently on hover and pressing them down toward the canvas on click to reinforce physical depth.
+  - Motion pacing and rhythm | Balancing snappy utility transitions against occasional deliberate moments of delight at milestone completions.
+    - Restraint on high-frequency workflows | Keeping command palettes, table row focus, and keyboard navigation nearly instantaneous so repeat users never feel slowed down.
+    - Celebratory punctuation | Reserving brief expressive animations for rare high-value milestones like completing onboarding or shipping a release.
+  - Spatial permanence across route changes | Preserving shared headers, sidebars, and persistent media players untouched during view swaps so the interface feels grounded.
+  - Micro-feedback latency budget | Providing visual press confirmation immediately on pointer-down so clicks never feel dropped even when network handlers take longer.
+  - Visual momentum in onboarding | Connecting consecutive setup steps along a single horizontal progression rail so users sense steady forward movement.
+  - Motion hierarchy restraint | Keeping background panels calm while focusing crisp kinetic energy on the single element the user directly actuated.
+  - Predictable reversibility | Making closing transitions mirror the spatial inverse of their opening trajectory so users intuitively know where minimized items live.
+  - State-change signifier pairing | Combining subtle transform motion with color, icon, or label changes so state transitions remain clear in static screenshots.
+  - Calm idle state discipline | Keeping settled interfaces completely still unless active background work or live streaming data genuinely requires motion.
+  - Proportional travel velocity | Adjusting transition duration smoothly across small mobile viewports versus wide desktop monitors so visual speed feels consistent.
+- Easing and physics | Core concepts and practitioner terminology spanning Cubic bezier easing, Spring animation, Stiffness (tension), Damping (friction).
+  - Cubic bezier easing | Easing curve defined by two control points. | prompt=Use cubic-bezier(0.2, 0, 0, 1) for a snappy decelerating entrance.
+  - Spring animation | Physics-based motion driven by stiffness, damping and mass. | wiki=Harmonic_oscillator | prompt=Animate the sheet with a spring: stiffness 300, damping 30, no bounce.
+    - Damped harmonic oscillator UI physics | Driving interface transitions with continuous mass-stiffness-damping differential equations rather than fixed-duration curves so mid-flight interruptions preserve momentum. | wiki=Harmonic_oscillator
+      - Interruptible gesture-to-spring velocity handoff | Injecting the pointer's exact release velocity (px/s) as the initial condition of a critically damped spring so swipe-to-dismiss cards and bottom sheets never stall or reverse abruptly on finger lift.
+        - Damping ratio (zeta) regimes: underdamped, critically damped, overdamped | Tuning zeta = 1 for crisp zero-overshoot settle on utilitarian drawers versus slightly underdamped zeta < 1 for playful tactile snap on badges and toggles.
+          - Spring settling epsilon and infinite micro-oscillation drain | Defining explicit displacement and velocity rest thresholds so animation loops terminate cleanly instead of burning battery and GPU frames on sub-pixel oscillation. | fail=Missing velocity rest thresholds keeps requestAnimationFrame running indefinitely after a modal appears visually stationary
+            - Rubber-banding logarithmic resistance curve | Applying asymptotic diminishing displacement past scroll or sheet drag boundaries so users feel physical tension without ever exposing empty viewport voids.
+              - Reduced-motion media query (prefers-reduced-motion) choreography fallback | Substituting vestibular-safe opacity crossfades for large spatial translations, parallax, and zoom transitions whenever the user enables OS reduced-motion preferences.
+                - Shared-element continuity and spatial mental models | Preserving persistent visual landmarks across route or state changes so users understand where elements came from and where they went.
+                  - FLIP technique (First, Last, Invert, Play) | Measuring an element's start and end bounding rects, applying an inverse GPU-composited transform instantaneously, and animating transform back to identity at 60/120 Hz without triggering layout thrashing. | prompt=Use FLIP to animate the reordered grid smoothly.
+                    - Layout-thrashing forced synchronous reflow | Interleaving DOM style writes with geometric reads (offsetHeight, getBoundingClientRect) inside animation frames, forcing the browser to recalculate layout mid-frame and dropping below refresh rate. | fail=Animating width, height, top, or left instead of compositor-only transform and opacity pushes work off the GPU onto the main thread
+                      - View Transitions API snapshot cross-fading | Capturing live compositor snapshots of old and new DOM states via document.startViewTransition() to animate shared elements across SPA or MPA navigations with zero manual FLIP math.
+                        - Asymmetric enter-vs-exit duration and easing | Using deceleration curves (ease-out) for arriving elements and brisker acceleration curves (ease-in) for departing elements so dismissals never block the user's next action.
+                    - Scale-corrected child counter-transforms | Applying inverse scale transforms to child text and icons during container FLIP animations so typography stays crisp.
+                    - Layout-projection trees | Propagating parent transform deltas cleanly down to nested children during simultaneous sibling reflows.
+                - MoVer Formal Motion Verification for Motion Graphics | Verifying temporal choreography constraints, overlaps, and easing alignment in generated motion graphics using formal visual-motion checkers. | src=https://arxiv.org/abs/2502.13372 | frontier=2025
+  - Stiffness (tension) | Spring parameter controlling how strongly it pulls toward the target. | wiki=Stiffness
+  - Damping (friction) | Controls how quickly oscillation decays; critical damping settles rapidly without overshoot. | wiki=Damping
+  - Overshoot | Going past the target and settling back. | wiki=Overshoot_(signal)
+  - Bounce | Repeated oscillation around the target. | wiki=Bouncing_ball
+  - Decay (inertia) | Motion continuing and slowing after a gesture ends. | wiki=Exponential_decay
+  - Momentum scrolling | Scrolling that continues with inertia after release.
+  - Tween | Animation interpolating between values over a duration. | wiki=Inbetweening
+  - Interpolation | Computing intermediate values. | wiki=Interpolation
+  - Lerp | Linear interpolation between two values. | wiki=Linear_interpolation
+  - Spring physics vs duration-based curves | Modeling UI motion with physical mass, stiffness, and damping rather than fixed time-and-Bezier tables.
+    - Underdamped vs critically damped vs overdamped | Choosing slight playful bounce (underdamped), crisp zero-overshoot snap (critically damped), or heavy deliberate glide (overdamped)
+    - Perceptual spring parameterization (bounce and duration) | Specifying springs via intuitive visual duration and bounce factor instead of raw mass-stiffness-damping constants.
+    - Initial velocity injection | Feeding real pointer swipe or flick speed directly into the spring integrator so thrown sheets and cards feel physically connected to the finger.
+  - Cubic Bezier easing curves | Parametric timing curves mapping normalized time to progress for deterministic non-gesture transitions.
+    - Linear easing discipline | Restricting constant-velocity linear motion to continuous opacity fades, color shifts, and steady progress spinners.
+    - Anticipation and overshoot curves | Careful sparing use of slight overshoot on playful consumer surfaces while keeping productivity tools crisp and restrained.
+  - Decay and momentum physics | Modeling coasting friction after a user releases a scrolled list, carousel, or draggable canvas.
+    - Rubber-band overscroll resistance | Applying progressive non-linear resistance when dragging past a scroll boundary and springing smoothly back on release.
+    - Snap-point projection | Predicting where a flicked sheet or carousel would naturally come to rest under friction and snapping cleanly to the nearest detent.
+    - Flick-vs-drag threshold | Distinguishing quick high-velocity swipes that commit a state change even over short distance from slow partial drags that settle back.
+  - Spring integration stability | Using analytical closed-form solutions or sub-stepped RK4 integrators so stiff springs never diverge on frame drops.
+    - Rest-velocity and rest-displacement thresholds | Snapping a settling spring cleanly to its exact final value once residual motion falls below sub-pixel visibility.
+    - Zero-overshoot clamping | Clamping spring progress cleanly when animating opacity, color channels, or blur radius where overshoot produces invalid visual artifacts.
+  - Gesture-driven physics handoff | Tracking real-time pointer velocity across recent samples so flick releases launch smoothly without jerky speed spikes.
+    - Exponential moving average velocity smoothing | Filtering noisy touch digitizer deltas before injecting release velocity into decay or spring solvers.
+    - Projection-to-detent snapping | Computing the natural resting coordinate under friction and choosing the matching sheet detent (collapsed, half, full)
+    - Resistance curves past limits | Applying smooth logarithmic or hyperbolic damping when pulling past scroll edges or maximum zoom bounds.
+  - Keyframe curve choreography | Splitting complex multi-property transitions into independent timing curves for position, scale, and opacity.
+    - Opacity lead-in / trail-out | Fading entering elements quickly in while their transform finishes settling, and fading exiting elements out before their container finishes collapsing.
+    - Curved arc motion paths | Moving floating badges or flying cart items along gentle quadratic arcs rather than stiff diagonal straight lines.
+    - CSS linear() easing approximations | Compiling custom spring or bounce trajectories into native CSS linear() timing functions for zero-JS compositor playback.
+  - Friction and drag tuning | Calibrating scroll deceleration rates to match native iOS or Android platform feel so web apps do not feel slippery or sticky.
+  - Critically damped settle precision | Choosing damping ratio near 1.0 for productivity drawers, dropdowns, and command palettes so interfaces snap crisply without bouncy distraction.
+  - Soft bounce for playful affordances | Allowing slight underdamped overshoot selectively on consumer likes, achievement badges, or pull-to-refresh snaps.
+  - Asymmetric stiffness on grab vs release | Tracking the pointer tightly with high stiffness while dragging, then releasing into a softer settling spring.
+  - Momentum scrolling physics | Matching native OS deceleration curves so custom virtualized scrollers and carousels feel indistinguishable from platform lists.
+  - Velocity threshold for snap commit | Letting quick short flicks advance a pager or dismiss a drawer even if drag distance stayed under halfway.
+  - Gravity-assisted drop settle | Accelerating dropped cards gently toward their resting slot before a crisp critically damped landing.
+  - Continuous gesture scrubbing | Allowing users to pause, reverse, or hold a transition at any fractional progress point while their finger stays on the glass.
+  - Compound multi-axis easing | Pairing ease-out on horizontal translation with a steeper vertical ease-in curve to trace natural ballistic arcs.
+- Choreography and continuity | Core concepts and practitioner terminology spanning Choreography, Stagger, Sequencing, Orchestration.
+  - Choreography | Coordinating multiple animated elements as a whole. | wiki=Choreography
+  - Stagger | Offsetting start times of similar elements. | prompt=Stagger the list item entrances by 30 ms each.
+  - Sequencing | Ordering animations one after another.
+  - Orchestration | Planning timing relationships across elements.
+  - Continuity | Preserving context as the interface changes.
+  - Shared element transition | Morphing a thumbnail, avatar, or card smoothly from its list slot into its expanded detail header so the eye never loses the object. | prompt=Use a shared element transition so the thumbnail expands into the detail header.
+    - View Transitions API (web) | Browser-native snapshot cross-fade and geometry morphing across DOM updates and multi-page navigations.
+    - Aspect-ratio and scale-distortion avoidance | Cross-fading inner content smoothly while animating container bounds so text and images never stretch like rubber.
+  - Hero transition | Prominent shared element moving between views.
+  - Morphing | Smoothly transforming one shape into another. | wiki=Morphing
+  - Crossfade | Fading one element out while another fades in. | wiki=Dissolve_(filmmaking)
+  - Parallax | Layers moving at different speeds to suggest depth. | wiki=Parallax
+  - Reveal | Animation bringing content into view.
+  - Entrance and exit | Animations for elements appearing and disappearing.
+  - Spatial model | Consistent sense of where surfaces live and how they move.
+  - Container transform | Material pattern where a container expands into a new view.
+    - Motion hierarchy | Using motion to reinforce importance and relationships.
+    - Anticipation in UI | Small preparatory motion before a change.
+    - Follow-through in UI | Elements settling after the main motion.
+    - Expressive motion | Motion conveying brand personality.
+  - Staggered list choreography | Offsetting sibling entrance animations sequentially by subtle increments so collections unfold coherently rather than popping as a flat wall.
+    - Capped total stagger duration | Limiting cumulative stagger delay on long lists so items near the bottom never leave users waiting.
+    - Directional stagger ordering | Aligning stagger sequence with the user's scroll or swipe direction so leading items arrive first.
+  - Coordinated exit-before-enter vs overlap | Balancing clean sequential swaps against subtle overlapping cross-fades so view switches feel snappy without overlapping visual clutter.
+    - Z-index layering during transitions | Keeping incoming drawers and modals cleanly above departing surfaces throughout the full transition envelope.
+  - Anchor-origin alignment | Expanding menus, tooltips, and popovers directly from the exact edge or corner of their invoking button (transform-origin)
+  - Scroll-driven animations | Linking element opacity, sticky-header compaction, or parallax progress directly to scroll offset rather than wall-clock time.
+    - Scroll-timeline vs view-timeline (CSS) | Binding animation progress natively to container scroll range or an element's entry/exit across the viewport.
+    - Subtlety discipline in scroll-linked motion | Avoiding scroll-jacking that fights native OS momentum and keeping parallax restrained to prevent motion sickness.
+  - Drag-and-drop tactile choreography | Lifting grabbed items subtly with shadow elevation, displacing target slots smoothly, and settling cleanly into the drop position.
+    - Auto-scroll near container edges | Scrolling long sortable lists smoothly when a dragged item hovers near the top or bottom viewport boundary.
+    - Drop-zone preview placeholder | Reserving clear spatial room where the dragged card will land so reordering feels predictable before release.
+  - Modal, sheet and drawer choreography | Pairing smooth backdrop dimming with crisp sheet slide-up and subtle background-scale recession on mobile.
+    - Bottom-sheet drag-to-dismiss | Allowing downward swipes from the sheet header or top-of-scroll position to scrub backdrop opacity and sheet offset continuously.
+    - Nested modal stacking | Stepping underlying dialog layers subtly back in scale and brightness when a confirmation modal opens above them.
+    - Backdrop blur fade-in discipline | Fading translucent glass backdrops cleanly without jarring full-frame GPU stalls on lower-end mobile devices.
+  - Accordion, disclosure and auto-height transitions | Animating unknown intrinsic content heights smoothly via CSS grid-template-rows (0fr to 1fr) or measured FLIP bounds.
+    - Overflow clipping discipline during expand | Clipping expanding accordion bodies cleanly during height animation and restoring overflow visible once settled so focus rings and popovers are not cut off.
+  - Tab indicator sliding | Gliding the active tab underline or pill background smoothly across unequal-width labels via shared-layout transform projection.
+    - Directional tab-panel slide | Sliding tab content left or right to match the index delta between previous and newly selected tabs.
+  - Toast, banner and notification choreography | Sliding alerts cleanly into a reserved stack corner while shifting existing toasts smoothly without blocking primary buttons.
+    - Swipe-to-dismiss toast gesture | Letting users flick notifications away along their natural edge direction with immediate velocity-matched exit.
+  - Tooltip and popover arrival choreography | Delaying initial tooltip appearance slightly to avoid flicker during casual pointer sweeps, then switching instantaneously between adjacent toolbar icons (warm-up window)
+    - Safe-triangle hover corridor | Keeping nested submenus open cleanly while the cursor travels diagonally toward child items.
+  - Reorderable lists and Kanban boards | Animating displaced sibling cards smoothly with spring transforms as a dragged item crosses slot midpoints.
+    - Cross-column drag elevation | Lifting cards cleanly above column scroll containers during cross-lane drags with smooth shadow and slight tilt response.
+  - Morphing search bars and floating action buttons | Expanding compact toolbar buttons smoothly into full search inputs or creation sheets while keeping icon position anchored.
+  - Parallax and sticky header transitions | Compacting hero titles smoothly into persistent navigation bars as users scroll past the fold without blocking native scroll physics.
+  - Data-visualization state transitions | Interpolating bar heights, sorted row ranks, and scatter points smoothly across filter switches so viewers track object constancy.
+  - Floating-label and input-focus morph | Lifting inline placeholders cleanly into compact top labels on focus without shifting sibling form fields.
+  - Expanding search-to-results transition | Anchoring the search bar smoothly as the results tray unfolds beneath it with brief opacity lead-in.
+  - Card-to-fullscreen hero expansion | Cross-fading compact card copy into full-page header typography cleanly while container corners and bounds interpolate smoothly.
+  - Segmented-control sliding thumb | Gliding the active background pill directly between adjacent options with velocity-matched spring physics.
+  - Pull-to-refresh tension arc | Rotating and scaling the refresh indicator proportionally to pull tension before transitioning smoothly into a steady loading loop.
+  - Progress-bar optimistic creep | Advancing indeterminate progress indicators smoothly with decelerating asymptotic curves before snapping cleanly to completion on response.
+  - Skeleton shimmer synchronization | Aligning background gradient sweeps across sibling placeholder cards so the page reads as one unified loading wave.
+  - Collapsible sidebar rail morph | Sliding labels gently out via opacity before narrowing the rail width so icons never wrap or clip awkwardly.
+- Implementation and performance | Core concepts and practitioner terminology spanning CSS transition, CSS animation and @keyframes, transform, Opacity.
+  - CSS transition | Animating property changes between states.
+  - CSS animation and @keyframes | Declarative keyframe animations in CSS.
+  - transform | CSS property for translate, rotate, scale; cheap to animate. | prompt=Animate only transform and opacity to keep it on the compositor.
+  - Opacity | Transparency; cheap to animate. | wiki=Opacity
+  - will-change | Hint telling the browser an element will animate.
+  - requestAnimationFrame | Browser API scheduling animation updates before repaint.
+  - Compositor thread | Browser thread that can animate transforms and opacity without layout.
+  - Layout thrashing | Repeated forced layout caused by reading and writing layout in turn.
+  - Jank | Visible stutter from dropped frames.
+  - 60 fps budget | About 16.7 ms per frame to stay smooth. | wiki=Frame_rate
+  - GPU acceleration | Offloading rendering to the GPU. | wiki=Graphics_processing_unit
+    - Web Animations API | JavaScript API for controlling animations.
+    - Lottie | Format for vector animations exported from After Effects.
+    - SVG animation | Animating vector graphics, including stroke drawing. | wiki=SVG
+    - Canvas animation | Drawing animations frame by frame on a canvas. | wiki=Canvas_element
+    - View transitions | Browser API animating between DOM states or pages.
+    - Gesture-driven animation | Animation following touch or drag input. | wiki=Gesture_recognition
+    - Interruptible animation | Animation that can reverse or retarget mid-flight. | prompt=Make the drawer interruptible so a new drag can retarget it mid-animation.
+  - Compositor-only property discipline | Animating GPU-composited properties (transform, opacity, clip-path, filter) rather than layout-triggering width, height, top, or left.
+    - Layout thrashing prevention | Batching DOM geometry reads before DOM style writes so browsers do not force synchronous style-and-layout recalculations mid-frame.
+    - Layer promotion and will-change hygiene | Applying will-change sparingly only during active transitions so excess GPU textures do not exhaust mobile memory.
+  - Frame-budget and refresh-rate adaptation | Designing animations to run smoothly across standard and high-refresh displays without hardcoding per-frame step increments.
+    - Delta-time independent physics | Stepping spring and decay integrators using elapsed frame timestamps so motion speed stays identical across 60Hz, 120Hz, and variable refresh screens.
+    - Main-thread vs compositor thread execution | Offloading CSS animations and Web Animations API (WAAPI) timelines onto the compositor so heavy JavaScript work does not cause jank.
+  - SVG and vector path morphing | Animating crisp icon state swaps (hamburger to close, play to pause, checkmarks) cleanly at any display density.
+    - Stroke-dashoffset line drawing | Revealing vector checkmarks, signatures, and sparklines smoothly by animating dash offset along path length.
+    - Matched vertex-count morphing | Aligning point counts and winding direction across SVG shapes so path interpolation glides cleanly without twisting.
+  - Canvas and WebGL UI micro-effects | Using lightweight shader or 2D canvas layers selectively for fluid ink ripples, confetti bursts, or high-density chart transitions.
+  - Testing and debugging motion | Inspecting animation curves in browser DevTools slow-motion mode, recording frame-drop traces, and verifying clean state teardown on rapid clicks.
+    - Rapid-toggle stress testing | Clicking tabs, accordions, and modals repeatedly mid-animation to confirm zero stuck states, orphaned overlays, or layout drift.
+    - Animation cleanup on unmount | Canceling pending requestAnimationFrame loops and timers cleanly when components unmount mid-transition.
+  - Motion token architecture | Defining shared semantic duration, easing, and spring tokens in the design system so every team ships cohesive movement.
+    - Duration token tiers (instant, fast, normal, slow) | Mapping standard timing buckets cleanly to control size and transition distance.
+    - Spring preset tokens (snappy, gentle, bouncy) | Providing named physics presets so engineers do not invent arbitrary curves per component.
+  - Sub-pixel rendering and text crispness | Avoiding persistent non-integer translate transforms or unrounded scale factors on settled text so font hinting stays razor-clear.
+    - Transform cleanup at rest | Clearing temporary 3D transform matrices once a transition finishes unless active hardware layering is still needed.
+  - GPU memory and compositing layer audits | Inspecting browser Layers panels to prevent accidental layer explosions from broad will-change rules or oversized blurred overlays.
+    - Paint-flashing verification | Enabling DevTools paint flashing to confirm active animations trigger zero unnecessary repaints or layout recalculations.
+  - RequestAnimationFrame lifecycle hygiene | Centralizing custom JS animation loops into one shared scheduler rather than spawning competing per-component RAF timers.
+    - Background-tab pause handling | Clamping large delta-time spikes when a user returns to a backgrounded browser tab so springs do not explode.
+  - Web Animations API (WAAPI) control | Using native element.animate() handles to pause, reverse, scrub, and commit styles cleanly on the compositor thread.
+  - CSS View Transitions customization | Naming shared elements with view-transition-name and overriding default cross-fade keyframes for directional pushes and shared hero morphs.
+    - Fallback detection for unsupported browsers | Wrapping startViewTransition cleanly so older browsers apply DOM updates immediately with zero breakage.
+  - React and framework mount-exit choreography | Deferring DOM unmount cleanly until exit animations complete while allowing rapid re-entry to cancel pending teardown.
+  - Motion lint and automated regression checks | Verifying in CI that every custom animation honors prefers-reduced-motion and avoids animating layout-thrashing properties.
+  - Compositor-friendly clip-path reveals | Using inset() or circle() clip-path transitions on GPU layers instead of animating overflow-hidden width or height.
+  - Off-screen animation pausing | Stopping IntersectionObserver-monitored decorative loops automatically whenever an element scrolls outside the viewport.
+  - CSS transition-behavior allow-discrete | Animating display:none and overlay top-layer dialogs cleanly with @starting-style without JavaScript mount hacks.
+  - GPU texture size caps | Avoiding huge scaled-up intermediate layers during zoom transitions that trigger browser rasterization blur or memory spikes.
+  - Pointer-capture during drag transitions | Calling setPointerCapture on drag start so fast pointer movement outside the card bounds never drops the gesture.
+  - Frame-budget profiling under CPU throttling | Testing UI transitions under simulated 4x–6x CPU slowdown in DevTools to catch hidden main-thread stalls early.
+  - Animation cancellation on navigation | Aborting pending enter staggers cleanly when the user clicks away mid-load so old views never flash over new routes.
+  - Shared spring-config modules | Exporting centralized physics constants from the design system package so every surface shares one tactile feel.
+- Accessibility and perception | Core concepts and practitioner terminology spanning Reduced motion, Vestibular disorder, Perceived performance, Prefers-reduced-motion media query.
+  - Reduced motion | User preference to minimize animation, exposed as prefers-reduced-motion. | prompt=Respect prefers-reduced-motion by replacing slides with fades.
+  - Vestibular disorder | Inner-ear condition where motion can cause discomfort. | wiki=Vestibular_system
+  - Perceived performance | How fast an interface feels, which animation can improve. | wiki=Perceived_performance
+    - Loading animation | Indicator showing work in progress. | wiki=Throbber
+    - Skeleton screen | Placeholder layout shown while loading.
+    - Optimistic feedback | Immediate visual response before confirmation.
+      - Motion tokens | Design tokens for durations and easing used across a system. | prompt=Define motion tokens for fast, standard and slow durations with matching easings.
+  - Prefers-reduced-motion media query | Respecting the operating system's reduced-motion setting automatically across CSS transitions, JS springs, and video loops.
+    - Safe reduced-motion replacements | Swapping large spatial slides, zooms, and parallax sweeps for brief, calm opacity cross-fades rather than removing feedback entirely.
+    - Preserving essential state cues | Keeping progress indicators, focus transitions, and confirmation highlights clear even when decorative motion is disabled.
+  - Vestibular comfort and motion-sickness prevention | Avoiding competing multi-directional parallax, full-screen zoom spins, and persistent background drift that trigger dizziness.
+    - Peripheral motion restraint | Limiting large moving surfaces in peripheral vision while keeping focal micro-feedback compact and grounded.
+  - Seizure and photosensitive flash safety | Avoiding rapid high-contrast strobing or full-viewport luminance flashes across loading states, alerts, and celebratory effects.
+  - Focus visibility during animated transitions | Ensuring keyboard focus rings remain visible and land cleanly on the newly revealed dialog or panel without jumping off-screen.
+  - Cognitive clarity and reading stability | Preventing animated banners, auto-advancing carousels, or jittery live counters from interrupting active reading or form entry.
+    - Pause, stop, hide controls | Providing clear pause switches on any persistent looping ambient animation or live ticker.
+  - Perceived speed vs actual duration | Using crisp immediate press feedback, subtle skeleton shimmers, and optimistic local transitions so interfaces feel responsive even over slow networks.
+    - Doherty-style responsiveness discipline | Keeping direct-manipulation feedback immediate so users remain in unbroken task flow.
+    - Honesty in progress animations | Avoiding fake linear progress bars that race forward and stall indefinitely near completion.
+  - Cultural and brand personality in motion | Calibrating motion character (crisp and utilitarian for developer tools, warm and elastic for consumer apps) intentionally to match product tone.
+    - Consistency over novelty | Repeating a small, disciplined vocabulary of motion behaviors across the product so the interface feels physically coherent.
+  - Motion-sensitivity user preferences | Offering an explicit in-app motion toggle alongside automatic OS prefers-reduced-motion detection for users who want calmer interfaces selectively.
+  - Non-blocking animation discipline | Keeping pointer events, keyboard shortcuts, and form submissions responsive immediately during enter or settle animations.
+  - Focus-ring continuity during layout shifts | Ensuring animated height expansions or sliding drawers never detach or clip the active keyboard focus indicator.
+  - Avoiding deceptive loading choreography | Pairing realistic progress milestones or calm indeterminate pulses with honest status copy rather than fake countdown bars.
+  - Contrast preservation during opacity fades | Keeping interactive labels readable quickly during cross-fades and avoiding prolonged low-contrast semi-transparent states.
+  - Perceptual consistency across refresh rates | Verifying spring feel and scroll smoothness across standard 60Hz monitors, 120Hz ProMotion displays, and battery-saver throttled modes.
+  - Reading comfort in live-updating feeds | Anchoring viewport scroll position smoothly when new items arrive above the fold so active text never jumps under the reader's eyes.
+  - Subtlety calibration for dark vs light themes | Softening shimmer highlights and shadow elevation transitions on dark surfaces where bright flashes feel harsher.
+  - Reduced-motion audit across third-party embeds | Checking chart libraries, carousels, and Lottie files explicitly so external widgets do not ignore prefers-reduced-motion.
+  - High-contrast focus ring stability | Ensuring animated container borders or hover lifts never obscure keyboard focus outlines in dark or high-contrast themes.
+  - Readable text during motion | Avoiding rapid spinning, skewing, or continuous scrolling text (marquees) that strains reading comprehension.
+  - Safe confirmation micro-motion | Keeping form-error horizontal shakes brief and low-amplitude so they signal rejection clearly without triggering vestibular discomfort.
+  - Screen-reader state sync | Updating ARIA expanded, pressed, and busy attributes immediately on interaction rather than waiting for visual transition completion.
+  - Battery-saver graceful fallback | Simplifying heavy blur and multi-layer parallax effects cleanly when devices enter low-power mode.
+  - Cognitive predictability in enterprise UI | Prioritizing immediate spatial clarity over theatrical flourishes in dense operational dashboards and financial tools.
+  - Cross-browser compositor parity | Verifying transform-origin, backdrop-filter, and View Transitions fallbacks across Safari, Chrome, and Firefox.

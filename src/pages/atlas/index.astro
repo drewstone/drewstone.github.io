@@ -1,0 +1,68 @@
+---
+import Base from '../../layouts/Base.astro'
+import { loadAtlas, shortDomainName } from '../../lib/atlas'
+import '../../styles/atlas.css'
+
+const atlas = loadAtlas()
+---
+
+<Base
+  title="Expert Vocabulary Atlas"
+  description={`A map of ${atlas.termCount.toLocaleString()} practitioner terms across ${atlas.domainCount} expert domains.`}
+  wide
+>
+  <div class="atlas-app">
+    <header class="atlas-toolbar">
+      <div class="atlas-heading">
+        <h1>Expert Vocabulary Atlas</h1>
+        <p id="atlas-status">{atlas.termCount.toLocaleString()} terms · {atlas.domainCount} domains</p>
+      </div>
+      <label class="atlas-search-wrap">
+        <span class="visually-hidden">Search terms</span>
+        <input id="atlas-search" type="search" placeholder="Search terms" autocomplete="off" />
+      </label>
+      <div id="atlas-search-out" class="atlas-search-out" hidden></div>
+    </header>
+
+    <div class="atlas-stage">
+      <canvas
+        id="atlas-canvas"
+        tabindex="0"
+        role="img"
+        aria-label="Atlas map. Drag to pan, scroll or pinch to zoom, click a cluster or term. Press slash to search."
+      ></canvas>
+      <nav id="atlas-crumb" class="atlas-crumb" aria-label="Term path">
+        <a href="/atlas">atlas</a>
+      </nav>
+      <div class="atlas-zoom">
+        <button type="button" id="atlas-zoom-in" aria-label="Zoom in">+</button>
+        <button type="button" id="atlas-zoom-out" aria-label="Zoom out">−</button>
+        <button type="button" id="atlas-zoom-fit" aria-label="Fit whole map">Fit</button>
+      </div>
+      <aside id="atlas-panel" class="atlas-panel" hidden></aside>
+    </div>
+
+    <section class="atlas-index" aria-labelledby="atlas-index-heading">
+      <h2 id="atlas-index-heading">Domain index</h2>
+      <p>
+        Each domain has a static tree with names, definitions, and source links.
+        The map is a spatial view of the same dataset.
+      </p>
+      <ol class="atlas-domain-list">
+        {atlas.domains.map((domain) => (
+          <li>
+            <a href={`/atlas/${domain.id}`}>
+              <span class="atlas-domain-name">{shortDomainName(domain.name, domain.id)}</span>
+              <span class="atlas-domain-meta">{domain.termCount.toLocaleString()} terms · depth {domain.maxDepth}</span>
+            </a>
+            <p>{domain.overview}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import '../../scripts/atlas-map.ts'
+</script>
