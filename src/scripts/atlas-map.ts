@@ -339,6 +339,7 @@ async function focusId(id: string, animate = true) {
       const pts = data.ids.map((_, i) => ({ x: data.x[i], y: data.y[i] }))
       const next = fitCamera(pts, canvas.clientWidth < 520 ? 56 : 120)
       next.zoom = Math.min(2.2, next.zoom * 1.08)
+      if (canvas.clientWidth < 520) next.y += (canvas.clientHeight * 0.18) / next.zoom
       moveCamera(next, animate)
     }
     return
@@ -357,6 +358,7 @@ async function focusId(id: string, animate = true) {
     next.zoom = Math.max(1.4, Math.min(2.6, next.zoom))
     next.x = point.x
     next.y = point.y
+    if (canvas.clientWidth < 520) next.y += (canvas.clientHeight * 0.16) / next.zoom
     moveCamera(next, animate)
   }
 }
@@ -404,6 +406,7 @@ function paint() {
   const labels: { x: number; y: number; w: number; h: number }[] = []
   const canLabel = (x: number, y: number, w: number, h: number) => {
     const box = { x: x - w / 2, y, w, h }
+    if (box.x < 4 || box.y < 4 || box.x + box.w > canvas.clientWidth - 4 || box.y + box.h > canvas.clientHeight - 4) return false
     if (labels.some((other) => box.x < other.x + other.w && box.x + box.w > other.x && box.y < other.y + other.h && box.y + box.h > other.y)) return false
     labels.push(box)
     return true
@@ -476,6 +479,11 @@ function paint() {
           }
         }
       }
+      hits.push({ id: domain.id, x: center.x, y: center.y, r: Math.max(16, Math.min(28, radius * 0.12)), kind: 'domain' })
+      ctx.fillStyle = tint
+      ctx.beginPath()
+      ctx.arc(center.x, center.y, 5.5, 0, Math.PI * 2)
+      ctx.fill()
     } else {
       ctx.fillStyle = tint
       ctx.beginPath()
@@ -586,7 +594,7 @@ function bind() {
   canvas.addEventListener('wheel', (event) => {
     event.preventDefault()
     const p = local(event)
-    zoomAt(Math.exp(-Math.max(-250, Math.min(250, event.deltaY)) * 0.0028), p.x, p.y)
+    zoomAt(Math.exp(-Math.max(-180, Math.min(180, event.deltaY)) * 0.0016), p.x, p.y)
   }, { passive: false })
 
   canvas.addEventListener('pointerdown', (event) => {
@@ -688,6 +696,7 @@ function bind() {
     if (focus?.dataset.focus) {
       void focusId(focus.dataset.focus)
       searchOut.hidden = true
+      searchInput.value = ''
     }
     if (target.closest('[data-close]')) closePanel()
   })
