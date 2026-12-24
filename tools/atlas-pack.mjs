@@ -29,39 +29,77 @@ function hashHue(id) {
 
 const GOLDEN = Math.PI * (3 - Math.sqrt(5))
 
-function placeCloud(terms, cx, cy, radius, parent, out, depth) {
+function hash01(id) {
+  return (hashHue(id) % 10000) / 10000
+}
+
+function pushTerm(term, x, y, parent, out) {
+  const index = out.ids.length
+  out.ids.push(term.id)
+  out.names.push(term.name)
+  out.x.push(x)
+  out.y.push(y)
+  out.depth.push(term.depth)
+  out.parent.push(parent)
+  out.kids.push(term.children?.length ?? 0)
+  return index
+}
+
+function placeCloud(terms, cx, cy, radius, parent, out, heading, depth) {
   const n = terms.length
   if (!n) return
   const weights = terms.map((term) => Math.max(1, leaves(term)))
   const total = weights.reduce((a, b) => a + b, 0)
-  let cursor = 0
+  const maxWeight = Math.max(...weights)
+
+  if (depth === 1) {
+    const start = (hashHue(terms[0].id) / 360) * Math.PI * 2
+    let cursor = 0
+    terms.forEach((term, i) => {
+      const slice = (Math.PI * 2 * weights[i]) / total
+      const mid = start + cursor + slice / 2
+      const size = Math.sqrt(weights[i] / maxWeight)
+      const reach = radius * (0.18 + 0.46 * size)
+      const x = cx + Math.cos(mid) * reach
+      const y = cy + Math.sin(mid) * reach
+      const index = pushTerm(term, x, y, parent, out)
+      if (term.children?.length) {
+        const cloudR = Math.max(10, radius * (0.16 + 0.34 * size))
+        placeCloud(term.children, x, y, cloudR, index, out, mid, depth + 1)
+      }
+      cursor += slice
+    })
+    return
+  }
+
   terms.forEach((term, i) => {
-    const slice = (Math.PI * 2 * weights[i]) / total
-    const mid = cursor + slice / 2
-    const spread = radius * (0.22 + 0.62 * Math.sqrt((i + 0.5) / n))
-    const jitter = ((hashHue(term.id) % 100) / 100 - 0.5) * radius * 0.08
-    const x = cx + Math.cos(mid) * (spread + jitter)
-    const y = cy + Math.sin(mid) * (spread + jitter) * 0.92
-    const index = out.ids.length
-    out.ids.push(term.id)
-    out.names.push(term.name)
-    out.x.push(Math.round(x * 10) / 10)
-    out.y.push(Math.round(y * 10) / 10)
-    out.depth.push(term.depth)
-    out.parent.push(parent)
-    out.kids.push(term.children?.length ?? 0)
+    const size = Math.sqrt(weights[i] / maxWeight)
+    const t = (i + 0.55) / n
+    const r = radius * Math.sqrt(t) * (0.42 + 0.58 * size)
+    const angle = heading + i * GOLDEN + (hash01(term.id) - 0.5) * 0.35
+    const x = cx + Math.cos(angle) * r
+    const y = cy + Math.sin(angle) * r
+    const index = pushTerm(term, x, y, parent, out)
     if (term.children?.length) {
-      const childR = Math.max(16, radius * 0.34 * Math.sqrt(weights[i] / Math.max(1, total / n)))
-      placeCloud(term.children, x, y, childR, index, out, depth + 1)
+      const childR = Math.max(6, radius * (0.28 + 0.34 * size) * Math.sqrt(weights[i] / Math.max(1, total / n)))
+      placeCloud(term.children, x, y, childR, index, out, angle, depth + 1)
     }
-    cursor += slice
   })
 }
 
 function layoutDomain(domain, cx, cy, radius) {
   const out = { ids: [], names: [], x: [], y: [], depth: [], parent: [], kids: [] }
-  placeCloud(domain.terms, cx, cy, radius * 0.86, -1, out, 1)
-  return out
+  placeCloud(domain.terms, cx, cy, radius * 0.92, -1, out, 0, 1)
+  let maxR = 1
+  for (let i = 0; i < out.x.length; i++) {
+    maxR = Math.max(maxR, Math.hypot(out.x[i] - cx, out.y[i] - cy))
+  }
+  const fit = radius / maxR
+  for (let i = 0; i < out.x.length; i++) {
+    out.x[i] = Math.round((cx + (out.x[i] - cx) * fit) * 10) / 10
+    out.y[i] = Math.round((cy + (out.y[i] - cy) * fit) * 10) / 10
+  }
+  return { packed: out, radius: Math.round(maxR * fit * 10) / 10 }
 }
 
 function tokens(text) {
@@ -155,7 +193,7 @@ const search = []
 const vectors = atlas.domains.map(domainVector)
 
 const seeds = atlas.domains.map((domain, i) => {
-  const radius = 78 + Math.sqrt(domain.termCount) * 12.5
+  const radius = 118 + Math.sqrt(domain.termCount) * 18.5
   const dist = i === 0 ? 0 : 280 + Math.sqrt(i) * 210
   const angle = i * GOLDEN
   return {
@@ -210,13 +248,13 @@ const nearest = seeds.map((seed, i) => {
 const medianNearest = nearest[Math.floor(nearest.length / 2)] || 1
 const radii = seeds.map((seed) => seed.radius).sort((a, b) => a - b)
 const medianRadius = radii[Math.floor(radii.length / 2)] || 280
-const scale = (medianRadius * 2.35) / medianNearest
+const scale = (medianRadius * 2.05) / medianNearest
 seeds.forEach((seed) => {
   seed.x *= scale
   seed.y *= scale
 })
 
-for (let iter = 0; iter < 240; iter++) {
+function separate(gap) {
   for (let i = 0; i < n; i++) {
     for (let j = i + 1; j < n; j++) {
       const a = seeds[i]
@@ -224,7 +262,7 @@ for (let iter = 0; iter < 240; iter++) {
       let dx = b.x - a.x
       let dy = b.y - a.y
       const dist = Math.hypot(dx, dy) || 0.01
-      const min = a.radius + b.radius + 42
+      const min = a.radius + b.radius + gap
       if (dist >= min) continue
       const push = (min - dist) / 2
       dx /= dist
@@ -237,8 +275,24 @@ for (let iter = 0; iter < 240; iter++) {
   }
 }
 
+for (let iter = 0; iter < 180; iter++) separate(36)
+
+// Compact the galaxy so clusters fill the overview instead of floating in empty space.
+for (let iter = 0; iter < 70; iter++) {
+  const cx = seeds.reduce((sum, seed) => sum + seed.x, 0) / n
+  const cy = seeds.reduce((sum, seed) => sum + seed.y, 0) / n
+  for (const seed of seeds) {
+    seed.x += (cx - seed.x) * 0.03
+    seed.y += (cy - seed.y) * 0.03
+  }
+  separate(28)
+}
+for (let iter = 0; iter < 80; iter++) separate(32)
+
 seeds.forEach(({ domain, radius, x: cx, y: cy }) => {
-  const packed = layoutDomain(domain, cx, cy, radius)
+  const laid = layoutDomain(domain, cx, cy, radius)
+  const packed = laid.packed
+  const extent = laid.radius
   writeFileSync(join(outDir, 'p', `${domain.id}.json`), JSON.stringify(packed))
   writeFileSync(
     join(outDir, 'd', `${domain.id}.json`),
@@ -261,7 +315,7 @@ seeds.forEach(({ domain, radius, x: cx, y: cy }) => {
     shortName: shortDomainName(domain),
     x: Math.round(cx * 10) / 10,
     y: Math.round(cy * 10) / 10,
-    r: Math.round(radius * 10) / 10,
+    r: Math.round(extent * 10) / 10,
     hue: hashHue(domain.id),
     roots: domain.terms.map((term) => ({ id: term.id, name: term.name, kids: term.children.length })),
   })

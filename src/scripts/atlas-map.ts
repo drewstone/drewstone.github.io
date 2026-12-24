@@ -74,6 +74,7 @@ const searchOut = $<HTMLElement>('atlas-search-out')
 const panel = $<HTMLElement>('atlas-panel')
 const crumb = $<HTMLElement>('atlas-crumb')
 const status = $<HTMLElement>('atlas-status')
+const tip = $<HTMLElement>('atlas-tip')
 
 let manifest: Manifest
 let stars: StarField | null = null
@@ -92,6 +93,21 @@ const trees = new Map<string, DomainFile>()
 const loading = new Map<string, Promise<void>>()
 let searchIndex: [string, string][] | null = null
 let dust: { x: number; y: number; a: number; s: number; z: number }[] = []
+let domainRanges: { start: number; end: number }[] = []
+const glowCache = new Map<string, HTMLCanvasElement>()
+const labelWidth = new Map<string, number>()
+let draggingNow = false
+let originStars: { x: Float32Array; y: Float32Array } | null = null
+let originDomains: { x: number; y: number }[] = []
+const packedOrigin = new Map<string, Packed>()
+let layer: HTMLCanvasElement | null = null
+let layerZoom = 0
+let layerX = 0
+let layerY = 0
+let layerW = 0
+let layerH = 0
+let layerDpr = 0
+let tipName = ''
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 
@@ -122,7 +138,7 @@ function worldToScreen(x: number, y: number) {
   }
 }
 
-function fitCamera(points: { x: number; y: number }[], pad = 72): Camera {
+function fitCamera(points: { x: number; y: number }[], pad = canvas.clientWidth < 520 ? 14 : 22): Camera {
   if (!points.length) return { x: 0, y: 0, zoom: 0.22 }
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
   for (const p of points) {
@@ -131,10 +147,64 @@ function fitCamera(points: { x: number; y: number }[], pad = 72): Camera {
     maxX = Math.max(maxX, p.x)
     maxY = Math.max(maxY, p.y)
   }
-  const w = Math.max(1, canvas.clientWidth - pad)
-  const h = Math.max(1, canvas.clientHeight - pad)
+  const w = Math.max(1, canvas.clientWidth - pad * 2)
+  const h = Math.max(1, canvas.clientHeight - pad * 2)
   const zoom = Math.max(0.04, Math.min(2.4, w / Math.max(1, maxX - minX), h / Math.max(1, maxY - minY)))
   return { x: (minX + maxX) / 2, y: (minY + maxY) / 2, zoom }
+}
+
+function applyAspect() {
+  if (!manifest || !stars || !originStars || !originDomains.length) return
+  for (let i = 0; i < manifest.domains.length; i++) {
+    manifest.domains[i].x = originDomains[i].x
+    manifest.domains[i].y = originDomains[i].y
+  }
+  stars.x.set(originStars.x)
+  stars.y.set(originStars.y)
+  const width = canvas.clientWidth
+  const height = canvas.clientHeight
+  if (width < 2 || height < 2) return
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
+  for (const domain of manifest.domains) {
+    minX = Math.min(minX, domain.x - domain.r)
+    minY = Math.min(minY, domain.y - domain.r)
+    maxX = Math.max(maxX, domain.x + domain.r)
+    maxY = Math.max(maxY, domain.y + domain.r)
+  }
+  const spanX = Math.max(1, maxX - minX)
+  const spanY = Math.max(1, maxY - minY)
+  const canvasAspect = width / height
+  const galaxyAspect = spanX / spanY
+  const cx = (minX + maxX) / 2
+  const cy = (minY + maxY) / 2
+  let sx = 1
+  let sy = 1
+  if (galaxyAspect < canvasAspect * 0.98) sx = (canvasAspect * 0.98) / galaxyAspect
+  else if (galaxyAspect > canvasAspect * 1.02) sy = galaxyAspect / (canvasAspect * 1.02)
+  for (let d = 0; d < manifest.domains.length; d++) {
+    const domain = manifest.domains[d]
+    const nx = cx + (originDomains[d].x - cx) * sx
+    const ny = cy + (originDomains[d].y - cy) * sy
+    const dx = nx - originDomains[d].x
+    const dy = ny - originDomains[d].y
+    domain.x = nx
+    domain.y = ny
+    const range = domainRanges[d]
+    if (!range) continue
+    for (let i = range.start; i < range.end; i++) {
+      stars.x[i] = originStars.x[i] + dx
+      stars.y[i] = originStars.y[i] + dy
+    }
+    const packedNow = packed.get(domain.id)
+    const packedBase = packedOrigin.get(domain.id)
+    if (packedNow && packedBase) {
+      for (let i = 0; i < packedNow.x.length; i++) {
+        packedNow.x[i] = packedBase.x[i] + dx
+        packedNow.y[i] = packedBase.y[i] + dy
+      }
+    }
+  }
+  layer = null
 }
 
 function overviewPoints() {
@@ -190,7 +260,20 @@ async function ensureDomain(id: string) {
   const existing = loading.get(id)
   if (existing) return existing
   const job = Promise.all([
-    packed.has(id) ? Promise.resolve() : fetch(`/atlas-data/p/${id}.json`).then((r) => r.json()).then((data) => { packed.set(id, data) }),
+    packed.has(id) ? Promise.resolve() : fetch(`/atlas-data/p/${id}.json`).then((r) => r.json()).then((data: Packed) => {
+      packedOrigin.set(id, { ...data, x: data.x.slice(), y: data.y.slice() })
+      const domain = manifest.domains.find((item) => item.id === id)
+      const origin = originDomains[manifest.domains.findIndex((item) => item.id === id)]
+      if (domain && origin) {
+        const dx = domain.x - origin.x
+        const dy = domain.y - origin.y
+        for (let i = 0; i < data.x.length; i++) {
+          data.x[i] += dx
+          data.y[i] += dy
+        }
+      }
+      packed.set(id, data)
+    }),
     trees.has(id) ? Promise.resolve() : fetch(`/atlas-data/d/${id}.json`).then((r) => r.json()).then((data) => { trees.set(id, data) }),
   ]).then(() => { loading.delete(id); requestDraw() })
   loading.set(id, job)
@@ -309,9 +392,10 @@ async function focusId(id: string, animate = true) {
     if (data?.ids.length) {
       fitted = false
       const pts = data.ids.map((_, i) => ({ x: data.x[i], y: data.y[i] }))
-      const next = fitCamera(pts, canvas.clientWidth < 520 ? 56 : 140)
-      next.zoom = Math.min(2.2, next.zoom * 1.05)
-      if (canvas.clientWidth < 520) next.y += (canvas.clientHeight * 0.18) / next.zoom
+      const next = fitCamera(pts, canvas.clientWidth < 520 ? 48 : 120)
+      next.zoom = Math.min(2.2, next.zoom * 1.02)
+      if (canvas.clientWidth >= 520) next.x += 170 / next.zoom
+      if (canvas.clientWidth < 520) next.y += (canvas.clientHeight * 0.16) / next.zoom
       moveCamera(next, animate)
     }
     return
@@ -319,10 +403,11 @@ async function focusId(id: string, animate = true) {
   const point = locatePacked(id)
   if (point) {
     fitted = false
+    const zoom = 2.05
     moveCamera({
-      x: point.x,
-      y: point.y + (canvas.clientWidth < 520 ? (canvas.clientHeight * 0.16) / 2.05 : 0),
-      zoom: Math.max(camera.zoom, 2.05),
+      x: point.x + (canvas.clientWidth >= 520 ? 180 / zoom : 0),
+      y: point.y + (canvas.clientWidth < 520 ? (canvas.clientHeight * 0.22) / zoom : 40 / zoom),
+      zoom,
     }, animate)
   }
 }
@@ -338,22 +423,58 @@ function hsl(hue: number, zoomed: boolean) {
   return `hsl(${hue} 72% ${zoomed ? 68 : 62}%)`
 }
 
-function paint() {
-  const ctx = canvas.getContext('2d')
-  if (!ctx || !manifest) return
-  const dpr = Math.min(devicePixelRatio || 1, canvas.clientWidth < 520 ? 1.5 : 2)
-  const width = canvas.clientWidth
-  const height = canvas.clientHeight
+function glowSprite(hue: number, radius: number) {
+  const key = `${hue}:${Math.round(radius)}`
+  const cached = glowCache.get(key)
+  if (cached) return cached
+  const size = Math.max(8, Math.ceil(radius * 2.4))
+  const sprite = document.createElement('canvas')
+  sprite.width = size
+  sprite.height = size
+  const g = sprite.getContext('2d')
+  if (g) {
+    const glow = g.createRadialGradient(size / 2, size / 2, radius * 0.05, size / 2, size / 2, radius * 1.15)
+    glow.addColorStop(0, `hsla(${hue} 80% 62% / 0.30)`)
+    glow.addColorStop(0.45, `hsla(${hue} 70% 48% / 0.11)`)
+    glow.addColorStop(1, 'hsla(0 0% 0% / 0)')
+    g.fillStyle = glow
+    g.fillRect(0, 0, size, size)
+  }
+  if (glowCache.size > 80) glowCache.clear()
+  glowCache.set(key, sprite)
+  return sprite
+}
+
+function measureLabel(ctx: CanvasRenderingContext2D, text: string, size: number) {
+  const face = document.fonts?.check?.(`600 ${size}px "Computer Modern Serif"`) ? 'cm' : 'fb'
+  const key = `${face}:${size}:${text}`
+  const cached = labelWidth.get(key)
+  if (cached != null) return cached
+  ctx.font = `600 ${size}px "Computer Modern Serif", Georgia, serif`
+  const width = ctx.measureText(text).width
+  labelWidth.set(key, width)
+  return width
+}
+
+function clearLabelCache() {
+  labelWidth.clear()
+}
+
+function canvasDpr(width: number) {
+  return Math.min(devicePixelRatio || 1, width < 520 ? 1.25 : 1.75)
+}
+
+function ensureCanvasSize(width: number, height: number, dpr: number) {
   if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
     canvas.width = Math.round(width * dpr)
     canvas.height = Math.round(height * dpr)
+    layer = null
   }
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-  ctx.fillStyle = '#07060f'
-  ctx.fillRect(0, 0, width, height)
+}
 
+function drawDust(ctx: CanvasRenderingContext2D, width: number, height: number) {
   if (!dust.length) {
-    dust = Array.from({ length: 220 }, (_, i) => ({
+    dust = Array.from({ length: 140 }, (_, i) => ({
       x: ((i * 97) % 1000) / 1000,
       y: ((i * 53) % 1000) / 1000,
       a: 0.12 + ((i * 13) % 10) / 28,
@@ -361,153 +482,305 @@ function paint() {
       z: 0.25 + ((i * 11) % 10) / 14,
     }))
   }
-  const drift = reduced.matches ? 0 : idle
+  const drift = reduced.matches || draggingNow ? 0 : idle
+  ctx.fillStyle = '#d9d3f2'
   for (const star of dust) {
     const x = ((star.x + drift * 0.00004 * star.z) % 1) * width
     const y = ((star.y + drift * 0.00002 * star.z) % 1) * height
     ctx.globalAlpha = star.a
-    ctx.fillStyle = '#d9d3f2'
     ctx.fillRect(x, y, star.s, star.s)
   }
   ctx.globalAlpha = 1
+}
 
-  hits = []
-  const labels: { x: number; y: number; w: number; h: number }[] = []
-  const canLabel = (x: number, y: number, w: number, h: number) => {
-    const box = { x: x - w / 2, y, w, h }
-    if (box.x < 6 || box.y < 6 || box.x + box.w > width - 6 || box.y + box.h > height - 6) return false
-    const pad = 3
-    if (labels.some((other) => box.x - pad < other.x + other.w && box.x + box.w + pad > other.x && box.y - pad < other.y + other.h && box.y + box.h + pad > other.y)) return false
-    labels.push(box)
-    return true
-  }
-
+function drawStars(ctx: CanvasRenderingContext2D, width: number, height: number, collectHits: boolean) {
+  const zoom = camera.zoom
+  const originX = width / 2 - camera.x * zoom
+  const originY = height / 2 - camera.y * zoom
   ctx.globalCompositeOperation = 'screen'
   for (const domain of manifest.domains) {
-    const center = worldToScreen(domain.x, domain.y)
-    const radius = Math.max(18, domain.r * camera.zoom)
-    if (center.x + radius < -40 || center.y + radius < -40 || center.x - radius > width + 40 || center.y - radius > height + 40) continue
-    const glow = ctx.createRadialGradient(center.x, center.y, radius * 0.05, center.x, center.y, radius * 1.15)
-    glow.addColorStop(0, `hsla(${domain.hue} 80% 62% / 0.28)`)
-    glow.addColorStop(0.45, `hsla(${domain.hue} 70% 48% / 0.10)`)
-    glow.addColorStop(1, 'hsla(0 0% 0% / 0)')
-    ctx.fillStyle = glow
-    ctx.beginPath()
-    ctx.arc(center.x, center.y, radius * 1.15, 0, Math.PI * 2)
-    ctx.fill()
+    const cx = originX + domain.x * zoom
+    const cy = originY + domain.y * zoom
+    const radius = Math.max(16, domain.r * zoom)
+    if (cx + radius < -30 || cy + radius < -30 || cx - radius > width + 30 || cy - radius > height + 30) continue
+    const sprite = glowSprite(domain.hue, radius)
+    ctx.drawImage(sprite, cx - sprite.width / 2, cy - sprite.height / 2)
   }
   ctx.globalCompositeOperation = 'source-over'
 
-  const zoomed = camera.zoom > 0.42
-  if (stars) {
-    const size = Math.max(1.35, Math.min(3.4, 1.05 + camera.zoom * 1.15))
-    for (let i = 0; i < stars.count; i++) {
-      const p = worldToScreen(stars.x[i], stars.y[i])
-      if (p.x < -4 || p.y < -4 || p.x > width + 4 || p.y > height + 4) continue
-      const domain = manifest.domains[stars.domain[i]]
+  const lod = zoom < 0.16 ? 2 : zoom < 0.38 ? 1 : 0
+  if (!stars) return
+  const size = Math.max(1.2, Math.min(3.2, 0.9 + zoom * 1.2))
+  for (let d = 0; d < manifest.domains.length; d++) {
+    const domain = manifest.domains[d]
+    const cx = originX + domain.x * zoom
+    const cy = originY + domain.y * zoom
+    const radius = domain.r * zoom + 8
+    if (cx + radius < 0 || cy + radius < 0 || cx - radius > width || cy - radius > height) continue
+    const range = domainRanges[d]
+    if (!range) continue
+    ctx.fillStyle = hsl(domain.hue, zoom > 0.42)
+    for (let i = range.start; i < range.end; i++) {
+      if (lod === 2 && stars.depth[i] > 2) continue
+      if (lod === 1 && stars.depth[i] > 4 && (i & 1) === 1) continue
+      const sx = originX + stars.x[i] * zoom
+      const sy = originY + stars.y[i] * zoom
+      if (sx < -3 || sy < -3 || sx > width + 3 || sy > height + 3) continue
       const id = starIds?.[i]
       const active = !!id && (selected === id || hover === id)
-      const depth = stars.depth[i]
-      const r = active ? 4.8 : depth === 1 ? size + 0.7 : size
-      ctx.fillStyle = hsl(domain.hue, zoomed)
-      ctx.globalAlpha = active ? 1 : depth === 1 ? 1 : 0.88
-      ctx.fillRect(p.x - r / 2, p.y - r / 2, r, r)
-      if (active) {
-        ctx.globalAlpha = 0.35
-        ctx.beginPath()
-        ctx.arc(p.x, p.y, 9, 0, Math.PI * 2)
-        ctx.fill()
-      }
-      if (id && camera.zoom > 0.7) hits.push({ id, x: p.x, y: p.y, r: Math.max(10, r + 6), kind: 'term' })
+      const r = active ? 4.6 : stars.depth[i] === 1 ? size + 0.6 : size
+      ctx.globalAlpha = active ? 1 : stars.depth[i] === 1 ? 1 : 0.86
+      ctx.fillRect(sx - r / 2, sy - r / 2, r, r)
+      if (collectHits && id && zoom > 0.55) hits.push({ id, x: sx, y: sy, r: Math.max(9, r + 5), kind: 'term' })
     }
-    ctx.globalAlpha = 1
+  }
+  ctx.globalAlpha = 1
+}
+
+function refreshLayer(width: number, height: number, dpr: number) {
+  if (!layer) layer = document.createElement('canvas')
+  if (layer.width !== Math.round(width * dpr) || layer.height !== Math.round(height * dpr)) {
+    layer.width = Math.round(width * dpr)
+    layer.height = Math.round(height * dpr)
+  }
+  const ctx = layer.getContext('2d')
+  if (!ctx) return
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.fillStyle = '#07060f'
+  ctx.fillRect(0, 0, width, height)
+  drawDust(ctx, width, height)
+  drawStars(ctx, width, height, false)
+  layerZoom = camera.zoom
+  layerX = camera.x
+  layerY = camera.y
+  layerW = width
+  layerH = height
+  layerDpr = dpr
+}
+
+function labelBlocked(box: { x: number; y: number; w: number; h: number }, width: number, height: number) {
+  if (box.x < 4 || box.y < 4 || box.x + box.w > width - 4 || box.y + box.h > height - 4) return true
+  const zoomBox = canvas.clientWidth < 520
+    ? { x: width - 62, y: 36, w: 58, h: 118 }
+    : { x: 6, y: height - 118, w: 58, h: 112 }
+  if (box.x < zoomBox.x + zoomBox.w && box.x + box.w > zoomBox.x && box.y < zoomBox.y + zoomBox.h && box.y + box.h > zoomBox.y) return true
+  if (!panel.hidden && width >= 520 && box.x + box.w > width - panel.offsetWidth - 18) return true
+  if (!panel.hidden && width < 520 && box.y > height * 0.5) return true
+  return false
+}
+
+function hitsCluster(box: { x: number; y: number; w: number; h: number }, cx: number, cy: number, radius: number) {
+  const nearestX = Math.max(box.x, Math.min(cx, box.x + box.w))
+  const nearestY = Math.max(box.y, Math.min(cy, box.y + box.h))
+  return Math.hypot(cx - nearestX, cy - nearestY) < radius
+}
+
+function paintLabels(ctx: CanvasRenderingContext2D, width: number, height: number) {
+  const zoom = camera.zoom
+  const originX = width / 2 - camera.x * zoom
+  const originY = height / 2 - camera.y * zoom
+  const placed: { x: number; y: number; w: number; h: number }[] = []
+  const gapX = width < 520 ? 8 : 6
+  const gapY = width < 520 ? 5 : 4
+  const overlaps = (box: { x: number; y: number; w: number; h: number }) =>
+    placed.some((other) => box.x < other.x + other.w + gapX && box.x + box.w + gapX > other.x && box.y < other.y + other.h + gapY && box.y + box.h + gapY > other.y)
+
+  type LabelJob = { text: string; full: string; x: number; y: number; radius: number; color: string; size: number; priority: number; force: boolean; kind: 'domain' | 'term' }
+  const labelJobs: LabelJob[] = []
+  for (const domain of manifest.domains) {
+    const cx = originX + domain.x * zoom
+    const cy = originY + domain.y * zoom
+    const radius = Math.max(16, domain.r * zoom)
+    hits.push({ id: domain.id, x: cx, y: cy, r: Math.max(18, Math.min(48, radius * 0.34)), kind: 'domain' })
+    const focusedDomain = hover === domain.id || selected === domain.id
+    if (cx >= -40 && cy >= -40 && cx <= width + 40 && cy <= height + 40) {
+      labelJobs.push({
+        text: domainLabel(domain),
+        full: domain.name,
+        x: cx,
+        y: cy,
+        radius: radius * 0.92,
+        color: hsl(domain.hue, true),
+        size: width < 520 ? 11 : 13,
+        priority: (focusedDomain ? 5000 : 1000) + domain.termCount,
+        force: focusedDomain,
+        kind: 'domain',
+      })
+    }
+    const data = packed.get(domain.id)
+    const focused = selected === domain.id || (!!selected && selected.startsWith(`${domain.id}/`))
+    if (!data || draggingNow || (zoom < 0.62 && !focused)) continue
+    for (let i = 0; i < data.ids.length; i++) {
+      const id = data.ids[i]
+      const termSelected = !!selected && selected.includes('/')
+      const onPath = termSelected && (selected === id || selected!.startsWith(`${id}/`) || id.startsWith(`${selected}/`))
+      const hot = hover === id || selected === id
+      const branch = data.depth[i] === 1 && (focused || zoom >= 0.62)
+      if (!(hot || onPath || branch)) continue
+      const sx = originX + data.x[i] * zoom
+      const sy = originY + data.y[i] * zoom
+      if (sx < -20 || sy < -20 || sx > width + 20 || sy > height + 20) continue
+      labelJobs.push({
+        text: data.names[i],
+        full: data.names[i],
+        x: sx,
+        y: sy,
+        radius: 10,
+        color: hot || onPath ? '#f4f0ff' : 'rgba(226,220,245,0.9)',
+        size: data.depth[i] === 1 ? 12 : 11,
+        priority: hot ? 8000 : onPath ? 4000 : 200 + data.kids[i],
+        force: hot || selected === id,
+        kind: 'term',
+      })
+    }
+  }
+  labelJobs.sort((a, b) => b.priority - a.priority)
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.lineJoin = 'round'
+  for (const job of labelJobs) {
+    const text = job.text
+    const tw = measureLabel(ctx, text, job.size)
+    const h = job.size + 4
+    const spots: [number, number][] = []
+    const rings = [job.radius + 8, job.radius + 20, job.radius + 34]
+    for (const ring of rings) {
+      spots.push([job.x, job.y + ring])
+      spots.push([job.x, job.y - ring])
+      spots.push([job.x + ring + tw / 2, job.y])
+      spots.push([job.x - ring - tw / 2, job.y])
+      spots.push([job.x + ring * 0.72 + tw / 2, job.y + ring * 0.72])
+      spots.push([job.x - ring * 0.72 - tw / 2, job.y + ring * 0.72])
+      spots.push([job.x + ring * 0.72 + tw / 2, job.y - ring * 0.72])
+      spots.push([job.x - ring * 0.72 - tw / 2, job.y - ring * 0.72])
+    }
+    let drawn = false
+    const cores = manifest.domains.map((domain) => ({
+      x: originX + domain.x * zoom,
+      y: originY + domain.y * zoom,
+      r: Math.max(10, domain.r * zoom * 0.42),
+    }))
+    for (const [x, y] of spots) {
+      const box = { x: x - tw / 2 - 3, y: y - h / 2, w: tw + 6, h }
+      if (labelBlocked(box, width, height) || overlaps(box)) continue
+      if (job.kind === 'domain' && cores.some((core) => hitsCluster(box, core.x, core.y, core.r))) continue
+      placed.push(box)
+      ctx.font = `600 ${job.size}px "Computer Modern Serif", Georgia, serif`
+      ctx.strokeStyle = 'rgba(7,6,15,0.88)'
+      ctx.lineWidth = 3.2
+      ctx.strokeText(text, x, y)
+      ctx.fillStyle = job.color
+      ctx.fillText(text, x, y)
+      drawn = true
+      break
+    }
+    if (!drawn && job.force) {
+      ctx.font = `600 ${job.size}px "Computer Modern Serif", Georgia, serif`
+      ctx.strokeStyle = 'rgba(7,6,15,0.92)'
+      ctx.lineWidth = 3.4
+      ctx.strokeText(job.full, job.x, job.y + job.radius + 10)
+      ctx.fillStyle = '#f4f0ff'
+      ctx.fillText(job.full, job.x, job.y + job.radius + 10)
+    }
+  }
+}
+
+function showTip(name: string | undefined, x: number, y: number) {
+  if (!name) {
+    tip.hidden = true
+    tipName = ''
+    return
+  }
+  if (tipName !== name) {
+    tip.textContent = name
+    tipName = name
+  }
+  tip.hidden = false
+  const left = Math.min(canvas.clientWidth - tip.offsetWidth - 8, Math.max(8, x + 12))
+  const top = Math.min(canvas.clientHeight - tip.offsetHeight - 8, Math.max(8, y + 14))
+  tip.style.left = `${left}px`
+  tip.style.top = `${top}px`
+}
+
+function hoverName(id: string | undefined) {
+  if (!id) return undefined
+  if (!id.includes('/')) {
+    const domain = manifest.domains.find((item) => item.id === id)
+    return domain?.name
+  }
+  const data = packed.get(id.split('/')[0])
+  if (data) {
+    const index = data.ids.indexOf(id)
+    if (index >= 0) return data.names[index]
+  }
+  return id.split('/').pop()
+}
+
+function paint() {
+  const ctx = canvas.getContext('2d')
+  if (!ctx || !manifest) return
+  const width = canvas.clientWidth
+  const height = canvas.clientHeight
+  const dpr = canvasDpr(width)
+  ensureCanvasSize(width, height, dpr)
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+
+  const canBlit = draggingNow && layer && layerZoom === camera.zoom && layerW === width && layerH === height && layerDpr === dpr
+  if (canBlit && layer) {
+    const dx = (layerX - camera.x) * camera.zoom
+    const dy = (layerY - camera.y) * camera.zoom
+    ctx.fillStyle = '#07060f'
+    ctx.fillRect(0, 0, width, height)
+    ctx.drawImage(layer, dx, dy, width, height)
+    hits = []
+    const originX = width / 2 - camera.x * camera.zoom
+    const originY = height / 2 - camera.y * camera.zoom
+    for (const domain of manifest.domains) {
+      const cx = originX + domain.x * camera.zoom
+      const cy = originY + domain.y * camera.zoom
+      hits.push({ id: domain.id, x: cx, y: cy, r: Math.max(18, Math.min(48, domain.r * camera.zoom * 0.34)), kind: 'domain' })
+    }
+    status.textContent = `${manifest.termCount.toLocaleString()} terms · ${manifest.domainCount} domains`
+    return
   }
 
-  if (zoomed) {
+  ctx.fillStyle = '#07060f'
+  ctx.fillRect(0, 0, width, height)
+  drawDust(ctx, width, height)
+  hits = []
+  drawStars(ctx, width, height, true)
+
+  const zoom = camera.zoom
+  const originX = width / 2 - camera.x * zoom
+  const originY = height / 2 - camera.y * zoom
+  if (zoom > 0.7 && !draggingNow) {
     for (const domain of manifest.domains) {
       const data = packed.get(domain.id)
       if (!data) {
-        if (domain.r * camera.zoom > 70) void ensureDomain(domain.id)
+        if (domain.r * zoom > 80) void ensureDomain(domain.id)
         continue
       }
-      if (camera.zoom < 0.85) continue
       ctx.lineWidth = 1
       ctx.strokeStyle = `hsla(${domain.hue} 60% 70% / 0.16)`
-      const maxDepth = camera.zoom < 1.2 ? 2 : camera.zoom < 1.8 ? 4 : 13
+      const maxDepth = zoom < 1.2 ? 2 : zoom < 1.8 ? 4 : 13
       for (let i = 0; i < data.ids.length; i++) {
         if (data.depth[i] > maxDepth || data.parent[i] < 0) continue
-        const p = worldToScreen(data.x[i], data.y[i])
-        const q = worldToScreen(data.x[data.parent[i]], data.y[data.parent[i]])
-        if ((p.x < -20 && q.x < -20) || (p.x > width + 20 && q.x > width + 20)) continue
+        const sx = originX + data.x[i] * zoom
+        const sy = originY + data.y[i] * zoom
+        const qx = originX + data.x[data.parent[i]] * zoom
+        const qy = originY + data.y[data.parent[i]] * zoom
+        if ((sx < -20 && qx < -20) || (sx > width + 20 && qx > width + 20)) continue
+        if ((sy < -20 && qy < -20) || (sy > height + 20 && qy > height + 20)) continue
         ctx.beginPath()
-        ctx.moveTo(q.x, q.y)
-        ctx.quadraticCurveTo((q.x + p.x) / 2, (q.y + p.y) / 2 - 10, p.x, p.y)
+        ctx.moveTo(qx, qy)
+        ctx.lineTo(sx, sy)
         ctx.stroke()
       }
     }
   }
 
-  const labelJobs: { text: string; x: number; y: number; color: string; size: number; priority: number }[] = []
-  for (const domain of manifest.domains) {
-    const center = worldToScreen(domain.x, domain.y)
-    const radius = Math.max(18, domain.r * camera.zoom)
-    hits.push({ id: domain.id, x: center.x, y: center.y, r: Math.max(16, Math.min(42, radius * 0.28)), kind: 'domain' })
-    if (center.x < -40 || center.y < -40 || center.x > width + 40 || center.y > height + 40) continue
-    labelJobs.push({
-      text: domainLabel(domain),
-      x: center.x,
-      y: center.y + Math.min(22, radius * 0.18),
-      color: hsl(domain.hue, true),
-      size: canvas.clientWidth < 520 ? 11 : 13,
-      priority: 1000 + domain.termCount,
-    })
-    const data = packed.get(domain.id)
-    const focused = selected === domain.id || (!!selected && selected.startsWith(`${domain.id}/`))
-    if (!data || (camera.zoom < 0.72 && !focused)) continue
-    const labelDepth = camera.zoom >= 1.85 ? 3 : camera.zoom >= 1.25 || focused ? 1 : 1
-    for (let i = 0; i < data.ids.length; i++) {
-      const id = data.ids[i]
-      const onPath = !!selected && selected.includes('/') && (selected === id || selected.startsWith(`${id}/`) || id.startsWith(`${selected}/`))
-      const nearby = !!selected && selected.includes('/') && id.startsWith(`${selected}/`)
-      if (selected?.includes('/')) {
-        if (!(onPath || nearby)) continue
-      } else if (!(onPath || data.depth[i] <= labelDepth)) continue
-      const p = worldToScreen(data.x[i], data.y[i])
-      labelJobs.push({
-        text: data.names[i],
-        x: p.x,
-        y: p.y + 8,
-        color: onPath || selected === id ? '#f4f0ff' : 'rgba(226,220,245,0.86)',
-        size: data.depth[i] === 1 ? 12 : 11,
-        priority: onPath ? 800 : 100 - data.depth[i],
-      })
-    }
-  }
-  labelJobs.sort((a, b) => b.priority - a.priority)
-  for (const job of labelJobs) {
-    ctx.font = `600 ${job.size}px "Computer Modern Serif", Georgia, serif`
-      const text = job.text.length > 28 && job.priority < 800 ? `${job.text.slice(0, 26)}…` : job.text
-    const tw = ctx.measureText(text).width
-    const spots: [number, number][] = [
-      [job.x, job.y],
-      [job.x, job.y - 16],
-      [job.x, job.y + 16],
-      [job.x - tw * 0.55, job.y],
-      [job.x + tw * 0.55, job.y],
-      [job.x, job.y - 30],
-      [job.x - tw * 0.55, job.y - 16],
-      [job.x + tw * 0.55, job.y + 16],
-    ]
-    for (const [x, y] of spots) {
-      if (canLabel(x, y, tw + 8, job.size + 4)) {
-        ctx.fillStyle = job.color
-        ctx.textAlign = 'center'
-        ctx.fillText(text, x, y + job.size)
-        break
-      }
-    }
-  }
-
+  if (!draggingNow) paintLabels(ctx, width, height)
+  refreshLayer(width, height, dpr)
   status.textContent = `${manifest.termCount.toLocaleString()} terms · ${manifest.domainCount} domains`
 }
 
@@ -609,10 +882,12 @@ function bind() {
         canvas.style.cursor = next ? 'pointer' : 'grab'
         requestDraw()
       }
+      showTip(hoverName(next), p.x, p.y)
       return
     }
     if (!dragging && start && Math.hypot(p.x - start.x, p.y - start.y) < 5) return
     dragging = true
+    draggingNow = true
     fitted = false
     canvas.style.cursor = 'grabbing'
     const old = gesture()
@@ -637,20 +912,23 @@ function bind() {
     }
     if (!pointers.size) {
       dragging = false
+      draggingNow = false
       interacting = false
       canvas.style.cursor = 'grab'
+      requestDraw()
     }
   }
   canvas.addEventListener('pointerup', endPointer)
   canvas.addEventListener('pointercancel', endPointer)
-  canvas.addEventListener('pointerleave', () => { hover = undefined; requestDraw() })
+  canvas.addEventListener('pointerleave', () => { hover = undefined; showTip(undefined, 0, 0); requestDraw() })
 
   canvas.addEventListener('keydown', (event) => {
     if (event.key === '+' || event.key === '=') zoomAt(1.25, canvas.clientWidth / 2, canvas.clientHeight / 2, true)
     else if (event.key === '-') zoomAt(0.8, canvas.clientWidth / 2, canvas.clientHeight / 2, true)
     else if (event.key === '0') {
-      fitted = true
-      moveCamera(fitCamera(overviewPoints()), true)
+    fitted = true
+    applyAspect()
+    moveCamera(fitCamera(overviewPoints()), true)
     } else if (event.key === 'Escape') closePanel()
     else return
     event.preventDefault()
@@ -663,6 +941,7 @@ function bind() {
     selected = undefined
     setUrl()
     renderPanel()
+    applyAspect()
     moveCamera(fitCamera(overviewPoints()), true)
   })
 
@@ -702,6 +981,7 @@ function bind() {
   })
 
   const resize = new ResizeObserver(() => {
+    applyAspect()
     if (fitted && !selected) camera = fitCamera(overviewPoints())
     requestDraw()
   })
@@ -731,6 +1011,15 @@ async function loadStars() {
     depth[i] = view.getUint8(o + 9)
   }
   stars = { count, x, y, domain, depth }
+  originStars = { x: x.slice(), y: y.slice() }
+  domainRanges = []
+  let start = 0
+  for (let i = 1; i <= count; i++) {
+    if (i === count || domain[i] !== domain[start]) {
+      domainRanges[domain[start]] = { start, end: i }
+      start = i
+    }
+  }
 }
 
 async function boot() {
@@ -739,7 +1028,15 @@ async function boot() {
     loadStars(),
   ])
   manifest = nextManifest
+  originDomains = manifest.domains.map((domain) => ({ x: domain.x, y: domain.y }))
+  applyAspect()
   camera = fitCamera(overviewPoints())
+  if (document.fonts?.load) {
+    void document.fonts.load('600 13px "Computer Modern Serif"').then(() => {
+      clearLabelCache()
+      requestDraw()
+    })
+  }
   bind()
   renderPanel()
   paint()
