@@ -1,0 +1,283 @@
+# 3d-characters | 3D modeling and characters for games
+O | Building a game character is a pipeline: concept, sculpt, retopology, UV unwrapping, baking, texturing, rigging, skinning, shading and export to the engine. Each stage has its own expert vocabulary. Topology words (quads, edge loops, poles, deformation zones) describe how a mesh bends. Rigging words (FK/IK, constraints, blend shapes) describe how it is controlled. Shading words (PBR, roughness, subsurface scattering) describe how it looks. Naming the stage and the exact technique is what makes an agent do the right thing, for example "retopologize to a quad-dominant mesh with edge loops around the eyes and mouth".
+R | Polycount wiki | http://wiki.polycount.com/
+R | Blender manual | https://docs.blender.org/manual/en/latest/
+R | The Book of Shaders | https://thebookofshaders.com/
+R | Wikipedia: 3D modeling | https://en.wikipedia.org/wiki/3D_modeling
+R | Wikipedia: Skeletal animation | https://en.wikipedia.org/wiki/Skeletal_animation
+R | Wikipedia: Physically based rendering | https://en.wikipedia.org/wiki/Physically_based_rendering
+R | Autodesk Maya documentation | https://help.autodesk.com/view/MAYAUL/2025/ENU/
+
+- Foundations of meshes | Core concepts and practitioner terminology spanning Vertex, Edge, Face (polygon), Polygon mesh.
+  - Vertex | A point in 3D space forming a corner of a mesh. | wiki=Polygon_mesh
+  - Edge | Line connecting two vertices. | wiki=Edge_(geometry)
+  - Face (polygon) | Flat surface bounded by edges. | wiki=Polygon_mesh
+  - Polygon mesh | Collection of vertices, edges and faces defining a 3D shape. | wiki=Polygon_mesh
+  - Triangle | Three-sided face; GPUs render triangles. | wiki=Triangle_mesh
+  - Quad | Four-sided face, preferred for modeling and deformation.
+  - N-gon | Face with more than four sides, usually avoided in game meshes.
+  - Mesh triangulation | Splitting polygons into triangles for rendering or computation. | wiki=Polygon_mesh | prompt=Triangulate the exported mesh but keep the quad source file for editing.
+  - Normal | Direction perpendicular to a surface, used for lighting. | wiki=Normal_(geometry)
+  - Vertex normal | Normal stored per vertex, averaged from adjacent faces for smooth shading. | wiki=Vertex_normal
+  - Topology | How vertices, edges and faces are connected. | wiki=Polygon_mesh
+  - Manifold mesh | Mesh where every edge is shared by at most two faces and the surface is well-formed. | wiki=Manifold
+  - Low-poly | Model with few polygons, cheaper to render. | wiki=Low_poly
+  - High-poly | Detailed model with many polygons, often used as a sculpt source.
+  - Primitive | Basic shape such as a cube, sphere or cylinder. | wiki=Geometric_primitive
+  - Pivot | Point around which an object transforms.
+  - Transform | Move, rotate or scale operation. | wiki=Transformation_(function)
+  - Origin | Reference point of an object's local coordinates. | wiki=Origin_(mathematics)
+  - Silhouette readability at gameplay distance | Ensuring primary character shapes, weapon profiles, and head-to-shoulder ratios read cleanly in solid black before surface detail is added.
+    - Primary, secondary and tertiary form hierarchy | Establishing bold anatomical masses first, clothing and armor layers second, and fine stitching or pores last.
+    - Area of rest vs area of detail | Clustering intricate buckles, embroidery, and gadgets near focal zones like the face and chest while leaving large cloth planes calm.
+    - Proportions and stylized anatomy | Balancing cranial-to-body head ratios, limb tapers, and joint landmarks to match realistic or stylized art direction.
+  - Non-manifold geometry hygiene | Preventing edges shared by three or more faces, zero-area faces, internal stray polygons, and unwelded seams that break subdivision and baking.
+    - Winding order and flipped normals | Keeping consistent counter-clockwise face winding so backface culling and tangent-space normal maps do not invert lighting.
+    - Coplanar z-fighting elimination | Offsetting layered cloth trims, decals, and armor plates cleanly instead of leaving overlapping polygons in the same plane.
+    - Watertight manifold requirements | Closing open border edges on meshes destined for volumetric scattering, 3D printing, or simulation cages.
+  - Anatomical landmark anchoring | Grounding character proportions on bony landmarks (clavicle, iliac crest, patella, olecranon, seventh cervical vertebra) that remain visible across body types.
+  - Silhouette staging across camera angles | Verifying front, three-quarter, side, and top-down gameplay silhouettes so characters remain distinct from allies and enemies.
+  - Costume layering and thickness realism | Giving collars, belts, cuffs, and armor plates convincing physical depth so clothing does not read like painted body paint.
+  - Scale reference and real-world metric calibration | Checking character height against doors, chairs, weapons, and props in engine units before locking proportions.
+  - Neutral bind-pose A-pose vs T-pose | Favoring a relaxed 45-degree A-pose so deltoid and underarm skinning stretches evenly between arm-down rest and overhead raise.
+  - Stylized silhouette exaggeration | Pushing shoulder taper, hand scale, and boot mass slightly beyond anatomical reality so characters stay readable in wide third-person cameras.
+  - Eye-line and head-turn readability | Leaving clean neck clearance around collars, scarves, and pauldrons so characters look left and right without clipping gear.
+- Topology and meshing | Core concepts and practitioner terminology spanning Edge loop, Edge ring, Pole, Retopology.
+  - Edge loop | Continuous chain of edges running around a form. | wiki=Edge_loop | prompt=Place edge loops around the eyes, mouth and joints so they deform cleanly.
+    - Deformation-zone loop topology | Concentric quad rings placed around joints and facial orifices so bending stretches along flow lines rather than across diagonal triangulation.
+      - Three-loop joint collapse architecture | Placing a central pivot loop flanked by two holding loops on elbows, knees, and knuckles to preserve volume under extreme flexion.
+        - Inside-crease edge compression | Merging or tightening inner-bend loops so skin folds cleanly instead of self-intersecting during deep flexion.
+          - Outer-elbow volume loss ("candy-wrapper" / elbow pinch) | Volume collapse when linear blend skinning averages opposite-side bone rotations across a sparse joint cage.
+            - Dual-quaternion skinning (DQS) bulge artifact | Opposite artifact where volume-preserving DQS inflates the inner crease of bent joints, requiring blend-weight maps or corrective pose-space deformers. | why=Practitioners choose between LBS collapse and DQS bulge depending on anatomical stiffness
+              - Pose-space corrective blendshape (PSD / RBF driver) | Sculpted delta mesh triggered by joint rotation angles via radial basis function interpolation to restore anatomical crease and tendon silhouette. | fail=Unconstrained RBF extrapolation outside training poses causes wild mesh explosions during ragdoll physics
+  - Edge ring | Sequence of parallel edges across quad strips.
+  - Pole | Vertex where more or fewer than four edges meet. | prompt=Keep poles off the deformation zones and on flat areas.
+    - Five-edge pole (E-pole) and three-edge pole (N-pole) placement | Routing topological singularities away from high-curvature deformation zones and specular ridges.
+      - Facial mask loop redirection poles | Positioning E-poles at the nasolabial corner and zygomatic cheek junction where concentric eye, mouth, and muzzle loops meet.
+        - Catmull-Clark subdivision pinch at high-valence poles | Surface normal discontinuity (C1 rather than C2 curvature continuity) produced where five or more quads share one vertex under subdivision.
+          - Grazing-angle specular star artifact | Bright star-shaped shading break visible on glossy skin or armor whenever a five-valence pole sits on a curved silhouette. | fail=Baked normal maps cannot fully hide curvature discontinuities under dynamic grazing lights
+            - Pole-relocation edge-spin pass | Spinning or rerouting quad strips during retopology to push extraordinary vertices onto flat or occluded zones before UV unwrapping.
+  - Retopology | Rebuilding a mesh with clean, efficient topology over a sculpt. | wiki=Retopology | prompt=Retopologize to a quad-dominant mesh of about 15k triangles with edge loops around deformation zones.
+  - Quad-dominant | Polygon mesh topology composed primarily of four-sided faces to ensure clean subdivision and predictable deformation.
+  - Deformation zone | Area of a mesh that bends, such as elbows, knees, shoulders and face.
+  - Subdivision surface | Smooth surface generated by repeatedly subdividing a coarse mesh. | wiki=Subdivision_surface
+  - Catmull-Clark | Common subdivision scheme for quad meshes. | wiki=Catmull–Clark_subdivision_surface
+  - Loop subdivision | Subdivision scheme for triangle meshes. | wiki=Loop_subdivision_surface
+  - Supporting edge loops | Loops added near edges to keep them sharp under subdivision.
+  - Crease | Edge marked to stay sharp during subdivision.
+  - Decimation | Reducing polygon count while preserving shape. | wiki=Polygon_mesh
+  - Level of detail (LOD) | Simplified versions of a mesh used at distance. | wiki=Level_of_detail_(computer_graphics) | prompt=Generate three LODs at 100, 50 and 25 percent triangle counts.
+  - Boolean | Combining meshes with union, difference or intersection. | wiki=Boolean_operations_on_polygons
+  - Extrude | Extending faces along a direction to add geometry. | wiki=Extrusion
+  - Bevel | Chamfering edges to soften them. | wiki=Bevel
+  - Sculpting | Pushing and pulling a dense mesh like clay. | wiki=Digital_sculpting
+  - Dynamesh / voxel remeshing | Rebuilding sculpt topology evenly as forms change.
+  - Hard surface modeling | Modeling mechanical, man-made objects with crisp edges.
+  - Kitbashing | Building models from pre-made parts. | wiki=Kitbashing
+    - Voxel | Volumetric 3D grid cell used in sculpting and remeshing before retopologizing into animation-ready polygons. | wiki=Voxel
+    - Marching cubes | Algorithm extracting a mesh from volumetric data. | wiki=Marching_cubes
+    - Mesh simplification (quadric error) | Reducing faces while minimizing shape error. | wiki=Polygon_mesh
+    - Watertight mesh | Closed mesh with no holes, needed for printing and volumes.
+    - Non-manifold geometry | Geometry that cannot exist as a real surface, such as three faces sharing an edge. | prompt=Fix non-manifold edges before exporting for 3D printing.
+  - Edge-flow alignment with muscle deformation | Routing quad loops concentrically around eyes, mouth, nasolabial folds, shoulders, elbows, and knees so skin creases naturally.
+    - Concentric facial mask loops | Linking the eye mask, muzzle loop, and brow band so expressions pull skin cleanly without diagonal shading creases.
+    - Three-loop joint articulation | Placing a central pivot loop flanked by supporting loops on elbows, knees, and knuckles to preserve volume during deep bends.
+    - Diamond-collapse shoulder and hip routing | Using clean wedge or diamond quad redirects around deltoids and glutes to absorb complex multi-axis rotation.
+    - Pole placement discipline | Moving 5-edge (E-pole) and 3-edge (N-pole) vertices onto flat low-deformation zones rather than directly across high-strain joint creases.
+  - Subdivision surface (SubD) control | Balancing holding edges and crease weights so Catmull-Clark subdivision holds crisp bevels without pinching.
+    - Support-loop tension and bevel width | Varying distance between flanking edge loops to transition smoothly from tight metallic creases to soft organic folds.
+    - Quads-only vs controlled triangles | Keeping all-quad loops across deforming skin and SubD cages while permitting clean triangles in rigid low-poly game meshes at non-deforming termini.
+    - Retopology projection and shrinkwrapping | Building a clean animation-ready low-poly cage directly over a high-resolution sculpt while preserving silhouette peaks.
+    - Silhouette-first polygon budgeting | Spending extra edge segments on curved outer profiles (shoulders, jawline, helmet rim) rather than flat interior areas.
+  - Garment and accessory topology | Structuring layered clothing, belts, hair cards, and armor so pieces deform without interpenetrating the body.
+    - Matching cloth-to-body edge flow | Aligning shirt and trouser loops with underlying limb joints so automatic weight transfer stays clean.
+    - Hair-card strip layering | Stacking dense opaque base cards beneath medium volume cards and sparse flyaway alpha cards for convincing real-time hair.
+    - Groom strand-to-card baking | Rendering procedural XGen or Houdini hair grooms onto flat texture sheets with albedo, alpha, depth, root-to-tip ID, and flow maps.
+    - Solidified cloth thickness rims | Adding narrow back-facing thickness rims only at visible collars, cuffs, and hems rather than doubling the entire inner garment mesh.
+  - Facial micro-topology for aging and expression | Routing extra quad density along glabella frown lines, crow's feet, philtrum, and chin dimples for high-end close-ups.
+  - Hand and knuckle deformation topology | Placing three-loop knuckle bands and clean palm-crease redirects so clenched fists hold bony silhouettes without collapsing.
+  - Foot and toe articulation loops | Structuring ankle bend loops and toe-box creases cleanly for barefoot or flexible-footwear characters.
+  - Hard-surface armor bevel topology | Combining clean support loops with weighted face normals on plates and helmets so specular highlights catch crisp machined edges.
+  - Triangulation control on low-poly silhouettes | Manually turning quad diagonals across joints and curved contours so automatic engine triangulation does not crease silhouettes backward.
+  - Mesh symmetry verification | Running center-line vertex weld checks and zero-X tolerance passes before rigging or blendshape sculpting.
+  - Ear and nostril interior economy | Modeling clean low-density interior ear folds and dark nostril pockets rather than wasting dense quad rings where cameras rarely look.
+  - Elbow and knee volume-holding diamond | Placing a central collapsible quad diamond on the inner crease backed by stretched outer loops so deep bends hold clean bone structure.
+  - Collarbone and trapezius flow | Routing continuous quad strips from sternum across the clavicle into the deltoid so shrugged shoulders deform cleanly.
+  - Garment hem and cuff thickness | Extruding clean shallow inward rims on sleeves, cloaks, and boots so camera angles from below never reveal paper-thin single-sided cloth.
+- UVs, baking and texturing | Core concepts and practitioner terminology spanning UV mapping, UV unwrap, Seam, UV island.
+  - UV mapping | Flattening a 3D surface into 2D coordinates for textures. | wiki=UV_mapping
+    - Texel-density budgeting and island packing | Normalizing pixel-per-centimeter ratios across character body parts while reserving higher density for the face and hands.
+      - UDIM multi-tile layout | Splitting a hero character's UVs across sequential numbered tiles (1001, 1002, ...) so face, torso, and gear receive independent texture resolution. | wiki=UV_mapping
+        - Seam placement along anatomical and garment boundaries | Hiding UV cuts under hairlines, collars, underarms, and pant inseams where tangent-space discontinuity is masked.
+          - Mipmap gutter bleed across UV islands | Texel filtering at lower mip levels sampling background padding across island borders, producing dark or bright seam lines at distance.
+            - Edge dilation and mip-chain padding pass | Extending island border colors outward into gutter pixels in Substance Painter or xNormal so trilinear filtering never samples empty background.
+              - Tangent-space basis mismatch (MikkTSpace vs engine) | Baking normal maps with one tangent-bitangent convention and rendering with another, causing subtle inverted lighting seams across mirrored UV shells. | fail=Synchronized MikkTSpace workflow between baker and engine is required to eliminate shading gradients
+  - UV unwrap | Process of laying out UVs with seams. | wiki=UV_mapping
+  - Seam | Edge where a UV island is cut. | prompt=Hide UV seams in low-visibility areas like the inner arms and under the hairline.
+  - UV island | Contiguous flattened cluster of polygon faces laid out in 2D texture space bounded by UV seams.
+  - Texel density | Texture pixels per unit of surface area. | wiki=Texel_(graphics) | prompt=Keep texel density consistent at 10.24 px per cm across the character.
+  - Texture atlas | Single texture holding many images or parts. | wiki=Texture_atlas
+  - UDIM | UV layout spanning multiple tiles for high-resolution assets.
+  - Baking | Transferring detail from a high-poly mesh to maps on a low-poly mesh. | wiki=Texture_mapping | prompt=Bake normal, ambient occlusion and curvature maps from the high-poly sculpt.
+  - Normal map | Texture encoding surface detail as normal directions. | wiki=Normal_mapping
+  - Tangent space | Local coordinate frame used by normal maps. | wiki=Normal_mapping
+  - Ambient occlusion (AO) | Shading of crevices blocked from ambient light. | wiki=Ambient_occlusion
+  - Curvature map | Map highlighting convex and concave edges, used for wear.
+  - Displacement map | Texture that moves surface geometry. | wiki=Displacement_mapping
+  - Texture map | 2D image projected onto a 3D surface via UV coordinates to drive albedo, roughness, normal, or displacement channels. | wiki=Texture_mapping
+  - Albedo (base color) | Surface color without lighting. | wiki=Albedo
+    - Trim sheet | Texture with reusable strips of detail tiled across models.
+    - Tiling texture | Texture that repeats seamlessly.
+    - Procedural texture | Texture generated by algorithms rather than painted. | wiki=Procedural_texture
+    - Substance / material graph | Node-based authoring of procedural materials.
+  - UV seam hiding and distortion control | Placing unwrap seams along natural clothing stitches, underarms, inner legs, and behind ears while minimizing texel stretch.
+    - Texel density consistency | Keeping uniform pixel-to-centimeter scale across torso, limbs, and props while granting extra texel budget to the face and hands.
+    - UV island padding and mipmap bleeding | Leaving clean margin buffers around UV shells so lower mip levels do not bleed background colors across seams.
+    - Mirroring and symmetry offset | Shifting mirrored UV shells by one full UV tile (+1 U) during baking so overlapping shells do not corrupt normal or AO bakes.
+    - Straightened strip UVs | Rectifying belts, hair cards, and trim strips into rectangular UV islands to eliminate stair-stepped aliasing on stitched patterns.
+  - High-to-low-poly baking craft | Projecting sculpt detail onto game meshes without skewing, cage misses, or visible hard-edge seams.
+    - Custom projection cage tuning | Inflating a smooth averaged-normal cage around the low-poly mesh so raycasts capture concave cavities without missing beveled corners.
+    - Hard-edge UV split rule | Ensuring every hard shading edge (smoothing-group split) corresponds to an open UV seam so tangent-space normal maps bake without dark edge lines.
+    - MikkTSpace tangent-basis synchronization | Matching tangent-space computation between the baker (Marmoset, Substance) and target engine (Unreal, Unity) so normal lighting stays accurate.
+    - Skew-mesh correction | Temporarily adding supporting cross-loops or painting skew maps to prevent bolt heads and circular rivets from warping on curved low-poly surfaces.
+    - Exploded-mesh baking vs match-by-name | Separating closely packed pouches, straps, and armor plates by naming convention so ambient occlusion and normals do not bleed onto neighbors.
+    - Auxiliary utility bakes | Generating curvature, thickness, world-space normal, bent normal, and ID masks to drive procedural wear and subsurface scattering.
+  - PBR character texturing | Building believable skin, fabric, leather, and metal roughness-albedo-metallic maps that hold up across arbitrary lighting.
+    - Skin-tone chromatic zones | Varying subtle facial hue across warm forehead, rosy cheeks and nose, and cooler jaw and under-eye shadows.
+    - Micro-roughness pore and oil breakup | Modulating specular roughness across T-zone oiliness, drier cheeks, and fine peach-fuzz sheen so skin avoids a plastic look.
+    - Subsurface thickness masking | Painting thin-region masks around ears, nostrils, and fingertips so warm backlit scattering reads naturally.
+    - Fabric weave and fuzz anisotropy | Pairing micro-woven normal detail with grazing-angle sheen (cloth BRDF) for velvet, wool, and denim.
+    - Edge-wear and cavity storytelling | Concentrating metallic edge chips on exposed ridges and dirt accumulation inside seams and folds instead of uniform procedural grime.
+  - Anisotropic UV flow alignment | Orienting brushed metal, hair cards, and woven cloth UV islands cleanly along V or U so directional roughness streaks flow naturally.
+  - Texture-set consolidation and trim-sheet reuse | Packing shared straps, buckles, buttons, and fabric trim onto reusable atlases to cut memory and shader swaps.
+  - Detail-normal micro-tiling | Overlaying a high-frequency tiling pore, leather-grain, or fabric-weave normal map over the unique base bake so close-ups stay sharp without giant textures.
+  - Cavity and dirt-mask channel packing | Packing roughness, metallic, ambient occlusion, and detail masks into single RGBA textures (ORM/RMA) to minimize texture fetches.
+  - Color-id mask authoring for runtime tinting | Generating clean anti-aliased RGBA masks so players or NPC spawners can recolor armor, hair, and cloth dynamically in engine.
+  - Baked lighting restraint | Keeping strong directional highlights out of albedo maps so characters relight cleanly across noon sunlight, neon alleys, and dark caves.
+  - Specular cavity darkening | Attenuating specular reflection inside deep nostrils, ear folds, belt undersides, and cloth seams so occluded recesses do not gleam unnaturally.
+  - Eyelid and lip-line UV straightening | Aligning eye and mouth UV strips neatly so eyeliner, lashes, and lip-border specular transitions avoid stair-step aliasing.
+  - Scalp and hairline transition alpha | Painting soft gradient hairline masks beneath hair cards so the scalp-to-strand transition blends naturally under harsh top lighting.
+  - Subdermal tattoo and scar layering | Blending tattoos slightly beneath epidermal roughness and pore normals so ink looks embedded in skin rather than pasted on top.
+  - Metallic dielectric boundary discipline | Keeping binary metalness values (near 0 for non-metals, near 1 for bare metals) with crisp masks so oxidized paint edges do not look muddy.
+- Rigging and skinning | Core concepts and practitioner terminology spanning Rig, Skeleton (armature), Bone (joint), Skinning.
+  - Rig | Control system that lets animators pose a model. | wiki=Rigging
+  - Skeleton (armature) | Hierarchy of bones driving a mesh. | wiki=Skeletal_animation
+  - Bone (joint) | Rigid segment in a skeleton hierarchy. | wiki=Skeletal_animation
+  - Skinning | Binding mesh vertices to bones with weights. | wiki=Skeletal_animation
+  - Weight painting | Assigning how much each bone influences each vertex. | prompt=Clean up weight painting at the shoulders so the deltoid doesn't collapse.
+  - Linear blend skinning | Common skinning where vertex positions are weighted averages of bone transforms. | wiki=Skeletal_animation
+  - Dual quaternion skinning | Skinning method avoiding candy-wrapper twisting artifacts. | wiki=Dual_quaternion | prompt=Switch elbows to dual quaternion skinning to fix volume loss.
+  - Forward kinematics (FK) | Posing joints from parent to child by rotation. | wiki=Forward_kinematics
+  - Inverse kinematics (IK) | Solving joint rotations so an end effector reaches a target. | wiki=Inverse_kinematics | prompt=Add IK handles for the feet so they stay planted on uneven ground.
+  - Constraint | Rule linking one object's transform to another. | wiki=Constraint_(computer-aided_design)
+  - Control curve | Animator-facing shape used to manipulate a rig.
+  - Blend shape (morph target) | Stored mesh deformation blended in for expressions or corrections. | wiki=Morph_target_animation
+  - Corrective blend shape | Shape driven by joint angles to fix deformation.
+    - Facial rig | Rig controlling facial expressions. | wiki=Computer_facial_animation
+    - FACS | Facial Action Coding System, taxonomy of facial muscle movements used for expressions. | wiki=Facial_Action_Coding_System | prompt=Build facial blend shapes based on FACS action units.
+    - Twist bones | Extra bones distributing twist along a limb.
+    - Pole vector | Control setting the direction an IK chain bends.
+    - Deformer | Modifier that changes mesh shape, such as lattice or bend.
+    - Muscle system | Simulation or rig approximating muscles under skin.
+      - Auto-rigging | Automatically generating a rig for a character.
+        - UNICA Unified Neural Controllable 3D Avatars | Combining neural skinning, appearance priors, and pose-space controls into a single unified 3D avatar representation for real-time animation. | src=https://arxiv.org/abs/2604.02799 | frontier=2026
+      - Neural skinning | Learned models predicting deformations from pose.
+  - Joint placement and anatomical pivot accuracy | Positioning skeleton joints at true mechanical rotation centers rather than geometric mesh centers.
+    - Twist-bone forearm and upper-arm distribution | Inserting graded twist joints along radius-ulna and humerus segments so wrist rotation never creates candy-wrapper collapse.
+    - Clavicle and scapula elevation | Driving subtle collarbone lift automatically during overhead arm raises to preserve natural shoulder silhouette.
+    - Foot-roll reverse hierarchy | Building heel-pivot, ball-roll, and toe-tip controls so animators peel and plant feet cleanly without ground sliding.
+  - Weight painting and deformation fidelity | Distributing smooth vertex influences across joints while keeping per-vertex bone counts within real-time engine limits.
+    - Dual-quaternion vs linear blend skinning (LBS) | Balancing LBS simplicity against dual-quaternion volume preservation at twisting wrists and shoulders.
+    - Corrective blendshapes (PSD / pose-space deformers) | Triggering sculpted corrective shapes automatically at extreme elbow, shoulder, or hip angles to restore crisp muscle and cloth volume.
+    - Muscle and fascia sliding rigs | Simulating underlying deltoid, bicep, and ribcage volume shifts beneath skin meshes for hero film characters.
+    - Weight-mirroring and influence pruning | Cleaning stray micro-weights from distant bones and capping skin clusters to engine-friendly bone-per-vertex limits.
+  - Facial rigging systems | Enabling expressive speech, subtle eye darts, and asymmetric micro-expressions without uncanny valley artifacts.
+    - FACS (Facial Action Coding System) blendshape library | Sculpting modular anatomically grounded action units (brow raiser, cheek squint, lip funnel) that combine cleanly without double-transforms.
+    - Hybrid joint-plus-blendshape faces | Using skeletal joints for jaw swing, eyelids, and broad arcs layered beneath corrective blendshapes for wrinkles and lip seals.
+    - Sticky-lip and eyelid-flesh follow | Making lower and upper eyelids subtly track eyeball rotation and letting lips peel apart naturally during speech.
+    - Dynamic wrinkle-map blending | Driving tension-zone normal maps from facial rig controls so crow's feet, brow furrows, and smile creases appear only when skin compresses.
+  - Automated limb-bendy (ribbon) controls | Adding subtle mid-limb curvature joints to arms and legs for stylized cartoon arcs and organic fleshy compression.
+  - Secondary dynamics bone chains | Parenting dedicated spring-driven bone chains for belts, holsters, pouches, earrings, coats, and hair ponytails.
+  - Eyeball and eyelid rig separation | Driving cornea mesh, tear-line meniscus, eyelashes, and fleshy eyelid follow cleanly from one intuitive gaze target.
+  - Tongue, teeth and inner-mouth cavity rigging | Authoring articulated tongue curl, upper/lower jaw teeth, and dark oral cavity backing so dialogue close-ups never reveal hollow mesh backs.
+  - Breathing and heartbeat idle controls | Exposing dedicated ribcage expansion and shoulder-rise attributes so animators layer subtle life quickly.
+  - Mirror-weight and mirror-pose validation | Verifying left-right joint orientations and axis symmetry so animators can mirror poses cleanly across the sagittal plane.
+  - Deformation stress-test rom (Range of Motion) | Running an automated extreme-pose calibration clip (squat, overhead reach, cross-chest hug, torso twist) to catch skinning pinches before handoff.
+  - Automated toe-curl and foot-arch flex | Driving subtle arch compression and toe splay automatically during foot-roll push-off for barefoot or light-shoe characters.
+  - Scapula winging and breathing drivers | Linking subtle upper-back shoulder-blade slide to arm reach so shirtless or tight-suited characters hold anatomical realism.
+  - Weapon and prop socket hierarchy | Anchoring attachable swords, shields, and backpacks to standardized named sockets so animation sets swap gear seamlessly.
+- Shading and materials | Core concepts and practitioner terminology spanning Shader, Real-time skin shaders, Eye anatomy and wet-surface shading, Hair and fur anisotropic shading.
+  - Shader | Program computing how a surface is colored and lit. | wiki=Shader
+    - Material | Description of how a surface interacts with light. | wiki=Material
+    - Diffuse | Light scattered evenly from a rough surface. | wiki=Diffuse_reflection
+    - Specular | Mirror-like reflection highlights. | wiki=Specular_highlight
+    - Roughness | Microsurface texture parameter controlling how sharply or diffusely a material reflects incoming light.
+    - Metallic | Whether a surface behaves as metal or dielectric.
+    - PBR | Physically based rendering, shading based on physical light behavior. | wiki=Physically_based_rendering | prompt=Use a metallic-roughness PBR material with energy conservation.
+    - BRDF | Bidirectional reflectance distribution function describing how light reflects from a surface. | wiki=Bidirectional_reflectance_distribution_function
+      - Subsurface scattering (SSS) | Light entering a surface, scattering and exiting elsewhere, key for skin. | wiki=Subsurface_scattering | prompt=Add subsurface scattering to the skin shader with a red-biased scattering radius.
+      - Fresnel | Reflectance increasing at grazing angles. | wiki=Fresnel_equations
+      - Anisotropy | Direction-dependent reflections, as on hair or brushed metal.
+      - Clear coat | Extra glossy layer over a base material.
+      - Sheen | Soft reflection at grazing angles for fabrics.
+      - Hair cards | Flat textured planes approximating hair strands. | prompt=Use hair cards with alpha for the stylized character, strand-based hair for cinematics.
+      - Alpha clipping | Discarding pixels below an alpha threshold.
+        - Strand-based hair | Rendering individual hair strands.
+        - Neural rendering | Using learned models in image synthesis, such as neural radiance fields. | wiki=Rendering_(computer_graphics)
+  - Real-time skin shaders | Combining pre-integrated or screen-space subsurface scattering, dual-lobe specular (broad skin sheen plus sharp oil highlight), and micro-normal detail.
+  - Eye anatomy and wet-surface shading | Layering refractive cornea, parallax-offset iris, limbal ring darkening, tear-line meniscus mesh, and soft ambient-occlusion shadow shell.
+    - Corneal caustics and iris concavity | Shifting specular highlights cleanly across the dome of the cornea while casting subtle opposite-side light onto the concave iris.
+  - Hair and fur anisotropic shading | Using Marschner or Kajiya-Kay dual-specular highlights shifted along strand tangents plus deep opacity scattering for realistic hair sheen.
+  - Cloth, leather and armor shaders | Tuning sheen roughness, anisotropic brushed metal streaks, and clearcoat layers so material classes separate immediately under neutral light.
+  - Look-dev turntable calibration | Inspecting characters inside calibrated neutral gray lighting rigs with chrome, matte gray, and Macbeth color-checker reference spheres.
+  - Dual-lobe specular skin tuning | Balancing a broad low-intensity epidermal sheen against a tighter glossy pore highlight for believable human skin.
+  - Wetness and sweat roughness modulation | Driving dynamic roughness drops and darkened porous albedo on rain-soaked fabric and sweat-sheened skin.
+  - Fuzz and velvet grazing rim | Using inverted-Fresnel microfiber scattering shaders on wool, felt, and peach fuzz so edges catch soft backlight.
+  - Iridescent and metallic flake finishes | Layering view-angle color shifts and fine sparkle normal masks for beetle-shell armor, cosmetics, and coated fabrics.
+  - Subsurface profile calibration | Authoring distinct scattering radii for thin ears, fleshy cheeks, and pale lips so shadows warm naturally instead of turning waxy or muddy.
+  - Eye parallax occlusion refraction | Offsetting iris UVs by refracted view ray depth so the iris shifts convincingly behind the curved corneal dome from side angles.
+  - Clearcoat lacquered armor and leather | Adding a sharp dielectric clearcoat layer over brushed metal or oiled leather for realistic double-highlight specular response.
+  - Tear-line meniscus shader | Rendering a narrow wet specular strip bridging the lower eyelid and eyeball so close-up eyes look alive rather than dry.
+- Pipeline and export | Core concepts and practitioner terminology spanning Game engine, glTF, FBX, Draw call.
+  - Game engine | Software framework for building and running games. | wiki=Game_engine
+  - glTF | Open format for transmitting 3D scenes and models. | wiki=GlTF | prompt=Export as glTF 2.0 with embedded textures and the skeleton.
+  - FBX | Common proprietary 3D exchange format. | wiki=FBX
+  - Draw call | Command to render a batch of geometry.
+  - T-pose / A-pose | Neutral poses used for rigging.
+  - Turnaround | Set of views of a character from multiple angles.
+    - Blendshape export | Exporting morph targets with the mesh. | wiki=Morph_target_animation
+    - Skeleton retargeting | Transferring animation between different skeletons. | wiki=Motion_capture
+  - Naming conventions and asset hygiene | Standardizing skeleton bone prefixes, material slots, blendshape names, and scale units across modeling, rigging, and engine teams.
+  - Modular character assembly | Sharing one master skeleton across interchangeable heads, torsos, garments, and gear while preventing neck or wrist seam splits.
+  - Level-of-Detail (LOD) character generation | Decimating silhouettes progressively, merging material slots, and pruning finger/facial bones at distant LODs to hold frame budgets.
+  - Cloth and hair physics proxy cages | Authoring simplified collision capsules and low-poly simulation meshes so capes, skirts, and ponytails stay stable without tunneling.
+  - Engine import verification checklist | Validating bind-pose transforms, root-motion orientation, tangent basis, normal map green-channel polarity (OpenGL vs DirectX), and LOD transitions.
+  - Skeleton retargeting compatibility | Aligning joint naming, hierarchy depth, and bind-pose orientation to studio standards so shared animation libraries transfer cleanly.
+  - Morph-target / blendshape export hygiene | Stripping zero-delta vertices and verifying normal recalculation modes on exported facial blendshapes.
+  - Collision and ragdoll physics asset authoring | Fitting tight tapered capsules and angular joint swing/twist limits so dead bodies and cloth interact realistically without exploding.
+  - Groom Alembic / strand cache optimization | Culling hidden inner scalp strands and generating LOD curve-to-card fallbacks for real-time strand hair.
+  - Automated asset validation scripts | Running pre-commit checks for polygon budgets, UV bounds, missing material slots, unapplied scale, and max skin influences per vertex.
+  - Crowd-ready material instancing | Sharing one master character shader across dozens of NPCs with per-instance color, grime, and roughness parameter overrides.
+  - Automated skin-weight normalization check | Verifying that every vertex's bone weights sum cleanly to 1.0 before export so engine skinning never drifts from the origin.
+- Production character bottlenecks and failure chains | Where real-time game character rigs and meshes break in production engines.
+  - Deformation collapse at shoulders and hips | Volume loss when a 180-degree joint twists or bends under Linear Blend Skinning.
+    - Candy-wrapper artifact | Mesh pinches to zero radius along a twisting forearm or wrist. | fail=Linear Blend Skinning on forearm twist -> vertices collapse inward -> wrist looks pinched like a candy wrapper.
+      - Split forearm twist-bone hierarchy | Inserting 2–3 procedural roll bones distributing wrist rotation gradually down the ulna/radius.
+        - Dual Quaternion Skinning + corrective PSD blendshapes | Combining volume-preserving DQS with pose-space deformation (PSD) sculpts triggered by joint-angle drivers. | prompt=Add three forearm twist bones and pose-space corrective blendshapes for the deltoid raise.
+  - Texel density and draw-call budget | Balancing visual crispness against GPU memory and draw calls.
+    - UV seam normal-map artifacts | Visible lighting seams across mirrored or hard-edged UV island borders. | fail=Hard smoothing-group edge without UV split -> baked normal map cannot compensate -> black seam in engine.
+      - MikkTSpace tangent-space sync | Using the exact same tangent basis (MikkTSpace) in baker (Marmoset/Substance) and game engine (Unreal/Unity). | cost=Desynced tangent spaces force artists to waste hours manually painting over normal-map shading errors.
+  - Unmirrored normal-map seam splitting | Forgetting to invert green-channel polarity or break UV smoothing causes harsh dark lightning lines down the center of symmetrical faces.
+  - Candy-wrapper wrist collapse | Omitting forearm twist joints causes linear blend skinning to pinch wrist geometry inward during palm-up rotations.
+  - Gimbal lock on shoulder controls | Poor Euler rotation-order choice on upper-arm joints forces wild interpolation flips during overhead arcs.
+  - Cloth interpenetration cascade | Mismatched body-to-garment edge loops and unaligned skin weights cause skin to poke through jackets during extreme combat poses.
+  - Over-budget draw calls on hero NPCs | Leaving separate unmerged materials for every buckle, button, and strap multiplies draw calls across crowds.
+  - Facial blendshape double-transform | Applying both a jaw bone rotation and a full-delta open-mouth blendshape simultaneously stretches the chin unnaturally.
+  - Hair-card alpha sorting flicker | Using blended transparency instead of alpha-tested or dithered temporal AA causes back hair strands to pop in front of foreground bangs.
+  - Unbalanced rig-to-sculpt scale mismatch | Exporting characters with unapplied non-uniform transforms breaks cloth simulation stiffness, shadow bias, and physics colliders.
+  - Uncalibrated albedo brightness | Painting skin or white cloth too close to pure white or pure black breaks PBR energy conservation and clips highlights or crushes shadow detail.
+  - Mismatched tangent space between baker and engine | Baking with one tangent basis and rendering with another introduces subtle shading gradients across smooth curved armor plates.
+  - Over-dense facial topology choking mobile budgets | Spending excess triangles on unseen inner ears or hidden torso skin beneath opaque armor starves silhouette smoothness.
+  - Eyebrow and eyelash alpha-cutout harshness | Hard binary alpha thresholds create pixelated jagged lashes at medium camera distances compared to alpha-to-coverage or dithered TAA.
+  - Floating accessories during extreme bends | Skinning rigid metal buckles and holsters smoothly across soft waist joints warps solid steel instead of constraining them rigidly to a single parent socket.
+  - Unlinked LOD blendshape drops | Dropping facial morph targets abruptly on LOD1 causes visible face snaps during close-to-mid camera cuts.

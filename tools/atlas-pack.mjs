@@ -27,19 +27,21 @@ function hashHue(id) {
   return (h >>> 0) % 360
 }
 
-function placeTree(terms, cx, cy, step, a0, a1, depth, parent, out) {
+const GOLDEN = Math.PI * (3 - Math.sqrt(5))
+
+function placeCloud(terms, cx, cy, radius, parent, out, depth) {
   const n = terms.length
   if (!n) return
   const weights = terms.map((term) => Math.max(1, leaves(term)))
   const total = weights.reduce((a, b) => a + b, 0)
-  let cursor = a0
-  const span = a1 - a0
-  const ring = 28 + depth * step
+  let cursor = 0
   terms.forEach((term, i) => {
-    const slice = span * (weights[i] / total)
+    const slice = (Math.PI * 2 * weights[i]) / total
     const mid = cursor + slice / 2
-    const x = cx + Math.cos(mid) * ring
-    const y = cy + Math.sin(mid) * ring
+    const spread = radius * (0.22 + 0.62 * Math.sqrt((i + 0.5) / n))
+    const jitter = ((hashHue(term.id) % 100) / 100 - 0.5) * radius * 0.08
+    const x = cx + Math.cos(mid) * (spread + jitter)
+    const y = cy + Math.sin(mid) * (spread + jitter) * 0.92
     const index = out.ids.length
     out.ids.push(term.id)
     out.names.push(term.name)
@@ -49,8 +51,8 @@ function placeTree(terms, cx, cy, step, a0, a1, depth, parent, out) {
     out.parent.push(parent)
     out.kids.push(term.children?.length ?? 0)
     if (term.children?.length) {
-      const pad = Math.min(slice * 0.06, 0.04)
-      placeTree(term.children, cx, cy, step, cursor + pad, cursor + slice - pad, depth + 1, index, out)
+      const childR = Math.max(16, radius * 0.34 * Math.sqrt(weights[i] / Math.max(1, total / n)))
+      placeCloud(term.children, x, y, childR, index, out, depth + 1)
     }
     cursor += slice
   })
@@ -58,9 +60,42 @@ function placeTree(terms, cx, cy, step, a0, a1, depth, parent, out) {
 
 function layoutDomain(domain, cx, cy, radius) {
   const out = { ids: [], names: [], x: [], y: [], depth: [], parent: [], kids: [] }
-  const step = Math.max(22, (radius - 36) / Math.max(2, domain.maxDepth + 0.4))
-  placeTree(domain.terms, cx, cy, step, -Math.PI, Math.PI, 1, -1, out)
+  placeCloud(domain.terms, cx, cy, radius * 0.86, -1, out, 1)
   return out
+}
+
+function tokens(text) {
+  return (text.toLowerCase().match(/[a-z]{4,}/g) || []).filter((word) => !STOP.has(word))
+}
+
+const STOP = new Set(['that', 'this', 'with', 'from', 'into', 'their', 'about', 'which', 'when', 'what', 'have', 'been', 'were', 'will', 'than', 'then', 'them', 'they', 'also', 'over', 'such', 'only', 'more', 'most', 'some', 'each', 'into'])
+
+function domainVector(domain) {
+  const counts = new Map()
+  const add = (text, weight) => {
+    for (const token of tokens(text)) counts.set(token, (counts.get(token) || 0) + weight)
+  }
+  add(domain.name, 4)
+  add(domain.overview, 2)
+  const walk = (term) => {
+    add(term.name, 1)
+    term.children?.forEach(walk)
+  }
+  domain.terms.forEach(walk)
+  return counts
+}
+
+function cosine(a, b) {
+  let dot = 0
+  let na = 0
+  let nb = 0
+  for (const value of a.values()) na += value * value
+  for (const value of b.values()) nb += value * value
+  for (const [key, value] of a) {
+    const other = b.get(key)
+    if (other) dot += value * other
+  }
+  return na && nb ? dot / Math.sqrt(na * nb) : 0
 }
 
 const SHORT_NAMES = {
@@ -115,40 +150,89 @@ rmSync(outDir, { recursive: true, force: true })
 mkdirSync(join(outDir, 'd'), { recursive: true })
 mkdirSync(join(outDir, 'p'), { recursive: true })
 
-const golden = Math.PI * (3 - Math.sqrt(5))
 const domains = []
 const search = []
+const vectors = atlas.domains.map(domainVector)
 
 const seeds = atlas.domains.map((domain, i) => {
-  const radius = 110 + Math.sqrt(domain.termCount) * 9.2 + domain.maxDepth * 8
-  const dist = i === 0 ? 0 : 340 + Math.sqrt(i) * 248
-  const angle = i * golden
+  const radius = 78 + Math.sqrt(domain.termCount) * 12.5
+  const dist = i === 0 ? 0 : 280 + Math.sqrt(i) * 210
+  const angle = i * GOLDEN
   return {
     domain,
     radius,
     x: Math.cos(angle) * dist,
-    y: Math.sin(angle) * dist * 0.9,
+    y: Math.sin(angle) * dist * 0.88,
   }
 })
 
-for (let iter = 0; iter < 80; iter++) {
-  for (let i = 0; i < seeds.length; i++) {
-    for (let j = i + 1; j < seeds.length; j++) {
+const sims = seeds.map((_, i) => seeds.map((__, j) => (i === j ? 1 : cosine(vectors[i], vectors[j]))))
+const n = seeds.length
+const distTarget = Array.from({ length: n }, (_, i) =>
+  Array.from({ length: n }, (_, j) => (i === j ? 0 : 1 / (0.08 + sims[i][j]))),
+)
+
+// Classical MDS: embed similarity distances, then scale to cluster radii.
+const d2 = distTarget.map((row) => row.map((value) => value * value))
+const rowMean = d2.map((row) => row.reduce((a, b) => a + b, 0) / n)
+const grand = rowMean.reduce((a, b) => a + b, 0) / n
+const gram = d2.map((row, i) => row.map((value, j) => -0.5 * (value - rowMean[i] - rowMean[j] + grand)))
+
+function power(axis) {
+  let vec = seeds.map((_, i) => Math.sin((i + 1) * (axis + 1.7)))
+  for (let k = 0; k < 40; k++) {
+    const next = gram.map((row) => row.reduce((sum, value, j) => sum + value * vec[j], 0))
+    if (axis === 1) {
+      const prev = seeds.map((seed) => seed.x)
+      const dot = next.reduce((sum, value, i) => sum + value * prev[i], 0)
+      const norm = prev.reduce((sum, value) => sum + value * value, 0) || 1
+      for (let i = 0; i < n; i++) next[i] -= (dot / norm) * prev[i]
+    }
+    const norm = Math.hypot(...next) || 1
+    vec = next.map((value) => value / norm)
+  }
+  return vec
+}
+
+const ax = power(0)
+seeds.forEach((seed, i) => { seed.x = ax[i] })
+const ay = power(1)
+seeds.forEach((seed, i) => { seed.y = ay[i] })
+
+const nearest = seeds.map((seed, i) => {
+  let best = Infinity
+  for (let j = 0; j < n; j++) {
+    if (i === j) continue
+    best = Math.min(best, Math.hypot(seed.x - seeds[j].x, seed.y - seeds[j].y) || 1)
+  }
+  return best
+}).sort((a, b) => a - b)
+const medianNearest = nearest[Math.floor(nearest.length / 2)] || 1
+const radii = seeds.map((seed) => seed.radius).sort((a, b) => a - b)
+const medianRadius = radii[Math.floor(radii.length / 2)] || 280
+const scale = (medianRadius * 2.35) / medianNearest
+seeds.forEach((seed) => {
+  seed.x *= scale
+  seed.y *= scale
+})
+
+for (let iter = 0; iter < 240; iter++) {
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
       const a = seeds[i]
       const b = seeds[j]
       let dx = b.x - a.x
       let dy = b.y - a.y
-      let dist = Math.hypot(dx, dy) || 0.01
-      const min = a.radius + b.radius + 56
-      if (dist < min) {
-        const push = (min - dist) / 2
-        dx /= dist
-        dy /= dist
-        a.x -= dx * push
-        a.y -= dy * push
-        b.x += dx * push
-        b.y += dy * push
-      }
+      const dist = Math.hypot(dx, dy) || 0.01
+      const min = a.radius + b.radius + 42
+      if (dist >= min) continue
+      const push = (min - dist) / 2
+      dx /= dist
+      dy /= dist
+      a.x -= dx * push
+      a.y -= dy * push
+      b.x += dx * push
+      b.y += dy * push
     }
   }
 }
@@ -200,5 +284,25 @@ writeFileSync(
   }),
 )
 writeFileSync(join(outDir, 'search.json'), JSON.stringify(search))
+
+const starIds = []
+const starBuf = Buffer.alloc(8 + atlas.termCount * 10)
+starBuf.writeUInt32LE(0x41544c53, 0)
+starBuf.writeUInt32LE(atlas.termCount, 4)
+let offset = 8
+const domainIndex = new Map(atlas.domains.map((domain, i) => [domain.id, i]))
+for (const domain of domains) {
+  const packed = JSON.parse(readFileSync(join(outDir, 'p', `${domain.id}.json`), 'utf8'))
+  for (let i = 0; i < packed.ids.length; i++) {
+    starIds.push(packed.ids[i])
+    starBuf.writeFloatLE(packed.x[i], offset)
+    starBuf.writeFloatLE(packed.y[i], offset + 4)
+    starBuf.writeUInt8(domainIndex.get(domain.id), offset + 8)
+    starBuf.writeUInt8(packed.depth[i], offset + 9)
+    offset += 10
+  }
+}
+writeFileSync(join(outDir, 'stars.bin'), starBuf)
+writeFileSync(join(outDir, 'ids.json'), JSON.stringify(starIds))
 
 console.log(`packed ${atlas.domainCount} domains, ${search.length} terms -> public/atlas-data`)

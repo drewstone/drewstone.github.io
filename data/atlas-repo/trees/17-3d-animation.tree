@@ -1,0 +1,279 @@
+# 3d-animation | 3D animation
+O | Animation is about timing, spacing and believable motion. The classic principles from Disney's animators (squash and stretch, anticipation, arcs, follow-through) still govern 3D work, whether hand-keyed or motion captured. Practitioners talk in keyframes, curves, interpolation and graph editor terms; experts talk about motion capture pipelines, retargeting, procedural and physics-driven animation, and real-time blending in engines. Naming the principle and the curve behavior tells an agent how motion should feel.
+R | Frank Thomas and Ollie Johnston, The Illusion of Life | https://en.wikipedia.org/wiki/Twelve_basic_principles_of_animation
+R | Richard Williams, The Animator's Survival Kit | https://en.wikipedia.org/wiki/The_Animator%27s_Survival_Kit
+R | Wikipedia: Twelve basic principles of animation | https://en.wikipedia.org/wiki/Twelve_basic_principles_of_animation
+R | Wikipedia: Computer animation | https://en.wikipedia.org/wiki/Computer_animation
+R | Blender manual: Animation and rigging | https://docs.blender.org/manual/en/latest/animation/index.html
+R | Wikipedia: Motion capture | https://en.wikipedia.org/wiki/Motion_capture
+R | Alan Watt and Mark Watt, Advanced Animation and Rendering Techniques | https://en.wikipedia.org/wiki/Computer_animation
+
+- Principles of animation | Core concepts and practitioner terminology spanning Squash and stretch, Anticipation, Staging, Straight ahead action and pose to pose.
+  - Squash and stretch | Deforming an object to show weight, flexibility and impact while preserving volume. | wiki=Twelve_basic_principles_of_animation | prompt=Add squash and stretch on landing while keeping volume constant.
+    - Volume-preserving deformation under impact | Maintaining constant apparent mass by expanding perpendicular axes inversely with compression along the line of action.
+      - Lattice and bend-deformer post-skinning stack | Applying broad cartoon silhouette arcs on top of skeletal deformation without corrupting joint hierarchy transforms.
+        - Smear frame and multiple-limb motion tricks | Stretching geometry along the camera-space arc for one or two frames during fast swings to convey speed without high-sample motion blur.
+          - Motion-vector pass corruption from topological smears | Sudden vertex teleportation on single-frame smears breaking optical-flow motion blur and TAA reprojection in real-time engines. | fail=Disabling per-object motion vectors or tagging smear frames prevents ghosting trails in deferred renderers
+            - Camera-facing silhouette cheat rigs | Driving secondary face or jaw offsets from the camera look vector so iconic silhouettes hold from any shot angle.
+  - Anticipation | Preparatory motion before an action. | wiki=Twelve_basic_principles_of_animation
+  - Staging | Presenting an action so it is unmistakably clear. | wiki=Twelve_basic_principles_of_animation
+  - Straight ahead action and pose to pose | Animating frame by frame versus drawing key poses then filling in-betweens. | wiki=Twelve_basic_principles_of_animation
+  - Follow through and overlapping action | Letting lighter appendages (hair, coat tails, hands, head) trail behind core hip and chest motion and settle after the main body stops. | wiki=Twelve_basic_principles_of_animation
+    - Successive breaking of joints | Cascading rotation from shoulder to elbow to wrist to fingertips like a whip rather than swinging a stiff plank.
+    - Drag and lead-follow hierarchy | Driving motion from the pelvis or chest center of gravity while extremities lag naturally behind.
+  - Slow in and slow out (ease) | Clustering frames tightly near the start and end of an arc and spacing them widely through the middle to convey inertia and momentum. | wiki=Twelve_basic_principles_of_animation
+    - Moving holds | Keeping subtle breathing, weight settle, and eye micro-motion alive during pauses so characters never freeze into lifeless statues.
+  - Arc | Natural motion following curved paths. | wiki=Twelve_basic_principles_of_animation
+  - Secondary action | Layering supporting gestures such as fidgeting hands, jaw clenches, or hat adjustments that enrich the main emotion without distracting from it. | wiki=Twelve_basic_principles_of_animation
+  - Timing | Number of frames an action takes, setting speed and mood. | wiki=Twelve_basic_principles_of_animation
+  - Exaggeration | Pushing motion beyond realism for clarity and appeal. | wiki=Twelve_basic_principles_of_animation
+  - Solid drawing | Drawing with volume, weight and balance in three-dimensional space. | wiki=Twelve_basic_principles_of_animation
+  - Appeal | Charismatic, readable design and motion. | wiki=Twelve_basic_principles_of_animation
+  - Spacing | Distance between positions in successive frames, controlling speed.
+  - Weight | Sense of mass conveyed by timing and spacing. | prompt=Give the character more weight by slowing the recovery after the jump.
+  - Squash and stretch with volume preservation | Compressing and elongating forms along the line of action to convey weight and elasticity while keeping visual mass constant.
+    - Rigid-body squash illusion | Conveying elasticity on solid armor or robots through silhouette posture shifts and overlapping accessories rather than rubbery mesh deformation.
+  - Anticipation and wind-up clarity | Preceding every major leap, punch, or throw with a clear reverse preparation pose so the audience tracks where energy originates.
+    - Micro-anticipation in subtle acting | Using a tiny eye dart, inhale, or head dip before a dialogue line or turn to make quiet scenes feel motivated.
+  - Staging and camera-plane silhouette | Composing poses so key gestures read cleanly against the background from the active camera angle without limb overlap clutter.
+    - Line of action | Driving the spine, head, and trailing limb along one sweeping C- or S-curve to unify posture and directional intent. | wiki=Line_of_action
+    - Positive vs negative space in poses | Opening gaps between arms, torso, and props so limb intent reads clearly even in dark silhouettes.
+  - Straight-ahead vs pose-to-pose workflow | Balancing spontaneous organic exploration (straight-ahead) against disciplined storytelling key poses, breakdowns, and in-betweens (pose-to-pose)
+    - Blocking (stepped keys) pass | Locking story poses, timing beats, and camera readability in stepped mode before introducing spline interpolation.
+    - Blocking-plus (breakdown) pass | Adding passing poses, drag, and weight shifts so the rhythm feels alive even before splining.
+    - Splining and polish pass | Converting to smooth curves, refining arcs, cleaning pops, and layering subtle eye darts and finger drags.
+  - Arcs and motion-trail discipline | Tracking hands, feet, head, and hips along smooth curved trajectories instead of robotic straight-line paths.
+    - Motion-trail ghosting audit | Turning on viewport path overlays to spot kinks, sharp corners, or unintended figure-eight wobbles.
+  - Timing, spacing and weight | Controlling both how many frames an action takes (timing) and how far it travels per frame (spacing) to separate heavy giants from nimble sprites.
+    - Heavy-weight cues | Pairing slower acceleration, deeper landing compression, wider foot stance, and deliberate follow-through to sell mass.
+    - Contrast of fast and slow beats | Alternating crisp explosive actions with calm recovery beats so motion has musical rhythm rather than uniform floatiness.
+  - Exaggeration and caricature | Pushing poses, holds, and facial shapes past literal realism so intent reads clearly at playback speed.
+    - Smear frames and multiples | Inserting stretched intermediate poses or trailing duplicate limbs on single fast frames to bridge wide spacing cleanly.
+  - Solid drawing and anatomical balance | Maintaining center-of-gravity alignment over the support foot and avoiding unnatural twin-symmetry (twinning) across left and right limbs.
+    - Twinning avoidance | Offsetting left and right hand height, shoulder tilt, and timing by a few frames so poses feel organic rather than mirrored.
+    - Counterpoise (contrapposto) | Opposing hip tilt against shoulder tilt during relaxed standing poses to convey natural skeletal weight transfer.
+  - Appeal and subtext acting | Expressing inner thought, hesitation, and personality through posture, blink timing, and asymmetric expressions rather than generic gestures.
+  - Weight shift and balance mechanics | Translating the pelvis cleanly over the supporting foot before lifting the opposite leg so steps never appear weightless.
+    - Center-of-gravity plumb line | Checking that the character's mass projects within their base of support during standing holds and leans outside it intentionally during acceleration.
+    - Foot-peel and heel-strike energy | Rolling through the heel, arch, and toe push-off cleanly so locomotion conveys ground friction and propulsion.
+  - Acting beats and emotional transitions | Structuring performances into clear thought beats (realization, hesitation, decision, reaction) rather than continuous undifferentiated motion.
+    - Eye-lead rule | Turning the eyes toward a new target a few frames before the head and shoulders follow so movement looks mentally motivated.
+    - Contrast of stillness and burst | Holding a calm breathing pose right before a sharp gesture so the sudden motion carries maximum clarity.
+    - Micro-expressions and asymmetry | Lifting one brow corner or tightening one cheek subtly so facial acting avoids symmetrical robotic masks.
+  - Silhouette clarity across motion | Checking character readability on peak action frames and breakdown poses in flat black silhouette mode.
+    - Limb separation in combat | Keeping weapon arcs, off-hand balance arms, and torso twists clearly separated against the camera plane.
+  - Texture of timing (syncopation) | Varying intervals between impacts, footsteps, and dialogue gestures so performances feel alive instead of metronomic.
+  - Force and recoil transfer | Showing equal-and-opposite reaction through the torso, knees, and hips whenever a character catches a heavy object, fires a weapon, or lands a strike.
+  - Texture of props and mass cues | Adjusting grip tightness, shoulder droop, elbow lag, and stride width to distinguish carrying an empty cardboard box from a cast-iron crate.
+  - Micro-saccades and blink motivation | Pairing natural eye darts and blinks with head turns or cognitive shifts so dialogue characters read as genuinely thinking.
+  - Breath support in dialogue acting | Raising the ribcage subtly before loud lines and relaxing shoulders on exhales so voice tracks feel physically anchored in the torso.
+  - Asymmetric weight distribution | Shifting standing rest weight onto one hip with a relaxed trailing leg rather than symmetric military posture.
+  - Lead-and-follow spinal wave | Sending a subtle S-curve ripple from pelvis through ribcage to neck during jumps, dives, and athletic turns.
+  - Contact-frame crispness | Holding full impact contact cleanly for a beat before rebounding so punches, landings, and object drops convey real physical collision.
+  - Gesture phrasing and economy | Making one clear, committed hand gesture per spoken thought instead of continuous unfocused hand-waving.
+  - Silhouette negative-space audit | Checking that weapon swings, pointing fingers, and expressive hands clear the torso silhouette cleanly from camera view.
+  - Reverse-arc recoil | Following through slightly opposite the strike direction right after a heavy impact to sell structural resistance.
+  - Micro-weight recovery on turns | Dropping the hips subtly through a pivot step before rising into the new direction so turns convey momentum.
+  - Tactile hand-contact settle | Letting fingers conform slightly to a table, railing, or weapon grip after palm contact rather than freezing stiffly.
+- Keyframes and curves | Core concepts and practitioner terminology spanning Keyframe, In-between (tween), Frame rate, Timeline.
+  - Keyframe | Frame defining a pose or value at a point in time. | wiki=Key_frame
+    - CharacterShot Controllable 4D Character Animation | Synthesizing temporally consistent multi-view 4D character performances with explicit camera and motion trajectory control. | src=https://arxiv.org/abs/2508.07409 | frontier=2025
+    - Wan-Animate-2 Neural Character Animation | Scaling video-diffusion character animation to preserve fine identity, secondary cloth motion, and lighting consistency across complex camera moves. | src=https://arxiv.org/abs/2608.06009 | frontier=2026
+  - In-between (tween) | Frames generated between keyframes. | wiki=Inbetweening
+  - Frame rate | Frames per second; film is 24, games often 30 or 60. | wiki=Frame_rate
+  - Timeline | Interface showing animation over time. | wiki=Timeline
+    - Interpolation | Computing values between keyframes. | wiki=Interpolation
+    - Linear interpolation | Constant-speed transition between keys. | wiki=Linear_interpolation
+    - Spline interpolation | Smooth curved transition between keys. | wiki=Spline_interpolation
+    - Bézier curve | Curve defined by control points and handles, used for easing. | wiki=Bézier_curve
+    - Easing function | Function controlling acceleration of a transition. | wiki=Easing_function
+    - Graph editor | View of animated values as curves over time. | prompt=Smooth the graph editor curves and remove tangent spikes on the hips.
+    - Tangent handle | Control adjusting curve slope at a keyframe.
+    - Stepped (constant) keys | Keys that hold a value until the next key, no interpolation.
+    - Breakdown | Pose between two key poses defining how the motion transitions.
+    - Blocking | Laying out key poses with stepped timing before splining. | prompt=Block the shot in stepped keys, get approval, then spline.
+    - Splining | Converting blocked stepped animation to smooth curves.
+    - Cycle | Animation that loops seamlessly, like a walk.
+    - Walk cycle | Looping animation of walking. | wiki=Walk_cycle
+    - Contact, down, passing, up | Classic key poses of a walk cycle. | wiki=Walk_cycle
+    - Pose | Arrangement of a character at a moment.
+    - Silhouette | Outline of a pose; readable silhouettes are a core goal. | wiki=Silhouette | prompt=Check the silhouette of each key pose for readability.
+    - Center of gravity | Balance point; shifts show weight and intent. | wiki=Center_of_mass
+  - Graph Editor curve anatomy | Reading value-over-time splines directly to diagnose velocity, acceleration, and unintended overshoot.
+    - Tangent types (auto, clamped, linear, flat, stepped, plateau) | Selecting curve handles that prevent accidental spline overshoot across flat holds.
+    - Weighted vs non-weighted tangents | Adjusting horizontal handle length to craft sharper acceleration ramps or softer cushions without adding extra keys.
+    - Slope-as-velocity reading | Recognizing steep curve slopes as fast movement, flat slopes as stops, and inflection points as peak speed.
+    - F-curve tangent interpolation and continuity | Controlling velocity and acceleration profiles between keyframes using Bezier handles on translation and rotation channels.
+      - Auto-tangent overshoot and clamped tangents | Default smooth splines overshooting flat key values on holds, fixed by clamping handle slopes to zero at extrema.
+        - Euler rotation order and gimbal lock | Sequential XYZ/ZXY axis evaluation collapsing two rotational degrees of freedom into a single plane when the middle axis nears 90 degrees. | wiki=Gimbal_lock
+          - Euler filter ("unwinding" 360-degree flips) | Post-process solver in Maya and Blender that shifts rotation keys by multiples of 360 degrees to restore shortest-arc continuity after motion-capture import. | wiki=Euler_filter
+            - Gimbal-helper parent offset rig | Adding a secondary hidden control above a shoulder or hip controller with a complementary rotation order so animators can rotate out of a singularity without breaking arcs.
+              - Quaternion slerp baking for game-engine export | Converting Euler F-curves to sampled quaternion tracks at export time so runtime playback interpolates smoothly without Euler inter-frame pops. | fail=Keyframe compression tolerancing too aggressively introduces foot-sliding during contact frames
+  - Euler rotation order and gimbal hygiene | Picking joint rotation orders (such as ZXY or YXZ) aligned with primary swing axes to prevent wild intermediate flips.
+    - Euler filter cleanup | Unwrapping 360-degree discontinuities after motion-capture import or heavy manual posing so curves stay continuous.
+    - Quaternion vs Euler interpolation | Comparing smooth shortest-arc SLERP transitions against independent per-axis Euler curve control.
+  - Cycle animation and loop continuity | Authoring seamless walk, run, idle, and swim loops whose end-frame tangents match start-frame velocity cleanly.
+    - Pre-infinity and post-infinity cycle curves | Previewing continuous curve slope across the loop boundary in the Graph Editor to eliminate one-frame hitches.
+    - Root-motion vs in-place cycles | Deciding whether forward displacement is baked into the root bone for realistic foot-locking or driven by gameplay code.
+  - Contact, down, passing and up walk-cycle anatomy | Structuring bipedal locomotion around heel-strike contact, lowest weight-absorption down pose, mid-stride passing, and push-off high point.
+    - Pelvis figure-eight translation | Balancing subtle lateral weight shift over the planted foot alongside vertical bounce and rotational counter-twist.
+    - Foot-sliding prevention | Locking planted foot world positions cleanly across stance frames before lifting into the swing phase.
+  - Layering and non-destructive animation overrides | Stacking additive adjustment layers over base cycles or mocap takes to tweak posture, aim offsets, or facial acting without baking over source keys.
+    - Breakdown slider (tween machine) | Biasing an intermediate pose smoothly toward the preceding or following key to tune spacing and drag rapidly.
+  - Clean keyframe economy | Using the minimum number of well-placed keys needed to define an arc rather than cluttering curves with noisy redundant keys.
+  - Overshoot and settle curves | Letting a fast limb or head turn pass slightly beyond its target pose before easing smoothly back to rest.
+    - Damped harmonic settle | Decaying secondary oscillations progressively in amplitude and timing so stops feel physically grounded.
+  - Counter-animation avoidance | Using space switches and world constraints instead of manually fighting parent rotations frame by frame.
+  - Offset curve staggering | Shifting overlapping joint curves (chest, shoulder, elbow, wrist) progressively later in time so motion ripples organically down the chain.
+  - Motion-path arc editing | Dragging 3D trajectory handles directly in the viewport to smooth flat segments or sharp kinks in hand and foot paths.
+  - Stepped-to-spline transition discipline | Auditing every curve channel right after converting from stepped blocking to auto-tangents to catch unwanted spline drift during holds.
+  - Reference video filming and analysis | Recording personal live-action reference to study real weight shifts, micro-pauses, and footwork before pushing poses stylistically.
+    - Thumbnail sketching key beats | Drawing quick stick-figure line-of-action thumbnails to lock staging and silhouettes before touching rig controls.
+  - Frame-rate and stepped stylization (animating on twos) | Holding key poses intentionally across two frames on stylized projects while keeping camera pans smooth on ones.
+  - Breakdown-pose storytelling | Using mid-arc breakdown frames to inject character attitude, drag, and weight rather than accepting default linear midpoints.
+  - Curve-channel isolation | Polishing translation Y bounce, pelvis rotation Z tilt, and foot roll independently in the Graph Editor before blending secondary limbs.
+  - Moving-hold drift discipline | Keeping subtle breathing and weight settle drifting gently in one direction during holds so characters do not rubber-band backward.
+  - Buffer-curve comparison | Overlaying a ghost snapshot of the previous spline curve while experimenting with timing tweaks so improvements can be judged objectively.
+  - Time-warping and retiming passes | Scaling whole shot tempo uniformly or selectively on key beats after blocking to tighten comedic or dramatic pacing.
+  - Zero-velocity flat tangents on planted feet | Enforcing strict flat tangents on world-space IK foot translation across contact frames to guarantee rock-steady ground lock.
+  - Rotation-order verification before blocking | Setting primary joint rotation orders cleanly at shot start so gimbal artifacts never corrupt mid-shot spline curves.
+  - Arc-tracking on elbows and knees | Auditing mid-limb pole-vector trajectories alongside hands and feet so limbs do not pop inward mid-swing.
+  - Clean spacing gradient on impacts | Placing the widest frame gap right before impact and compressing follow-through keys tightly after contact.
+  - Silent-channel pruning | Removing flat unedited keys on unused translation or scale channels so curves stay fast to scrub and debug.
+- Rigging for animation | Core concepts and practitioner terminology spanning Rig, FK/IK switching, Space switching, Constraint.
+  - Rig | Control system for posing a character. | wiki=Rigging
+  - FK/IK switching | Changing between forward and inverse kinematics during a shot. | wiki=Inverse_kinematics
+    - Seamless space switching and snap matching | Aligning world-space transforms between forward-kinematic and inverse-kinematic chains on the exact transition frame so limbs do not pop.
+      - Pole-vector plane calculation | Computing the elbow or knee pole-vector target position from the triangle formed by root, mid, and end joints to match an FK pose identically in IK.
+        - IK knee-pop (hyperextension snap) | Sudden velocity spike as a two-bone IK chain approaches full straightness and the law-of-cosines hinge angle accelerates toward zero.
+          - Soft-IK dampening curve | Smoothly compressing effective chain reach near full extension via an exponential decay zone so legs decelerate gently instead of snapping straight.
+            - Stretchy-IK squash-and-stretch handoff | Blending scale-based limb extension past maximum reach with soft-IK damping so cartoon rigs never pop while realistic rigs stay on-model.
+              - World-space foot-roll pivot hierarchy | Chaining heel, ball, toe-tip, and bank pivots under the IK foot control so ground contact stays locked without counter-animating translation curves.
+  - Space switching | Changing which parent space a control follows, such as world, hips or hand.
+  - Constraint | Mathematical rule linking one object's position, rotation, or scale to another without manual keyframing.
+  - Driven key (set driven key) | Controlling one property based on another.
+  - Blend shape | Morph target for expressions and corrections. | wiki=Morph_target_animation
+  - Facial animation | Animating faces for speech and emotion. | wiki=Computer_facial_animation
+  - Lip sync | Matching mouth shapes to speech. | wiki=Lip_sync
+  - Viseme | Visual mouth shape corresponding to a sound. | wiki=Viseme
+  - Animatic | Rough animated storyboard with timing. | wiki=Storyboard
+  - Storyboard | Sequence of drawings planning shots. | wiki=Storyboard
+  - FK (Forward Kinematics) vs IK (Inverse Kinematics) switching | Using FK for natural sweeping arm arcs and IK for planted hands, feet, and world-space contacts.
+    - Seamless IK/FK snap matching | Matching control transforms cleanly at the switch frame so limbs never pop when transitioning from free swing to wall grab.
+    - Pole-vector knee and elbow aiming | Placing pole vectors well ahead of knees and behind elbows along natural bend planes to avoid sudden joint flips.
+  - Space switching and parent constraints | Dynamically re-parenting hands, heads, or props between world, chest, hip, or weapon spaces without manual counter-animation.
+    - Prop hand-off constraint choreography | Blending parent-constraint weights cleanly across a single contact frame when passing an object from left hand to right hand.
+    - World-space head and eye aim | Keeping a character's gaze locked onto a target while the torso rotates underneath.
+  - Squash-and-stretch spline spines | Combining ribbon or spline-IK torso rigs with automatic volume-preserving scale controls for expressive flexibility.
+  - Picker UIs and selection sets | Providing clean 2D visual rig pickers, mirror-pose tools, and quick-reset buttons so animators stay in flow instead of hunting tiny viewport curves.
+  - Facial control ergonomics | Exposing intuitive brow, eyelid, jaw, and lip-corner sliders alongside broad mood presets for rapid lip-sync and acting passes.
+    - Viseme and phoneme lip-sync | Focusing lip-sync on clear mouth-shape silhouettes (closed M/B/P, rounded O/W, wide E) slightly ahead of audio peaks rather than hitting every literal letter.
+    - Eye-dart saccades and blink motivation | Stepping eyes crisply between focus targets across one or two frames and pairing blinks with head turns or thought shifts.
+  - Gimbal-helper auxiliary controls | Providing a secondary offset gimbal ring on wrists, shoulders, and hips so animators can escape axis alignment cleanly mid-shot.
+  - Soft-IK knee and elbow pop prevention | Gently softening full leg or arm extension near maximum reach so knees and elbows ease into straightness instead of snapping abruptly.
+  - Foot-bank and toe-wiggle sub-controls | Exposing inner/outer foot roll and individual toe spread so weight shifts on uneven terrain feel grounded.
+  - Aim-space eye convergence control | Combining one shared look-at target with subtle left/right pupil offset so characters focus accurately at both near and distant objects.
+  - Automated breathing and blink layers | Offering toggleable procedural layers that animators can bake and refine rather than hand-keying repetitive cycles from scratch.
+  - Pose library and mirror-flip tools | Saving reusable hand grips, facial phonemes, and combat stances into a searchable studio pose shelf.
+  - Viewport playback optimization (proxy rigs) | Toggling lightweight segmented geometry proxies so animators scrub complex scenes cleanly at full playback framerate.
+  - World-space trajectory baking | Baking a limb temporarily to world-space locators when editing torso pivots so hands stay locked onto railings or tables.
+  - Automated finger-curl and spread sliders | Exposing rapid fist, relax, point, and splay macros alongside individual phalanx controls for fast hand acting.
+  - Clamped stretchy-limb toggles | Offering animators explicit on/off switches for cartoon limb stretch so realistic grounded shots never accidentally elongate bones.
+  - Viewport ghosting (onion-skinning) | Displaying translucent previous and next keyframe silhouettes right inside the 3D viewport to sculpt clean arcs and spacing.
+  - Camera-space rig tweaks | Adding subtle screen-space lattice or cheat controls on stylized hero close-ups to refine silhouette readability for the active lens.
+  - Selection-mask hygiene | Locking non-animatable geometry and joint layers cleanly so animators select only intended rig controls at speed.
+  - Clavicle auto-follow blend | Letting animators dial automatic shoulder-lift influence between zero and full so custom acting poses never fight the rig.
+  - Gimbal-safe world-root separation | Keeping master placement transforms separate from pelvic animation controls so whole-shot repositioning never corrupts arcs.
+- Motion capture and pipelines | Core concepts and practitioner terminology spanning Motion capture (mocap), Marker, Optical mocap, Inertial mocap.
+  - Motion capture (mocap) | Recording actor movement to drive digital characters. | wiki=Motion_capture
+  - Marker | Reflective or active point tracked on a performer. | wiki=Motion_capture
+  - Optical mocap | Camera-based tracking of markers. | wiki=Motion_capture
+  - Inertial mocap | Suit with IMUs measuring motion. | wiki=Motion_capture
+  - Retargeting | Adapting animation from one skeleton to another. | wiki=Motion_capture | prompt=Retarget the mocap onto the stylized rig and fix foot sliding.
+  - Mocap cleanup | Fixing noise, jitter and foot sliding in captured data.
+  - Foot sliding | Artifact where feet drift while planted.
+  - Performance capture | Capturing body, face and sometimes voice together. | wiki=Motion_capture
+    - Facial mocap | Capturing facial performance. | wiki=Facial_motion_capture
+    - Markerless mocap | Capturing motion from video without markers. | wiki=Motion_capture
+    - Root motion | Movement of the character root extracted from animation, used by engines.
+  - Optical vs inertial mocap acquisition | Comparing marker-based multi-camera studio accuracy against portable IMU suits and markerless video capture.
+    - T-pose / A-pose calibration take | Recording a clean neutral reference stance at the start of every session to establish accurate actor bone lengths.
+    - Optical marker occlusion and swap cleanup | Identifying dropped or mislabeled reflective markers during rolls, hugs, or weapon crossovers.
+  - Retargeting across mismatched proportions | Mapping an actor's skeletal motion onto taller, shorter, or stylized characters while preserving foot contact and hand reach.
+    - IK contact-solving pass | Re-anchoring retargeted feet onto uneven floor heights and hands onto props so proportion differences do not cause floating or clipping.
+    - Hip-height and stride scaling | Scaling root translation proportionally to target leg length so characters neither skate nor take tiny mincing steps.
+  - Raw mocap cleanup and stylization | Stripping high-frequency sensor jitter while preserving authentic weight shifts, then pushing poses and timing to fit art direction.
+    - Key-reduction and curve simplification | Fitting clean sparse Bezier keys over dense baked mocap frames so animators can edit arcs and timing easily.
+    - Hybrid mocap-plus-keyframe workflow | Using mocap for grounded locomotion and dialogue weight while hand-keying stylized combat impacts, jumps, and facial close-ups.
+  - Layout, previs and camera choreography | Blocking character staging, lens focal lengths, and cut rhythm early in 3D before committing full animation polish.
+    - Playblast review cadence | Exporting lightweight viewport renders with frame counters and focal-length burn-ins for fast dailies critique.
+  - Stage volume calibration and wand waving | Establishing precise multi-camera 3D tracking coordinates and floor plane alignment before actors step onto the stage.
+  - Actor briefing and stylized performance direction | Coaching mocap performers on character weight, costume bulk, and prop dimensions so takes match the final digital rig.
+  - Finger-capture and hand-glove cleanup | Combining data gloves or optical finger markers with clean hand-keyed grip passes to eliminate jittery or intersecting fingers.
+  - Facial performance capture (HMC / head-mounted camera) | Tracking actor brow, cheek, and lip motion via helmet cameras and solving cleanly onto FACS rig curves.
+    - Expression solver calibration | Recording a neutral range-of-motion facial slate per actor so the solver maps individual anatomy accurately onto stylized characters.
+  - Multi-actor interaction alignment | Resolving contact offsets during handshakes, grapples, and hugs when digital character heights differ from the live performers.
+  - Animation clip authoring and metadata tagging | Marking exact footstep audio events, hit-window frames, cancel frames, and transition tags inside exported clips.
+  - USD / FBX / glTF animation interchange | Preserving clean curve sampling, scale units, root motion tracks, and morph-target channels across DCCs and game engines.
+  - Optical marker-set standardization | Placing reflective markers consistently over bony anatomical landmarks (acromion, ASIS, lateral malleolus) to minimize soft-tissue wobble.
+  - Floor-plane contact cleanup | Correcting subtle vertical mocap drift so planted shoes rest cleanly on engine ground height without hovering or sinking.
+  - Loop-blending seam selection | Cutting locomotion mocap loops at identical mid-stance passing frames with matched hip velocity for invisible cycles.
+  - Voice-over and performance sync | Recording facial capture and body mocap alongside live actor dialogue so breath, head emphasis, and lip shapes align naturally.
+  - Take-cataloging and shot-sheet metadata | Tagging recorded mocap takes with speed, turn angle, entry/exit stance, and energy level for rapid motion-matching indexing.
+  - Retargeting shoulder-height compensation | Tuning clavicle and upper-arm offset rules when mapping broad-shouldered actors onto slender or bulky stylized characters.
+- Real-time, procedural and simulation | Core concepts and practitioner terminology spanning Animation blending, Blend tree (blend space), State machine, Additive animation.
+  - Animation blending | Mixing multiple animations by weight.
+  - Blend tree (blend space) | Structure blending animations based on parameters like speed and direction. | prompt=Set up a 2D blend space for locomotion with speed and strafe direction.
+  - State machine | Set of animation states and transitions. | wiki=Finite-state_machine
+  - Additive animation | Animation applied as an offset on top of another.
+  - Animation layering | Combining animations on different body parts or layers.
+  - Inverse kinematics in engines | Runtime IK for foot placement and look-at. | wiki=Inverse_kinematics
+    - Procedural animation | Motion generated algorithmically at runtime. | wiki=Procedural_animation
+    - Ragdoll physics | Physics-driven character body, often after death or impact. | wiki=Ragdoll_physics
+    - Physics simulation | Simulation of cloth, hair, soft bodies and rigid bodies. | wiki=Physics_engine
+    - Cloth simulation | Simulating fabric motion. | wiki=Cloth_modeling
+    - Secondary motion | Motion of attached parts responding to primary motion. | wiki=Secondary_animation
+    - Crowd simulation | Simulating many agents moving together. | wiki=Crowd_simulation
+    - Motion matching | Selecting the best-matching pose frame continuously from a large unstructured mocap database based on predicted trajectory and current foot velocity. | prompt=Replace the locomotion state machine with motion matching over the mocap database.
+      - Learned motion synthesis | Neural models generating motion from data, such as phase-functioned networks.
+      - Motion diffusion models | Diffusion models generating human motion from text or constraints.
+      - Video-to-motion | Estimating 3D motion from video.
+      - Trajectory prediction weighting | Tuning future heading and speed weights so characters pivot responsively without oscillating between clips.
+      - Database coverage and dead-zone audit | Ensuring the mocap library includes sharp turns, stops, starts, and sloped transitions so motion matching never stalls.
+  - Animation state machines and blend trees | Organizing idle, walk, run, jump, and combat clips into clean transition graphs driven by gameplay velocity and flags.
+    - 1D and 2D directional blendspaces | Blending forward, strafe, and backward locomotion smoothly from continuous speed and heading inputs.
+    - Sync-group phase matching | Aligning left-foot and right-foot phase markers across walk and run clips so speed transitions never cross-fade mid-stride awkwardly.
+    - Inertialization (inertial blending) | Extrapolating bone velocity smoothly out of an interrupted clip instead of costly dual-pose cross-fades for crisp responsive cancels.
+  - Procedural IK and runtime adaptation | Adjusting authored animations dynamically to fit uneven terrain, moving vehicles, and arbitrary target positions.
+    - Foot-placement terrain IK | Raycasting beneath each foot at runtime to align ankles and drop pelvis height naturally on stairs and slopes.
+    - Look-at and aim-offset layering | Blending additive upper-body and head poses toward the player's camera reticle without overriding lower-body locomotion.
+    - Hand-IK weapon and ledge locking | Pinning support hands cleanly onto foregrips, steering wheels, or climbing holds across varied animations.
+  - Ragdoll, physical animation and secondary dynamics | Combining authored skeletal motors with real-time rigid-body physics for reactive hits, stumbling, and trailing gear.
+    - Active-ragdoll hit reactions | Blending localized physics impulse onto struck limbs while springs pull the character back toward their animated stance.
+    - Spring-bone hair, cape and chain solvers | Driving lightweight runtime pendulum chains with angular limits and body-capsule colliders so accessories swing naturally.
+  - Animation compression and runtime budgets | Reducing curve memory footprints via quaternion quantization, keyframe culling, and LOD bone pruning without introducing foot jitter.
+    - Root-bone and end-effector error tolerance | Tightening compression thresholds on hips and feet while allowing looser compression on distant torso or finger tracks.
+  - Additive animation layers | Authoring delta poses (breathing, flinch hits, weapon recoil, uphill lean) that stack cleanly atop arbitrary base locomotion clips.
+  - Masked upper-body / lower-body blending | Splitting skeleton blend masks at the spine so a character can reload, wave, or aim while running smoothly below the waist.
+  - Turn-in-place root yaw decoupling | Letting the upper body aim smoothly toward the camera while triggering crisp stepping-foot turn clips once torso twist crosses a threshold.
+  - Bank and lean procedural steering | Tilting the spine and hips subtly into curved running paths proportional to angular turning velocity.
+  - Ragdoll recovery (get-up) blending | Sampling which direction a fallen ragdoll faces (prone vs supine) and blending smoothly into the matching authored get-up animation.
+  - Crowd animation instancing and vertex-animation textures (VAT) | Baking skeletal clip poses into lightweight GPU textures so thousands of distant crowd characters animate with minimal CPU cost.
+  - Cloth, hair and soft-body runtime wind fields | Coupling secondary spring-bone chains to global wind vectors and explosion impulses while clamping extreme stretches.
+  - Animation LOD and update-rate throttling | Stepping distant NPC skeletal updates at reduced frequency with smooth interpolation to preserve CPU budget in dense scenes.
+  - Gameplay-driven animation debugging overlays | Rendering live state-machine active nodes, blend weights, root velocity arrows, and IK raycast hits in viewport debug views.
+  - Cutscene-to-gameplay camera and pose handoff | Matching the final cinematic frame seamlessly to the live player idle pose and camera angle so control resumes without jarring snaps.
+  - Root-motion extraction and clamping | Separating planar locomotion translation from vertical jump arcs so gameplay collision capsules stay aligned with authored motion.
+  - Foot-locking IK post-pass | Detecting grounded foot tags at runtime and locking ankle world positions briefly to eliminate residual blend-tree skating.
+  - Stride-warping procedural scaling | Dynamically scaling leg stride amplitude to match real-time gameplay speed changes without speeding up playback unnaturally.
+  - Orientation-warping lower-body twist | Rotating pelvis and legs smoothly toward the actual movement direction while keeping the upper torso aimed at the target.
+  - Hit-reaction directional impulse mapping | Selecting or blending front, back, left, and right flinch additives directly from the incoming projectile impact vector.
+  - Cloth-reset teleport handling | Snapping simulated cape and skirt vertices cleanly across instant camera cuts or respawn teleports so cloth does not stretch across the map.
+  - Ragdoll-to-capsule bounds sync | Updating the gameplay collision capsule continuously to follow the fallen ragdoll pelvis so revived or looted bodies stay interactable.
+  - Motion-matching pose-cost tuning | Balancing foot-position error, foot-velocity error, and future trajectory error weights so characters feel both responsive and grounded.
+  - Procedural breathing and weapon-sway noise | Driving subtle layered low-frequency sine and Perlin sway on first-person hands and idle guards for organic stillness.
+  - Animation event notify reliability | Firing footstep sounds, muzzle flashes, and hit-window toggles reliably even when clips blend out early on fast cancels.
+  - Curve-driven material parameters | Authoring custom float curves inside animation clips to pulse emissive runes, flush cheeks, or tighten cloth tension in sync with motion.
+  - Skeletal LOD bone-pruning masks | Progressively stripping toe, finger, and facial bones at distant LODs while keeping core spine and limb silhouettes intact.
+  - Blend-out curve tuning on attacks | Matching animation cancel blend times to weapon weight so light daggers exit briskly while heavy greatswords carry follow-through.
+  - Predictive stop-distance matching | Selecting the exact decelerating stop clip whose authored root displacement matches remaining braking distance to a wall or cover point.

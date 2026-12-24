@@ -1,0 +1,416 @@
+# aerospace | Aerospace and rocket manufacturing
+O | Rocket and spacecraft engineering lives under the tyranny of the rocket equation: every extra kilogram of dry structure erases payload exponentially. Shop-floor language centers on mass fraction, propulsion margins and destructive failure modes (combustion instability "screaming", thermal burn-through), advanced joining and additive manufacturing (FSW vs LPBF, HAZ, trapped powder), oxygen-service cleanliness (LOX compatibility, blacklight, NVR, cleanroom bagging, FOD), non-destructive evaluation (NDE) bottlenecks, and the cultural divide between hardware-rich iteration and paper-heavy qualification.
+R | Wikipedia: Propellant mass fraction | https://en.wikipedia.org/wiki/Propellant_mass_fraction
+R | Wikipedia: Tsiolkovsky rocket equation | https://en.wikipedia.org/wiki/Tsiolkovsky_rocket_equation
+R | Wikipedia: Combustion instability | https://en.wikipedia.org/wiki/Combustion_instability
+R | Wikipedia: Friction stir welding | https://en.wikipedia.org/wiki/Friction_stir_welding
+R | Wikipedia: Selective laser melting | https://en.wikipedia.org/wiki/Selective_laser_melting
+R | Wikipedia: Oxygen compatibility | https://en.wikipedia.org/wiki/Oxygen_compatibility
+R | Wikipedia: Nondestructive testing | https://en.wikipedia.org/wiki/Nondestructive_testing
+R | Wikipedia: Foreign object damage | https://en.wikipedia.org/wiki/Foreign_object_damage
+R | ASTM G93/G93M Oxygen Cleanliness Standard Guide | https://store.astm.org/g0093_g0093m-25.html
+
+- Mass budget and vehicle performance | Why structural engineers fight for single grams on upper stages.
+  - Dry mass vs propellant mass | Inert vehicle mass (tanks, engines, avionics, fairing) versus burnable fuel and oxidizer mass.
+    - Propellant mass fraction | Ratio of propellant mass to total initial liftoff mass; higher mass fraction gives exponentially more delta-v via the Tsiolkovsky rocket equation. | wiki=Propellant_mass_fraction | cost=Every extra kg of upper-stage dry mass removes ~1 kg of payload directly, costing thousands per launch in lost revenue.
+      - Structural mass growth spiral | Adding reinforcement to fix a load margin -> heavier dry mass -> requires more propellant -> bigger tank -> heavier structure. | fail=Late-stage mass creep -> vehicle misses target orbit payload spec -> requires engine uprating or costly redesign.
+    - Tsiolkovsky rocket equation sensitivity (delta-v = Isp * g0 * ln(m0 / mf)) | Exponential mass-ratio penalty: every single extra kilogram of dry upper-stage structure costs many kilograms of liftoff propellant. | wiki=Tsiolkovsky_rocket_equation
+      - Mass fraction (propellant mass fraction PMF = m_prop / m_wet) | High-performance orbital stages push PMF above ~0.90-0.96 so dry tank/engine/avionics mass stays razor-thin.
+        - Structural coefficient (epsilon = m_dry / (m_dry + m_prop)) | Inverse lens on tank efficiency; shaving 0.5% off epsilon can double payload to geostationary transfer orbit.
+        - Mass-growth allowance (MGA) & mass-margin governance | Reserving explicit dry-mass margin tiers across PDR -> CDR -> flight readiness (typically shrinking from a substantial expansion margin early to a substantial expansion margin at launch)
+          - Payload-mass trade ratio (exchange rate) | Exact kg of payload lost per kg added to Stage 1 (~0.1 kg), Stage 2 (~1.0 kg), or Fairing (~0.3 kg): drives every design-review cost-vs-mass decision.
+        - Common bulkhead tank architecture | Separating LOX and fuel with one shared insulated dome instead of two domes + heavy intertank skirt -> big dry-mass win, tough thermal/leak risk.
+        - Autogenous pressurization vs helium COPVs | Tapping warm gasified engine propellant (LOX/CH4) to pressurize tanks instead of carrying heavy high-pressure helium composite overwrapped pressure vessels (COPVs)
+        - Balloon / pressure-stabilized tanks vs orthogrid/isogrid milled panels | Ultra-thin stainless steel held rigid by internal ullage pressure (Atlas/Starship) vs CNC-pocketed aluminum-lithium orthogrid/isogrid skins (Falcon 9/SLS)
+        - Ullage volume and residual / trapped propellant | Unusable propellant left in feedlines, tank sumps, and vaporized ullage gas counts directly as dead dry mass at MECO.
+          - Propellant slosh baffles & anti-vortex cruciform | Internal tank rings damping slosh modes that couple with attitude control, and sump vanes preventing gas ingestion ("vortexing") near depletion.
+  - Gravity loss, drag loss and steering loss | ~1.5-2.0 km/s of real delta-v lost fighting gravity and air during ascent on top of ~7.8 km/s LEO orbital velocity -> total launch delta-v ~9.3-9.5 km/s.
+  - Staging optimization (2-stage vs 3-stage vs SSTO) | Shedding empty tank mass mid-ascent multiplies achievable delta-v; SSTO sits right at the edge of chemical propulsion dry-mass limits.
+  - Launch azimuth & Earth-rotation boost | Launching eastward from low-latitude coastal pads (Cape Canaveral 28.5 deg, Kourou 5.2 deg) harvests up to ~460 m/s free velocity while keeping spent stages over open ocean.
+  - Inclination plane-change penalty | Changing orbital inclination in low Earth orbit is brutally expensive (delta-v = 2*v*sin(d_i/2)) -> dogleg maneuvers or direct launch into target plane.
+  - Hohmann transfer vs bi-elliptic vs low-thrust spiral | Two-burn minimum-energy transfer between circular orbits vs high-Isp Hall-effect electric-propulsion slow spiral.
+  - Sun-Synchronous Orbit (SSO ~97-98 deg) | Exploiting Earth's J2 equatorial bulge precession so an imaging satellite crosses the equator at the exact same local solar time every day. | wiki=Sun-synchronous_orbit
+  - Geostationary Transfer Orbit (GTO) & apogee kick | Highly elliptical delivery orbit (200 x 35,786 km) letting the satellite circularize at GEO apogee where plane-change velocity is lowest.
+  - Launch window & planar phasing | Narrow daily/instantaneous launch windows required to match an orbiting station's Right Ascension of the Ascending Node (RAAN) and phase angle.
+  - Orbit insertion dispersion (3-sigma apogee/perigee) | Statistical Monte Carlo trajectory spread driven by wind shear, Isp variance, and MECO cutoff valve timing.
+  - Entry burn & retropropulsion | Firing engines directly into hypersonic Mach 6+ airflow during booster descent to shield the engine bay from extreme stagnation heating and aerodynamic load.
+  - Landing-leg crush core (aluminum honeycomb damper) | One-time replaceable energy-absorbing crush cartridges inside landing legs protecting the primary booster structure on hard drone-ship touchdowns.
+  - Thermal-soakback after MECO / landing | Heat trapped in hot turbine housings conducting into cold bearings and sensors minutes after engine shutdown -> managed by post-shutdown nitrogen/helium purges.
+  - Borescope & turbopump torque-check turnaround | Rapid non-invasive fleet inspection between flights without tearing down engines (shifting from calendar refurbishment to condition-based monitoring)
+  - Low-Cycle Fatigue (LCF) vs High-Cycle Fatigue (HCF) | Thermal start/stop strain cycles drive LCF in chambers/preburners; high-RPM blade vibration drives HCF in turbopump inducers -> tracked per serialized engine ("fleet leader" program)
+  - Fleet-leader life extension | Running the highest-flight-count booster/engine ahead of the fleet and performing deep teardown NDE to unlock the next flight-life milestone safely.
+  - Systems engineering, mission assurance and test-stand operations | Disciplined processes keeping catastrophic failure rates near zero.
+    - Requirements V-model & verification matrix | Mapping every mission requirement down to component specs and verifying each via Test, Analysis, Inspection, or Demonstration (TAID)
+    - Interface Control Document (ICD) | Frozen mechanical, electrical, thermal, and data boundary contract between stage, fairing, avionics, and customer payload. | wiki=Interface_control_document
+    - Failure Modes, Effects & Criticality Analysis (FMECA / Crit 1) | Identifying every single-point Crit-1 failure that could cause Loss of Vehicle (LOV) or Loss of Crew (LOC) and eliminating it via redundancy or high-margin design.
+    - Fault Tree Analysis (FTA) | Top-down boolean AND/OR probability tree tracing catastrophic events back to component failure rates and common-cause hazards. | wiki=Fault_tree_analysis
+    - Hardware-in-the-Loop (HITL) simulation | Running real flight computers, real flight code, and real TVC actuators inside a closed-loop 6-DOF physics simulator injecting sensor faults and engine-out scenarios.
+    - Engine-out capability | Designing multi-engine clusters so losing 1-2 engines mid-ascent automatically extends burn time on survivors and still reaches target orbit cleanly.
+    - Redundant sensor voting & Kalman filter (EKF) | Fusing triple-redundant IMUs, GPS, star trackers, and barometric/radar altimeters while rejecting stuck or noisy channels automatically.
+    - Test-stand thrust structure & load-cell calibration | Measuring exact thrust, mass-flow (Coriolis / venturi meters), chamber pressure, and 500+ high-rate accelerometer/thermocouple channels during static hot-fires.
+    - Ignition sequence (TEA-TEB pyrophoric vs torch igniter) | Hypergolic triethylaluminum-triethylborane slug or spark-ignited gaseous methane/oxygen torch lighting main chambers reliably in vacuum without hard-start overpressure.
+    - Hard start (detonation on ignition) | Unburned propellant pooling in the chamber for milliseconds before lighting -> explosive pressure spike shattering injector face -> prevented by strict valve-timing lead/lag and purge verification. | wiki=Rocket_engine
+    - Flight-data review (FDR) & out-of-family telemetry | Comparing every channel of Flight N against the statistical envelope of Flights 1.N-1 to catch subtle creeping anomalies before they ever cause a failure.
+    - Range-safety debris footprint & Notice to Airmen (NOTAM) | Clearing ocean/airspace hazard corridors calculated from worst-case FTS breakup wind-drift dispersion models.
+    - Propellant-load-and-go (late subcooled loading) | Filling densified LOX/fuel in the final ~several minutes before T-0 so propellant stays maximally cold and dense right up to liftoff.
+    - Scrub-turnaround discipline | Safe detanking, inert helium/nitrogen purges, battery recharge, and valve-cycle life accounting after a weather or sensor-redline launch scrub.
+    - Root-cause corrective action (Fishbone / 5-Whys / Fault-Isolation) | Reproducing flight/test anomalies physically on the ground before returning to flight: never closing an investigation on "probably a glitch"
+  - Watchdog timer & brown-out reset | Hardware timer automatically rebooting a radiation-hung flight CPU within milliseconds.
+  - Lockstep dual-core CPU comparison | Running two identical CPU cores cycle-by-cycle and flagging any bit-flip mismatch instantly.
+  - MIL-STD-1553 dual-redundant command-response bus | Classic deterministic avionics bus with Bus Controller (BC) and Remote Terminals (RT)
+  - SpaceWire / Time-Triggered Ethernet (TTEthernet) | High-speed deterministic switched spacecraft networks separating critical GNC frames from best-effort video telemetry.
+  - Telemetry frame formatting (CCSDS) & Reed-Solomon / LDPC FEC | Space-link error-correcting packet frames surviving noisy horizon passes.
+  - S-band / X-band / Ka-band link budget (Eb/N0 margin) | Computing transmit power, antenna gain, free-space path loss, and rain fade to hold >=3-6 dB telemetry margin.
+  - Star tracker sun-exclusion baffle & gyro bias estimation | Optical attitude sensor measuring arc-second orientation fused with MEMS/FOG ring-laser gyros via Multiplicative EKF (MEKF)
+  - Reaction wheels & magnetorquers (momentum dumping) | Spinning flywheels torquing spacecraft attitude without propellant, desaturated against Earth's magnetic field or RCS thrusters.
+  - Thermal louver, heat pipe & MLI blanket design | Passive/active spacecraft thermal control balancing sunlit +120C face and eclipse -150C face.
+  - Solar absorptance (alpha) vs IR emittance (epsilon) ratio | Choosing white Z93 thermal paint (low alpha, high epsilon) for radiators vs gold Kapton for insulation.
+  - Atomic oxygen (AO) erosion in LEO | Reactive oxygen atoms at 300-500 km stripping unprotected Kapton and carbon polymers -> shielded with SiO2/Al coatings.
+  - Spacecraft charging & ESD grounding (NASA-HDBK-4002) | Bonding every MLI layer and conductive panel to chassis ground so auroral plasma arcs never fry avionics.
+  - Multipactor RF breakdown in vacuum | Resonant electron avalanche inside high-power vacuum waveguides -> tested under vacuum RF margin.
+  - Tin-whisker ban (pure tin prohibited) | Banning pure electroplated tin in flight electronics because microscopic conductive tin crystals grow in vacuum and short-circuit PCBs -> use Sn-Pb or conformal coat.
+  - Conformal coating & staking (epoxy/silicone) | Gluing tall capacitors/inductors onto flight PCBs so 20 Grms launch vibration never snaps solder leads.
+  - IPC-A-610 Class 3 / J-STD-001 Space Addendum | Highest reliability aerospace soldering standard with strict fillet inspection and cleanliness verification.
+  - Flight-software formal verification & MISRA-C / SPARK | Zero dynamic malloc after boot, static stack-depth proofs, bounded loops, and MC/DC test coverage for DO-178C Level A.
+  - Stage separation dynamics (pneumatic pusher vs Marman clampband) | Zero-debris spring/pneumatic separation pushers replacing explosive pyros to eliminate pyroshock and allow rapid ground re-testing.
+  - Fairing acoustic & contamination vent sizing | Sizing fairing vent ports so internal air escapes cleanly during ascent without crushing fragile satellite solar panels (dP/dt limit)
+  - Pad abort & launch escape system (LES) | Solid or hypergolic (SuperDraco) pusher abort pulling crew capsules clear of a failing booster in <1 second.
+  - Range safety destruct-charge linear shaped charge (LSC) | Unzipping propellant tank walls cleanly to disperse propellants rather than detonating them together.
+  - Upper-stage deorbit burn & passivation | Venting residual propellants and discharging batteries at end-of-mission so dead stages never explode into orbital debris (25-year / 5-year FCC deorbit rule)
+  - Conjunction assessment & collision avoidance (COLA) | Screening launch trajectories and active satellites against Space-Track debris catalogs before liftoff.
+  - Ground Support Equipment (GSE) vs Flight Hardware boundary | Strict clean-break interfaces ensuring heavy ground chillers, cranes, and test cables never over-stress delicate flight flanges.
+  - Red-tag ("Remove Before Flight") closeout audit | Serialized physical log verifying every protective cap, pin, desiccant pack, and ground jumper is removed before fairing encapsulation.
+  - Day-of-launch wind-lofting (I-Load) trajectory update | Releasing high-altitude weather balloons at T-4h/T-2h, measuring jet-stream wind shear, and uploading fresh optimal pitch/yaw guidance tables before T-0.
+  - Hot-fire anomaly triage (FFT spectrogram + valve-timing overlay) | Aligning high-rate chamber pressure, turbopump shaft speed, and valve-current traces to the exact millisecond an off-nominal event began.
+  - Serialized as-built configuration log (eBOM vs mBOM) | Tracing exact lot numbers, torque readings, NDE scans, and software hashes of every single component on Tail #N.
+  - Reusable booster inspection cadence (borescope, PAUT, leak-check, TPS tile map) | Data-driven turnaround checklist compressing booster refurbishment from months to days.
+  - Launch-pad flame-trench water-cooled steel plate | Replacing cracking refractory concrete under mega-boosters with actively water-cooled perforated steel deflector plates.
+  - Cryo-subcooling heat exchanger (LN2 bath) | Pumping LOX/LCH4 through liquid-nitrogen-chilled coil heat exchangers at the pad to hit subcooled flight density.
+  - Propellant-transfer quick-disconnect (QD) ice mitigation | Continuous dry gaseous-nitrogen (GN2) purge shrouds around cryo couplings so humid coastal air never freezes couplings shut.
+  - Structural static-test whiffletree load rig | Hydraulic cylinders and pivoting steel beams distributing realistic flight aerodynamic bending and shear across a full-scale tank.
+  - Modal-hammer tap test & operational modal analysis | Validating FEM natural frequencies on flight brackets in 10 minutes before committing to expensive shaker-table qualification.
+  - Satellite deployer & Rideshare separation sequencing | Staggering dispenser spring release vectors and timings so 60 rideshare CubeSats never collide on deployment.
+  - Orbital propellant depot & cryo-transfer boil-off control | Settling, zero-boil-off cryocoolers, and ullage-free liquid transfer enabling deep-space reusable architectures.
+  - Entry, Descent and Landing (EDL) thermal-structural margin | Balancing hypersonic heat-shield mass against peak deceleration G-load and landing-ellipse dispersion.
+  - End-to-end flight readiness sign-off (CoFR) | Formal Certificate of Flight Readiness where every subsystem chief signs off open risks, waivers, and verified margins.
+  - Ring-to-ring circumferential weld fixture | Precision expanding internal mandrel holding 3-9m tank barrels concentric during FSW/TIG seams.
+  - Weld-land thickened edge | Leaving extra aluminum thickness along FSW/TIG seams to compensate for HAZ yield-strength drop.
+  - Barrel-dome meridional gore welding | Joining curved pie-slice aluminum gores into spherical/ellipsoidal tank bulkheads.
+  - Dome-to-cylinder Y-ring (forged transition ring) | Machined single-piece forged ring uniting tank barrel, dome, and interstage skirt with zero stress risers.
+  - Cryo-proof strain-gauge instrumentation | Bonding dozens of cryo-rated foil strain gauges and DIC speckle cameras onto qualification tanks.
+  - Digital Image Correlation (DIC) full-field strain | High-speed stereo cameras tracking millimeter buckling ripples across pressurized tank skins in real time.
+  - X-ray film vs Digital Detector Array (DDA) NDE | Moving from slow chemical X-ray film to real-time digital panels and automated defect-recognition AI.
+  - Weld rework limit (max 2 repair cycles) | Capping manual TIG weld repairs on flight hardware because repeated thermal cycles coarsen grain structure and drop fracture toughness.
+  - Tube-bending mandrel & ovality limit | Using internal wiper-die mandrels on thin-wall stainless/Inconel lines so tight bends stay circular without wall thinning.
+  - Orbital-weld coupon qualification (daily bend & macro-etch) | Welding a scrap test coupon every morning before touching flight lines to prove purge purity and penetration.
+  - Cleanroom particle-counter continuous telemetry | Alarming automatically if ISO Class 7 bay particle counts spike during valve assembly.
+  - Passivation & pickling of stainless flight lines (AMS 2700) | Removing free surface iron and weld heat-tint so coastal salt spray never pits flight tubing.
+  - Blacklight dark-adaptation protocol (5-min eye adapt) | Requiring NDE inspectors to dark-adapt before UV-A FPI/cleanliness checks so faint oil fluorescence isn't missed.
+  - Torque-stripe (tamper-evident witness lacquer) | Painting bright orange/yellow torque paste across every flight bolt head and nut so loosened fasteners jump out on visual walkdowns.
+  - Serialized torque-wrench digital logging | Streaming exact bolt torque + angle curves from Wi-Fi wrenches straight into the vehicle's digital traveler.
+  - Flight-harness continuity, hi-pot & insulation-resistance test | Automated Cirris/DIT-MCO cable testing proving zero shorts, zero open pins, and >100 MOhm dielectric isolation before mate.
+  - Connector mate/demate cycle limit & saver adapters | Installing sacrificial "connector savers" during ground testing so flight gold pins never wear out before launch.
+  - Flight-battery cell screening & thermal-runaway containment | Matching Li-ion cells by internal impedance and potting packs in intumescent barriers per NASA JSC-20793.
+  - Pyro-circuit shunt plug & safe-and-arm (S&A) mechanical barrier | Physical rotating barrier blocking explosive initiators until umbilical pull or flight altitude arming.
+  - Spin-balance & Center-of-Gravity (CG) mass-properties rig | Measuring exact spacecraft/stage dry mass, 3-axis CG, and Moments of Inertia (MOI) before fairing mate.
+  - Aerodynamic center of pressure (CP) vs Center of Gravity (CG) | Rockets are aerodynamically unstable (CP ahead of CG) and rely on fast closed-loop TVC gimbaling to stay upright.
+  - Gain margin (>=6 dB) & Phase margin (>=30-45 deg) | Classical GNC stability margins verified across every rigid-body, slosh, and structural bending mode.
+  - Six-Degree-of-Freedom (6-DOF) Monte Carlo dispersion | Running 2,000-10,000 randomized flight sims (wind, thrust, mass, drag, sensor noise) to verify 99.7% mission success before launch.
+  - Hardware-in-the-Loop (HITL) fault injection | Deliberately killing an IMU, freezing a TVC actuator, or dropping an engine mid-sim to verify autonomous flight-software recovery.
+  - Watchdog failover latency | Time required for backup flight-computer string to detect primary crash and assume TVC control without losing attitude.
+  - Flight-software determinism & WCET (Worst-Case Execution Time) | Proving every 100-500 Hz control loop finishes with >=30% CPU margin under peak telemetry/fault load.
+  - Reentry heating peak (Sutton-Graves stagnation flux) | Convective heat flux scales with sqrt(rho / R_nose) * v^3 -> blunt noses detach the shock wave and cut peak heating dramatically.
+  - Hypersonic lift-to-drag (L/D) cross-range control | Banking a blunt capsule or winged vehicle to steer landing point hundreds of kilometers left/right during atmospheric entry.
+  - Aerobraking & aerocapture | Dipping repeatedly into an upper planetary atmosphere to shrink apogee using drag instead of heavy retro-propellant.
+  - Star-tracker stray-light keep-out cone | Orienting spacecraft attitude so Sun, Earth limb, and Moon stay outside optical baffle exclusion angles.
+  - Sun-safe mode (tumble recovery) | Autonomous low-power survival attitude pointing solar panels squarely at the Sun after any severe avionics anomaly.
+  - Eclipse battery depth-of-discharge (DoD) budget | Sizing satellite Li-ion packs so 35-minute LEO Earth-shadow passes stay within a substantial fraction DoD for 5+ year cycle life.
+  - Reaction-wheel zero-crossing stiction | Avoiding 0-RPM wheel reversals where bearing static friction causes arc-second pointing jitters on imaging telescopes.
+  - Optical inter-satellite laser links (OISL) | High-bandwidth free-space laser comms linking LEO constellations across thousands of km in vacuum with micro-radian pointing mirrors.
+  - Radiation Total Ionizing Dose (TID, krad) & Displacement Damage | Cumulative transistor threshold drift over years in Van Allen belts -> mitigated by aluminum spot-shielding and rad-tolerant silicon.
+  - Spacecraft acoustic-blanket & fairing-fill factor | Acoustic foam lining inside payload fairings cutting 145 dB liftoff roar down to satellite-safe levels.
+  - Fairing separation dynamic-clearance envelope | Verifying flexing half-shells clear delicate satellite antennas with positive margin under worst-case spring-force scatter.
+  - Payload Adapter Fitting (PAF) & ESPA rideshare ring | Standardized mechanical/electrical mount rings carrying primary and secondary spacecraft cleanly.
+  - Launch-pad abort & recycle window | Automated hold-and-recycle sequencer draining/topping subcooled cryo tanks cleanly for a T-15m retry inside the launch window.
+  - Post-flight teardown & anomaly-closure discipline | Inspecting recovered boosters, engines, and parachutes systematically to turn hardware-rich flights into compounding reliability.
+  - T-0 umbilical retraction lanyard & catch-net | Mechanical backup ensuring cryo quick-disconnects pull cleanly even if pneumatic retractors fail.
+  - Acoustic water-curtain ignition-overpressure (IOP) suppression | Damping the initial ignition pressure wave that otherwise reflects off the trench and bends stage-1 fins.
+  - LOX-tank chilldown geyser-suppression recirculation | Continuous natural-convection or pumped bleed keeping dense cold LOX circulating through long feedlines.
+  - Engine gimbal-rate & stall-torque margin | Sizing TVC hydraulic/electric actuators to swing nozzles fast against peak aerodynamic/plume hinge moments.
+  - Fairing-half acoustic-reflection standing-wave check | Mapping internal fairing cavity modes so satellite solar panels aren't parked on an acoustic antinode.
+  - Separation-ring shock attenuation (low-shock clampband) | Isolating sensitive optical payloads from Marman clampband release impulse.
+  - Stage-2 vacuum-nozzle deployable skirt / extendable bell | Nesting a sliding niobium/carbon-carbon bell extension to pack higher expansion ratio inside a short interstage.
+  - Ullage-pressure collapse during rapid throttling | Sudden thrust ramp increases propellant outflow faster than pressurant gas enters -> risks tank buckling.
+  - Tank-dome weld X-ray porosity class (AWS D17.1 Class A) | Strict aerospace fusion-welding code capping pore size, cluster spacing, and undercut on flight pressure vessels.
+  - Dye-penetrant post-cleaning solvent wash | Removing fluorescent FPI oil completely before welding or LOX exposure (residual dye causes weld porosity and LOX hazards)
+  - Composite cure-cycle thermocouple mapping | Placing lagging/leading thermocouples on thick carbon tooling so resin gelation hits uniform degree-of-cure across the whole part.
+  - Vacuum-bag leak-rate check (<5 inHg drop in 5 min) | Verifying autoclave bag integrity before pressurizing so air doesn't blow into curing carbon plies.
+  - Torque-turn yield-control tightening | Tightening critical engine-mount studs to exact elastic stretch (ultrasonic bolt-length gauge) rather than noisy friction-dependent torque alone.
+  - Flight-software watchdog heartbeat & safe-state transition | Proving graceful recovery from dual-bus glitches without firing pyros or closing main propellant valves spuriously.
+  - Pad lightning-protection catenary towers | Grounded wire masts shielding the fueled rocket on the pad from direct strikes during coastal thunderstorms.
+  - Weather-balloon sounding (Jimsphere / rawinsonde) | High-resolution wind-velocity profile up to 25 km altitude fed directly into day-of-launch structural load relief checks.
+  - Telemetry black-box / flash recorder survivability | Hardened onboard high-rate flight recorder capturing 100 kHz vibration/pressure bursts that exceed live RF downlink bandwidth.
+  - Propellant-utilization (PU) closed-loop mixture trim | Dynamically nudging engine O/F mixture ratio mid-flight so both LOX and fuel tanks hit empty simultaneously (minimizing dead residual mass)
+  - Booster reentry aero-thermal stagnation-point tracking | Mapping peak Mach-number thermal flux across grid fins, interstage, and engine skirt during supersonic retropropulsion.
+  - Mission-success post-flight data-pack archive | Locking synchronized telemetry, radar, optical tracking, and NDE logs per tail number for fleet-wide predictive reliability.
+  - Mass growth allowance (MGA) | Reserving explicit dry-mass margin by design maturity stage so late hardware changes do not erase payload capacity.
+  - Center-of-gravity travel envelope | Tracking CG migration as propellant drains so thrust-vector gimbals and aerodynamic surfaces maintain control authority throughout flight.
+  - Onboard Dual Quaternion Guidance for Rocket Landing | Formulating coupled 6-DOF powered-descent translational and attitude guidance directly in dual-quaternion algebra for real-time onboard convex optimization. | src=https://arxiv.org/abs/2508.10439 | frontier=2025
+  - Curriculum Deep RL for Atmospheric-Uncertain Rocket Landing | Training closed-loop autonomous powered-descent controllers across progressive wind-shear and dispersion curricula to handle off-nominal atmospheric gusts. | src=https://arxiv.org/abs/2610.38636 | frontier=2026
+  - Physics-Infused Reduced-Order Modeling for Hypersonic TPS | Accelerating multi-layered hypersonic thermal protection system ablation and heat-soak analysis via physics-constrained reduced-order surrogates. | src=https://arxiv.org/abs/2505.22890 | frontier=2025
+- Propulsion margins and combustion dynamics | Testing liquid rocket engines without destroying the test stand.
+  - Hot-fire margins | Structural, pressure, mixture-ratio and duration margins verified during live engine firings on a test stand.
+  - Combustion instability ("screaming") | Destructive high-frequency acoustic pressure oscillations coupling with propellant injection and heat release inside the thrust chamber. | wiki=Combustion_instability | fail=Injector pressure-drop too low -> acoustic pressure wave modulates propellant flow -> Rayleigh-criterion amplification -> heat transfer spikes -> chamber melts through in milliseconds.
+    - Acoustic cavities and injector baffles | Tuned Helmholtz-like cavities around the chamber perimeter or physical baffles breaking up tangential and radial acoustic modes.
+    - Chugging (low-frequency instability) | Feed-system + chamber pressure coupling when injector pressure drop (delta-P) is too low relative to chamber pressure -> fixed by stiffening injector delta-P.
+    - Rayleigh criterion phase coupling | Instability grows whenever acoustic pressure oscillation and heat-release oscillation stay in phase (integral of p' q' > 0 over a cycle).
+      - Tangential (1T, 2T) vs radial (1R) acoustic modes | High-frequency transverse pressure waves spinning around the cylindrical chamber wall at several kilohertz, stripping away the protective thermal boundary layer.
+        - Bomb testing (pyrotechnic stability rating) | Detonating a small directional charge inside a live firing rocket chamber to verify that induced pressure waves damp out within milliseconds (dynamic stability margin). | fail=Induced pressure spike fails to damp -> runaway screaming -> injector face and chamber wall melt through in <100 ms.
+          - Quarter-wave acoustic resonator cavities | Machining tuned slots around the injector perimeter whose resonant frequency cancels the dominant 1T/2T chamber mode. | cost=Re-machining injector face baffles and re-running hot-fire stability qualification adds months to engine development.
+    - Buzzing (intermediate-frequency, ~400-1000 Hz) | Structural/feedline organ-pipe resonance coupling with injector manifold flow.
+    - Screaming (high-frequency acoustic, >1000 Hz: tangential, radial, longitudinal modes) | Standing acoustic waves inside the chamber scrub away the boundary layer and melt copper chamber walls in milliseconds.
+      - Acoustic baffles & Helmholtz resonator cavities | Physical injector-face dividers (like F-1's famous baffle blades) and tuned perimeter acoustic slots that damp tangential screaming modes.
+      - Bomb-test stability qualification | Detonating a small pyrotechnic charge inside a running engine during hot-fire testing to prove pressure oscillations damp out cleanly within milliseconds.
+  - Thermal margins | Margin between peak wall temperature/heat flux and material melt or creep failure in nozzles and combustion chambers.
+    - Regenerative cooling channels | Routing cryogenic fuel through tiny internal wall channels to cool the chamber liner before injecting it into the combustor. | fail=Local film boiling or blocked micro-channel -> hot spot -> burn-through (engine-rich exhaust).
+  - Characteristic velocity (c* = Pc * At / mdot) | Measures combustion chamber efficiency independent of nozzle expansion.
+  - Thrust coefficient (Cf) | Measures nozzle expansion efficiency converting chamber pressure into exit thrust. | wiki=Thrust_coefficient
+  - Specific Impulse (Isp, sea-level vs vacuum) | Seconds of thrust per unit propellant weight: primary propulsion efficiency metric.
+  - Mixture ratio (O/F) & fuel-rich vs ox-rich stoichiometry | Running slightly fuel-rich lowers exhaust molecular weight and boosts Isp while cooling chamber walls.
+  - Throat erosion & ablative recession rate | Widening throat area drops chamber pressure and thrust over long solid/ablative burns.
+  - Acoustic mode frequencies (1T, 2T, 1R, 1L) | Tangential, radial, and longitudinal chamber acoustic eigenmodes checked during hot-fire FFT analysis.
+  - Turbopump critical speed & rotordynamics | Avoiding shaft natural bending frequencies (whirl/sub-synchronous instability) across the full 0-40,000 RPM throttle sweep.
+  - Hydrostatic vs ceramic-hybrid cryo bearings | Running liquid-oxygen-cooled silicon-nitride bearings directly inside LOX turbopumps with zero oil.
+  - Inter-propellant purge seal (helium barrier) | Pressurized helium labyrinth seal separating LOX pump from hot fuel turbine so leaks never meet and detonate.
+  - Balance piston (axial thrust compensation) | Automatic pressure-feedback disc inside a turbopump canceling massive axial shaft loads.
+  - Preburner temperature spike on startup | Millisecond oxygen-lead overshoot melting turbine blades -> prevented by fuel-lead ignition timing.
+  - Regenerative channel pressure drop & maldistribution | Uneven manifold flow starving one cooling channel causes localized copper burn-through.
+  - Gimbal flex-hose / braided bellows | Flexible stainless/Inconel corrugated lines allowing high-pressure propellant flow across gimbaling engine nozzles.
+  - Pneumatic vs pyrotechnic vs electric valve actuation | Choosing high-force helium-piloted valves for fast main LOX shutoff vs brushless motors for throttling.
+  - Cavitation Venturi (cavitating flow limiter) | Converging-diverging throat locking constant mass flow rate downstream regardless of chamber pressure oscillations.
+  - Check-valve chatter & slam | Rapid open/close oscillation damaging valve seats during low-flow chill-down.
+  - Cryo-valve seat leakage (bubble-tight PTFE/PCTFE) | Verifying zero gas bubbles under LN2 soak so leaking LOX doesn't freeze downstream valves solid.
+  - Relief-valve reseat hysteresis (blowdown) | Pressure drop below cracking pressure required before a spring relief valve closes cleanly.
+  - Tank ullage stratification & thermal mixing | Warm gas layering at the top of a cryo tank while cold liquid sits below -> stirred by diffuser jets.
+  - Propellant settling (ullage thrusters) | Firing small RCS thrusters in zero-G before upper-stage restart so liquid propellant settles over the tank outlet sump.
+  - Main Engine Cutoff (MECO) / SECO tail-off impulse | Calibrating residual thrust after valve close command for pinpoint orbital insertion.
+  - Throttle-bucket aerodynamic relief | Dipping thrust briefly through Max-Q transonic buffeting then throttling back to 100%.
+  - Specific-impulse efficiency (eta_c* * eta_Cf) | Separating combustion mixing losses from nozzle divergence/boundary-layer friction losses.
+  - Film-cooling percentage trade | Spending a substantial expansion margin fuel on wall film cooling protects copper liners at a measurable Isp penalty.
+  - Manifold acoustic organ-pipe damping | Breaking up standing waves inside LOX domes with perforated diffuser plates.
+  - Igniter purge & post-shutdown inerting | Blowing dry helium/nitrogen through injector manifolds after cutoff to expel residual fuel/LOX safely.
+  - Main-valve opening lead/lag timing (ms precision) | Staggering fuel-valve vs LOX-valve opening by exact milliseconds to hit soft ignition without over-temp spikes.
+  - Turbopump spin-start (helium spin vs pyro starter vs tank-head) | Spinning turbopumps up to speed via high-pressure helium jet, solid-grain cartridge, or tank gravity head.
+  - Inducer suction specific speed (Nss) | Dimensionless cavitation performance index governing how low tank ullage pressure can drop before pump head collapses.
+  - Labyrinth seal vs floating-ring seal vs mechanical face seal | Trading controlled helium leakage against zero rubbing friction at 35,000 RPM.
+  - Nozzle-extension radiative view factor | Calculating how much infrared heat a glowing vacuum bell radiates back onto adjacent stage-1 engines or avionics bays.
+  - Base-heating convective recirculation | Hot exhaust plumes recirculating upward between clustered engines at high altitude -> shielded by titanium/ceramic base heat shields.
+  - Plume-impingement staging load | Upper-stage ignition blasting the just-separated booster interstage (or hot-staging vented interstage ring on Starship)
+  - RCS cold-gas nitrogen vs hypergolic vs hot-gas methalox thrusters | Trading simple low-Isp N2 jets (Falcon 9 booster flip) against high-thrust hot-gas thrusters for heavy vehicles.
+  - Hypergolic propellants (MMH / NTO / Hydrazine) | Storable self-igniting propellants prized for ultra-reliable deep-space restarts despite extreme toxicity and SCAPE hazmat suits.
+  - Green monopropellants (AF-M315E / LMP-103S) | Lower-toxicity ionic-liquid replacements for carcinogenic hydrazine on modern satellites.
+  - Hall-effect & gridded-ion electric propulsion (Xe / Kr / Ar) | Ultra-high Isp (1,500-3,500s) low-thrust plasma thrusters powering Starlink orbit-raising and deep-space probes.
+  - Slosh-mode pendulum analog | Modeling tank liquid slosh as equivalent spring-mass pendulums inside 6-DOF GNC stability simulations.
+  - Cryo-tank stratification self-pressurization | Solar/pad heat slowly boiling upper liquid layer, raising ullage pressure until vent valves cycle.
+  - Boil-off vent-valve icing & frozen-poppet failure | Humid coastal air freezing around cold LOX vents -> heated dry-N2 purge shrouds keep poppets free.
+  - Ullage-gas diffuser screen | Breaking up high-velocity hot pressurant jets entering the top of a tank so they don't churn and collapse cold liquid.
+  - Burst-disc vs relief-valve series pairing | Mounting a rupture disc upstream of a relief valve to guarantee zero cryo seat leakage during storage.
+  - Acoustic cavity damping | Machining tuned Helmholtz resonators or quarter-wave slots around the injector perimeter to absorb transverse combustion modes.
+  - Regenerative cooling channel margin | Balancing coolant velocity, wall thickness, and coking limits in milled chamber liners to prevent hot-side burn-through.
+  - Film-cooling boundary layer | Injecting a thin fuel-rich curtain along the chamber wall or nozzle throat to lower local gas-side heat flux.
+- Fabrication, joining and additive manufacturing | Trade-offs between traditional machined/welded tanks and 3D-printed propulsion hardware.
+  - Friction stir welding (FSW) vs Laser Powder Bed Fusion (LPBF) | Solid-state joining of large aluminum/lithium tank barrels versus additive metal printing of complex internal-channel engine components. | wiki=Friction_stir_welding
+    - Friction stir welding (FSW) | Rotating non-consumable pin plastically stirs metal below its melting point, creating ultra-strong, low-distortion tank welds without fusion porosity. | wiki=Friction_stir_welding
+      - Heat-affected zone (HAZ) | Band of base metal adjacent to a weld whose microstructure and strength were softened by thermal cycling. | wiki=Heat-affected_zone | fail=Over-temp weld pass -> wide softened HAZ -> tank yields or bursts along weld seam during cryo proof test.
+      - Narrow Heat-Affected Zone (HAZ) & zero solidification cracking | Avoiding liquid melt eliminates hot-cracking, gas porosity, and weld-wire consumables in high-strength 2xxx/7xxx/Al-Li alloys.
+      - Advancing side vs retreating side & stir-zone nugget | Asymmetric weld microstructure where tool rotation aligns with vs opposes travel direction; wormhole void defects form if travel speed outpaces forge pressure.
+      - Retractable-pin / self-reacting bobbin FSW | Closing the final keyhole cleanly on circumferential rocket tank ring welds without needing a massive internal backing anvil.
+      - Kissing bond (lazy-S oxide defect) | Unbroken surface aluminum-oxide film folded into the root of an FSW joint -> looks intact visually yet splits easily under bend/cryo proof load.
+    - Laser Powder Bed Fusion (LPBF) | Metal additive manufacturing melting thin powder layers with a scanning laser to build complex regenerative-cooling chambers and injectors in one piece. | wiki=Selective_laser_melting | cost=Eliminates dozens of brazed joints and months of tooling, but build-plate time and post-processing dominate unit cost.
+      - Powder evacuation (depowdering) | Removing every grain of unmelted metal powder trapped inside intricate internal cooling channels after LPBF printing. | fail=Trapped powder sinters during hot isostatic pressing (HIP) or clogs cooling channels -> blocked coolant flow -> local burn-through during hot fire. | prompt=Design internal LPBF cooling channels with drain ports and verify complete powder evacuation via CT scan before HIP.
+        - Ultrasonic vibration + pneumatic purge fixtures | Shaking and air-flushing LPBF parts on multi-axis vibrators while still on the build plate and after wire-EDM cut-off.
+          - Pre-HIP CT scan porosity and channel-blockage gate | Running industrial X-ray CT before Hot Isostatic Pressing because HIP permanently sinters any leftover loose powder into solid metal plugs. | fail=Skipping pre-HIP CT -> loose powder sinters solid inside a 0.8 mm cooling channel -> local hotspot -> nozzle burn-through on hot-fire test 1.
+            - Water-flow / cold-flow pressure-drop verification | Flowing calibrated fluid through every printed cooling circuit and comparing measured pressure drop against CAD CFD baseline to catch partial blockages.
+      - Hot Isostatic Pressing (HIP) and stress relief | High-pressure, high-temperature argon treatment closing internal LPBF micro-pores to improve fatigue life.
+  - Non-destructive evaluation (NDE) bottlenecks | Inspecting critical welds and printed channels without destroying the hardware. | wiki=Nondestructive_testing | cost=CT scanning, X-ray radiography, ultrasonic phased-array and dye-penetrant inspection queues frequently bottleneck factory throughput more than machining itself.
+    - Computed tomography (CT) and radiographic inspection | Seeing internal porosity, lack-of-fusion defects and trapped powder inside metal parts.
+    - NDE inspection bottleneck on flight hardware | Every meter of tank weld and every printed manifold must pass strict NDE before flight: NDE throughput routinely becomes the #1 factory bottleneck.
+      - Phased-Array Ultrasonic Testing (PAUT) | Steering multi-element acoustic beams across FSW tank seams to detect subsurface kissing bonds and lack-of-penetration fast.
+      - Digital Radiography (X-ray) & Industrial CT scanning | Imaging internal printed cooling channels, weld porosity, and trapped powder; CT scan time and file-review bottleneck slow high-rate engine production.
+      - Fluorescent Penetrant Inspection (FPI / ASTM E1417) | Soaking non-porous metal parts in fluorescent dye, washing, applying developer, and inspecting under UV blacklight for hairline surface fatigue cracks.
+      - Eddy-current & Magnetic Particle Inspection (MPI) | Fast electromagnetic surface/near-surface crack detection on conductive aerospace alloys and ferromagnetic fasteners.
+      - Proof-pressure & cryo-shock testing | Pressurizing finished tanks with liquid nitrogen or water above Maximum Expected Operating Pressure (MEOP) to screen out critical sub-threshold flaws via fracture mechanics (NASGRO)
+  - Aluminum-Lithium (Al-Li 2195 / 2050) | Lower density and higher elastic modulus than 2219 aluminum, cutting rocket tank dry mass a substantial expansion margin; requires tight FSW and cryo fracture control.
+  - Aluminum 2219 & 6061-T6 vs 7075-T6 | 2219 is weldable and cryo-tough for tanks; 7075-T6 is ultra-strong for machined brackets (not fusion-weldable, prone to stress-corrosion cracking -> use 7075-T73 over-aged temper)
+  - Inconel 718 / 625 / Monel K-500 | Nickel superalloys maintaining high yield strength from -253C cryo up to 700C+ hot-gas turbopump manifolds and LOX-compatible valves.
+  - 301 / 304L stainless steel cryo work-hardening | Austenitic stainless steel actually DOUBLES yield strength at liquid-nitrogen/LOX temperatures while staying ductile and cheap to weld (Starship architecture)
+  - Ti-6Al-4V (Grade 5) titanium | Extreme strength-to-weight and zero corrosion for grid fins, COPV liners, and cryo struts; never use titanium in direct LOX contact (pyrophoric impact ignition hazard)
+  - Copper-Chromium-Zirconium (CuCrZr) & GRCop-42 | High thermal conductivity + elevated-temperature creep resistance for regeneratively cooled rocket combustion liners.
+  - Precipitation hardening (solution treat + quench + age) | Controlling exact furnace soak temps and quench delay (AMS 2770) to hit guaranteed T6/T73/STA strength without quench distortion.
+  - Hydrogen embrittlement | Atomic hydrogen diffusing into high-strength steels (>180 ksi) or nickel alloys under LH2/plating exposure, causing sudden brittle fracture -> requires post-plate bake-out (AMS 2759) | wiki=Hydrogen_embrittlement
+  - Stress Corrosion Cracking (SCC) | Combined tensile stress + corrosive salt-air pad environment cracking 7075-T6/304 sensitized welds -> mitigated via shot peening, T73 temper, and low-carbon 304L/316L. | wiki=Stress_corrosion_cracking
+  - Shot peening (Almen strip intensity) | Blasting flight shafts and gears with calibrated steel/ceramic shot to induce compressive surface stress that arrests fatigue crack initiation. | wiki=Shot_peening
+  - Electron Beam Welding (EBW) | Deep narrow keyhole welds performed in hard vacuum with tiny HAZ and zero atmospheric contamination for titanium tanks and superalloy rotors. | wiki=Electron-beam_welding
+  - Directed Energy Deposition (DED / LMD / WAAM) | Blowing metal powder or feeding wire into a laser/arc melt pool to print giant multi-meter rocket nozzle jackets and structural rings.
+  - Brazing (vacuum furnace / gold-nickel / silver-copper) | Joining hundreds of milled copper cooling channels to an Inconel outer structural jacket in a single vacuum furnace cycle. | fail=Braze void creates a local unbonded hotspot -> inspected via PAUT/C-scan at 100%
+  - Explosive bonding (explosion welding) | Metallurgically cladding incompatible aluminum tank rings directly to stainless-steel feedline adapters for leak-free bimetallic transition joints. | wiki=Explosion_welding
+  - Interference-fit cryo shrink-fitting | Chilling inner shafts in liquid nitrogen and heating outer hubs so parts assemble with zero clearance and lock rigidly at ambient temperature.
+  - Adhesive structural bonding & surface prep (PAA / grit-blast / silane) | Phosphoric Acid Anodizing (PAA) + primer before bonding aerospace composite-to-aluminum joints; water-break-free test confirms zero oil contamination.
+  - Riveting & solid lockbolts (Hi-Lok / Huck / CherryMAX) | Controlled-torque shear/tension blind and solid aerospace fasteners holding thin aircraft/fairing skins under cyclic shear.
+  - Wet-installed fasteners (polysulfide sealant PR-1422) | Dipping titanium/stainless bolts in aerospace sealant before inserting into aluminum skins to block moisture and galvanic corrosion on coastal launch pads.
+  - Ultrasonic C-scan (immersion / squirter) | Automated 2D color map of composite delamination, honeycomb disbond, and braze voids across entire panels.
+  - Shearography & infrared thermography | Non-contact optical/thermal NDE spotting subtle subsurface honeycomb disbonds across huge carbon fairings fast.
+  - Laser tracker & photogrammetry (Leica / Faro) | Sub-millimeter 3D optical alignment of 9-meter rocket tank rings, engine gimbal axes, and payload attach fittings on the factory floor.
+  - Witness tab & lot traceability (heat-lot / mill cert) | Tracking every flight bolt, sheet, and powder spool back to its original chemical mill-test report (MTR) and tensile coupon test.
+  - Powder-reuse sieving & O2/N2 interstitial pickup | Monitoring oxygen/nitrogen creep in recycled LPBF titanium/Inconel powder across build cycles before ductility drops out of spec.
+  - Cleanroom ISO Class 5 / 7 / 8 (ISO 14644-1) | Controlling airborne particle counts per cubic meter, positive pressure cascade, HEPA laminar flow, gowning airlocks, and ESD grounding mats.
+  - Molecular contamination (outgassing) & TQCM witness | Quartz-crystal microbalances measuring nanograms/cm^2 of volatile condensable films during spacecraft TVAC bakeout.
+  - Oxygen-impact sensitivity (ASTM D2512 / NASA-STD-6001) | Dropping a calibrated plummet onto a material sample submerged in LOX to verify zero flash, char, or detonation.
+  - Promoted ignition / combustion test (ASTM G124) | Testing whether a metal rod sustains burning in high-pressure gaseous oxygen (copper, Monel, and Inconel resist; aluminum and titanium burn violently)
+  - Cleanroom tool & wipe discipline | Using only low-lint sealed-edge polyester cleanroom wipes and IPA/Vertrel solvents; banning cardboard, wood, pencils, and silicone anywhere in integration bays.
+  - Orthogrid vs Isogrid CNC pocket milling | Machining triangular (isogrid) or rectangular (orthogrid) stiffening ribs from solid Al-Li plate to slash tank weight.
+  - Stretch-forming & spin-forming tank domes | Forming single-piece ellipsoidal/Cassini bulkheads to minimize weld seams.
+  - Chemical milling (chem-mill) | Acid-etching complex thin pocket profiles on curved aluminum skins where CNC fixturing vibrates. | wiki=Chemical_milling
+  - Autoclave vacuum-bagging & bleeder/breather plies | Pulling hard vacuum inside a pressurized autoclave to squeeze resin voids below elevated in flight carbon laminates.
+  - Out-time & freezer life of carbon prepreg | Tracking cumulative room-temperature exposure hours before epoxy resin partially cures and ruins tack/consolidation.
+  - Ply-drop taper ratio (1:20 ramp) | Staggering composite thickness transitions gradually so interlaminar peel stress never delaminates the panel.
+  - Lightning-strike copper/bronze expanded mesh | Co-curing fine metallic mesh onto composite aircraft/fairing skins to conduct 200 kA lightning safely without vaporizing resin.
+  - Edge-closeout potting & inserts (Shur-Lok) | Injecting syntactic epoxy potting compound into honeycomb core before installing bolt inserts so clamp load doesn't crush the core.
+  - Galvanic isolation scrim (fiberglass barrier) | Separating carbon-fiber skins from aluminum fittings to stop coastal salt-air galvanic corrosion.
+  - Fastener hole-prep (ream, deburr, cold-working) | Split-sleeve cold expansion inducing compressive hoop stress around high-load aluminum lug holes to triple fatigue life.
+  - Torque-tension K-factor & wet-torque calibration | Controlling exact preload scatter when tightening flight bolts with MoS2/Braycote/Krytox lubricants.
+  - Safety-wire (lockwire) NASM33540 craft | Twisting stainless lockwire in the tightening direction across paired aerospace bolt heads so vibration can never back them out.
+  - Proof-test factor vs Flight Limit Load | Sizing cryo proof pressure via fracture mechanics so surviving proof mathematically guarantees safe crack-growth life.
+  - Acoustic-emission monitoring during proof test | Listening with ultrasonic piezos for microscopic composite fiber snaps or weld crack growth while pressurizing a tank.
+  - Residual stress distortion after CNC hogging | Rough-machining, stress-relieving, then finish-machining large 7075/Ti billets so thin flight bulkheads don't potato-chip off the mill.
+  - 5-axis impeller flank milling | Sculpting curved Inconel turbopump blades from solid billet with tapered ball/barrel cutters and tight blade-profile CMM verification.
+  - Electrical Discharge Machining (EDM) injector orifices | Drilling hundreds of sub-millimeter precision propellant injection holes with zero burr and verified water-flow Cd (discharge coefficient)
+  - Water-flow cold-flow calibration (CdA check) | Flowing deionized water through every newly built injector and manifold to verify exact pressure-drop flow area (CdA) before hot-fire.
+  - Abrasive Flow Machining (AFM) & Chemical Milling of LPBF channels | Smoothing rough 3D-printed internal cooling passages to cut pressure drop and raise fatigue life.
+  - Build-plate witness tensile & density coupons | Printing vertical and horizontal test bars beside every flight LPBF part to certify powder-batch strength and elevated porosity.
+  - Laser-welded / electron-beam-welded thin bellows | Joining 0.1mm Inconel convolutes for flexible cryo gimbal ducts.
+  - Hot Isostatic Pressing (HIP) | Subjecting cast or LPBF-printed alloys to high temperature and inert gas pressure to close internal microporosity and improve fatigue life. | wiki=Hot_isostatic_pressing
+  - Witness coupon qualification | Printing or heat-treating standardized tensile and microstructure coupons alongside flight hardware to verify lot mechanical properties.
+- Oxygen-service cleanliness and contamination control | Why a single fingerprint or speck of grease can detonate a liquid oxygen (LOX) system.
+  - LOX compatibility | Material selection and cleanliness verification ensuring components cannot ignite under high-pressure liquid oxygen impact, friction or adiabatic compression. | wiki=Oxygen_compatibility | fail=Hydrocarbon oil film or incompatible elastomer in LOX line -> pneumatic impact or particle impingement -> auto-ignition -> catastrophic tank or valve fire.
+    - Precision cleaning | Multi-stage aqueous/solvent ultrasonic and flush cleaning of all wetted LOX hardware to standards such as ASTM G93 / NASA-STD-6001.
+      - Blacklight (UV) inspection | Scanning every cleaned flange, valve seat, and tank interior in a darkroom under UV light where microscopic hydrocarbon oils and synthetic fibers fluoresce brightly.
+      - Non-volatile residue (NVR) verification | Flushing a known surface area with ultrapure solvent, evaporating it in a tared pan (or FTIR/gravimetric), and weighing residual film in mg/ft^2 (e.g. Level A/B/C per ASTM G93 / IEST-STD-CC1246) | fail=NVR reading exceeds cleanliness spec -> entire valve or manifold returns to precision cleaning line -> schedule slip.
+        - Solvent flush sampling (ASTM G93 cleanliness levels) | Flushing cleaned LOX manifolds with high-purity solvent and measuring residue in mg per square foot / square meter against specified oxygen-service grades.
+          - Particle-count microscopic verification | Filtering flush effluent through a gridded membrane and counting metallic/non-metallic particles by micron size bin under a microscope. | fail=Single 300-micron stainless burr left in high-pressure LOX check valve -> particle impact ignition -> valve fire.
+            - Double-bagging with nitrogen purge and cleanliness tags | Sealing inspected parts in certified anti-static clean bags with tamper-evident cleanliness certification tags traceable to lot and inspector.
+      - Cleanroom bagging flow | Double-bagging and heat-sealing verified hardware in certified clean polyethylene bags with purge caps inside a controlled cleanroom before transport to integration.
+  - Foreign Object Debris (FOD) stand-downs | Halting all factory or launch-pad work immediately when a tool, fastener or debris goes missing inside flight hardware until accounted for. | wiki=Foreign_object_damage | fail=Loose washer left in propellant feedline -> ingested by turbopump spinning at tens of thousands of RPM -> instantaneous turbopump destruction.
+  - Blacklight particulate inspection | Scanning cleaned propellant lines under UV illumination to detect fluorescent lint, oils, and grease before assembly closure.
+- Qualification philosophy and program execution | How aerospace teams trade schedule, cost and risk.
+  - Hardware-rich iteration vs paper-heavy qualification | Building and testing many physical prototypes to failure quickly (SpaceX style) versus exhaustive upfront analytical review gates (PDR/CDR) before cutting flight hardware. | why=Real hardware uncovers unmodeled coupled physics (acoustic, thermal, manufacturing variance) that paper analysis misses, while paper-heavy reviews protect one-shot flagship missions where test-to-failure is unaffordable. | cost=Hardware-rich iteration requires low unit cost and rapid internal manufacturing; paper-heavy qualification drives massive engineering-hour overhead.
+    - Hardware-rich rapid iteration (SpaceX / Rocket Lab ethos) | Building and testing real articles early on test stands and suborbital hops to discover true physics unknowns faster than finite-element models can predict them.
+      - Test-like-you-fly (TLYF) | Exercising actual flight avionics, flight software, cryo fluids, and flight-like harnesses instead of idealized lab benches.
+      - Destructive margin testing (test-to-failure) | Deliberately bursting a qualification tank or shaking a flight-like bracket until it breaks to measure true structural margin instead of guessing safety factors.
+    - Paper-heavy traditional qualification (NASA / DoD / ECSS classical waterfall) | Extensive upfront PDR/CDR analysis packages, Material Review Boards (MRBs), formal qualification by similarity, and strict traceability before cutting flight metal. | cost=Eliminates catastrophic single-flight risk on billion-dollar unrepeatable deep-space probes (JWST), but explodes cost and schedule on reusable launch vehicles
+      - Qualification vs Acceptance testing | Qualification article tested to higher loads/cycles (e.g. 1.25x-1.4x yield/ultimate, protoflight/qual vibration); every Flight Acceptance unit tested to milder workmanship screening levels without consuming fatigue life.
+      - Non-Conformance Report (NCR) & Material Review Board (MRB) | Formal dispositions (Use-As-Is, Rework, Repair, Scrap) tracking every out-of-spec hole or scratch on serialized flight hardware.
+  - Protoflight testing philosophy | Qualifying the first flight article at intermediate acceptance-to-qualification margins when schedule or cost precludes a dedicated qualification unit.
+- Hot-fire qualification margins | Running flight-like engines beyond nominal thrust, mixture ratio, inlet pressure, and burn duration on test stands.
+  - Corner-of-the-box testing | Operating at extreme O/F mixture ratios (fuel-rich / ox-rich), hot/cold propellant inlet temperatures, and deep-throttle extremes to map the true safe operating envelope.
+  - Regenerative cooling channel thermal margin | Flowing cold fuel (RP-1, LH2, LCH4) through milled micro-channels inside copper-alloy chamber liners to survive ~3,500K combustion gas.
+    - Coking (RP-1 carbon deposition) | Kerosene thermally cracking above ~600K inside hot cooling channels, plating insulating carbon that causes local wall burnout.
+    - Blanching & doghouse cracking | Cyclic thermal-strain ratcheting in copper liners during repeated start/stop reuse cycles -> limits reusable engine life.
+    - Film cooling & ablative nozzle skirts | Injecting a cool fuel-rich boundary curtain along the chamber wall or using charring phenolic-silica composites on vacuum nozzle extensions.
+  - Turbopump cavitation & NPSH margin | Boiling propellant at the inducer blades when tank inlet pressure drops too low -> collapsing vapor bubbles erode blades and starve the preburner.
+    - Inducer vs main impeller | Low-head axial screw stage ahead of the high-pressure centrifugal impeller designed specifically to tolerate mild cavitation cleanly.
+    - Oxygen-rich staged combustion (ORSC) metallurgy | Running hot high-pressure oxygen-rich turbine gas (Raptor/RD-180) demands exotic nickel superalloys (Inconel/SX-300) and silver/ceramic coatings to stop metal fires.
+    - Pogo oscillation | Longitudinal structural spring-mass oscillation coupling rocket body bending with feedline pressure pulses -> damped by Pogo accumulators (gas-filled shock absorbers) | wiki=Pogo_oscillation
+- Laser Powder Bed Fusion (LPBF / DMLS / SLM) | Additive manufacturing melting fine metal powder (Inconel 718, GRCop-42 copper, Ti-6Al-4V) layer-by-layer with high-power lasers. | wiki=Selective_laser_melting
+  - GRCop-42 / GRCop-84 copper-chromium-niobium chambers | NASA-developed dispersion-strengthened copper alloys printed via LPBF with complex internal conformal cooling channels impossible to machine.
+  - Powder evacuation & trapped-powder nightmare | Clearing sintered loose metal powder out of hair-thin 0.8mm internal regenerative cooling channels via vibration, ultrasonic baths, air-flush, and CT verification. | fail=One trapped pocket of un-evacuated powder blocks coolant flow -> instant burn-through on hot-fire
+  - Lack-of-fusion vs keyhole porosity | Too little laser energy leaves jagged unmelted lack-of-fusion voids; too much energy drills deep unstable vapor keyholes that trap round gas pores.
+  - Hot Isostatic Pressing (HIP) & stress-relief anneal | Baking LPBF parts under extreme argon pressure and heat to close internal micro-pores and relieve huge thermal residual stresses before cutting off the build plate.
+  - As-built internal surface roughness (Ra) & abrasive flow machining (AFM) | Rough sintered powder inside tiny coolant passages spikes pressure drop -> polished with abrasive putty (AFM) or chemical-mechanical etching.
+- LOX (Liquid Oxygen) compatibility & ASTM G93 | Anything contacting liquid or high-pressure gaseous oxygen can ignite explosively from tiny hydrocarbon oil smears, lint, or adiabatic compression impact.
+  - Precision cleaning lines | Multi-stage aqueous alkaline/solvent ultrasonic wash, deionized-water rinse, and heated nitrogen-purge dry in controlled cleanrooms.
+  - Particulate cleanliness verification (micron count) | Filtering flush solvent through a gridded membrane and counting particles >50/100/300 microns under a microscope.
+  - Cleanroom double-bagging flow | Sealing verified LOX-clean parts immediately in cleanroom-certified anti-static inner nylon/Aclar + outer poly bags with desiccant, clean-level tag, and tamper-evident tape.
+  - LOX-compatible materials & lubricants | Banning standard Viton/Buna/hydrocarbon greases in LOX; using PTFE, Kel-F (PCTFE), Krytox PFPE fluorolubricants, Monel, Inconel, and copper alloys qualified via ASTM D2512 mechanical impact testing.
+- Foreign Object Debris (FOD) stand-down | Halting the entire factory floor immediately when a single washer, drill bit tip, or tie-wrap clipping goes missing near an open tank or avionics bay.
+  - Shadow-board tool control & kitted fasteners | Foam-cut tool drawers and exact-count fastener kits so missing items are spotted before shift handoff.
+  - Borescope & clean-as-you-go verification | Camera-inspecting blind manifold cavities and signing dual-inspector closeout logs before bolting final tank hatches.
+- Rocket propulsion cycles, injectors and nozzle physics | Core liquid-rocket engine architecture and failure mechanics.
+  - Liquid rocket engine power cycles | How turbopumps are driven to feed high-pressure propellants into the thrust chamber. | wiki=Rocket_engine
+    - Pressure-fed cycle | Pressurized helium/nitrogen pushes propellant straight from thick-walled tanks with zero turbopumps. | why=Ultra-simple and reliable for upper stages and RCS thrusters, but heavy tank walls kill mass fraction on big boosters
+    - Electric-pump-fed cycle (Rocket Lab Rutherford) | Brushless DC motors and Li-Po batteries spin turbopumps, eliminating complex hot-gas turbines on small launch vehicles.
+    - Gas-generator (open) cycle (Merlin, F-1, RS-68) | Burning a small fuel-rich tap-off in a separate gas generator to spin the turbine and dumping exhaust overboard. | cost=Simpler and cheaper to develop than staged combustion, sacrificing ~3-5% Isp from dumped turbine exhaust
+    - Expander cycle (RL-10, Vinci) | Boiling cryogenic LH2/LCH4 inside chamber cooling channels to drive the turbine before injecting it into the main chamber. | wiki=Expander_cycle | why=Clean, ultra-reliable, zero preburner soot; thrust-limited by chamber surface heat-transfer area
+    - Staged-combustion (closed) cycle (RS-25, RD-180, BE-4) | Routing 100% of turbine exhaust into the main combustion chamber at extreme pressure for peak Isp and thrust-to-weight.
+    - Full-Flow Staged Combustion (FFSC: SpaceX Raptor) | Dual preburners: one oxygen-rich driving the LOX pump and one fuel-rich driving the CH4 pump, both feeding gas-gas into the main chamber. | why=Eliminates hazardous inter-propellant shaft seals between LOX and fuel pumps while enabling extreme chamber pressures (>300 bar)
+  - Injector architecture and atomization | Mixing liquid/gaseous propellants uniformly without triggering screaming or burning the injector face.
+    - Impinging-jet injector (like-on-like / unlike doublet/triplet) | Angled streams colliding to shatter into fine droplets; sensitive to manufacturing orifice tolerance.
+    - Swirl coaxial injector | Tangential inner fuel/ox vortex sheets atomizing cleanly across wide throttle ranges.
+    - Pintle injector (Lunar Module Descent Engine / Merlin) | Central movable sleeve shooting radial sheet through annular curtain -> inherently immune to tangential combustion instability and deep-throttles effortlessly.
+    - Acoustic cavity & baffle tuning | Designing injector-face resonator slots sized to the chamber's 1T/2T/1R acoustic wavelengths.
+    - Injector pressure-drop stiffness (delta-P / Pc) | Keeping injector pressure drop >=a substantial fraction of chamber pressure to decouple feedlines from chamber chugging.
+  - Nozzle expansion and aerodynamics | Converting hot subsonic chamber gas into supersonic exhaust thrust.
+    - Convergent-divergent de Laval nozzle | Accelerating flow to Mach 1 at the throat and supersonic M>3 in the diverging bell. | wiki=De_Laval_nozzle
+    - Over-expanded vs under-expanded flow | Sea-level atmospheric pressure pinching a vacuum bell causes flow separation (side loads that can snap nozzles off); high-altitude under-expansion wastes unused expansion ratio.
+    - Summerfield flow-separation criterion | Empirical wall-pressure ratio (~0.35-0.40 of ambient) predicting when exhaust detaches asymmetrically inside a sea-level bell.
+    - Parabolic Rao bell vs conical vs aerospike nozzle | Rao bell maximizes thrust-per-length; altitude-compensating aerospike adjusts automatically to ambient pressure but faces fierce base-heating and cooling challenges.
+    - Film cooling & transpiration cooling | Injecting a cool fuel curtain along throat/skirt walls to keep metal below melt limits.
+    - Radiatively cooled niobium (C-103) vacuum skirt | Glowing orange-white in vacuum to reject heat purely by thermal radiation without heavy cooling channels.
+- Cryogenic fluid systems, valves and propellant handling | Managing -183C LOX, -162C LCH4, and -253C LH2 without leaks, explosions, or water hammer.
+  - Cryogenic thermodynamics and ground-to-flight conditioning | Keeping boiling cryogenic liquids dense and bubble-free right up to T-0 ignition.
+    - Subcooled (densified) propellants | Chilling LOX/RP-1/LCH4 well below boiling point to pack a substantial fraction more propellant mass into the exact same tank volume and boost turbopump cavitation margin.
+    - Engine chill-down (thermal conditioning bleed) | Flowing cold LOX/LH2 through warm turbopump bearings and valves before ignition until vapor locks clear and bearings shrink to flight clearances.
+    - Boil-off & Multi-Layer Insulation (MLI) / SOFI foam | Minimizing radiative heat leak in vacuum (aluminized Mylar MLI) and convective icing on the pad (spray-on foam insulation)
+    - Geysering in long vertical feedlines | Vapor bubbles coalescing in a tall LOX downcomer, violently erupting upward and slamming liquid back down -> prevented by recirculation bleed lines.
+    - Water hammer (fluid transient surge) | Slamming a fast valve shut on dense flowing LOX creates massive Joukowsky pressure spikes that rupture bellows and burst lines -> tune valve slew rates and accumulators. | wiki=Hydraulic_shock
+    - Helium-pressurant solubility & cryo collapse | Warm helium gas cooling rapidly inside a cold LOX ullage shrinks pressure fast -> requires careful ullage thermal modeling.
+  - Aerospace plumbing, fittings and seals | Zero-leak high-pressure fluid-system hardware.
+    - Orbital TIG tube welding | Automated computer-controlled enclosed-head TIG welding creating X-ray-grade full-penetration stainless/Inconel fluid lines with argon internal purge (backing gas) | fail=Missing internal argon purge creates dark oxidized "sugaring" inside the pipe that flakes off and jams LOX valves
+    - AN / MS 37-degree flared B-nut fittings vs Dynatube / Cryofit | Standard flared fittings need exact torque + safety lockwire; high-vibe flight lines use zero-leak beam-seal (Dynatube) or welded manifolds.
+    - Metal C-seals, E-seals and Knife-edge ConFlat flanges | Spring-energized silver-plated Inconel metal seals surviving -253C cryo shrinkage where rubber O-rings freeze glass-hard and leak.
+    - Check valves, relief valves, burst discs and pyrovalves | Burst discs provide zero-leak hermetic storage until exact rupture pressure; normally-closed pyrovalves fire explosive squibs to open one-shot deep-space propellant lines.
+    - Helium mass-spectrometer leak test (sniffer & vacuum hood) | Verifying flight fluid systems down to 10^-6 to 10^-9 scc/s He leak rates before pad rollout.
+    - Cryo-soak thermal-cycle proof | Cycling welded valves and seals repeatedly to LN2 (-196C) to catch cold-contraction leaks missed at room temperature.
+- Aerospace structures, composites, thermal protection and environmental testing | Surviving acoustic thunder, Max-Q aerodynamic loads, vacuum extremes, and orbital reentry.
+  - Structural analysis, margins and fracture mechanics | Keeping flight structures feather-light yet structurally unbreakable.
+    - Limit Load vs Yield Load vs Ultimate Load | Limit = max expected flight load; Yield = 1.1x-1.25x (no permanent bend); Ultimate = 1.25x-1.4x (no rupture)
+    - Margin of Safety (MS = Allowable / (Applied * FS) - 1) | Must stay >= 0.00 across every load case (liftoff, Max-Q, MECO, staging, landing); negative MS triggers redesign or destructive test.
+    - Buckling knockdown factor (NASA SP-8007) | Thin cylindrical rocket skins buckle far below theoretical Euler load due to tiny millimeter geometric imperfections -> mitigated by internal ullage pressure stabilization.
+    - Fracture mechanics & Damage Tolerance (NASGRO / Safe-Life) | Assuming every weld already contains the largest crack NDE could miss, and proving that crack will not grow to critical fracture across 4x mission life cycles.
+    - Fastener preload, galling and locking | Silver/dry-film MoS2 lubrication preventing stainless/titanium thread galling, plus prevailing-torque self-locking nuts (MS21042), lockwire, and Helicoil/Keensert threaded inserts.
+  - Aerospace composites and bonding | Ultra-stiff carbon-fiber fairings, interstages, and COPVs.
+    - Autoclave prepreg layup vs Out-of-Autoclave (OOA) vs Automated Fiber Placement (AFP) | Robotic AFP heads laying precise multi-angle carbon plies (0/+45/-45/90 quasi-isotropic) over giant tank/fairing mandrels.
+    - Honeycomb sandwich panels (Nomex / Aluminum core) | Thin carbon facesheets bonded to lightweight hexagonal core for massive bending stiffness; vulnerable to core crush, moisture ingress, and face-sheet delamination.
+    - Barely Visible Impact Damage (BVID) | Dropped wrench on a carbon fairing leaves a tiny surface dent hiding massive internal ply delamination -> requires ultrasonic C-scan NDE.
+    - COPV (Composite Overwrapped Pressure Vessel) stress rupture | Carbon-wrapped aluminum/titanium liner holding 4,500+ psi helium -> infamous for LOX-soaked solid-oxygen buckle failure (AMOS-6 lesson) and long-term carbon fiber stress-rupture life limits.
+  - Environmental qualification testing | Shaking, blasting, freezing, and baking flight hardware before launch.
+    - Random Vibration PSD (G^2/Hz / Grms) | Shaker-table testing across 20-2000 Hz simulating violent rocket engine acoustic/structural rumble.
+    - Sine-sweep & modal survey (natural frequency > 35-50 Hz) | Ensuring spacecraft/bracket fundamental modes stay well separated from launch-vehicle structural frequencies to avoid resonant destruction.
+    - Pyroshock (SRS: Shock Response Spectrum) | Extreme high-G, high-frequency (>10 kHz) impulse waves from explosive stage-separation bolts and fairing clamps that shatter brittle ceramic capacitors and crystal oscillators.
+    - Acoustic reverberation chamber (140-155 dB OASPL) | Blasting giant fairings and solar arrays with roaring nitrogen-horn sound waves simulating liftoff pad reflection.
+    - Thermal Vacuum (TVAC) cycling & bakeout | Cycling spacecraft between -100C and +100C in hard vacuum (<10^-5 Torr) to catch cold solder cracks and outgas volatile glues (ASTM E595 TML < 1.0%, CVCM < 0.1%) so condensables don't fog star-tracker optics.
+    - EMI / EMC testing (MIL-STD-461) | Verifying avionics boxes neither emit RF noise that jams GPS/telemetry nor crash when hit by pad radar beams.
+  - Reentry Thermal Protection Systems (TPS) | Surviving Mach 25 atmospheric plasma heating.
+    - Ablative TPS (PICA-X / Avcoat / Phenolic) | Low-density carbon-phenolic matrix charring and outgassing cool pyrolysis gas into the boundary layer to carry away immense heat flux (Dragon, Orion, Apollo)
+    - Reusable ceramic tiles (LI-900 / TUFROC / Starship hex tiles) | Ultra-low-conductivity silica fiber tiles radiating heat back to space; vulnerable to tile-gap plasma jetting, ice-impact cracking, and cryo-tank CTE mismatch.
+    - Plasma communication blackout | Ionized hypersonic shock layer blocking S/X-band radio telemetry during peak reentry until velocity drops below ~Mach 10 (bypassed via high-frequency Starlink dorsal links)
+- Avionics, GNC, flight software and launch operations | The brains, sensors, and range safety systems that put rockets cleanly into orbit and back onto landing pads.
+  - Flight computers and radiation-hardened avionics | Computing reliably through cosmic rays, shock, and single-point failures.
+    - Single-Event Upset (SEU) & Single-Event Latchup (SEL) | High-energy space protons flipping RAM bits or shorting CMOS transistors -> mitigated by ECC memory, EDAC scrubbing, watchdog timers, and rad-hard / automotive-screened COTS parts.
+    - Triple Modular Redundancy (TMR) & voting | Running 3 independent flight-computer strings (Falcon 9 dual-core x 3 strings) voting on actuator commands every millisecond so one crashed CPU never aborts flight.
+    - Deterministic real-time avionics buses (MIL-STD-1553, SpaceWire, TTEthernet, CAN-FD) | Bounded-latency time-triggered networking guaranteeing sensor-to-TVC control loops never miss a hard deadline.
+    - Harness craftsmanship (NASA-STD-8739.4) | Crimped Mil-DTL-38999 circular connectors, braided EMI over-shielding, strain-relief lacing cord, and Kapton/PTFE radiation-safe wire insulation (never PVC in vacuum)
+  - Guidance, Navigation and Control (GNC) | Steering an unstable slender needle through hurricane-force upper-altitude winds and landing it vertically on a drone ship. | wiki=Guidance,_navigation,_and_control
+    - Max-Q (Maximum Dynamic Pressure, q = 0.5 * rho * v^2) | Peak aerodynamic load during ascent -> engines throttle down briefly ("throttle bucket") and fly zero angle-of-attack ("gravity turn") to minimize bending moment.
+    - Thrust Vector Control (TVC) & actuator bandwidth | Hydraulic or electromechanical actuators gimbaling engine nozzles with fast phase margin to stabilize slosh and structural flex modes.
+    - Flex-mode & slosh notch filters | Digital control-loop filters preventing TVC from accidentally pumping energy into the rocket's own bending and propellant-slosh resonant frequencies.
+    - Convex optimization powered-descent guidance (GFOLD / Lossless Convexification) | Solving real-time fuel-optimal pinpoint landing trajectories onboard in milliseconds under thrust, tilt, and glide-slope constraints.
+    - Grid fins & aerodynamic hypersonic control | Titanium lattice fins providing high-drag pitch/yaw/roll authority across transonic and supersonic descent without stalling.
+    - Hover-slam (suicide burn) | Timing final single-engine ignition to the exact millisecond so vertical velocity hits zero at exact touchdown altitude when thrust-to-weight > 1 prevents hovering.
+  - Range safety, ground systems and factory-to-pad flow | Turning rocket hardware into repeatable orbital cadence.
+    - Autonomous Flight Safety System (AFSS / FTS) | Independent onboard GPS/IMU + destruct charge string that automatically terminates an off-course rocket in milliseconds, replacing huge legacy human range-safety radar crews.
+    - Hold-down clamps & static-fire health check | Bolting the booster to the pad for ~a few seconds after ignition while flight software verifies chamber pressure, turbopump RPM, and TVC health before releasing clamps.
+    - Strongback / Transporter-Erector (TE) & Quick-Disconnect (QD) umbilicals | Horizontal integration rolling to the pad, hydraulic erection, and clean zero-snag cryogenic umbilical retraction at T-0.
+    - Water deluge / sound suppression system | Flooding the flame trench with tens of thousands of gallons of water per minute to absorb 190 dB acoustic shock waves that would shatter the pad concrete and rocket base.
+    - Launch commit criteria (LCC) & Redlines | Automated go/no-go telemetry limits (upper-level wind shear, anvil cloud lightning rules, LOX valve temp, tank pressure) aborting safely on any out-of-family sensor.
+    - Flight Readiness Review (FRR) & anomaly root-cause fishbone | Formal cross-discipline sign-off closing every open NCR, out-of-family hot-fire trace, and software waiver prior to rollout.

@@ -1,0 +1,262 @@
+# information-theory | Information theory (technical and philosophical)
+O | Information theory, founded by Claude Shannon in 1948, measures information as the reduction of uncertainty and sets hard limits on compression and communication. The technical core is entropy, mutual information, channel capacity and coding theorems. The philosophical side asks what information means: semantic information, information as a physical quantity (Landauer, Maxwell's demon), and information as a foundation in physics and biology. Expert use distinguishes Shannon information from meaning, and rate from capacity.
+R | Thomas Cover and Joy Thomas, Elements of Information Theory | https://www.wiley.com/en-us/shop/general-introductory-computer-science/elements-of-information-theory-2nd-edition-p-9780471241959
+R | David MacKay, Information Theory, Inference, and Learning Algorithms (free PDF) | https://www.inference.org.uk/mackay/itila/
+R | Claude Shannon, A Mathematical Theory of Communication (1948) | https://en.wikipedia.org/wiki/A_Mathematical_Theory_of_Communication
+R | Stanford Encyclopedia of Philosophy: Information | https://plato.stanford.edu/entries/information/
+R | Stanford Encyclopedia of Philosophy: Information (semantic conceptions) | https://plato.stanford.edu/entries/information-semantic/
+R | Wikipedia: Information theory | https://en.wikipedia.org/wiki/Information_theory
+R | MIT OpenCourseWare 6.441 Information Theory | https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/
+
+- Foundations | Core concepts and practitioner terminology spanning Information, Bit, Nat, Entropy.
+  - Information | Reduction of uncertainty, measured in bits. | wiki=Information
+  - Bit | Unit of information; one binary choice. | wiki=Bit
+  - Nat | Unit of information using natural logarithms. | wiki=Nat_(unit)
+  - Entropy | Average information content or uncertainty of a random variable. | wiki=Entropy_(information_theory)
+  - Shannon entropy | Average information content H(X) = -sum p(x) log p(x), setting the fundamental lower bound on lossless compression. | wiki=Entropy_(information_theory) | prompt=Compute Shannon entropy of the token distribution in bits.
+    - Asymptotic equipartition property (AEP) and typical sets | Concentration of probability mass for long i.i.d. sequences onto a small typical set whose cardinality grows exponentially with entropy H(X) | wiki=Asymptotic_equipartition_property
+      - Lossless source coding and Kraft-McMillan inequality | Relating uniquely decodable codeword lengths to a valid probability distribution so optimal expected length approaches entropy from above. | wiki=Kraft–McMillan_inequality
+        - Arithmetic coding vs Huffman coding overhead | Overcoming Huffman's integer-bit-per-symbol quantization penalty by mapping entire message sequences onto sub-intervals of [0, 1) | wiki=Arithmetic_coding
+          - Asymmetric Numeral Systems (ANS / tANS / rANS) | Encoding symbol probabilities into a single natural-number state integer, achieving near-arithmetic compression ratios at Huffman-like table-lookup speeds (powering Zstandard and LZ4-class codecs) | wiki=Asymmetric_numeral_systems
+            - Adaptive context modeling and probability-table drift | Updating symbol frequency tables online inside compressors like PAQ or Zstd so non-stationary streams adapt quickly without overfitting short bursts. | fail=Slow probability decay causes poor compression after sudden file-type transitions inside mixed tar archives
+              - Finite-precision renormalization underflow | Rescaling integer state intervals cleanly in rANS/arithmetic encoders so bit-flushing never stalls or loses precision on long low-entropy runs.
+  - Self-information (surprisal) | Quantifying how unexpected a single event x is as -log_2 P(x), additive across independent events. | wiki=Information_content
+  - Random variable | Variable whose value is a numerical outcome of a random phenomenon. | wiki=Random_variable
+  - Probability distribution | Function giving probabilities of outcomes. | wiki=Probability_distribution
+  - Source | Process generating symbols.
+  - Symbol | Unit emitted by a source.
+  - Alphabet | Finite set of distinct symbols from which messages and codewords are constructed. | wiki=Alphabet_(formal_languages)
+  - Channel | Medium transmitting information, possibly with noise. | wiki=Communication_channel
+  - Noise | Unwanted disturbance corrupting signals. | wiki=Noise
+  - Code | Mapping from symbols to representations. | wiki=Code
+  - Redundancy | Extra information beyond the minimum needed. | wiki=Redundancy_(information_theory)
+  - Shannon's communication paradigm | Abstracting every communication system into information source, encoder, noisy channel, decoder, and destination independent of semantic meaning.
+    - Bits, nats and hartleys | Measuring information in base-2 logarithms (bits), natural logarithms (nats), or base-10 logarithms (hartleys/bans)
+    - Asymptotic Equipartition Property (AEP) | Long sequences drawn from a stationary source concentrate overwhelmingly inside a narrow "typical set" whose members are nearly equiprobable. | wiki=Asymptotic_equipartition_property
+    - Typical set cardinality | The typical set contains roughly 2^(n * H(X)) sequences out of |X|^n possibilities, directly explaining why lossless compression works.
+  - Mathematical inequalities of information | Core convex-analysis workhorses underlying nearly every proof in coding, statistics, and machine learning.
+    - Jensen's inequality | For any convex function f, f(E[X]) <= E[f(X)], immediately proving non-negativity of KL divergence and concavity of entropy. | wiki=Jensen's_inequality
+    - Log-sum inequality | Bounding sums of a_i log(a_i / b_i) to prove convexity of KL divergence and data-processing bounds.
+    - Data Processing Inequality (DPI) | No deterministic or randomized post-processing Y -> Z can ever increase mutual information with an upstream source X: I(X; Z) <= I(X; Y) | wiki=Data_processing_inequality
+    - Fano's inequality | Lower-bounding classification or decoding error probability from conditional entropy H(X | Y) | wiki=Fano's_inequality
+    - Kraft-McMillan inequality | Exact necessary and sufficient length condition sum(2^(-l_i)) <= 1 for any uniquely decodable or prefix-free binary code.
+  - Information-theoretic operational meaning | Every core quantity (entropy, mutual information, KL divergence, capacity) is defined by an exact asymptotic coding or hypothesis-testing task rather than arbitrary formulas.
+  - Sanov's theorem and method of types | Bounding the probability that an empirical distribution deviates from the true source exponentially by 2^(-n * D_KL(Q || P))
+  - Strong vs weak typicality | Distinguishing frequency-matched typical sequences for finite alphabets from probability-matched AEP typicality needed for continuous sources.
+  - Pinsker's inequality | Linking total variation distance directly to KL divergence via TV(P, Q) <= sqrt(0.5 * D_KL(P || Q)) | wiki=Pinsker's_inequality
+  - Entropy power inequality (EPI) | Bounding the differential entropy of the sum of two independent continuous random variables, essential in Gaussian multi-user channel proofs. | wiki=Entropy_power_inequality
+  - Chain rules and conditioning identities | Decomposing joint entropy, mutual information, and KL divergence sequentially across time steps or graphical-model parents.
+  - Converse vs achievability proofs | Every fundamental information-theoretic theorem pairs a constructive coding scheme (achievability) with an impossibility bound (converse) via Fano's inequality.
+  - Strong converse and reliability function | Proving error probability approaches 1 exponentially above capacity C and characterizing the exact error exponent E(R) below capacity.
+  - Continuity of entropy (Fannes-Audenaert inequality) | Bounding how much Shannon or von Neumann entropy can shift when two distributions are close in total variation or trace distance.
+  - Subadditivity and strong subadditivity | Fundamental inequalities H(X,Y) <= H(X) + H(Y) and I(X; Y | Z) >= 0 governing both classical and quantum information systems.
+  - Martingale and concentration bounds in coding | Using Azuma-Hoeffding and McDiarmid inequalities to prove typical-set concentration for finite blocklengths.
+- Entropy and dependence | Core concepts and practitioner terminology spanning Joint entropy, Conditional entropy, Mutual information, Cross-entropy.
+  - Joint entropy | Entropy of a pair of variables together. | wiki=Joint_entropy
+  - Conditional entropy | Remaining uncertainty of one variable given another. | wiki=Conditional_entropy
+  - Mutual information | Information shared between two variables. | wiki=Mutual_information | prompt=Use mutual information to measure dependence between the features and the label.
+    - Channel capacity and noisy-channel coding theorem | Maximizing I(X; Y) over input distributions to determine the sharp maximum reliable transmission rate C across a noisy physical channel. | wiki=Noisy-channel_coding_theorem
+      - Low-Density Parity-Check (LDPC) belief propagation | Passing log-likelihood ratios iteratively across sparse Tanner graphs to approach the Shannon limit in 5G NR, Wi-Fi, and NVMe SSD controllers. | wiki=Low-density_parity-check_code
+        - Trapping sets and error-floor phenomenon | Small cycles in finite-length LDPC Tanner graphs trapping iterative message passing at high SNR, causing bit error rates to flatten above theoretical waterfall curves. | fail=Error floors that pass brief lab tests cause silent uncorrectable sector failures in fleet-scale storage drives
+          - Polar codes and successive cancellation list (SCL) decoding | Exploiting channel polarization to freeze noisy synthetic sub-channels and transmit data only on noiseless ones, enhanced with CRC-aided list decoding for short control blocks. | wiki=Polar_code_(coding_theory)
+    - Semantic Information Bottleneck for Long-Horizon Video Agents | Compressing raw high-frame-rate multimodal streams into pyramidal gist memory bounded by an explicit semantic information bottleneck objective. | src=https://arxiv.org/abs/2603.01455 | frontier=2026
+    - Information Bottleneck Analysis of LLM Self-Explanations | Quantifying the rate-distortion trade-off between explanatory sufficiency and conciseness in chain-of-thought rationales. | src=https://arxiv.org/abs/2602.14002 | frontier=2026
+  - Cross-entropy | Average bits needed to encode samples from one distribution using another. | wiki=Cross-entropy
+  - Kullback-Leibler divergence | Measure of how one distribution differs from another. | wiki=Kullback–Leibler_divergence
+    - Asymmetric information projection (I-projection vs M-projection) | Distinguishing mode-seeking reverse KL D_KL(q || p) from mass-covering forward KL D_KL(p || q) in variational inference and generative modeling. | wiki=Kullback–Leibler_divergence
+      - Evidence Lower Bound (ELBO) decomposition | Splitting variational training objectives into expected data log-likelihood minus KL divergence from the approximate posterior to the prior. | wiki=Evidence_lower_bound
+        - Posterior collapse in variational autoencoders | Expressive autoregressive decoders ignoring latent variables z so q(z|x) collapses onto the prior p(z) with zero mutual information. | fail=Standard KL penalty drives latent units to zero early in training before the decoder learns to use them
+          - Free-bits and cyclical KL annealing schedules | Enforcing a per-dimension minimum KL threshold or cycling beta from zero to one so latent representations carry structured information before compression pressure tightens.
+            - Rate-distortion trade-off (Blahut-Arimoto formulation) | Tracing the Pareto frontier between bit-rate R (KL complexity) and reconstruction distortion D in learned image codecs and lossy neural compression. | wiki=Rate–distortion_theory
+  - Relative entropy | Another name for KL divergence. | wiki=Kullback–Leibler_divergence
+  - Jensen-Shannon divergence (JSD) | Symmetrized, bounded, smoothed version of KL divergence whose square root forms a true metric. | wiki=Jensen–Shannon_divergence
+  - Differential entropy | Entropy of a continuous random variable. | wiki=Differential_entropy
+  - Chain rule for entropy | Joint entropy as sum of conditional entropies.
+  - Information diagram | Venn-like diagram of information measures. | wiki=Information_diagram
+  - Conditional mutual information | Mutual information given a third variable. | wiki=Conditional_mutual_information
+    - Transfer entropy (Schreiber) | Model-free measure of directional predictive information flow from time series X to future Y beyond Y's own history. | wiki=Transfer_entropy
+    - Interaction information | Signed three-variable measure whose sign distinguishes redundancy from synergy. | wiki=Interaction_information
+    - Pointwise Mutual Information (PMI) | Per-event log-ratio log(P(x,y) / (P(x)P(y))) quantifying collocation strength in language and co-occurrence graphs. | wiki=Pointwise_mutual_information
+    - Total correlation | Multivariate measure of redundancy. | wiki=Total_correlation
+  - Shannon entropy and generalizations | Quantifying uncertainty and dispersion across discrete and continuous random variables.
+    - Joint entropy H(X, Y) | Total uncertainty of a pair of variables, satisfying the chain rule H(X, Y) = H(X) + H(Y | X)
+    - Conditional entropy H(Y | X) | Remaining average uncertainty about Y once X is observed; conditioning never increases entropy on average.
+    - Differential entropy h(X) | Continuous analog of Shannon entropy that can be negative and depends on coordinate scaling, while mutual information remains scale-invariant.
+    - Entropy rate of stochastic processes | Limiting per-symbol uncertainty of stationary Markov chains and natural language streams.
+    - Renyi entropy and min-entropy | One-parameter entropy family generalizing Shannon entropy; min-entropy H_inf measures worst-case predictability critical in cryptography.
+    - Tsallis non-extensive entropy | Generalization used in statistical mechanics of long-range interacting or power-law systems.
+  - Divergence and distance measures | Quantifying how far one probability distribution deviates from another.
+    - Kullback-Leibler (KL) divergence D_KL(P || Q) | Expected extra bits required when coding draws from true distribution P using a code optimized for model Q; asymmetric and non-negative.
+    - Forward KL (mode-covering) vs Reverse KL (mode-seeking) | Minimizing D_KL(P || Q) forces Q to spread across all modes of P, while minimizing D_KL(Q || P) locks Q tightly onto a single mode.
+    - Cross-entropy H(P, Q) | Sum of true entropy H(P) plus KL divergence D_KL(P || Q), serving as the standard training objective for probabilistic classifiers and LLMs.
+    - f-divergences and total variation distance | Unified convex family encompassing KL, chi-squared, Hellinger distance, and TV distance linked via Pinsker's inequality.
+    - Wasserstein (Earth Mover's) distance | Optimal-transport metric that remains smooth and meaningful even when distributions have disjoint supports where KL diverges to infinity. | wiki=Wasserstein_metric
+  - Mutual information and multivariate dependence | Capturing non-linear statistical coupling beyond linear correlation.
+    - Mutual information I(X; Y) | Reduction in uncertainty about X gained by observing Y, symmetric and invariant under invertible reparameterizations.
+    - Conditional mutual information I(X; Y | Z) | Residual dependence between X and Y after controlling for Z, foundational to causal graphical models.
+    - Variation of information | True metric d(X, Y) = H(X | Y) + H(Y | X) widely used for comparing cluster partitions. | wiki=Variation_of_information
+    - Total correlation (multi-information) and dual total correlation | Multivariate extensions measuring total shared redundancy across three or more variables.
+    - Partial Information Decomposition (PID) | Splitting multivariate mutual information into unique, redundant, and synergistic components (such as XOR where neither input alone predicts the output) | wiki=Partial_information_decomposition
+  - Conditional KL divergence | Averaging D_KL(P(Y|X) || Q(Y|X)) over X to measure model mismatch in conditional predictors and transition kernels.
+  - Directed information (Massey) | Causal generalization of mutual information capturing sequential information flow in feedback channels and closed-loop control. | wiki=Directed_information
+  - Excess entropy (predictive information) | Mutual information between the semi-infinite past and future of a stationary process, quantifying structural complexity rather than raw randomness.
+  - Statistical complexity (epsilon-machines / Crutchfield) | Entropy of the minimal causal state partition needed for optimal prediction, peaking between trivial periodic order and pure white noise.
+  - Maximum-entropy distributions under moment constraints | Uniform on bounded intervals, exponential for positive mean, Gaussian for fixed mean and variance: explaining why these families dominate nature.
+  - Bregman divergences | Generalized non-symmetric distortion family generated by convex functions (including squared Euclidean loss and KL divergence) sharing exact centroid optimality.
+  - Sinkhorn regularized optimal transport | Adding an entropic penalty to Wasserstein transport to make high-dimensional distribution matching fast and differentiable on GPUs.
+  - Conditional mutual information chain rule | Decomposing I(X; Y_1, ..., Y_n) sequentially into incremental predictive gains across time or feature subsets.
+  - Maximum-correlation (Hirschfeld-Gebelein-Rényi) | Measuring the strongest possible Pearson correlation achievable across any nonlinear transformations of X and Y.
+  - Distance correlation and HSIC | Kernel-based dependence statistics that equal zero if and only if two arbitrary-dimensional random variables are strictly independent.
+  - Copula entropy | Proving that mutual information equals negative copula entropy, isolating pure dependence structure completely independent of marginal distributions.
+  - Entropy of Markov chains and mixing | Relating stationary distribution entropy rate to transition-matrix spectral gaps and convergence speed.
+  - Sample-complexity limits of entropy estimation | Recognizing plug-in histogram estimators underestimate entropy severely in undersampled regimes, motivating Miller-Madow and Valiant-Valiant estimators.
+- Source coding and compression | Core concepts and practitioner terminology spanning Source coding theorem, Prefix code, Huffman coding, Kraft inequality.
+  - Source coding theorem | Entropy is the lower bound on average code length. | wiki=Shannon's_source_coding_theorem
+  - Prefix code | Code where no codeword is a prefix of another. | wiki=Prefix_code
+  - Huffman coding | Greedy optimal symbol-by-symbol prefix code achieving within 1 bit of entropy per symbol. | wiki=Huffman_coding
+  - Kraft inequality | Condition on codeword lengths for a prefix code to exist. | wiki=Kraft–McMillan_inequality
+  - Arithmetic coding | Encoding a whole message as a single fraction. | wiki=Arithmetic_coding
+  - Lempel-Ziv | Dictionary-based universal compression. | wiki=LZ77_and_LZ78
+  - Typical set | Set of sequences whose probability is close to typical. | wiki=Typical_set
+  - Kolmogorov complexity | Length of the shortest program producing a string. | wiki=Kolmogorov_complexity
+    - Minimum description length | Model selection principle favoring shortest combined description. | wiki=Minimum_description_length
+    - Lossless compression | Compression allowing exact reconstruction. | wiki=Lossless_compression
+    - Lossy compression | Compression discarding some information. | wiki=Lossy_compression
+    - Entropy rate | Average entropy per symbol in a stochastic process. | wiki=Entropy_rate
+  - Lossless source coding theorem | Proving no uniquely decodable code can beat the source entropy rate H(X) bits per symbol on average, while block codes approach it arbitrarily closely.
+    - Prefix-free (instantaneous) codes | Binary trees where no codeword is a prefix of another so symbols decode on the fly without delimiters.
+    - Arithmetic coding and range coding | Encoding an entire message into a single high-precision fractional interval [0, 1) to allocate fractional bits per symbol and reach entropy arbitrarily closely.
+  - Universal and adaptive compression | Approaching the entropy rate asymptotically without knowing the source distribution in advance.
+    - Lempel-Ziv family (LZ77, LZ78, LZW) | Replacing repeated phrases with compact backward distance-length pointers or growing dictionaries (foundation of gzip, PNG, Zstd)
+    - Burrows-Wheeler Transform (BWT) + Move-to-Front | Grouping identical context characters together reversibly so simple run-length and entropy coding compress text tightly (bzip2)
+    - Prediction by Partial Matching (PPM) and Context Tree Weighting (CTW) | Blending variable-order Markov context models online to feed near-optimal symbol probabilities into an arithmetic coder.
+    - Neural lossless compression (LLM-as-compressor) | Pairing autoregressive language models with arithmetic coding to turn next-token prediction directly into ultra-high compression ratios.
+  - Lossy compression and Rate-Distortion theory | Characterizing the fundamental trade-off R(D) between bit rate and allowed reconstruction distortion.
+    - Rate-distortion function R(D) | Minimum mutual information I(X; X_hat) over all test channels satisfying expected distortion E[d(X, X_hat)] <= D.
+    - Vector quantization and Lloyd-Max quantizers | Partitioning continuous multi-dimensional spaces into Voronoi centroids to outperform scalar per-axis quantization.
+    - Transform coding (DCT, Wavelets) | Rotating correlated spatial pixels or audio samples into sparse decorrelated frequency coefficients before quantization (JPEG, MP3, HEVC) | wiki=Transform_coding
+    - Water-filling in Gaussian rate-distortion | Allocating bits only to signal eigenmodes whose variance exceeds a common distortion floor while dropping weaker noise modes completely.
+    - Perceptual distortion metrics (SSIM, psychoacoustic masking) | Replacing raw MSE with human-vision and human-hearing sensitivity models so bits spend where humans actually notice errors.
+  - Golomb and Rice coding | Parameterized optimal prefix codes for geometrically distributed non-negative integers used in lossless audio (FLAC) and image residual coding.
+  - Elias gamma, delta and omega codes | Universal prefix-free encodings for arbitrary positive integers without knowing an upper bound in advance.
+  - Move-to-Front (MTF) and Run-Length Encoding (RLE) | Simple recency-rank transforms converting local symbol clustering after BWT into skewed low-entropy integer streams.
+  - Context modeling and probability blending | Splitting compression cleanly into an adaptive statistical model (predicting next-symbol probabilities) and an entropy coder (packing bits cleanly)
+  - Grammar-based compression (Re-Pair, Sequitur) | Inferring a compact context-free grammar that uniquely generates a repetitive string, effective on pangenomes and source-code repositories. | wiki=Grammar-based_code
+  - Succinct data structures | Storing trees, bitvectors, and graphs within information-theoretic entropy bounds plus tiny o(n) overhead while supporting O(1) rank and select queries. | wiki=Succinct_data_structure
+  - Subband and wavelet coding (EZW, SPIHT, JPEG 2000) | Exploiting cross-scale spatial zero-trees so coarse-to-fine progressive image decoding delivers sharp previews from the first kilobytes.
+  - Perceptual audio coding (MDCT + masking) | Dropping quiet frequency components masked by louder adjacent tones in human cochlea critical bands (AAC, Opus)
+  - Video inter-frame motion compensation | Compressing temporal redundancy by transmitting block motion vectors plus quantized residual errors (H.264, HEVC, AV1)
+  - Context-mixing compressors (PAQ / CMIX) | Blending dozens of specialized neural, word, and sparse-context predictors via logistic mixing to push practical lossless text compression near human limits.
+  - Delta, zigzag and varint encoding | Compressing sorted timestamps, columnar integers, and protobuf streams cleanly before passing them to entropy coders.
+  - Dictionary-trained Zstandard (Zstd) | Pre-training a shared small dictionary over thousands of short JSON or log records so tiny messages compress dramatically better than standalone gzip.
+  - Wyner-Ziv distributed video coding | Shifting motion-estimation complexity from lightweight camera encoders onto powerful cloud decoders using side-information syndromes.
+  - Perceptual hash vs cryptographic hash | Trading collision-resistant avalanche sensitivity for similarity-preserving compact bit fingerprints used in deduplication and content ID.
+  - Quantization noise shaping (delta-sigma modulation) | Pushing quantization error energy out of the audible frequency band via oversampling and feedback filtering.
+- Channels and coding | Core concepts and practitioner terminology spanning Channel capacity, Noisy-channel coding theorem, Shannon-Hartley theorem, Signal-to-noise ratio.
+  - Channel capacity | Maximum rate at which information can be reliably transmitted. | wiki=Channel_capacity
+  - Noisy-channel coding theorem | Shannon's landmark proof that arbitrarily low error probability is achievable at any rate R strictly below channel capacity C = max I(X; Y), and impossible above C. | wiki=Noisy-channel_coding_theorem
+    - Binary Symmetric Channel (BSC) | Simple bit-flip model with capacity C = 1 - H_b(p) | wiki=Binary_symmetric_channel
+    - Binary Erasure Channel (BEC) | Known-position dropout model with capacity C = 1 - epsilon, directly modeling packet loss on the internet. | wiki=Binary_erasure_channel
+    - Additive White Gaussian Noise (AWGN) channel | Continuous power-constrained channel with Shannon-Hartley capacity C = B * log_2(1 + SNR) | wiki=Additive_white_Gaussian_noise
+    - Shannon limit (Eb/N0 = -1.59 dB) | Absolute minimum energy per information bit required for reliable communication in wideband Gaussian noise.
+    - Water-filling across parallel Gaussian channels | Allocating transmit power preferentially to cleaner OFDM subcarriers to maximize aggregate capacity.
+  - Shannon-Hartley theorem | Capacity of a band-limited Gaussian channel. | wiki=Shannon–Hartley_theorem
+  - Signal-to-noise ratio | Ratio of signal power to noise power. | wiki=Signal-to-noise_ratio
+  - Bandwidth | Range of frequencies a channel supports. | wiki=Bandwidth_(signal_processing)
+  - Error-correcting codes (ECC) | Adding structured mathematical redundancy so receivers recover original messages cleanly through channel noise. | wiki=Error_correction_code
+    - Hamming distance, Singleton bound and sphere-packing (Hamming) bound | Geometric limits linking code rate, block length, and guaranteed error-correction radius.
+    - Linear block codes and syndrome decoding | Using generator matrices G and parity-check matrices H so error patterns map cleanly to fast syndrome lookups.
+    - Reed-Solomon codes | Non-binary algebraic polynomial codes ideal for burst erasures across QR codes, RAID-6, CDs, and deep-space probes. | wiki=Reed–Solomon_error_correction
+    - Convolutional codes and Viterbi decoding | Sliding-window state-machine codes decoded optimally via trellis dynamic programming.
+    - Turbo codes and iterative belief propagation | Parallel concatenated codes passing soft log-likelihood ratios back and forth to approach the Shannon limit.
+    - Low-Density Parity-Check (LDPC) codes | Sparse bipartite Tanner-graph codes powering 5G, Wi-Fi 6, and SSD flash controllers near capacity.
+    - Polar codes (Arikan) | Recursive channel-combining codes mathematically proven to achieve symmetric capacity of binary-input channels, adopted in 5G control channels.
+    - Fountain / rateless codes (LT, Raptor) | Generating an endless stream of encoded packets so any receiver collecting slightly more than k packets recovers the file without feedback retransmissions.
+  - Hamming code | Early error-correcting code. | wiki=Hamming_code
+    - Hamming distance | Number of positions where two strings differ. | wiki=Hamming_distance
+    - Turbo code | High-performance error-correcting code decoded iteratively. | wiki=Turbo_code
+    - LDPC code | Low-density parity-check code approaching capacity. | wiki=Low-density_parity-check_code
+    - Polar code | Code provably achieving capacity for symmetric channels. | wiki=Polar_code_(coding_theory)
+    - Rate-distortion theory | Minimum rate needed to represent a source within a distortion. | wiki=Rate–distortion_theory
+    - Network coding (butterfly network) | Allowing intermediate routers to XOR packets together to boost multicast throughput past pure store-and-forward routing. | wiki=Linear_network_coding
+    - Channel coding theorem | Another name for the noisy-channel coding theorem. | wiki=Noisy-channel_coding_theorem
+  - Network information theory | Extending single-link capacity to multi-user wireless and distributed systems.
+    - Slepian-Wolf distributed lossless coding | Compressing correlated sources separately without inter-encoder communication at the exact same joint rate H(X, Y)
+    - Wyner-Ziv coding with decoder side information | Lossy compression exploiting correlated data available only at the receiver.
+    - Multiple-Access Channel (MAC) and Broadcast Channel | Capacity regions for shared uplinks and multi-receiver downlinks via superposition coding and dirty-paper coding.
+  - Separation theorem (source-channel separation) | Shannon's proof that compressing a source to H(X) and protecting it with a channel code at rate R < C is asymptotically optimal for point-to-point links, though joint coding can win in finite blocklength or multi-user networks. | wiki=Separation_theorem
+  - Finite-blocklength dispersion (Polyanskiy-Poor-Verdú) | Quantifying exact rate backoff below asymptotic capacity C when low-latency packets are short.
+  - Soft-decision vs hard-decision decoding | Retaining analog log-likelihood ratios from the demodulator rather than slicing to hard 0/1 bits early gains substantial coding margin.
+  - Concatenated codes | Pairing an inner convolutional/LDPC code (cleaning random noise) with an outer Reed-Solomon code (wiping out residual burst errors) | wiki=Concatenated_error_correction_code
+  - Interleaving for burst-error channels | Permuting transmitted symbols across time or frequency so fading bursts scatter into isolated correctable single-symbol errors.
+  - MIMO spatial multiplexing and diversity | Using multiple transmit and receive antennas to create parallel spatial eigenchannels scaling capacity linearly with min(N_t, N_r)
+  - Coded modulation (TCM / BICM) | Mapping error-correcting code bits directly onto dense QAM constellation points with Gray labeling for high spectral efficiency.
+  - Hybrid ARQ (HARQ) with incremental redundancy | Sending additional parity bits on retransmission and soft-combining them with the corrupted original packet instead of discarding prior energy.
+  - Locally Repairable Codes (LRCs) for cloud storage | Designing erasure codes (used in Azure/HDFS) that rebuild a single failed disk by reading only a small subset of peer nodes rather than the full stripe.
+  - Belief propagation and factor graphs | Passing local marginal probability messages across sparse bipartite graphs to decode LDPC and turbo codes iteratively.
+  - List decoding (Guruswami-Sudan) | Returning a small bounded list of candidate codewords cleanly even beyond half the minimum Hamming distance when unique decoding fails. | wiki=List_decoding
+  - Wiretap channel and information-theoretic secrecy | Achieving provable zero-leakage physical-layer security whenever the legitimate receiver's channel is cleaner than the eavesdropper's (secrecy capacity)
+  - Secret-key agreement and privacy amplification | Extracting uniform cryptographic keys from correlated noisy observations using universal hash functions and leftover hash lemma.
+  - Feedback capacity of memoryless vs colored channels | Shannon's surprising theorem that noiseless feedback never increases capacity of a discrete memoryless channel, yet simplifies coding dramatically and boosts capacity on channels with memory.
+  - Zero-error capacity (Shannon graph capacity) | Maximum rate with strictly zero probability of confusion, linked deeply to graph theory and the Lovász theta function.
+- Inference and learning | Core concepts and practitioner terminology spanning Maximum Entropy (MaxEnt) principle (Jaynes), Information Bottleneck (Tishby), Fisher information, Information geometry (Fisher-Rao metric).
+  - Maximum Entropy (MaxEnt) principle (Jaynes) | Choosing the unique distribution maximizing Shannon entropy subject to known moment constraints so no unjustified assumptions are smuggled in. | wiki=Principle_of_maximum_entropy
+  - Information Bottleneck (Tishby) | Compressing input X into a minimal representation T that retains maximal mutual information with target label Y. | wiki=Information_bottleneck_method
+  - Fisher information | Amount of information a sample carries about a parameter. | wiki=Fisher_information
+  - Information geometry (Fisher-Rao metric) | Treating families of probability distributions as curved Riemannian manifolds where natural gradient descent follows true geodesics. | wiki=Information_geometry
+  - Bayesian inference | Updating beliefs with evidence using Bayes' theorem. | wiki=Bayesian_inference
+  - Minimum Description Length (MDL) and Occam's razor | Selecting the statistical model that minimizes total compressed length of model parameters plus encoded data residuals.
+    - Kolmogorov complexity K(x) | Length of the shortest universal Turing machine program that outputs string x; uncomputable in general yet foundational to algorithmic randomness.
+    - Solomonoff induction | Idealized universal Bayesian predictor weighting every computable hypothesis exponentially by its program length 2^(-|p|) | wiki=Solomonoff's_theory_of_inductive_inference
+    - Bits-back coding | Recovering extra latent-variable entropy bits in variational autoencoders so ELBO directly equals an achievable lossless compression bound.
+  - Fisher information and Cramér-Rao bound | Measuring local curvature of log-likelihood around true parameters, bounding the minimum variance of any unbiased estimator.
+  - Information-theoretic machine learning | Viewing representation learning, generalization, and generative modeling through compression and mutual information.
+    - Variational mutual information bounds (InfoNCE, MINE) | Lower-bounding high-dimensional mutual information tractably to power contrastive self-supervised learning.
+    - PAC-Bayes and mutual-information generalization bounds | Linking overfitting risk directly to how many bits of training-set information a learning algorithm memorizes in its weights.
+    - Rate-distortion-perception trade-off | Showing that realistic generative outputs require slightly higher MSE distortion than blurry minimum-MSE reconstructions.
+  - Hypothesis testing and sequential detection | Quantifying asymptotic error exponents via Stein's lemma, Chernoff information, and Sanov's large-deviation theorem.
+  - Variational Inference and ELBO | Rewriting intractable log-evidence as ELBO + D_KL(q(z|x) || p(z|x)), turning Bayesian posterior inference into tractable optimization.
+  - Rate-distortion view of VAEs (beta-VAE) | Interpreting ELBO as balancing latent bit-rate D_KL(q(z|x) || p(z)) against reconstruction distortion E[-log p(x|z)].
+  - Blahut-Arimoto algorithm | Alternating convex minimization computing exact channel capacity C and rate-distortion curves R(D) numerically. | wiki=Blahut–Arimoto_algorithm
+  - Universal portfolio and Kelly criterion | Maximizing long-run exponential wealth growth rate by betting proportionally to log-odds edge, directly dual to source coding under side information.
+  - Optimal experimental design (Bayesian active learning) | Selecting the next query or lab measurement that maximizes expected mutual information (BALD) with unknown model parameters.
+  - Scoring rules (proper vs strictly proper) | Ensuring probabilistic forecasters maximize expected reward strictly by reporting their true calibrated beliefs (log-loss, Brier score)
+  - Minimum Message Length (MML) and AIC/BIC | Approximating MDL complexity penalties asymptotically to balance goodness-of-fit against parameter count.
+  - Privacy-utility trade-off (Differential Privacy) | Bounding how much information any single individual's record leaks about a database output via Rényi or pure epsilon-delta divergence constraints.
+  - Channel-capacity limits of neural networks | Measuring how quantization, pruning, and low-rank adapters compress weight entropy without crossing task accuracy cliffs.
+  - Sufficient statistics (Fisher-Neyman factorization) | A function T(X) preserves all information about parameter theta if and only if I(theta; X) = I(theta; T(X))
+  - Rao-Blackwell theorem | Conditioning any unbiased estimator on a sufficient statistic never increases its variance and strictly lowers it unless already optimal. | wiki=Rao–Blackwell_theorem
+  - Chernoff-Stein lemma | Exact exponential decay rate of Type-II error in binary hypothesis testing equals D_KL(P || Q)
+  - Le Cam's method and Assouad's lemma | Using KL divergence and Fano's inequality to prove minimax lower bounds on statistical estimation and machine learning sample complexity.
+  - Information-theoretic active feature selection | Ranking candidate covariates via conditional mutual information (mRMR) to balance relevance against redundancy.
+  - Neural scaling laws through compression | Interpreting cross-entropy validation loss of language models directly as bits-per-byte compression efficiency across world knowledge.
+- Philosophical and physical information | Core concepts and practitioner terminology spanning Semantic information, Syntactic information, Statistical mechanics and Boltzmann-Gibbs entropy, Quantum information theory.
+  - Semantic information | Information content tied to meaning, not just probability.
+  - Syntactic information | Information as structure of symbols, independent of meaning.
+    - Philosophy of information | Study of conceptual nature and use of information. | wiki=Philosophy_of_information
+    - Luciano Floridi | Philosopher known for the philosophy of information. | wiki=Luciano_Floridi
+    - Information as a thing | Buckland's distinction between information as process, knowledge and thing.
+    - Landauer's principle | Erasing one bit of information irreversibly dissipates at least k_B * T * ln(2) of heat into the environment, linking computation directly to thermodynamics. | wiki=Landauer's_principle
+      - Maxwell's demon resolution (Szilard and Bennett) | Saving the Second Law by accounting for the thermodynamic cost of resetting the demon's finite memory.
+      - Reversible computing | Structuring logic gates (Toffoli, Fredkin) bijectively so computation avoids mandatory bit-erasure dissipation in principle. | wiki=Reversible_computing
+    - Maxwell's demon | Thought experiment linking information and entropy. | wiki=Maxwell's_demon
+    - Physical information | View that information is physical.
+    - It from bit | Wheeler's idea that physical reality derives from information. | wiki=Digital_physics
+    - Bekenstein bound | Upper limit on entropy or information in a finite region. | wiki=Bekenstein_bound
+      - Quantum information | Information held in quantum states. | wiki=Quantum_information
+      - Von Neumann entropy | Quantum analog S(rho) = -Tr(rho log rho), zero for pure states and positive for mixed or entangled subsystems. | wiki=Von_Neumann_entropy
+      - Quantum entanglement | Correlations between quantum systems. | wiki=Quantum_entanglement
+      - Integrated information | Measure of information integrated by a system, used in consciousness theory. | wiki=Integrated_information_theory
+      - Algorithmic information theory | Study of complexity and randomness via computation. | wiki=Algorithmic_information_theory
+  - Statistical mechanics and Boltzmann-Gibbs entropy | Recognizing thermodynamic entropy S = k_B * ln(W) as physical Shannon entropy over microscopic phase-space states.
+  - Quantum information theory | Extending classical bits to superposed and entangled qubits. | wiki=Quantum_information_science
+    - Holevo bound | Proving a single qubit can transmit at most one classical bit of accessible information despite living in a continuous Bloch sphere. | wiki=Holevo's_theorem
+    - Quantum error correction (surface codes, Shor code) | Protecting fragile superpositions against bit-flip and phase-flip decoherence without violating the no-cloning theorem.
+  - Channel capacity in biology and neuroscience | Measuring bit rates across retinal ganglion spikes, gene-regulatory transcription networks, and sensory adaptation.
+  - Semantic vs syntactic information | Recognizing Shannon's deliberate separation of reliable symbol transmission from human meaning, utility, and pragmatic value.
+  - Algorithmic randomness (Martin-Löf randomness) | Defining an infinite binary string as truly random if and only if no computable betting strategy or prefix compressor can shorten its prefixes. | wiki=Algorithmically_random_sequence
+  - Logical depth (Charles Bennett) | Separating truly complex organized structures (short program, long execution time) from trivial periodic patterns and pure incompressible white noise. | wiki=Logical_depth
+  - Fluctuation theorems (Jarzynski, Crooks) | Linking microscopic non-equilibrium work distributions and information-feedback engines directly to free-energy differences.
+  - Black hole information paradox and Bekenstein bound | Bounding maximum entropy inside any bounded spatial region by its boundary surface area (holographic principle) rather than volume.
+  - Quantum entanglement entropy and area laws | Ground states of local gapped quantum systems exhibiting entanglement proportional to boundary area, enabling efficient tensor-network simulation.
+  - Biosemiotics and genetic information | Analyzing how DNA sequence syntax interacts with cellular folding physics and epigenetic context to sustain self-reproducing organisms.

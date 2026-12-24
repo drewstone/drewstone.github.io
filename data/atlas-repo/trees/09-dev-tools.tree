@@ -1,0 +1,261 @@
+# dev-tools | Developer tools, keyboard-first UX and local-first systems
+O | Great developer tools feel like musical instruments: high information density without visual clutter, zero-latency local interactions, full keyboard reachability and strong safety rails around destructive commands. Practitioners trade marketing whitespace for scannable tabular precision, optimize the mouse-to-keyboard ratio, adopt local-first sync engines so every click responds in milliseconds, and enforce audit trails and blast-radius guardrails.
+R | Ink & Switch, Local-First Software | https://www.inkandswitch.com/local-first/
+R | Wikipedia: Conflict-free replicated data type | https://en.wikipedia.org/wiki/Conflict-free_replicated_data_type
+R | Wikipedia: Command-line interface | https://en.wikipedia.org/wiki/Command-line_interface
+R | Wikipedia: Audit trail | https://en.wikipedia.org/wiki/Audit_trail
+
+- High-density scannability | Packing rich operational state on one screen without overwhelming working memory.
+  - Information density vs cognitive scannability | Balancing how many data points appear per viewport against how fast an operator locates the one anomaly that matters. | fail=Adding decorative card padding and huge hero headers -> forces endless scrolling and hides cross-row patterns.
+    - Strict typographic hierarchy (3-step ink ladder) | Primary value in high-contrast crisp ink, secondary metadata in muted mid-ink, structural labels/keys in quiet low-contrast ink so eyes lock straight onto live values.
+    - Muted secondary labels | Setting field labels, timestamps and units in lower-contrast secondary ink so actual data values pop immediately.
+    - Monospace alignment and tabular numerals | Aligning IDs, hex hashes, latencies, timestamps and log columns vertically with fixed-width glyphs so the eye compares magnitudes down a column. | prompt=Use muted secondary labels, tabular monospace alignment for IDs and latencies, and keep row heights compact.
+    - High-density scannability principles | Maximizing data-per-viewport without visual clutter by ruthlessly cutting decorative boxes, shadows, and verbose prose.
+      - Muted secondary labels & inline key-value pairs | De-emphasizing repetitive field names ("Status:", "Owner:", "Updated:") so dense 40-row issue lists scan effortlessly in milliseconds.
+      - Monospace alignment & tabular-nums | Aligning commit SHAs, issue IDs (ENG-142), timestamps, latencies, and byte counts vertically in monospace/tabular-nums so anomalies pop out pre-attentively.
+      - Compact 28-36px row rhythm & hairline borders | Replacing puffy 96px marketing cards with crisp 32px single-line rows separated by 1px subtle hairlines: 3x more context visible without scrolling.
+      - Scannable status-icon left-rail | Anchoring crisp 14px status/priority glyphs on a fixed left column so peripheral vision reads whole-sprint health in one downward glance.
+      - Density toggle (Compact / Default / Comfortable) | Letting power users dial up row density without alienating occasional stakeholders.
+  - CLI & terminal UX craft (clig.dev principles) | Designing command-line tools that feel crisp for both humans and shell pipelines.
+    - Human-friendly TTY vs machine-parseable pipe (--json / --plain) | Detecting isatty(stdout): rich color/tables/spinners in interactive terminals; clean newline-delimited JSON/TSV when piped to jq or grep.
+    - stdout vs stderr strict separation | Sending pure structured data to stdout and progress bars, warnings, and logs strictly to stderr so 'mycli list --json | jq' never breaks.
+    - Meaningful exit codes & actionable error hints | Returning non-zero semantic exit codes + bold "Did you mean.?" / "Run 'mycli auth login' to fix" suggestions instead of raw stack traces.
+    - Subcommand grammar (noun-verb vs verb-noun) | Consistent predictable CLI hierarchy ('gh pr view', 'kubectl get pods') with short flags ('-f'), long flags ('--force'), '--dry-run', and '--yes' for non-interactive CI scripts.
+    - Respecting NO_COLOR, FORCE_COLOR, PAGER and XDG paths | Honoring terminal accessibility standards and storing configs cleanly in ~/.config instead of cluttering HOME with dotfiles.
+    - Shell completion (bash / zsh / fish) & man/help examples | Leading '--help' output with 3 copy-pasteable real-world examples before dumping 40 alphabetical flags.
+    - Idempotent CLI commands & resumable progress | Making every deploy/sync/migrate command safe to re-run after Ctrl-C or Wi-Fi drop.
+  - Editor, IDE, LSP and fast-feedback-loop architecture | Keeping engineers in uninterrupted flow state (low-latency edit-to-feedback)
+    - Language Server Protocol (LSP) & Tree-sitter incremental parsing | Decoupling fast syntax highlighting/folding (Tree-sitter low-latency incremental AST) from semantic type-checking, go-to-definition, and rename refactors (LSP)
+    - Incremental build caching & content-addressed artifacts (Bazel / Turborepo / Nix / Buck2) | Hashing exact input files + compiler flags so unchanged targets hit local/remote cache in short-interval instead of rebuilding for 12 minutes.
+    - Hot Module Replacement (HMR) & Fast Refresh | Swapping edited UI components live in low-latency while preserving React state and scroll position.
+    - Deterministic reproducible dev environments (Devcontainers / Nix flakes / mise) | Eliminating "works on my machine" via pinned toolchains, OS libs, and 1-command bootstrap ('just setup')
+    - Fast local test-runner feedback (watch mode, affected-only, snapshot diffs) | Running only unit tests transitively impacted by the edited file on save in low-latency.
+    - Time-travel debugging & deterministic replay (rr / Pernosco / Replay.io) | Recording exact execution once and stepping backward through race conditions and flaky browser bugs deterministically.
+    - Structured diff & code-review UX | Syntax-highlighted word-level intra-line diffs, moved-code detection, hide-whitespace toggle, keyboard N/P next-file jump, and 1-click "Suggest change" commit patches.
+    - Stacked PRs (Graphite / Jujutsu / gh-stack) | Breaking large features into clean 150-line reviewable dependent diffs that merge sequentially without rebasing hell.
+  - API DX golden rules (Stripe standard) | Predictable REST/RPC nouns, prefixed self-describing IDs ('usr_.', 'inv_.', 'key_live_.'), cursor pagination, 'Idempotency-Key', clear error codes + doc links, and copy-pasteable curl/SDK snippets.
+  - Prefixed opaque IDs ('proj_01J.') | Embedding entity type prefix + time-sortable ULID/UUIDv7 so an engineer pasting an ID in Slack immediately knows what table it belongs to and never passes a 'usr_' ID into an 'org_' parameter.
+  - Interactive API playground & live request-log inspector | Showing every recent API request/response payload, headers, latency, and a 1-click "Replay request" button right inside the developer dashboard.
+  - Webhook debugging & local CLI tunnel ('stripe listen') | Forwarding live staging webhooks straight to 'localhost:3000' with signature verification and 1-click event replay.
+  - Copy-as-cURL / Copy-as-Markdown / Deep-linkable state | Letting engineers copy any log query, filtered table, or trace span as a shareable permalink or runnable shell snippet in one hotkey.
+  - Permission-scoped short-lived credentials (OIDC / ephemeral tokens) | Replacing dangerous static long-lived admin API keys with scoped, expiring, least-privilege tokens and instant revocation.
+  - Safe SQL / Prod-console guardrails | Defaulting production query consoles to read-only replicas, auto-injecting 'LIMIT 1000', requiring explicit 'WHERE' clause on 'UPDATE/DELETE', and previewing exact affected row count in a dry-run transaction first.
+  - Bulk-operation preview, pause & audit export | Showing "Will archive 47 issues across 3 projects" before executing, streaming live progress, and writing one grouped reversible audit-log entry.
+  - Log-viewer UX craft | Monospace live-tail with auto-scroll-pause on upward scroll, instant JSON field click-to-filter ('+status:500'), surrounding-context expansion (+/-20 lines), and regex highlight.
+  - Trace-waterfall & profiler UX craft | Zoomable timeline scrubber, critical-path highlight, collapsed repeated N+1 SQL spans ("42 identical queries"), and direct "Open in IDE" file:line links.
+  - Progressive-disclosure settings & "Copy as JSON/YAML" | Providing clean GUI toggles for 90% of users alongside a live synchronized raw JSON/YAML editor for power users and GitOps.
+  - Keyboard-accessibility & focus-ring discipline in dense UIs | Crisp 2px accent focus rings on active rows, logical Tab + J/K + Esc unwinding, and zero mouse-only hover traps.
+  - Latency-budget culture (low-latency local interaction, low-latency palette search, low-latency cold boot) | Treating short-interval UI lag as a P1 bug because speed compounds every single thought an engineer has all day.
+  - Zero-config sensible defaults + clean escape hatches | Working beautifully out of the box in 60 seconds while exposing full raw configuration for complex enterprise edge cases.
+  - Self-documenting changelog & in-app release notes | Concise engineering-grade release notes with GIF/video proofs, exact shortcut names, and zero marketing fluff.
+  - Error-message diagnostic richness | Surfacing exact file:line, failing field, expected vs received type, and direct link to the relevant doc/runbook inside every dev-tool error.
+  - Multi-workspace & fast account switcher ('Cmd+Shift+S') | Instant switching between personal, staging, and enterprise orgs with unmistakable top-bar color/badge cues.
+  - Split-pane & multi-tab keyboard workflow | Opening issue detail, diff view, or terminal output side-by-side without losing scroll state in the primary list.
+  - Local telemetry & performance self-HUD | Optional hidden developer HUD showing FPS, sync-queue depth, local SQLite query ms, and WebSocket RTT during dogfooding.
+  - End-to-end dev-tool craft rubric | Grading every screen on: keyboard completeness, low-latency optimistic speed, high-density scannability, safe blast-radius previews, and immutable auditability.
+  - Sync-engine schema migrations in browser | Handling IndexedDB/SQLite-WASM schema version upgrades cleanly across stale background tabs without corrupting offline pending mutations.
+  - Tombstone garbage collection in CRDTs | Safely compacting deleted-item tombstones after all replicas advance past a causal version vector so local storage doesn't grow forever.
+  - Per-field vs per-document conflict granularity | Merging concurrent edits to Issue.title and Issue.assignee cleanly at the field level instead of clobbering the whole JSON row.
+  - Optimistic UI rollback without losing user text | If a server validation rejects an optimistic comment/edit, restoring the user's exact typed text back into an inline retryable draft rather than erasing it.
+  - Local-first full-text & trigram search | Maintaining a lightweight client-side inverted/trigram index in Web Worker so Cmd+K finds issues, PRs, and logs in low-latency offline.
+  - Tab-to-tab leader election (Web Locks API) | Electing one browser tab to hold the active WebSocket sync connection and write to OPFS SQLite, broadcasting reactive deltas to sibling tabs via BroadcastChannel.
+  - Bandwidth-efficient delta compression (Zstd / Protobuf / JSON Patch) | Compressing initial workspace sync snapshots 8x so 50,000 issues bootstrap in low-latency on hotel Wi-Fi.
+  - Offline-indicator restraint | Showing a calm unobtrusive "Offline · 2 changes queued" pill in the corner without blocking the workspace behind a modal wall.
+  - Local-first permissions & partial-graph sync | Re-evaluating row-level ACLs cleanly on the server sync stream so revoked team access purges sensitive rows from local IndexedDB immediately.
+  - Command-palette verb-first consistency | Starting every palette action with a clear verb ("Create issue", "Copy branch name", "Filter by assignee", "Toggle dark mode") for low-friction fuzzy recall.
+  - Smart contextual palette scoping | Pressing Cmd+K inside an issue prioritizes issue actions; pressing Cmd+K on a board prioritizes view/filter/create actions.
+  - Multi-selection batch keyboard triage | Pressing X on 5 rows then S ("Set status") or A ("Assign") updates all 5 rows optimistically in <1 second.
+  - Peek-preview modal (Spacebar / Quick Look) | Tapping Spacebar on a focused row opens a fast read-only preview drawer without losing list scroll or focus ring.
+  - Undoable destructive actions via Cmd+Z | Supporting global Cmd+Z undo for accidental archive, bulk label, or status changes with a crisp 6-second undo toast.
+  - Monospace tabular diff gutter | Right-aligned line numbers, crisp +/- symbols, and subtle green/red inline token highlights that stay legible in both light and dark modes.
+  - Copy-on-click technical chips | Clicking a commit SHA, branch name, trace ID, or container hash copies it instantly with a subtle 1.2s inline checkmark morph.
+  - Smart URL & identifier auto-linking | Turning pasted ENG-412, #1354, or GitHub PR links into rich inline live-status chips automatically.
+  - Query-language autocomplete & syntax pills (status:open author:@me) | Pairing a single fast search bar with live dropdown autocomplete, syntax-colored filter chips, and 1-click GUI filter builders for novices.
+  - Saved filter views & URL-synced state | Every filter, sort, group-by, and selected pane lives in the URL so pasting a link in Slack drops teammates onto the exact same view.
+  - Resizable multi-pane workspace persistence | Remembering sidebar width, right-inspector toggle, and split-pane ratios per viewport size cleanly.
+  - Zero-chrome distraction-free focus mode (Cmd+.) | Collapsing sidebars and toolbars cleanly with one hotkey when reviewing a 2,000-line diff or writing an RFC.
+  - Zero-friction auth flow (OAuth Device Flow / browser callback) | Running 'mycli login' opens the browser, completes SSO/passkey in 2 seconds, and stores encrypted OS-keychain credentials cleanly.
+  - Non-interactive CI detection (CI=true) | Automatically disabling ANSI spinners, interactive prompts, and pagers when running inside GitHub Actions / Buildkite.
+  - Deterministic structured CLI errors (error code + remediation URL) | Outputting stable JSON error objects under '--json' so scripts and AI agents can parse failures reliably.
+  - SDK type-safety & inline JSDoc autocomplete | Shipping strict TypeScript / Rust / Python-typed SDKs generated from OpenAPI/Protobuf with real runnable examples right in IDE hover tooltips.
+  - Idempotent declarative config (Terraform / Pulumi / GitOps) | Expressing desired state cleanly so re-applying after partial failure converges safely without duplicate resources.
+  - Ephemeral preview environments per PR | Spinning up an isolated live URL + seeded DB branch automatically on every pull request so reviewers test real UI instead of guessing from code diffs.
+  - Merge-queue CI batching & flake quarantine | Testing PRs against latest main automatically before merge and quarantining flaky tests with clear ownership so developers never lose trust in red CI.
+  - Build-time & test-time telemetry | Tracking P50/P95 local build duration, remote-cache hit rate %, and CI queue wait time like production SLOs.
+  - Structured code-review checklists & CODEOWNERS | Auto-routing security, migration, and design-system changes to domain owners while keeping trivial typo PRs fast.
+  - Live production read-only debugger / snapshot breakpoints | Capturing non-blocking variable snapshots on live production lines without pausing customer threads.
+  - Interactive runbook & notebook playbooks | Embedding executable read-only diagnostic queries, live Grafana charts, and guarded 1-click remediation buttons inside incident runbooks.
+  - Audit-log tamper-evidence (hash chaining / WORM S3) | Cryptographically chaining audit records and streaming immutable copies to separate security accounts for SOC 2 / ISO 27001 compliance.
+  - Blast-radius estimator in migration & infra tools | Calculating exact impacted table size, lock type, downstream services, and estimated backfill duration before executing DDL or Terraform apply.
+  - Progressive-rollout CLI & dashboard controls | Exposing pause, step-forward, and instant 1-click rollback controls beside live canary vs baseline error-rate charts.
+  - Developer-onboarding "Time to First PR" metric | Measuring minutes from fresh laptop clone to passing local tests and merged PR #1: ruthless indicator of true internal DX health.
+  - Copy-pasteable minimal reproduction ("Share repro") | Exporting failing API call, env vars (secrets scrubbed), and trace ID as one clean Markdown bug report.
+  - Dark-mode-first technical aesthetics with crisp light-mode parity | Crafting high-contrast calm neutral surfaces (Linear/Raycast/Stripe quality) that stay comfortable across 10-hour coding sessions.
+  - Agent-friendly CLI & MCP ergonomics | Giving every CLI clear '--help', '--json', '--dry-run', non-interactive flags, and predictable schemas so both humans AND AI coding agents operate the tool effortlessly.
+  - Graceful degradation on giant payloads (100 MB log / 50k-line diff) | Virtualizing giant diffs and logs cleanly with instant "Collapse generated lockfile" heuristics so the browser tab never freezes.
+  - Memory-leak-free long-lived workspace tabs | Cleaning up WebSocket listeners, ResizeObservers, and cached blobs properly because developers keep dev-tool tabs open for 14 days straight.
+  - Keyboard-shortcut chord cheat-sheet & conflict-free bindings | Documenting every hotkey cleanly under '?' while respecting native macOS/Windows/Linux text-editing shortcuts.
+  - Search-as-you-type latency budget (low-latency local, low-latency remote) | Canceling stale network requests and ranking exact ID / prefix / fuzzy-verb matches deterministically.
+  - Instant optimistic creation with inline error recovery | Pressing C -> typing title -> Cmd+Enter closes the modal in short-interval and lets you keep triaging while the sync engine commits in background.
+  - End-to-end developer-velocity feedback loop | Measuring P95 interaction latency, mouse-to-keyboard ratio, CI merge time, and post-deploy rollback speed continuously.
+  - TUI (Terminal UI: Bubbletea / Ratatui / Textual) | Responsive keyboard-driven full-screen terminal apps (lazygit, k9s, btop) with mouse scroll, vim keys, and instant startup.
+  - Multiplexer & session persistence (tmux / Zellij / mosh) | Keeping remote build/debug sessions alive cleanly across laptop sleep and flaky coffee-shop Wi-Fi.
+  - Structured shell pipes (Nushell / jq / miller / duckdb CLI) | Querying 2 GB local CSV/Parquet/JSONL logs with crisp SQL right from the terminal in <1 second.
+  - ANSI 24-bit TrueColor & Nerd-Font restraint | Using calm semantic terminal colors (red error, yellow warn, dim metadata, bold path) that read cleanly on both light and dark terminal themes.
+  - Interactive fuzzy pickers (fzf / skim) | Turning 'Ctrl+R' shell history, branch switching, and process killing into instant 3-keystroke fuzzy filters.
+  - Fast Rust/Zig modern CLI replacements (ripgrep, fd, bat, eza, delta, hyperfine) | 10-50x faster search, syntax-highlighted diffs, and statistical CLI micro-benchmarking.
+  - Dotfiles & declarative machine bootstrap | Rebuilding a complete dev laptop in 15 minutes from a single version-controlled repo.
+  - Reactive signal/store fine-grained subscriptions | Re-rendering only the single changed cell/badge instead of the entire 500-row React table.
+  - IndexedDB transaction batching | Coalescing 200 incoming WebSocket delta records into one IndexedDB write transaction to avoid 200x disk fsync stalls.
+  - Optimistic drag-and-drop fractional-index jitter | Adding 2 random base-62 suffix chars to newly generated LexoRank keys so two offline users dragging cards into the exact same slot never collide.
+  - Cold-boot skeleton-free instant hydration | Rendering cached local SQLite/IndexedDB state in low-latency on reload before the WebSocket even finishes connecting.
+  - Schema-versioned cache busting | Cleanly wiping and re-bootstrapping local IndexedDB replica when a major breaking sync protocol version ships.
+  - Memory-capped virtualized scroll buffer | Holding <=100 mounted DOM rows regardless of whether the query matched 50 or 500,000 issues.
+  - Worker-thread Comlink/RPC message batching | Avoiding 10,000 tiny postMessage() structured-clone hops by transferring compact ArrayBuffers/JSON chunks.
+  - Deterministic conflict-resolution audit toast | Gently informing users if an offline edit collided with a teammate's server change, with 1-click "View diff / Restore mine"
+  - Delta-sync reconnect catchup vs snapshot reset | Falling back automatically to a fresh compressed snapshot if a laptop was offline for 30 days and fell behind server retention logs.
+  - Client-side optimistic validation parity | Sharing the exact same Zod/Valibot/TypeScript validation schema between frontend form and backend API so optimistic writes almost never bounce.
+  - CLI '--explain' / '--verbose' / '--trace' flags | Printing exact underlying HTTP requests, resolved config file paths, and timing breakdown when debugging auth or network issues.
+  - CLI progress-bar ETA + clean Ctrl+C cleanup | Trapping SIGINT to tear down partial temp files or print a safe resume token cleanly.
+  - API versioning (date-stamped versions like '2026-12-01' + deprecation headers) | Never silently breaking existing customer integrations; announcing sunset headers months ahead.
+  - Structured API error taxonomy (invalid_request, rate_limited, conflict, transient) | Telling SDKs programmatically whether an error is safe to auto-retry or requires human fix.
+  - SDK automatic exponential backoff + idempotency-key injection | Baking safe retries and auto-generated UUID idempotency keys straight into official client SDKs.
+  - GraphQL persisted queries & depth/cost limiting | Preventing runaway deeply-nested client queries from DoS-ing backend resolvers.
+  - OpenAPI / Protobuf single-source-of-truth generation | Generating server validation, typed client SDKs, CLI flags, and interactive reference docs from one schema.
+  - Preview-deploy comment bot on PRs | Posting live preview URL, bundle-size delta (+4.2 KB), Lighthouse score, and DB-migration diff automatically on every GitHub PR.
+  - Flaky-test auto-bisect & quarantine dashboard | Tracking test reliability % and automatically filing owner tickets when a test flakes a high share of runs.
+  - Local dev-server unified launcher ('just dev' / 'overmind' / 'mprocs') | Booting DB, Redis, backend, worker, and frontend with multiplexed searchable logs in one command.
+  - Production read-only default + explicit '--i-know-what-im-doing' write flag | Making safe inspection zero-friction and destructive production writes unmistakably deliberate.
+  - Audit-log actor attribution (human vs service-account vs AI-agent) | Recording exact human author, delegated AI agent, OAuth scope, and source IP on every single state mutation.
+  - Blast-radius policy gate (max rows / max % fleet) | Blocking accidental scripts from modifying >1,000 customer records or a high share of cluster pods without explicit staged-batch override.
+  - One-click revert / time-travel config restore | Letting on-call engineers restore exact known-good feature-flag, routing, or RBAC config from 10 minutes ago in 2 clicks.
+  - Continuous DX friction log (paper-cuts sprint) | Dedicating 10% of every sprint to squashing tiny 2-second annoyances (slow search, broken focus ring, clunky copy button) that compound across thousands of daily uses.
+  - Semantic syntax highlighting | Coloring identifiers by compiler-resolved symbol kind and mutability rather than regex token patterns alone.
+  - Inline blame and commit context | Showing the most recent commit summary for the active line without obscuring code indentation or forcing a context switch.
+  - Structured log correlation | Linking trace IDs, span durations, and source-file line numbers directly inside terminal and log viewer panes.
+  - Progressive diff folding | Collapsing generated lockfiles and unchanged context hunks by default while highlighting substantive logic edits.
+- Keyboard-first execution layer | Every single UI action (navigate, filter, assign, edit status, copy ID, merge, switch workspace) is reachable in 1-3 keystrokes without touching a trackpad.
+  - Mouse-to-keyboard ratio | Share of frequent actions achievable without touching a pointer; lower mouse travel cuts repetitive strain and speeds expert execution.
+  - Command palette (Cmd+K) | Universal instant launcher unifying navigation, actions, entity search, and settings behind one zero-latency modal. | wiki=Command_palette
+    - Fuzzy-searchable verbs | Action-oriented commands ("Assign to me", "Move to Done", "Revert deploy") matched by subsequence scoring rather than exact prefix.
+    - Vim-style focus rings and j/k navigation | Persistent, crisp keyboard selection cursor moving through lists, trees and panes with single-key chords and zero focus traps. | fail=Missing focus restoration after closing a modal -> user loses cursor position and must grab the mouse.
+    - Fuzzy searchable verbs (FZF / subsequence scoring) | Matching "asme" -> "Assign to me" or "cpysha" -> "Copy commit SHA" with consecutive-character & word-boundary bonuses and bolded matched glyphs.
+    - Context-aware action ranking & MRU (Most Recently Used) | Promoting actions valid for the currently selected issue/row to the top and remembering recent commands for instant muscle-memory repeat.
+    - Two-step chorded / scoped palette commands | Typing "Assign." -> Enter -> typing teammate name -> Enter executes complex parameterized mutations cleanly in <1.5 seconds.
+  - Recency-weighted fuzzy match (frecency) | Combining frequency + recency + subsequence-match score so your top 5 daily commands sit at slot #1 after 2 keystrokes.
+  - Zero-flash palette mount | Keeping command-palette index warm in memory so pressing Cmd+K paints in low-latency (1 single frame)
+  - Keyboard-accessible filter-builder pills | Editing structured filter chips via Backspace, Arrow-Left/Right, and Enter without touching the mouse.
+  - Inline quick-edit popovers (S=Status, P=Priority, A=Assignee, L=Label) | Opening a tiny fuzzy-searchable single-field popover right beside the focused row and closing cleanly on Enter.
+  - Breadcrumb & history back/forward hotkeys ('[' and ']') | Navigating recently visited issues, files, and views instantaneously like an IDE.
+  - Copy-link / Copy-ID / Copy-git-branch hotkeys ('Cmd+Shift+C', 'Cmd+Shift+.') | Eliminating tedious text-selection dragging when pasting references into Slack or terminals.
+  - Multi-cursor & column-block editing | Editing 20 parallel config lines or JSON keys simultaneously in code/query editors.
+  - Diff view jump-to-next-hunk (']c' / '[c') | Stepping cleanly from change to change across 1,500-line files without manual scrolling.
+  - Syntax-aware structural selection (expand/shrink AST node) | Pressing Alt+Up to select word -> expression -> statement -> block -> function cleanly.
+  - Sticky scroll context header in code/logs | Pinning the enclosing function/class/YAML-parent line cleanly at the top of the viewport while scrolling deep blocks.
+  - Chorded keybinding consistency | Grouping related workspace commands under predictable prefix chords so users build muscle memory across panes.
+  - Fuzzy frecency ranking | Weighting command-palette and file-picker matches by both recency and frequency of past selections.
+  - Modal vs modeless navigation | Balancing Vim-style single-key navigation speed against the lower learning curve of modifier-based shortcuts.
+  - Command-palette numeric argument parsing | Typing 'go 42' or 'snooze 3d' directly in Cmd+K without opening a form.
+  - Inline diff syntax-highlighting worker | Running Shiki/Prism tokenization off-thread so 10,000-line diffs scroll at 120fps.
+  - Keyboard-focusable table cells & arrow-key spreadsheet grid | Navigating dense engineering matrices with Up/Down/Left/Right + Enter-to-edit cleanly.
+  - Copy-as-JSON / Copy-as-CSV / Copy-as-SQL row menu | Instant data extraction from any inspector row.
+  - Live filter-count badge & instant reset | Showing "14 / 2,410 issues" beside an active filter pill with one-click clear.
+  - Sync-status latency indicator | Quiet green dot / tooltip showing live WebSocket RTT and local cache freshness.
+  - Local-first optimistic file attachments | Rendering local object-URL image previews in short-interval while S3 multipart upload completes in background.
+  - Drag-to-resize split panes with double-click reset | Smooth zero-jank pointer-capture pane dividers persisted per screen.
+  - Terminal hyperlink escapes (OSC 8) | Making file paths and URLs inside CLI output directly Cmd+clickable in modern terminals.
+  - Structured CLI table auto-truncation | Sizing columns cleanly to terminal width (COLUMNS) instead of wrapping ugly broken ASCII lines.
+  - Safe production-banner visual lock | Persistent high-contrast red/amber environment indicator across every tab of a prod console.
+  - Dry-run diff exit-code contract | Returning exit code 0 (no changes), 2 (changes pending), or 1 (error) for clean CI automation.
+  - Deterministic seed-data local sandbox | One-command realistic local DB seed so engineers test edge cases without touching prod PII.
+  - Zero-downtime local-sync protocol negotiation | Graceful client auto-reload banner only when a breaking sync-schema version rolls out.
+  - Contextual empty-state quick-commands | Showing exact copyable CLI snippets right inside empty repo/project dashboards.
+  - Keyboard chord timeout tuning (brief) | Giving G+I / G+P chords generous completion time without delaying single-key commands.
+  - Accessible live-tail pause button | Keyboard-accessible Pause/Resume toggle on streaming log viewers with buffered new-line counter.
+  - Monospace ligature opt-in | Defaulting to crisp non-ligature monospace in diff/audit views so '!=' and '===' stay unmistakably literal.
+  - Audit-log diff viewer | Expanding any audit event to inspect exact JSON key-level Before vs After values.
+  - Sub-short-interval P95 UI-interaction SLO | Treating sluggish frontend responsiveness with the exact same engineering rigor as backend API P99.
+  - Vim-style focus rings & J/K list navigation | Moving a crisp high-contrast active-row focus ring up/down with J/K (or Arrow keys), X to select, Enter to open, Escape to back out, C to create, / to filter.
+  - Single-key vs chorded navigation (G then I = Go to Inbox) | Namespacing navigation under G+<key> chords frees up single keys (L=Label, A=Assign, P=Priority, S=Status) for rapid triage without colliding.
+  - Input-focus keyboard-trap discipline | Automatically suspending single-key shortcuts whenever an <input>, <textarea>, or contenteditable holds focus (while keeping Cmd+Enter to submit and Escape to blur)
+  - Inline shortcut discoverability | Showing subtle right-aligned <kbd> hints inside every button tooltip and context menu so mouse users naturally graduate to keyboard speed.
+- Local-first sync and instant interaction | Eliminating network spinners from every routine read and write.
+  - Optimistic local-first sync engines | Storing a full working replica in client memory/IndexedDB/SQLite so reads and writes apply in <16 ms locally while syncing deltas asynchronously. | why=Turns web apps into desktop-speed tools that keep working on airplanes and flaky Wi-Fi.
+    - Conflict-free Replicated Data Types (CRDTs) | Data structures (LWW registers, RGA text sequences, OR-Sets) whose concurrent offline edits merge deterministically without central locking. | wiki=Conflict-free_replicated_data_type | fail=Naive Last-Write-Wins on whole JSON blobs -> two collaborators editing different fields silently clobber each other. | cost=CRDT metadata (tombstones, vector clocks) grows storage and sync payload if not compacted.
+      - Tombstone accumulation and garbage collection | Deleted items in CRDTs leave permanent "tombstone" markers so offline peers do not resurrect them on sync. | fail=Unbounded tombstones in an active doc -> memory and sync payload bloat 10x over months -> client startup freezes.
+        - Causal stability and epoch compaction | Compacting tombstones once all active replicas have acknowledged a causal version vector or checkpointing state on a central sync server.
+          - Delta-state CRDTs vs operation-based CRDTs | Sending compact state deltas over flaky connections rather than full state blobs or strictly ordered op logs.
+            - IndexedDB / OPFS SQLite persistence with Web Workers | Running local SQLite over Origin Private File System inside a dedicated Worker so heavy sync merges never drop a single 60 fps UI frame. | prompt=Offload CRDT delta merges and SQLite writes to a Web Worker over OPFS so main-thread input latency stays under 16 ms.
+  - IndexedDB / OPFS (Origin Private File System) + SQLite-WASM | Running full indexed relational SQL queries inside a dedicated Web Worker with zero main-thread jank and gigabyte local storage.
+  - Reactive incremental view maintenance (IVM / Differential Dataflow / Zero) | Updating only the 1 changed row in a live sorted/filtered query result instead of re-scanning 50,000 rows on every keystroke.
+  - Optimistic mutation queue & server-authoritative conflict resolution | Persisting pending offline mutations in local storage, replaying in order on reconnect, and surfacing clean non-destructive conflict diffs when two users edit the same field offline.
+  - Multiplayer presence, live cursors & soft-locks | Ephemeral WebSocket awareness channels broadcasting active avatars, cursor coordinates, and "Alex is editing." badges without polluting persistent CRDT history.
+  - Undo/Redo in collaborative CRDTs (local-only undo stack) | Pressing Cmd+Z undoes only YOUR own recent edits without accidentally reverting a teammate's concurrent changes in the same document.
+  - Offline-ready optimistic search index (MiniSearch / Orama / FTS5) | Instant sub-short-interval local full-text + fuzzy search across all cached issues, docs, and logs even on an airplane.
+  - Web Worker / SharedWorker offloading | Moving JSON parsing, syntax highlighting, diffing, CRDT merging, and SQLite sync off the UI thread so typing stays locked at 120fps.
+  - Optimistic mutation rollback | Applying user edits immediately to the local store and cleanly reverting with an actionable error toast if server validation rejects the write.
+  - Conflict-free replicated log compaction | Periodically snapshotting CRDT or operational-transform history so long-lived documents stay fast to load.
+- Operational safety, latency and governance | Designing tools that let engineers move fast without taking down production.
+  - Decision latency | Elapsed time from an operator spotting an issue to having enough context to take the right corrective action. | why=Every extra click, slow dashboard load or context switch across five tabs adds decision latency during an outage.
+  - Audit trail logging | Immutable, tamper-evident log recording who performed what action, on which resource, with before/after diffs and timestamp. | wiki=Audit_trail
+  - Blast-radius guardrails | Technical constraints capping maximum damage from a mistake (dry-run previews, canary rollout percentages, typed confirmation for destructive deletes, scoped short-lived tokens). | fail=Single unconfirmed "Delete cluster" button or wildcard prod credential -> one typo wipes customer data. | prompt=Add dry-run diff preview, scoped blast-radius limits and immutable audit logging before executing destructive commands.
+  - Worktrees ('git worktree') & parallel branch checkouts | Checking out two branches simultaneously in sibling folders so urgent hotfixes never disturb an in-progress refactor or wipe incremental build caches.
+  - Jujutsu (jj) / Sapling anonymous commits & automatic rebase | First-class conflict storage and instant auto-rebasing of descendant stacked commits without detached-HEAD anxiety.
+  - Bisect automation ('git bisect run ./test.sh') | Binary-searching 1,000 commits in 10 automated runs to pinpoint the exact regression commit in 2 minutes.
+  - Semantic code search & symbol index (Zoekt / Sourcegraph / ripgrep) | Trigram-indexed cross-repo regex + AST symbol search answering "who calls this deprecated RPC across 40 repos?" in short-interval.
+  - Blame-ignore formatting commits ('.git-blame-ignore-revs') | Hiding giant Prettier/rustfmt whitespace commits from 'git blame' so real logic authors stay visible.
+  - Conventional commits & automated changelog / SemVer | Machine-parseable commit prefixes ('feat:', 'fix:', 'BREAKING CHANGE:') driving automatic release notes and version bumps.
+  - Pre-commit hooks speed budget (<2s local) | Running fast linters/formatters on staged files only locally while leaving heavy 10-minute integration suites for CI.
+  - Monorepo vs Polyrepo tooling trade-off | Monorepos unlock atomic cross-service refactors and shared types, requiring fast build caches (Bazel/Turbo) and sparse checkout ('git sparse-checkout') at scale.
+  - CODEOWNERS & minimal-reviewer latency | Avoiding 5-approver review bottlenecks; pairing 1 fast domain owner with automated CI lint/type/security gates.
+  - Inline PR comment resolution & "Nit:" prefix convention | Marking non-blocking style suggestions explicitly as "nit:" so authors merge immediately without extra round-trips.
+  - Golden paths (paved roads) | Providing 1-command opinionated templates for new services (with SLOs, OTel, CI, auth, and deploy pre-wired) so engineers spend 95% of time on product logic.
+  - Self-service ephemeral sandboxes & DB branching (Neon / PlanetScale) | Copy-on-write instant Postgres branches per PR letting engineers test risky migrations on realistic masked schemas in 3 seconds.
+  - Secret-masking & click-to-reveal-once | Displaying API keys masked ('sk_live_••••9a2f') with one-time copy at creation and zero plaintext logging.
+  - Impersonation ("View as user") with loud banner & audit log | Letting support/engineers reproduce customer bugs cleanly under strict read-only default + time-boxed audited write elevation.
+  - Idempotent job-retry & dead-letter inspector UI | Inspecting failed queue payloads with syntax-highlighted JSON, stack trace, edit-and-replay, and bulk-retry controls.
+  - Feature-flag lifecycle & stale-flag cleanup | Tracking flag evaluation counts and auto-filing cleanup PRs for 100%-rolled-out flags older than 30 days so codebases don't rot with dead 'if (flag)' branches.
+  - Inline cost-attribution & query-cost preview | Showing estimated BigQuery/Snowflake scan GB and $ cost before an engineer clicks Run on an unbounded analytics query.
+  - Schema-explorer & live ER jump-to-definition | Clicking a foreign-key ID inside a DB browser jumps straight to the referenced parent row with breadcrumb history.
+  - Real-time collaborative SQL/GraphQL notebooks | Versioned, shareable, parameterized analytical queries with live charts and CSV/Parquet export.
+  - Webhook payload inspector & signature verifier | Showing exact raw request body, HTTP headers, response latency, retry schedule, and HMAC verification status per delivery.
+  - Access-control RBAC/ABAC simulation ("Why can/can't user X do Y?") | Explaining exact role/policy grant or deny path in plain English instead of opaque "403 Forbidden"
+  - Environment-diff comparator | Side-by-side diff of env vars, feature flags, and deployed git SHAs between Staging and Production to spot missing config in 5 seconds.
+  - Instant keyboard copy of diagnostic context | One hotkey copies current URL, active user ID, git SHA, trace ID, and console errors cleanly formatted for incident channels.
+  - Zero-jank virtualized log/table/tree primitives | Shared reliable virtualizer handling 100,000+ rows with instant search highlight and zero scroll jump.
+  - Micro-latency instrumentation (low INP latency) | Logging Interaction to Next Paint (INP) on every keystroke and Cmd+K open in production so UI regressions get caught like backend latency regressions.
+  - Offline-first sync inspector & conflict debugger | Internal diagnostic panel showing local SQLite table sizes, pending mutation queue, sync cursor lag, and WebSocket reconnect state.
+  - Clean keyboard-only accessibility pass | Verifying every single dev-tool screen works end-to-end with the mouse unplugged.
+  - Documentation-as-code & runnable examples | Testing every CLI command and SDK snippet in docs automatically in CI so docs never go stale.
+  - Error-code registry & stable URLs ('docs.example.com/e/E1042') | Linking every error message directly to a concise troubleshooting page with exact causes and fixes.
+  - Developer-empathy dogfooding | Requiring the tool's own builders to use it full-day continuous use on real production scale: the single fastest way to kill sluggish UX and noisy chrome.
+  - Dry-run plan preview | Rendering the exact resources to be created, modified, or destroyed before executing an infrastructure or migration command.
+  - Scoped short-lived credentials | Issuing task-bound, auto-expiring tokens for CLI sessions instead of storing long-lived static API keys on developer laptops.
+  - Hermetic build sandboxing | Isolating compiler and test steps from host environment variables and undeclared filesystem paths so builds reproduce across machines.
+  - Incremental cache invalidation keys | Hashing exact inputs, compiler flags, and dependency digests so cached build artifacts never serve stale outputs.
+  - SWE-bench Live Continuous Coding-Agent Benchmark | Replacing static contamination-prone repository benchmarks with continuously refreshed live GitHub issues to measure true coding-agent repair capability. | src=https://arxiv.org/abs/2505.23419 | frontier=2025
+  - AdaRepair-Mem Experience-Orchestrated Program Repair | Retrieving and adapting episodic repair memories across repository-level bug-fixing runs to avoid repeating dead-end debugging loops. | src=https://arxiv.org/abs/2609.20130 | frontier=2026
+  - RepoRepair Documentation-Guided Automated Program Repair | Grounding repository-scale automated bug localization and patch generation in structured codebase documentation alongside AST and test signals. | src=https://arxiv.org/abs/2603.01048 | frontier=2026
+- Mouse-to-keyboard ratio and command palettes | Turning software into an instrument played at the speed of thought (Superhuman / Linear / Vim / Raycast philosophy)
+- Optimistic local-first sync engines and CRDTs | Achieving sub-short-interval instant UI response, full offline editing, and conflict-free multiplayer collaboration.
+  - Local-first architecture (Ink & Switch 7 ideals) | Storing a live queryable replica of the user's workspace right in browser IndexedDB/SQLite-WASM so reads and writes hit local RAM in low-latency, syncing deltas asynchronously over WebSockets.
+    - Sync engine anatomy (Linear / Zero / Replicache / ElectricSQL / PowerSync) | Local reactive store -> Optimistic mutation queue (pending writes) -> Delta-pull sync stream -> Server authoritative rebase & reconciliation -> Reactive UI re-query.
+    - Optimistic mutation rebasing | Applying local edits immediately on top of confirmed server state; when server updates arrive, replaying unconfirmed local mutations cleanly on top so UI never flickers or overwrites in-flight typing.
+    - Partial / scoped sync (bootstrapping large workspaces) | Syncing active team issues + recent 90 days immediately on login and lazily hydrating archived history on demand so cold boot stays within a tight frame budget.
+    - Delta-sync cursor & bootstrap snapshot | Serving compressed initial snapshots from CDN followed by tiny monotonic-sequence delta patches over WebSocket.
+  - Conflict-Free Replicated Data Types (CRDTs) & OT | Mathematical data structures guaranteeing multiple offline/concurrent editors converge to the exact same state without central lock servers.
+    - State-based (CvRDT) vs Operation-based (CmRDT) CRDTs | State-based merges via commutative/associative/idempotent join semilattice; Op-based broadcasts tiny causal operations.
+    - LWW-Register (Last-Write-Wins) & HLC timestamps | Simple field-level conflict resolution for scalar attributes (title, priority, status) using Hybrid Logical Clocks + tie-breaker client ID.
+    - Sequence CRDTs for rich text (Yjs / Automerge / RGA / Fugue) | Interleaving concurrent character/block edits cleanly across multiplayer cursors without Operational Transformation's complex central server.
+    - Fractional indexing (LexoRank / jittered base-62 strings) | Reordering Kanban cards or list rows cleanly by generating a lexicographic string strictly between neighbor A and neighbor B: moving 1 card updates only 1 row instead of renumbering 500 rows.
+- Decision latency, audit trail logging and blast-radius guardrails | Empowering engineers and operators to act fast without accidentally nuking production.
+  - Decision latency compression | Minimizing elapsed time from seeing a problem to executing the verified fix by putting context, diffs, logs, and action buttons on one screen.
+    - Contextual diff-preview & dry-run ("terraform plan" UX) | Showing exact before/after state, affected row count, and downstream blast radius before the user clicks Apply.
+    - Two-person approval (4-eyes / break-glass) | Requiring peer review for high-blast-radius production mutations (schema drops, IAM admin grants, billing refunds >$10k) with temporary time-boxed elevation.
+  - Immutable audit-trail logging | Tamper-evident append-only record of WHO did WHAT, WHEN, FROM WHERE, BEFORE-state, AFTER-state, and WHY (linked ticket/PR/reason)
+    - Human-readable activity feed + machine-queryable SIEM export | Surfacing clean inline timeline history on every entity alongside structured OCSF/JSON streaming to enterprise compliance sinks.
+    - Reversible soft-delete & state-snapshot rollback | Retaining snapshots for 30 days so accidental bulk edits or config pushes roll back cleanly in one click.
+  - Blast-radius guardrails in developer tools | Explicit safety nets preventing catastrophic typos.
+    - Environment visual polarity (Prod = bold red/amber top banner + explicit prod confirmation; Dev/Staging = calm neutral) | Making it visually IMPOSSIBLE to confuse a production database console with staging.
+    - Typed-name confirmation & cooldown friction | Requiring the user to type the exact cluster/repo name ("prod-us-east-1") before irreversible deletion, while keeping harmless everyday actions friction-free.
+    - Rate-limited / canary bulk-action execution | Executing batch operations over 10,000 items progressively with live progress, error-rate auto-pause, and one-click Cancel/Revert.

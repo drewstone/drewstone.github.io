@@ -102,7 +102,7 @@ body[data-route="/atlas/"] > main.container-wide {
   position: relative;
   flex: 1 1 auto;
   min-height: min(82dvh, 900px);
-  background: var(--bg-sink);
+  background: #07060f;
 }
 
 #atlas-canvas {
@@ -128,8 +128,8 @@ body[data-route="/atlas/"] > main.container-wide {
 .atlas-crumb button,
 .atlas-crumb span {
   pointer-events: auto;
-  color: var(--fg-muted);
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  color: #d9d3f2;
+  background: rgba(7, 6, 15, 0.72);
   border: 0;
   padding: 0.1rem 0.2rem;
   font: inherit;
@@ -149,9 +149,9 @@ body[data-route="/atlas/"] > main.container-wide {
 .atlas-close {
   min-width: 2.2rem;
   min-height: 2.2rem;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--fg);
+  border: 1px solid rgba(217, 211, 242, 0.22);
+  background: rgba(12, 10, 22, 0.88);
+  color: #f4f0ff;
   font-family: var(--font-mono);
   font-size: 0.78rem;
   cursor: pointer;
@@ -165,8 +165,19 @@ body[data-route="/atlas/"] > main.container-wide {
   max-height: calc(100% - 5.2rem);
   overflow: auto;
   padding: 0.85rem 0.95rem 1rem;
-  background: var(--bg);
-  border: 1px solid var(--border);
+  background: rgba(12, 10, 22, 0.94);
+  color: #f4f0ff;
+  border: 1px solid rgba(217, 211, 242, 0.18);
+}
+
+.atlas-panel a,
+.atlas-children button {
+  color: #f4f0ff;
+}
+
+.atlas-panel .atlas-kicker,
+.atlas-panel .atlas-note span {
+  color: rgba(217, 211, 242, 0.62);
 }
 
 .atlas-panel h2 {

@@ -1,0 +1,310 @@
+# dataviz | Data visualization and quantitative encoding
+O | Expert data visualization is grounded in human visual perception, not chart decoration. Practitioners choose visual channels by perceptual accuracy (position beats length, which beats angle and area), strip non-data ink, eliminate distortion (lie factor), handle high-density data via binning instead of overplotting, pick palettes matched to data semantics, and show uncertainty honestly so decision-makers do not mistake noisy point estimates for certainty.
+R | Edward Tufte, The Visual Display of Quantitative Information | https://en.wikipedia.org/wiki/Edward_Tufte
+R | Tamara Munzner, Visualization Analysis and Design | https://www.cs.ubc.ca/~tmm/vadbook/
+R | Claus Wilke, Fundamentals of Data Visualization (free online) | https://clauswilke.com/dataviz/
+R | ColorBrewer palettes | https://colorbrewer2.org/
+R | Wikipedia: Data and information visualization | https://en.wikipedia.org/wiki/Data_and_information_visualization
+R | Wikipedia: Sparkline | https://en.wikipedia.org/wiki/Sparkline
+R | Data Visualisation (Textbook of Usability) | https://www.textbookofusability.com/chapter/data-visualisation.html
+
+- Quantitative encoding and perceptual hierarchy | Mapping numbers to visual properties ranked by how accurately the human eye decodes them.
+  - Perceptual channel hierarchy (Cleveland-McGill ranking) | Empirical accuracy ranking of visual encodings: position on a common scale > position on unaligned scales > length > angle/slope > area > volume > color saturation/hue. | why=Choosing position over pie-slice angle or bubble area reduces reading error dramatically. | prompt=Replace the pie chart with a sorted horizontal bar chart so comparisons use position on a common baseline.
+    - Pre-attentive attributes | Visual features (hue, orientation, size, enclosure, motion) detected in under ~200 ms before conscious scanning. | fail=Overusing multiple pre-attentive attributes at once -> conjunction search -> reader must scan item by item.
+  - Data-ink ratio | Edward Tufte's ratio of ink devoted to non-redundant data information versus total ink in the graphic. | wiki=Edward_Tufte | prompt=Maximize the data-ink ratio: drop 3D bevels, heavy gridlines, chart borders and redundant legends.
+    - Chartjunk | Decorative elements (moiré fills, heavy boxes, fake 3D) that add visual noise without encoding data. | wiki=Chartjunk
+    - Tufte data-ink ratio (Data-Ink / Total Ink) | Maximizing the share of pixels devoted to non-redundant data while ruthlessly erasing 3D bevels, heavy gridlines, background fills, and redundant borders. | wiki=Edward_Tufte
+      - Chartjunk taxonomy | Moire vibration hatching, gratuitous 3D pie tilt, heavy dark box frames, and decorative clip-art that actively degrade reading accuracy.
+      - Direct labeling vs detached legend | Placing series names directly at the right endpoint of line charts eliminates painful back-and-forth eye-scanning against a corner legend.
+      - Muted structural scaffolding | Setting axes, tick marks, and horizontal gridlines to ultra-low contrast (a substantial expansion margin alpha neutral ink) so data marks own the visual foreground.
+      - Zero-baseline bar rule vs non-zero line rule | Bar charts encode magnitude by LENGTH and must start at zero (truncating exaggerates ratios); line charts encode slope/trend and may zoom Y-axis cleanly with clear tick labels.
+      - Range-frame and dot-dash axes (Tufte) | Extending axis lines only from data min to data max so the axis itself encodes the distribution range.
+  - Lie factor | Ratio of the size of an effect shown in the graphic to the size of the effect in the data; values far from 1.0 indicate distortion. | fail=Scaling icon width AND height linearly with a 1D value -> area scales quadratically -> lie factor near 2–4x.
+    - Truncated y-axis distortion | Starting a bar chart's y-axis above zero, exaggerating small relative differences because bar length no longer matches value. | why=Line charts may zoom their y-axis to show trend; bar charts must start at zero because length encodes magnitude.
+    - Lie Factor formula ((Visual Effect Size) / (Data Effect Size)) | Tufte's quantitative dishonesty index: 1.00 = honest; values >1.05 or <0.95 indicate active visual distortion.
+      - Area-vs-radius squaring trap | Scaling bubble/icon RADIUS linearly by value squares its visual AREA (2x data -> 4x ink -> Lie Factor = 2.0): always scale bubble radius by sqrt(value)
+      - Truncated-bar baseline distortion | Cutting a bar chart's Y-axis at 95 makes a 2% increase (96 -> 98) look like a 300% explosion.
+      - 3D perspective foreshortening | Tilted 3D pie charts visually inflate foreground slices and shrink background slices of identical percentage.
+      - Dual-axis Y-scale manipulation | Independently scaling two unrelated Y-axes lets an analyst make ANY two rising series cross or correlate arbitrarily -> prefer small multiples or indexed % change.
+      - Uneven time-axis spacing | Plotting uneven dates (2018, 2020, 2021, 2026) at equal horizontal intervals falsifies growth slopes completely.
+      - Cumulative-chart hockey-stick illusion | Plotting cumulative revenue/signups hides stalling or declining weekly velocity -> always show periodic rate alongside cumulative.
+  - Sequential, diverging and categorical palettes | Choosing color encodings that match the exact mathematical data type.
+    - Sequential palettes (monotonically increasing luminance) | Encoding ordered continuous quantities (0 -> max) using perceptually uniform luminance ramps (Viridis, Cividis, Magma, OKLCH single-hue): never rainbow/Jet. | fail=Using rainbow (jet) colormaps -> artificial visual boundaries and non-monotonic luminance hide real structure.
+      - Why Jet / Rainbow colormaps lie | Rainbow has wild non-monotonic luminance spikes (bright yellow/cyan stripes) that invent fake visual boundaries in smooth data and fail completely for color-blind readers.
+    - Diverging palettes (neutral midpoint + two opposing hues) | Encoding signed deviations around a meaningful zero/target (e.g. profit/loss, temp anomaly, correlation -1.0.+1) using CVD-safe Blue-White-Orange or Purple-White-Green.
+    - Categorical (qualitative) palettes (<= 6-8 distinct hues) | Encoding unordered nominal groups at matched perceptual lightness and chroma (Okabe-Ito, Tableau 10, Observable 10); fold long tail beyond top 5-7 into a single calm neutral "Other" gray.
+    - Highlight + muted-rest storytelling | Painting the single focal series in vibrant brand blue and pushing all 12 comparison series into light neutral gray (instant narrative clarity)
+  - Confidence calibration and uncertainty visualization | Showing what we DON'T know honestly so decision-makers never mistake noisy estimates for exact truth.
+    - Error bars & confidence intervals (CI vs SD vs SEM trap) | Always label explicitly whether bars show Standard Deviation (data spread), Standard Error (precision of mean), or 95% Confidence Interval: readers systematically confuse them.
+    - Fan charts & graded quantile ribbons | Plotting nested 50%, 80%, and 95% forecast intervals with progressively softer opacity/luminance around a crisp median line (Bank of England / weather-cone style)
+    - Visual opacity & Gaussian blur (value-suppressing uncertainty palettes: VSUP) | Intuitively encoding higher uncertainty via lower chroma/opacity or soft blur so noisy low-sample estimates fade back visually instead of screaming for attention.
+    - Hypothetical Outcome Plots (HOPs) | Animating rapid draws from the posterior/bootstrap distribution so viewers experience statistical uncertainty directly with their eyes (proven to beat static error bars in probability judgment)
+    - Quantile dotplots (Kay et al.) | Showing 20 discrete dots each representing 5% probability mass -> lets ordinary humans read "What's the chance my bus is >10 min late?" accurately by simply counting dots.
+    - Calibration curves (reliability diagrams) & Brier score | Plotting predicted probability bins against observed empirical frequency along the 45-deg diagonal to audit model overconfidence.
+    - Sample-size (N) transparency & funnel plots | Plotting metric rate vs sample size N with exact binomial control limits so tiny noisy cohorts (e.g. 2/3 = 67% conversion) don't top the leaderboard.
+    - Lexara-RF Reference-Free Evaluation for Visual Analytics Agents | Scoring conversational data-visualization agents without ground-truth references by checking chart fidelity, analytical grounding, and perceptual clarity. | src=https://arxiv.org/abs/2609.17842 | frontier=2026
+    - Charts-of-Thought Structured Visual Data Extraction | Improving multimodal LLM chart reading accuracy via intermediate structured table extraction before answering quantitative visual queries. | src=https://arxiv.org/abs/2508.04842 | frontier=2025
+    - Affective Sonification for Uncertainty Visualization | Pairing visual uncertainty encodings with acoustic sonification parameters so analysts perceive confidence intervals intuitively across dense streams. | src=https://arxiv.org/abs/2608.18680 | frontier=2026
+    - Confidence intervals and error bars | Whiskers or bands marking plausible parameter ranges; always label whether bars show SD, SE or 95% CI. | fail=Unlabeled error bars -> readers confuse standard error (narrow) with standard deviation (wide).
+    - Fan charts | Layered widening shaded bands showing forecast quantiles (e.g. 50%, 80%, 95%) expanding over time.
+    - Visual opacity and blur (value-suppressing uncertainty palettes) | Desaturating, fading or softening low-confidence marks so high-certainty signals stand out naturally.
+  - Distribution & statistical chart craft | Showing shape, spread, skewness, and outliers honestly.
+    - Histogram bin-width sensitivity (Freedman-Diaconis / Scott / Sturges) | Changing bin width or bin origin can make the exact same dataset look unimodal or bimodal -> overlay rug plot or KDE.
+    - Empirical Cumulative Distribution Function (ECDF) | Parameter-free, zero-binning-artifact monotonic curve letting readers read exact median, P90, P99, and threshold exceedance percentages directly.
+    - Q-Q plot (Quantile-Quantile) | Plotting sample quantiles against theoretical normal/log-normal quantiles to expose heavy tails and skewness far better than p-value normality tests.
+    - Bland-Altman (Tukey mean-difference) plot | Plotting (A - B) vs (A + B)/2 to expose proportional measurement bias and limits of agreement between two instruments/models (far better than R^2 scatter) | wiki=Bland–Altman_plot
+    - Forest plot (meta-analysis & regression coefficients) | Aligned horizontal point estimates + 95% CI whiskers against a crisp vertical null line (0 or HR=1.0) with right-hand tabular numerical column.
+    - Kaplan-Meier step-function + at-risk table | Plotting survival probabilities with exact censoring tick marks and synchronized "Number at risk" counts underneath the X-axis.
+    - Volcano plot (genomics / A/B test screening) | Plotting -log10(p-value) vs log2(fold-change) with crisp significance/effect-size thresholds and direct labels on top outliers.
+    - Ridge plot (joyplot) | Vertically stacked overlapping density curves comparing distribution shifts cleanly across 10-20 time periods or groups. | wiki=Ridgeline_plot
+    - Marimekko (mosaic) chart | Variable-width stacked bars encoding both group share (width) and internal composition (height) -> use sparingly with direct % labels. | wiki=Mosaic_plot
+    - UpSet plot (replacing unreadable 5-set Venn diagrams) | Matrix of dot-connected set intersections paired with crisp sorted bar charts of exact intersection sizes.
+    - Confusion matrix heatmap (row-normalized vs count) | Showing both raw count and row-normalized recall % inside each cell with sequential luminance ramp.
+    - ROC curve vs Precision-Recall (PR) curve | On rare-event imbalanced classes (0.1% fraud/spam), ROC curves look deceptively near 0.99 while PR curves honestly reveal poor precision.
+    - Calibration / Lift / Gains chart | Auditing whether top-decile ML predictions actually capture real-world conversion lift.
+    - Residual diagnostic plots (Residuals vs Fitted, Scale-Location, Cook's Distance) | Checking heteroscedasticity, nonlinear curvature, and high-leverage outlier points before trusting any regression line.
+    - LOESS / LOWESS local regression smoothing | Fitting smooth local trend curves across noisy scatterplots while displaying the confidence ribbon and raw points underneath.
+    - Anscombe's Quartet & Datasaurus Dozen lesson | Wildly different distributions share identical mean, variance, and correlation -> always plot the raw data.
+  - Time-series, streaming & financial chart craft | High-precision temporal visualization.
+    - Candlestick & OHLC bars (financial) | Encoding Open, High, Low, Close per interval with hollow/filled or CVD-safe color polarity and synced volume bars underneath.
+    - Order-book depth chart & heatmap | Cumulative bid/ask liquidity curves and tick-level limit-order-book heatmaps showing resting liquidity walls.
+    - Indexed-to-100 (rebased % change) comparison | Rebasing multiple stocks/metrics to 100 at T=0 (or at cursor-hover date) so relative return compares cleanly on one shared Y-axis.
+    - Seasonal subseries & cycle plots | Plotting Januarys together, Februarys together, etc. to separate multi-year secular growth from recurring calendar seasonality.
+    - Connected scatterplot | Tracing two time-varying metrics (e.g. inflation vs unemployment) as a directed chronological path with crisp year labels and arrow markers.
+    - Gantt & swimlane trace waterfall (distributed tracing / Chrome DevTools) | Horizontal bars encoding span start, duration, critical path, and parent-child nesting across concurrent microservices.
+    - Flamegraph (Brendan Gregg) | Width = CPU/memory share, Y-stack = call-tree depth, alphabetical X-order (not time) -> instantly exposes hot functions in 2 seconds.
+    - Icicle chart & Differential Flamegraph | Top-down call-tree layout and red/blue before-vs-after diff flamegraph pinpointing exact performance regressions.
+    - Real-time streaming ring-buffer chart | Smooth 60fps canvas/WebGL oscilloscope rolling window avoiding full SVG DOM re-renders on 100 Hz telemetry.
+    - Missing-data gap honesty | Breaking line segments cleanly across sensor outages (never bridging a 3-hour outage with a misleading straight diagonal line)
+    - Daylight-saving & timezone-explicit axis labels | Always labeling UTC or exact local zone (PST/PDT) on operational charts so midnight spikes and DST 25-hour days never confuse incident responders.
+  - Geospatial, network & high-dimensional visualization craft | Maps, graphs, and embeddings without visual hairballs.
+    - Map projection distortion awareness | Web Mercator grossly inflates Greenland/Russia area -> use Albers Equal-Area Conic or Equal Earth for thematic choropleths.
+    - Proportional symbol map vs Choropleth vs Dot-density map | Choropleths must only show normalized rates (never raw totals); dot-density maps (1 dot = 1,000 people) expose true population concentration without county-area bias.
+    - Bivariate choropleth (3x3 color matrix) | Encoding two correlated spatial variables (e.g. income x broadband access) cleanly in a crisp 3x3 legend grid.
+    - Flow map & edge bundling (OD flows) | Curved tapered origin-destination arcs bundled cleanly to visualize migration, flights, or network traffic without crossing spaghetti.
+    - Force-directed hairball avoidance | Naive spring-layout graphs of >500 nodes collapse into useless hairballs -> switch to Adjacency Matrix heatmap (reordered via seriation), Hive plot, or clustered Ego-network drill-down.
+    - Adjacency matrix seriation (Leaf-order / Spectral) | Reordering matrix rows/columns so dense communities pop out immediately as crisp diagonal blocks.
+    - Dimensionality-reduction caveats (PCA vs t-SNE vs UMAP) | PCA preserves global variance linearly; t-SNE/UMAP preserve local neighborhoods only (cluster sizes and inter-cluster distances are distorted artifacts -> always warn readers)
+    - Scree plot & biplot | Showing variance explained per principal component alongside feature loading arrows.
+    - Chord diagram & Arc diagram | Visualizing cyclic flows and sequential link dependencies cleanly when category count stays <= 8-12.
+  - Narrative, editorial and executive dataviz craft | Turning raw charts into crystal-clear decisions.
+    - Active-takeaway chart title | Writing "P99 latency dropped 42% after cache deploy" instead of passive "P99 Latency Over Time"
+    - Callout annotations directly on the data | Pinpointing the exact peak, inflection, or anomaly with a crisp leader line and 6-word explanation right inside the plot area.
+    - Visual layering (background context -> mid-ground reference -> foreground signal) | Reference target bands at 8% alpha, comparison series at 25% neutral gray, hero series at 100% brand accent.
+    - Reference lines & benchmark bands | Adding a subtle dashed "SLA target: short-interval" or "Historical 5-yr range" band so every number immediately carries meaning ("Is short-interval good or bad?")
+    - Sorting categorical bars by value (not alphabetically) | Sorting horizontal bars descending (with "Other" pinned cleanly at the bottom) turns a random jagged skyline into an instant ranked story.
+    - Horizontal bars for long category labels | Flipping vertical bars horizontal whenever labels exceed ~8 characters -> never rotate X-axis text vertically or at painful 45-degree diagonals.
+    - Pie / Donut chart strict rules | Use only for <=3-5 part-to-whole shares summing to 100%, starting at 12 o'clock clockwise largest-to-smallest, directly labeled: for anything else, use a sorted horizontal bar chart.
+    - Aspect-ratio & whitespace framing | Giving charts generous breathing margins so axis labels never collide, clip, or crowd data points.
+    - Number-format hygiene on axes | Using compact clean ticks ($0, $50k, $100k: never $50,000.00) with unit stated once cleanly in the subtitle/top-tick ("Latency (ms)")
+    - Smart tick density (Wilkinson's Extended / Heckbert nice-numbers) | Choosing human-friendly intervals (1, 2, 5, 10) with 4-6 Y-ticks instead of ugly computer-generated 0, 17.3, 34.6, 51.9.
+    - Color-legend placement & direct inline color words | Embedding colored bold text directly inside the subtitle ("<blue>Mobile</blue> overtook <gray>Desktop</gray> in Q3") to delete the legend box completely.
+  - Accessible chart alt-text formula (Cesal) | "[Chart type] of [data type] where [reason/takeaway], plus link to full tabular data"
+  - Keyboard-navigable data points | Allowing Left/Right arrows to step through bars/time-series points announcing exact date and value via polite ARIA live region.
+  - Pattern/texture + stroke-dash redundancy | Pairing color hue with solid / dashed / dotted line strokes and distinct marker shapes (circle, square, triangle) for monochrome print and CVD clarity.
+  - Smooth-curve spline overshoot hazard (Catmull-Rom vs Monotone Cubic) | Naive Bezier/Catmull-Rom curves dip BELOW zero on strictly positive counts or invent fake peaks between points -> always use monotone cubic interpolation (d3.curveMonotoneX) or honest straight segments.
+  - Dual-scale correlation illusion | Showing two unrelated rising time series on separate Y-axes to imply causation -> replace with scatter plot of X vs Y or stacked small multiples.
+  - Cherry-picked time window bias | Starting a chart right at a temporary local trough to manufacture a fake dramatic rebound -> provide 1W / 1M / 1Y / All-Time range toggles.
+  - Survivorship-bias denominator omission | Plotting performance of only surviving companies/funds while omitting failed ones -> explicitly note universe and survivorship adjustments.
+  - Percentage-point vs percent-change ambiguity | Distinguishing "+2 percentage points" (10% -elevated) from "+20% relative increase" explicitly in labels and tooltips.
+  - Stacked-area baseline distortion | Only the bottom series of a stacked area chart can be read accurately; upper bands distort wildly over volatile lower layers -> switch to Streamgraph (aesthetic macro flow) or unstacked line/small-multiples (analytical precision)
+  - Tooltip jitter & sticky-follow discipline | Anchoring tooltips cleanly above/beside the active point without obscuring the curve or flipping violently back and forth across screen center.
+  - Export-ready vector & dark/light theme fidelity | Ensuring every dashboard chart adapts cleanly to light/dark themes and exports crisp high-DPI PNG/SVG/CSV on one click.
+  - Dashboard latency & query-pushdown budget | Pushing rollups, LTTB downsampling, and quantile sketches (t-digest / DDSketch) into ClickHouse/DuckDB so dashboards load in low-latency instead of shipping 50MB JSON to the browser.
+  - DDSketch / t-digest accurate P99 aggregation | Never averaging pre-computed P99s across servers ("average of P99s is mathematically meaningless") -> merge quantile sketches cleanly across shards.
+  - Live dashboard auto-refresh jitter guard | Pausing live auto-refresh while the user is hovering a tooltip or brushing a selection so the chart never snaps away mid-inspection.
+  - Executive-vs-Exploratory chart mode separation | Exploratory notebooks optimize rapid slicing and raw distributions; executive briefings strip every non-essential control to deliver one unmistakable decision in 10 seconds.
+  - Weber-Fechner law in visual comparison | Just-Noticeable Difference (JND) is proportional to baseline magnitude -> easier to spot 2mm delta on a 10mm bar than on a 200mm bar.
+  - Simultaneous-contrast distortion in choropleths | Identical mid-blue counties look dark next to pale neighbors and light next to deep-navy neighbors -> use stepped binned scales (5-7 classes) for easier legend lookup.
+  - Jenks Natural Breaks vs Quantiles vs Equal-Interval map binning | Quantiles give equal county counts per color; Equal-Interval preserves linear scale; Jenks minimizes within-class variance -> always show a small histogram inside the map legend.
+  - Subitizing limit (1-4 items) | Humans count 1-4 objects instantaneously without serial counting -> cap ungrouped bar clusters and icon-array rows at <=4-5 items.
+  - Gestalt closure, enclosure & common fate | Framing a forecast zone with a soft shaded enclosure immediately separates observed history from predicted future.
+  - Stroop interference in colored labels | Painting the word "Loss" in green or "Profit" in red triggers instant cognitive friction -> align semantic color strictly with cultural valence (noting East-Asian finance conventions where Red = Up, Green = Down)
+  - Spatial-frequency Moire in dense hatching | High-contrast diagonal stripe fills vibrate painfully on screens -> use clean low-contrast dot/subtle-tint fills instead.
+  - Aspect-ratio distortion of scatter correlation | Stretching a scatter plot horizontally makes a moderate r=0.6 correlation look flat and weak -> keep correlation scatterplots near 1:1 square aspect.
+  - Visual crowding & label collision avoidance (force/simulated-annealing placement) | Automatically nudging overlapping direct line-end labels cleanly along Y while connecting shifted labels with tiny 8px hairlines.
+  - Perceptual lightness constancy of categorical hues | Ensuring yellow never disappears on white backgrounds while dark navy never vanishes on dark-mode canvases (OKLCH matched L)
+  - Cohort retention triangle heatmap | Rows = signup week, columns = Week 0.N retention %, shaded sequentially with crisp tabular % labels -> the #1 SaaS/consumer growth diagnostic.
+  - Conversion funnel with step-to-step & cumulative drop-off | Showing both overall % remaining AND step-to-step conversion % between stages so the single biggest leak jumps out immediately.
+  - Lorenz curve & Gini inequality area | Plotting cumulative % of creators vs cumulative % of impressions against the 45-deg equality line.
+  - Pareto chart (sorted bars + cumulative % line) | Highlighting the vital 20% of defect types causing 80% of scrap or support tickets.
+  - Control chart (SPC X-bar / R / I-MR with +/-3-sigma UCL/LCL) | Separating normal common-cause noise from special-cause process shifts (Western Electric / Nelson run rules)
+  - Cumulative Sum (CUSUM) & EWMA shift detector | Spotting tiny persistent 0.5-sigma mean drifts days earlier than standard +/-3-sigma Shewhart charts.
+  - Tornado sensitivity chart | Horizontal diverging bars ranked from widest to narrowest impact showing which financial/engineering assumption swings NPV or tolerance stack-up the most.
+  - Contour & 2D response-surface plot (DOE) | Visualizing two continuous process parameters (e.g. melt temp x pack pressure) against yield/warpage with optimal operating window highlighted.
+  - Ternary (simplex) plot | Mapping 3-component mixtures summing to 100% (alloy compositions, soil textures, polymer blends) inside an equilateral triangle. | wiki=Ternary_plot
+  - Phase-portrait / state-space trajectory plot | Plotting velocity vs position (or predator vs prey) to reveal limit cycles, attractors, and damping ratios.
+  - Spectrogram (STFT time-frequency heatmap) | Time on X, frequency on Y, dB power on Viridis/Magma color -> indispensable for audio, rocket combustion screaming, and vibration diagnostics.
+  - Bode plot (magnitude dB + phase deg vs log frequency) | Paired dual-panel control-engineering chart exposing gain margin, phase margin, and resonant peaks at a glance.
+  - Smith chart (RF impedance) | Conformal complex reflection-coefficient plane used by microwave/antenna engineers for impedance matching. | wiki=Smith_chart
+  - Psychometric / Dose-response 4PL sigmoidal curve | Log-concentration X-axis with inflection EC50/IC50 crosshair, Hill slope, and top/bottom asymptote confidence bands.
+  - Matrix scatterplot (SPLOM / pairs plot) | Grid of all pairwise scatterplots + diagonal histograms/KDEs revealing nonlinear relationships across 4-8 numeric features instantly.
+  - Biplot & SHAP beeswarm feature-importance plot | Ranking ML features vertically while plotting every individual sample's SHAP impact horizontally colored by feature value.
+  - Calibration reliability diagram + histogram | Pairing predicted-vs-observed calibration curve with a bottom sample-count histogram so empty extreme bins don't fool readers.
+  - Lift / cumulative-gains & precision-recall-threshold slider | Letting product owners slide the classifier threshold interactively and watch precision, recall, and false-positive volume trade off live.
+  - Area-chart zero-baseline rule | Filled area charts encode magnitude by height/area and must start at zero (unlike line charts)
+  - Spaghetti-line limit (max 4-5 colored lines) | Past 5 overlapping colored lines, a single chart becomes illegible -> split into small multiples or highlight 1 hero + gray rest.
+  - Dual-encoded redundancy (size + color) | Encoding the same variable on both bar height AND color lightness reinforces reading without adding confusion.
+  - Color-scale clipping (Winsorizing 2nd-98th percentile) | Clamping extreme single-cell heatmap outliers to P98 with a crisp "elevated" indicator so one 10,000x outlier doesn't flatten the entire heatmap to one pale color.
+  - Diverging midpoint centering | Explicitly anchoring diverging palettes at 0 (or target) even when data runs -10 to +80 so negative values never accidentally render in positive hue.
+  - Equal-interval vs log-binned color scales | Using log-luminance color scales on power-law spatial counts (e.g. city populations, web traffic)
+  - Aspect-ratio sensitivity in slopegraphs | Keeping slopegraph horizontal span compact (~150-240px) so before/after rank slopes read crisply without shallow flat diagonals.
+  - Stacked-bar 100% normalized vs absolute | Pair 100% normalized share with absolute total callout above each bar so growing share of a shrinking pie never misleads.
+  - Error-bar overlap fallacy | Two independent 95% CIs can overlap slightly and STILL be statistically different at p < 0.05 -> report exact difference CI explicitly.
+  - Bootstrap confidence ribbon | Computing non-parametric 1,000-resample bootstrap bands around medians/P99s where Gaussian +/-1.96*SE formulas fail badly.
+  - Small-N warning badge (n < 30) | Visually flagging low-sample-size chart slices with a muted dashed outline or subtle "(n=7)" warning pill.
+  - Trailing-incomplete-period dotted line | Drawing the current still-in-progress week/month as a dashed line so readers don't panic thinking revenue crashed 70% on Tuesday morning.
+  - Cumulative-vs-incremental toggle | Giving executive charts a clean 1-click switch between Daily/Weekly rate and Cumulative total.
+  - Outlier-aware axis padding (a substantial fraction headroom) | Giving the tallest bar/peak slight vertical breathing room so data labels never collide with the chart ceiling.
+  - Direct value labels on sparse bars (<=8 bars) | Printing crisp tabular numbers right at bar tips and deleting the Y-axis completely for instant zero-friction reading.
+  - Tick-label horizontal orientation rule | Keeping every X-axis date/category label strictly horizontal (thinning ticks to every 2nd/3rd month or wrapping cleanly to 2 lines instead of tilting 45 deg)
+  - Smart date-axis hierarchy | Showing "Jan", "Feb", "Mar" with "2026" printed ONCE cleanly underneath Jan instead of repeating "Jan 2026", "Feb 2026", "Mar 2026" twelve times.
+  - Multi-level grouped axis labels | Nesting Quarter -> Month or Region -> Store cleanly with subtle divider ticks.
+  - Cross-chart linked color identity | Locking "iOS = Blue, Android = Amber, Web = Teal" identically across every single chart on a dashboard page.
+  - Hover-dimming sibling series | Fading non-hovered lines to 20% opacity on mouseover so dense multi-line comparisons separate cleanly on demand.
+  - Brush-to-zoom with single-click "Reset zoom" pill | Letting analysts drag across any X-range to zoom in and surfacing a clear Reset button immediately.
+  - Responsive tooltip smart-placement | Flipping tooltips left/right/up/down dynamically inside the chart container so numbers never clip outside viewport bounds.
+  - Print-safe monochrome line styles | Pairing solid, long-dash, short-dash, and dot-dash patterns when reports are printed in black-and-white.
+  - Chart skeleton matching geometry | Rendering faint axis rails + muted pulsing bar/line silhouettes during query load to eliminate CLS.
+  - Empty-slice & zero-data chart state | Showing clean axes + calm centered "No events recorded in this 7-day window" instead of a broken blank box or JS NaN error.
+  - Query-freshness & filter-context subtitle | Stamping "Updated 3m ago · Filters: US, Paid · n = 48,210" directly beneath every operational chart title.
+  - Drill-through row inspector | Clicking any heatmap cell or outlier dot opens the exact underlying raw records in a side drawer so analysts verify anomalies in seconds.
+  - Correlation-vs-causation caveat | Never connecting observational scatter correlations with causal arrow headlines without randomized or quasi-experimental backing.
+  - Aggregation-level transparency (mean vs median vs trimmed mean) | Explicitly naming the estimator on skewed latency/income charts (median + P90/P99 beats misleading arithmetic mean)
+  - Simpson's-paradox split check | One-click "Stratify by cohort" toggle verifying aggregate lift isn't driven purely by traffic-mix shift.
+  - Log-odds / logit axis for extreme probabilities | Plotting model scores near 0.999 vs 0.9999 on a logit scale so 10x error-rate reductions stay visually legible.
+  - Bump-chart rank-tie handling | Clearly displaying shared ranks without crossing lines unnecessarily.
+  - Waterfall bridge cumulative subtotal bars | Grounding intermediate subtotals (Gross Profit, EBITDA) cleanly to zero baseline while floating delta bars between steps.
+  - Sankey node-order crossing minimization | Sorting source/target nodes cleanly to untangle crossing ribbons.
+  - Treemap aspect-ratio squarification (Bruls algorithm) | Keeping tile rectangles close to 1:1 square so areas compare accurately and labels fit cleanly inside tiles.
+  - Flamegraph search highlight + total % readout | Highlighting all frames matching a regex in magenta and printing exact summed CPU % at the bottom bar.
+  - Trace-waterfall critical-path highlight | Bold-outlining the exact blocking chain of spans determining total end-to-end request latency.
+  - Latency heatmap bimodal separation | Instantly exposing fast L1-cache hits (brief band) vs slow DB-miss outliers (brief upper band) that average lines smear into a meaningless short-interval.
+  - Choropleth Alaska/Hawaii inset & equal-area DC callout | Preventing tiny dense regions (DC, Rhode Island, Singapore) from vanishing on national maps.
+  - Hex-bin minimum-count opacity filter | Hiding or muting single-point stray hexes when visualizing macro spatial hotspots.
+  - Time-zone aligned multi-region overlay | Aligning Tokyo, London, and SF traffic by local solar hour (0-23h) instead of UTC when comparing diurnal user behavior.
+  - Streaming-telemetry backpressure frame cap | Decoupling 1,000 Hz WebSocket ingestion from 60 Hz requestAnimationFrame Canvas redraws.
+  - WebGL instanced picking buffer (offscreen ID pass) | Rendering integer point IDs into a tiny hidden framebuffer so hovering 2,000,000 WebGL points resolves exact record metadata in O(1) time.
+  - DuckDB-WASM Parquet zero-server analytics | Querying 50MB Parquet files directly inside browser memory with SQL for instant interactive cross-filtering.
+  - Narrative scrollytelling sticky-graphic pattern | Pairing crisp left-column prose beats with a sticky right-column chart that smoothly highlights each finding.
+  - Chart-caption takeaway vs methodology split | Put the bold insight in the Title, the metric/units in the Subtitle, and data source/caveats in the muted Footer.
+  - Visual-hierarchy 3-second test | Showing a chart to a teammate for 3 seconds: if they can't state the main takeaway immediately, strip chrome and sharpen the focal highlight.
+  - Accessible CSV/JSON raw-data download | Providing machine-readable underlying data beside every published analytical visual.
+  - Automated visual-linting rules | Flagging truncated bar axes, rainbow colormaps, >8 categorical colors, and missing axis units automatically in BI/notebook CI.
+  - Dashboard retirement & usage telemetry | Archiving dashboards with zero human views over 60 days to prevent organizational metric sprawl and alert decay.
+  - Executive one-pager visual density balance | Combining 1 headline KPI strip + 1 primary trend + 1 ranked driver breakdown + 1 action table on one calm scannable canvas.
+  - Uncertainty-first forecasting culture | Refusing to plot bare single-line point forecasts without shaded prediction intervals and historical backtest error bands.
+  - Honesty-in-axes golden rule | Every pixel on an analytical chart earns its ink by making quantitative truth faster, clearer, and harder to misread.
+  - Small-multiple aspect-ratio alignment | Keeping identical pixel width and Y-height across every facet panel so slopes compare accurately.
+  - Reference-area shading (recession / outage bands) | Subtle vertical gray bands marking historical outages or market recessions behind time series.
+  - Confidence-interval asymmetric logit bounds | Computing Wilson/Clopper-Pearson asymmetric binomial CIs near 0% and 100% so error bars never cross negative or elevated.
+  - Color-blind safe RAG alternative | Swapping raw Red-Amber-Green traffic lights to Blue-Amber-Red/Orange with distinct check/warning/cross icons.
+  - Scatterplot marginal histograms / rug plots | Appending slim 1D density strips along X and Y borders to expose univariate skew alongside 2D correlation.
+  - Logarithmic tick minor-gridlines | Drawing subtle 2-3-4-5-6-7-8-9 log minor ticks so readers visually feel the logarithmic spacing immediately.
+  - Multi-axis unit clarity | Showing exact currency, timezone, and aggregation window directly in the subtitle.
+  - Outlier-preserving broken-bar indicator | Marking extreme capped bars with a clear jagged break glyph and bold actual value label.
+  - Live-streaming chart pause-on-hover | Freezing incoming telemetry ticks cleanly while the user hovers to read an exact timestamp.
+  - Interactive threshold line dragging | Letting users drag an SLA or classifier-cutoff line directly on the chart and watch impacted counts update live.
+  - Annotation z-order priority | Keeping callout text and leader lines cleanly above gridlines and series strokes with a subtle background halo.
+  - Data-table fallback keyboard shortcut | Offering a 1-click "View as table" toggle on every complex visual for accessibility and exact auditing.
+  - Zero-ink framing | Removing outer chart border boxes and background tint fills so charts sit directly on the page paper.
+  - Palette-contrast light/dark verification | Testing every chart series line for >=3:1 non-text contrast against both light and dark card backgrounds.
+  - Narrative takeaway verification | Confirming that reading only the chart title + annotations conveys the full executive decision in under 5 seconds.
+- High-density patterns and interactive exploration | Scaling visuals from ten points to millions without turning into an unreadable blob.
+  - Overplotting | Dense scatter points stacking on top of each other so distribution density disappears. | fail=Plotting 100,000 raw dots -> solid black blob hiding clusters and outliers.
+    - Binning and aggregation | Grouping dense points into 2D hex bins, square heatmaps or contour density estimates. | prompt=Replace the overplotted scatter with hexagonal binning and a sequential color scale.
+      - Hexbinning vs 2D kernel density estimation (KDE) | Discrete hexagonal buckets preserving exact counts versus smooth density contours.
+      - Adaptive bin-width selection (Freedman-Diaconis rule) | Choosing bin width from interquartile range and sample size (2 * IQR / n^(1/3)) instead of arbitrary fixed counts.
+        - Perceptual colormap linearity in 2D density plots | Using perceptually uniform sequential palettes (Viridis, Magma, OKLCH lightness ramp) so density steps read accurately. | fail=Rainbow colormap on hexbin density -> false visual ridges where yellow/cyan luminance spikes.
+          - Log-scale density compression for heavy-tailed data | Applying log1p transform to bin counts when one hotspot has 100x more points than surrounding clusters. | prompt=Use hexbinning with log1p count scaling and a perceptually uniform sequential ramp to expose both core and tail clusters.
+            - Interactive brushing to linked marginal histograms | Dragging a selection box on the 2D hexbin dynamically filters linked 1D marginal distributions and summary stats.
+  - Small multiples | Grid of identical, aligned mini-charts sharing axes and scale, each slicing one category or time period. | wiki=Small_multiple | why=Beats tangled multi-line "spaghetti charts" by letting the eye compare patterns side by side.
+  - Sparklines | Word-sized, axis-free inline trend graphics embedded directly inside tables or prose. | wiki=Sparkline
+  - Cross-filtering and brushing | Selecting a region or category in one chart to dynamically filter or highlight linked views. | fail=Unlinked dashboard tiles -> analyst cannot see how an outlier in chart A behaves in chart B.
+    - Linked brushing & interactive cross-filtering | Dragging a selection box on one chart (e.g. latency histogram) immediately highlights or filters corresponding points across every sibling chart on the dashboard.
+      - Highlight-in-context vs hard-filter | Dimming unselected points to 15% opacity while keeping full distribution context visible beats hard-deleting unselected rows (which hides proportion of whole)
+      - Crossfilter / DuckDB-WASM / Mosaic client-side cubes | Pre-aggregating dimensional indexes in browser WebAssembly/GPU so brushing 1,000,000 rows updates 6 linked charts at locked 60fps (low-latency)
+      - Coordinated hover-cursor (synced crosshair) | Moving the mouse over 14:32 on a CPU chart draws a synchronized vertical hairline and aligned tooltip readout across Memory, Latency, and Error-Rate charts simultaneously.
+      - Semantic zoom & overview+detail | Showing a full-range minimap brush strip below a zoomed detail chart so analysts never lose macro context while inspecting a 5-minute outage spike.
+  - Alert fatigue, signal-to-noise decay and executive dashboard engineering | Designing monitoring & analytical systems humans actually trust and act on.
+    - Alert fatigue & alarm-flood desensitization | Too many low-priority/flapping threshold alerts train operators to ignore or auto-archive PagerDuty -> every alert must be actionable, symptom-based, and tied to a runbook.
+    - Signal-to-noise decay over dashboard lifetime | Dashboards accumulate 40 stale vanity charts until nobody opens them -> enforce strict 1-screen executive focus (5-7 high-leverage KPIs) + drill-down tabs.
+    - Static threshold vs seasonality-aware anomaly bands | Comparing Tuesday 2 PM traffic against a rolling 4-week same-hour seasonal baseline (STL/Holt-Winters) instead of noisy flat horizontal lines.
+    - Information-hierarchy 3-tier dashboard layout | Top: Headline status & deltas; Middle: Primary trend/breakdown visual; Bottom: Filterable granular detail table.
+    - Annotation layers (deploy markers, incidents, holidays) | Plotting crisp vertical event lines directly onto time-series charts so viewers instantly see why latency jumped at 14:12 without opening Slack.
+    - Simpson's Paradox & aggregation traps | A trend present inside every individual cohort can reverse completely when pooled. -> always provide one-click cohort stratification.
+    - Base-rate & denominator hygiene | Plotting per-capita / per-1,000-sessions rates alongside raw counts so population growth doesn't disguise a flat conversion rate.
+    - Log-scale honesty & tick-label clarity | Using logarithmic axes for multiplicative growth/power-laws with explicit powers-of-10 ticks (1, 10, 100, 1,000) and a bold "Log scale" label so readers never misread exponential acceleration as linear.
+    - Chart-type selection grammar (Grammar of Graphics: Wilkinson / Vega-Lite / Observable Plot) | Composing Data + Aesthetic Mappings + Geometric Marks + Statistical Transforms + Scales + Facets systematically.
+    - Cleveland dot plot vs Bar chart | Replacing cluttered thick horizontal bars with crisp stems + high-contrast dots for cleaner ranking comparisons across 20+ categories.
+    - Slopegraph & Bump chart | Tracking before/after rank or value shifts cleanly across two timepoints or seasonal standings.
+    - Sankey & Alluvial flow diagrams | Visualizing funnel drop-off, budget allocation, and cohort state transitions proportional to ribbon width.
+    - Treemap vs Icicle vs Sunburst (hierarchical part-to-whole) | Squarified treemaps pack hundreds of leaf weights cleanly; icicle/flamegraphs preserve exact horizontal length comparison (superior for CPU profiling)
+    - Choropleth vs Cartogram vs Hex-tile map | Fixing large-rural-state area bias (Alaska/Montana dominating US maps) by normalizing per-capita AND using equal-area hex tile maps or value-by-alpha.
+    - Waterfall chart | Decomposing bridge math cleanly (Starting ARR + New + Expansion - Contraction - Churn = Ending ARR) | wiki=Waterfall_chart
+    - Calendar heatmap (GitHub contribution grid) | Exposing weekday/weekend seasonality and multi-year daily streaks in compact horizontal bands.
+    - Parallel coordinates & Radar-chart avoidance | Avoiding radar/spider charts (whose enclosed polygon area distorts wildly based on arbitrary axis ordering) in favor of parallel coordinates or small-multiple dot plots.
+    - Responsive dataviz & mobile touch tooltips | Switching hover tooltips to tap-scrubbed vertical crosshairs with a top fixed readout header on phones so thumbs never block the tooltip.
+    - Export & reproducibility hygiene | Every analytical chart carries explicit Title (stating the takeaway), Units, Timezone, Data-freshness timestamp, Denominator definition, and Source link.
+  - Rendering performance & web-graphics engineering for dataviz | Choosing SVG vs Canvas 2D vs WebGL/WebGPU.
+    - SVG sweet spot (<2,000 marks) | Crisp vector DOM, native CSS hover/focus, easy screen-reader ARIA, instant print/PDF sharpness.
+    - HTML5 Canvas 2D sweet spot (2,000 - 100,000 marks) | Fast immediate-mode drawing paired with invisible quadtree/Voronoi hit-testing for instant tooltips.
+    - WebGL / WebGPU instanced marks (100,000 - 50,000,000 marks) | GPU-instanced scatterplots, Deck.gl geospatial layers, and real-time financial tick charts at 120fps.
+    - Quadtree / Delaunay-Voronoi hover picking | Finding the closest scatter point to the cursor in O(log N) so hovering anywhere near a thin line or tiny dot snaps smoothly without pixel-hunting.
+    - Pixel-snapped crisp 1px axes on Canvas | Offsetting 1px Canvas lines by +0.5 physical pixel and scaling backing store by window.devicePixelRatio so chart lines never look blurry.
+    - Vega-Lite / Observable Plot / D3 / ECharts / Apache Arrow trade-offs | Declarative Grammar-of-Graphics specs (Vega-Lite/Plot) for fast honest exploration; D3/Canvas/WebGL for bespoke editorial/financial precision; Apache Arrow zero-copy IPC for multi-million-row browser analytics.
+  - Shneiderman's Visual Information-Seeking Mantra | "Overview first, zoom and filter, then details-on-demand": the foundational blueprint of every great analytical interface.
+  - Details-on-demand progressive drill-down | Clicking a country -> drills to states -> clicks a store -> opens exact transaction rows, with crisp breadcrumb back-navigation.
+  - Focus+Context (fisheye / overview minimap) | Keeping macro timeline context visible while inspecting micro-second anomalies.
+  - Multi-view coordination & state serialization | Storing active brush intervals, filters, and sort state cleanly in URL hash/query params so analysts can paste exact reproducible findings into Slack/GitHub.
+  - Animated transitions (object constancy: Heer & Robertson) | Smoothly interpolating bar heights/positions when sorting or switching metrics so eyes track individual entities across state changes (never fancy unnecessary spins)
+  - Staged animated transitions | Splitting complex transitions into 2 crisp beats (e.g. first rescale axis, then move marks) so simultaneous motion never confuses perception.
+  - Streaming-chart sliding-window decimation | Retaining full 1-second resolution for the last 5 minutes, 1-minute rollups for 24h, and 1-hour rollups for 90 days automatically as the user zooms out.
+  - Outlier-clipping / broken-axis warning | Never silently dropping extreme outliers off the top of a zoomed chart -> pin a crisp upward caret/badge ("3 outliers low-latency") right at the ceiling.
+  - Exact-zero vs missing-null visual separation | Rendering 0 cleanly on the baseline while showing null/missing as a subtle dashed gap or muted "No data" hatch.
+  - Legend click-to-toggle & double-click-to-isolate | Standard analytical interaction: single-click hides a noisy series; double-click isolates one series to inspect cleanly.
+  - Copy-as-PNG / Download-CSV / Copy-SQL transparency | Letting skeptical analysts verify raw numbers or drop a publication-ready 2x PNG straight into a slide deck in one click.
+  - Dark-mode dataviz palette recalibration | Slightly boosting lightness and tempering chroma of categorical lines on dark charcoal canvases so dark blue/purple series never disappear into the background.
+  - Print & color-blind pre-flight check | Automated CI/review checklist testing every production chart under grayscale, Deuteranopia, 375px phone width, and empty/extreme-outlier states.
+  - Quantitative storytelling pacing (scrollytelling / stepper) | Locking one chart canvas while advancing progressive annotations step-by-step so complex multi-variable findings unfold effortlessly without overwhelming readers.
+  - Sparkline-in-table alignment (shared Y-scale toggle) | Offering a toggle between "Independent scale" (highlights each row's shape) and "Shared scale" (compares absolute magnitude across rows)
+  - Table heatmap (conditional formatting) | Encoding cell magnitudes subtly behind right-aligned tabular-nums using a low-chroma sequential tint so high-contrast dark ink stays APCA Lc >= 75.
+  - Bar-in-table (inline proportion bar) | Drawing crisp soft-tinted horizontal progress bars behind right-aligned numeric values inside dense ranking tables.
+  - Anomaly-detection baseline band | Plotting expected +/-2-sigma seasonal corridor in soft 10% neutral gray and highlighting only points breaching the corridor in bright alert accent.
+  - Denominator & N-count hover transparency | Always showing exact numerator / denominator (e.g. "14.2% (42 / 296)") inside percentage tooltips so small-sample noise is immediately obvious.
+  - Moving-average overlay (7-day / 28-day) | Plotting faint raw daily bars/dots behind a bold 7-day rolling mean line to strip noisy weekend seasonality cleanly.
+  - Year-over-Year (YoY) seasonal overlay | Stacking 2024, 2025, and 2026 on a shared Jan-Dec X-axis (older years muted gray, current year bold accent) so seasonal outperformance reads instantaneously.
+  - Zero-line emphasis on diverging charts | Making the 0.0 baseline slightly crisper than ordinary gridlines so positive vs negative territory splits cleanly.
+  - Gridline minimalism (horizontal-only on vertical bars, vertical-only on horizontal bars) | Deleting redundant perpendicular gridlines immediately doubles chart calmness.
+  - Axis-label direct-unit integration | Writing "$100k", "$80k", "$60k" on the top tick only ("$100k", "80", "60") or cleanly in the chart subtitle to eliminate repetitive ink clutter.
+  - Tooltip value sorting (descending by Y) | Sorting multi-series hover tooltip rows in the exact top-to-bottom visual order of the curves at that X timestamp.
+  - Crosshair magnetic snapping | Snapping hover cursor cleanly to the nearest discrete X-bucket so users never hunt awkwardly between bars.
+  - Chart-to-prose ratio in executive reports | Pairing every analytical visual with a crisp 2-sentence takeaway stating (1) what moved and (2) what decision it implies.
+  - Real-time latency-bucket heatmap (HDR Histogram) | Plotting latency buckets on Y, time on X, and request density on color to reveal bimodal GC pauses and retry storms that P50/P99 lines hide completely.
+  - Percentiles-over-time fan (P50 / P90 / P95 / P99 / P99.9) | Stacking tail-latency quantiles cleanly to show whether slowdowns affect all users (P50 up) or only tail outliers (P99.9 up)
+  - Multi-resolution zoomable tile pyramid | Precomputing hierarchical summary tiles for billion-point geospatial and genomic browsers (IGV / HiGlass / Deck.gl)
+  - Visual-encoding audit scorecard | Checking every chart for: Lie Factor = 1.00, appropriate channel rank, honest zero/scale, CVD-safe palette, uncertainty shown, direct labels, and clean N-count context.
+- Color palettes for data | Choosing color scales that match data type and remain readable under color vision deficiency.
+- Uncertainty visualization and operational dashboards | Showing confidence honestly and keeping monitoring surfaces actionable.
+  - Alert fatigue and signal-to-noise decay | Operators ignoring dashboards and alerts when too many noisy or non-actionable alarms fire. | fail=Thresholding raw noisy metrics -> constant false positives -> real incidents get ignored during alert fatigue.
+    - Actionable SLO burn-rate alerts | Alerting on sustained error-budget burn rate rather than transient single-minute spikes.
+  - Span Waterfall | A hierarchical timeline visualization of nested OpenTelemetry or agent spans (session, turn, LLM call, tool call, subagent) showing critical-path latency, token cost, and failure propagation. | src=https://docs.braintrust.dev/observe/examine-traces
+- Pre-attentive visual processing (low-latency) | Low-level visual features popped out effortlessly by early visual cortex V1 before conscious serial scanning: position, length, hue, luminance, orientation, size, enclosure, motion.
+  - Conjunction search slowdown | Combining two features (find the RED CIRCLE among red squares and blue circles) destroys pre-attentive pop-out and forces slow serial O(N) scanning.
+- Cleveland & McGill perceptual accuracy hierarchy | Empirically ranked visual encoding channels from most precise to least precise: (1) Position on common scale, (2) Position on non-aligned scales, (3) Length, (4) Direction/Slope, (5) Angle, (6) Area, (7) Volume/Curvature, (8) Shading/Color saturation.
+  - Stevens psychophysical power law (perceived = physical^beta) | Human perception is linear for Length (beta ~ 1.0), compressed for Area (beta ~ 0.7: Flannery compensation), and severely compressed for Volume (beta ~ 0.5)
+  - Banking to 45 degrees (Cleveland) | Choosing chart aspect ratio so average absolute line-segment slopes center near 45 deg maximizes visual sensitivity to slope changes.
+  - Weber's Law in stacked bars | Comparing unaligned middle segments of stacked bar charts fails badly because only the bottom baseline shares a common zero -> switch to small-multiple bars or line charts.
+- Small multiples (trellis / facet grids) | Repeating the exact same minimal chart across slices with LOCKED shared X/Y scales so the eye compares patterns effortlessly across 4-24 cohorts.
+  - Free-scale vs locked-scale facet trap | Letting each facet auto-scale its own Y-axis makes a 10-user niche look identical to a 100,000-user core segment -> lock scales by default or clearly highlight "Local scale"
+  - Horizon charts | Folding positive/negative time-series bands into layered color-intensity strips to pack 50+ high-precision server metrics into 20px rows.
+- Sparklines (word-sized graphics: Tufte) | Typographic-scale axis-free inline trend lines embedded directly inside table cells, KPI cards, and prose with crisp start/end/min/max dot callouts.
+  - Bullet graphs (Stephen Few) | Compact high-density replacement for bloated radial speedometer gauges: target marker + actual bar + qualitative poor/satisfactory/good background bands.
+- Overplotting failure mode | Drawing 50,000 opaque scatter points collapses dense clusters into one solid black ink blob hiding distribution shape and multimodality completely.
+  - Alpha blending & additive density | Dropping marker opacity to 0.02-0.10 exposes core density gradients, though saturates at >100k points.
+  - 2D Hexagonal binning (hexbin) & square heatmaps | Aggregating dense XY clouds into regular hexagonal cells colored by log(count): hexagons minimize edge perimeter-to-area distortion vs squares.
+  - 2D Kernel Density Estimation (KDE) & contour iso-lines | Smooth continuous density ridges highlighting multi-modal clusters cleanly.
+  - Datashader / pixel-accurate rasterization | Aggregating 100M+ points directly onto pixel-grid count arrays with histogram-equalized perceptual colormaps so zero points are dropped and zero overplotting occurs.
+  - Beeswarm, strip-plot and sina-plot (jittering) | Spreading overlapping 1D categorical points horizontally by local density so every individual observation stays visible (far more honest than a single bar or hiding bimodality inside a box plot)
+  - Box plot vs Violin plot vs Raincloud plot | Classic box plots hide bimodal distributions completely (Anscombe / Datasaurus Dozen) -> Raincloud plots combine half-violin density + jittered raw dots + crisp median/IQR summary.
+  - LTTB (Largest-Triangle-Three-Buckets) time-series downsampling | Compressing 500,000 raw time-series points down to 1,000 screen pixels while faithfully preserving visual peaks, troughs, and spikes.

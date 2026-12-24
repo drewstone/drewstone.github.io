@@ -1,0 +1,276 @@
+# chemical-engineering | Chemical engineering
+O | Chemical engineering designs processes that turn raw materials into products through chemical and physical change. Its backbone is the balance: mass balances, energy balances and momentum balances. Around that sit transport phenomena (fluid flow, heat transfer, mass transfer), thermodynamics, reaction engineering and separation processes, then scale-up, process control and safety. Speaking in balances, dimensionless numbers (Reynolds, Nusselt, Sherwood) and unit operations tells an agent you know the field.
+R | Richard Felder, co-author of Elementary Principles of Chemical Processes | https://en.wikipedia.org/wiki/Richard_Felder
+R | R. Byron Bird, Warren Stewart, Edwin Lightfoot, Transport Phenomena | https://en.wikipedia.org/wiki/Transport_phenomena
+R | Octave Levenspiel, Chemical Reaction Engineering | https://en.wikipedia.org/wiki/Octave_Levenspiel
+R | Warren McCabe, Julian Smith, Peter Harriott, Unit Operations of Chemical Engineering | https://en.wikipedia.org/wiki/Unit_operation
+R | Wikipedia: Chemical engineering | https://en.wikipedia.org/wiki/Chemical_engineering
+R | LearnChemE (University of Colorado) | https://learncheme.com/
+R | MIT OpenCourseWare: Chemical Engineering | https://ocw.mit.edu/search/?d=Chemical%20Engineering
+
+- Foundations and balances | Core concepts and practitioner terminology spanning Unit operation, Process flow diagram (PFD), P&ID, Mass balance.
+  - Unit operation | Basic step in a process, such as distillation or filtration. | wiki=Unit_operation
+    - Continuous multistage distillation | Separating miscible liquid mixtures by relative volatility across countercurrent vapor-liquid equilibrium trays or structured packing. | wiki=Distillation
+      - McCabe-Thiele stage and reflux-ratio sizing | Balancing minimum reflux (infinite stages) against total reflux (minimum stages) to find the capital-versus-reboiler-energy optimum. | wiki=McCabe–Thiele_method
+        - Tray hydraulics: flooding, weeping, and entrainment | Operating inside the hydraulic window where vapor velocity neither blows liquid up the column (jet flood) nor allows liquid to dump through tray perforations (weeping)
+          - Downcomer backup flooding | Froth accumulation inside inter-tray downcomers caused by high pressure drop or foaming systems, choking column throughput well below theoretical capacity. | fail=Silent foaming in amine or glycol columns triggers sudden overhead carryover before differential-pressure alarms spike
+            - Gamma-ray column scanning diagnostics | Passing a sealed radioactive source and detector vertically along an operating tower to locate damaged trays, fouled packing, and froth levels without shutting down.
+              - Dividing-wall column (DWC) thermal integration | Combining prefractionator and main column inside one shell with a vertical baffle to eliminate remixing losses and cut reboiler duty in three-component separations.
+    - Autonomous Agentic Computational Catalysis | Coordinating DFT screening, microkinetic modeling, and reaction-network exploration inside closed-loop agentic catalysis workflows. | src=https://arxiv.org/abs/2601.13508 | frontier=2026
+    - Foundational ML Interatomic Potential Auditing for Heterogeneous Catalysis | Benchmarking energy-barrier and adsorption accuracy of universal machine-learning force fields across catalytic surface reactions. | src=https://arxiv.org/abs/2512.16702 | frontier=2025
+  - Process flow diagram (PFD) | Diagram showing major equipment and streams. | wiki=Process_flow_diagram
+  - P&ID | Piping and instrumentation diagram showing equipment, piping and controls. | wiki=Piping_and_instrumentation_diagram
+    - Piping and instrumentation engineering control | Formalizing equipment tags, line specs, relief valves, and control-loop architecture for plant construction and safety review. | wiki=Piping_and_instrumentation_diagram
+      - HAZOP guide-word deviation analysis | Systematically applying structured deviations (No Flow, High Pressure, Reverse Flow) to each P&ID node to uncover operability and safety hazards. | wiki=Hazard_and_operability_study
+        - Layer of Protection Analysis (LOPA) and SIL rating | Quantifying independent protection layers (BPCS, alarms, SIS, relief valves) against tolerable risk targets under IEC 61511.
+          - Pressure-relief valve (PRV) chatter and inlet pressure drop | Rapid open-close oscillation of a spring-loaded relief valve when inlet-piping friction loss exceeds reseating blowdown, risking mechanical destruction. | fail=Oversized PRVs or long tortuous inlet lines cause violent chatter during a real overpressure event
+            - API 520 / 521 relief-load and flare-header sizing | Calculating worst-case blocked-outlet, fire-case, and runaway-reaction vapor loads to size relief orifices and knock-out drums safely.
+  - Mass balance | Accounting for mass entering, leaving, generated and accumulated. | wiki=Mass_balance | prompt=Write the steady-state mass balance around the reactor with no accumulation.
+  - Energy balance | Accounting for energy flows and changes.
+  - Steady state | Conditions not changing with time. | wiki=Steady_state
+  - Transient | Conditions changing with time. | wiki=Transient_response
+  - Batch process | Process run with fixed charges, no continuous flow. | wiki=Batch_production
+  - Continuous process | Process with continuous inflow and outflow. | wiki=Continuous_production
+  - Recycle stream | Stream returned to an earlier point in the process.
+  - Purge | Stream removed to prevent buildup of inerts.
+  - Mole fraction | Moles of a component divided by total moles. | wiki=Mole_fraction
+  - Stoichiometry | Quantitative relationships between reactants and products. | wiki=Stoichiometry
+  - Limiting reactant | Reactant consumed first, limiting product formed. | wiki=Limiting_reagent
+  - Conversion | Fraction of reactant converted.
+  - Yield | Amount of desired product relative to theoretical. | wiki=Yield_(chemistry)
+  - Selectivity | Ratio of desired product to undesired products. | wiki=Chemoselectivity
+  - Conservation accounting and control volumes | Writing rigorous steady-state and transient mass, molar, component, and energy balances around arbitrary unit boundaries.
+    - Extent of reaction and stoichiometry | Tracking limiting reagent, fractional conversion, selectivity, and yield cleanly across parallel and series chemical networks.
+    - Recycle, bypass and purge streams | Returning unconverted reactants to boost overall conversion while bleeding a purge stream to stop inert gases or trace impurities from accumulating infinitely.
+    - Degree-of-freedom (DOF) analysis | Counting independent unknowns versus balance equations and specs before solving a flowsheet so underspecified or overspecified loops are caught early.
+  - Process Flow Diagrams (PFD) and P&IDs | Translating laboratory chemistry into commercial plant engineering blueprints.
+    - Stream tables and heat-and-material balances | Documenting temperature, pressure, phase fraction, flow rate, and composition for every numbered pipe on the PFD.
+    - Piping and Instrumentation Diagram (P&ID) | Detailed plant construction blueprint specifying pipe classes, valve fail-safe positions, control loops, relief devices, and tie-in points. | wiki=Piping_and_instrumentation_diagram
+  - Dimensional analysis and similitude | Collapsing complex multi-variable fluid, heat, and mass systems into universal dimensionless groups via the Buckingham Pi theorem.
+    - Geometric, kinematic and dynamic similarity | Matching Reynolds, Froude, or Weber numbers across lab, pilot, and commercial equipment while recognizing which groups cannot be matched simultaneously.
+  - Basis of calculation and stream scaling | Picking a clean reference flow rate or batch charge so molar, mass, and energy balances scale linearly across conceptual sizing.
+  - Component tie-elements | Tracking an inert or unreactive species (such as nitrogen in combustion air) to close material balances quickly when stream flowrates are unknown.
+  - Process simulation convergence (sequential modular vs equation-oriented) | Choosing tear streams and Wegstein acceleration in Aspen/ChemCAD flowsheets with tight recycle loops so enthalpy and composition converge reliably.
+  - Capital and operating cost estimation (CAPEX / OPEX) | Applying Lang factors, six-tenths equipment scaling rules, and utility breakdowns early to compare competing flowsheet architectures.
+  - Unsteady-state startup and draining balances | Integrating differential mass and energy equations across tank filling, batch heating, and emergency depressurization transients.
+  - Reconciled plant data (data reconciliation) | Adjusting redundant noisy flowmeter and thermocouple readings via least-squares mass/energy balance closure to pinpoint sensor drift.
+  - Utility system integration (steam headers, cooling towers, nitrogen) | Balancing high-, medium-, and low-pressure steam turbines and letdown stations across an entire chemical complex.
+  - Pinch-based utility targeting | Computing exact minimum hot and cold utility targets before designing a single heat exchanger.
+- Thermodynamics | Core concepts and practitioner terminology spanning Enthalpy, Entropy, Gibbs free energy, Equation of state.
+  - Enthalpy | Thermodynamic property: internal energy plus pressure times volume. | wiki=Enthalpy
+  - Entropy | Measure of disorder or energy dispersal. | wiki=Entropy
+  - Gibbs free energy | Energy available to do work at constant temperature and pressure. | wiki=Gibbs_free_energy
+  - Equation of state | Relation among pressure, volume and temperature. | wiki=Equation_of_state
+  - Ideal gas law | Equation of state PV = nRT relating pressure, volume, moles, and temperature for low-pressure, non-interacting gases. | wiki=Ideal_gas_law
+  - Vapor-liquid equilibrium (VLE) | Equilibrium between liquid and vapor phases. | wiki=Vapor–liquid_equilibrium
+  - Raoult's law | Partial vapor pressure proportional to mole fraction for ideal solutions. | wiki=Raoult's_law
+  - Henry's law | Gas solubility proportional to partial pressure. | wiki=Henry's_law
+  - Activity coefficient | Factor correcting for non-ideal behavior in solutions. | wiki=Activity_coefficient
+  - Fugacity | Effective pressure for real gases. | wiki=Fugacity
+  - Azeotrope | Mixture that boils at constant composition. | wiki=Azeotrope
+  - Phase diagram | Map of phases versus conditions. | wiki=Phase_diagram
+  - Latent heat | Heat absorbed or released during a phase change. | wiki=Latent_heat
+  - Heat of reaction | Enthalpy change of a reaction. | wiki=Standard_enthalpy_of_reaction
+  - Equations of state (EOS) and non-ideal mixtures | Predicting fluid density, enthalpy, and phase behavior beyond the ideal-gas limit.
+    - Cubic equations of state (Peng-Robinson, SRK) | Standard hydrocarbon and high-pressure vapor-liquid equilibrium models balancing accuracy and computational speed.
+    - Activity-coefficient models (NRTL, UNIQUAC, UNIFAC) | Capturing strong liquid-phase non-idealities, hydrogen bonding, and miscibility gaps in polar aqueous-organic mixtures.
+    - Fugacity and chemical potential equality | Universal thermodynamic criterion governing equilibrium across vapor, liquid, and solid phases.
+  - Phase equilibria and azeotropes | Mapping boiling, condensation, and liquid-liquid splitting envelopes for separation design.
+    - Vapor-Liquid Equilibrium (VLE) and K-values | Quantifying component volatility ratios (relative volatility alpha) that dictate how many distillation trays are required.
+    - Minimum-boiling and maximum-boiling azeotropes | Constant-boiling mixtures where vapor and liquid compositions match, blocking ordinary single-column distillation.
+    - Liquid-Liquid Equilibrium (LLE) and tie lines | Ternary phase envelopes governing solvent extraction and decanter phase splits.
+    - Flash calculations (isothermal and adiabatic) | Computing vapor fraction and equilibrium compositions via the Rachford-Rice equation after a pressure drop or heat exchange.
+  - Reaction thermodynamics and equilibrium | Determining maximum achievable conversion and heat duty before sizing reactors.
+    - Gibbs free energy of reaction and equilibrium constant | Predicting how temperature and pressure shift equilibrium conversion via van 't Hoff and Le Chatelier principles.
+    - Heat of reaction and adiabatic flame/reaction temperature | Sizing cooling jackets and firing duties from standard enthalpies of formation and heat capacities.
+  - Energy efficiency and pinch analysis | Minimizing external steam and cooling-water utilities across an integrated plant.
+    - Exergy (availability) analysis | Pinpointing where high-grade work potential is destroyed irreversibly by throttling valves, large temperature-driving differences, or mixing.
+    - Composite curves and Heat Exchanger Network (HEN) synthesis | Matching hot process streams against cold process streams across the pinch temperature without violating thermodynamic cross-pinch rules.
+  - Excess properties and Gibbs-Duhem consistency | Testing experimental VLE datasets for thermodynamic consistency before fitting NRTL or UNIQUAC parameters for column design.
+  - Supercritical fluids and retrograde condensation | Navigating near-critical phase envelopes in CO2 extraction and high-pressure natural gas pipelines where pressure drops can unexpectedly condense liquid.
+  - Joule-Thomson expansion and refrigeration cycles | Predicting whether throttling a real gas cools or heats across its inversion curve for cryogenic liquefaction and LNG trains.
+  - Electrolyte thermodynamics (e-NRTL / Pitzer) | Modeling ionic dissociation, pH buffering, and salt precipitation in sour-water strippers, amine scrubbers, and hydrometallurgy.
+  - Solid-liquid equilibrium and solubility curves | Mapping crystallization yield and cooling profiles from temperature-dependent solubility and antisolvent miscibility data.
+  - Psychrometrics and humidification | Using wet-bulb temperature, dew point, and humidity charts to size cooling towers, air dryers, and spray dryers.
+  - Clapeyron and Antoine vapor-pressure equations | Relating saturation pressure accurately to temperature across operating ranges for flash and distillation sizing.
+  - Henry's law and gas solubility | Predicting dilute dissolved gas concentrations (O2, CO2, H2S) in aqueous and solvent scrubbers.
+  - Osmotic pressure and reverse-osmosis energy floor | Computing thermodynamic minimum hydraulic pressure required to overcome brine salinity in desalination trains.
+  - Hydrate formation envelopes | Mapping high-pressure low-temperature methane-water clathrate zones in subsea pipelines to dose methanol or MEG inhibitors safely.
+  - Mixing enthalpy and heat of dilution | Sizing cooling duty carefully when diluting concentrated sulfuric acid, caustic soda, or strong amines.
+- Transport phenomena and fluids | Core concepts and practitioner terminology spanning Transport phenomena, Viscosity, Newtonian fluid, Non-Newtonian fluid.
+  - Transport phenomena | Unified study of momentum, heat and mass transfer. | wiki=Transport_phenomena
+    - Coupled momentum, heat, and mass transfer | Analyzing boundary-layer resistance through dimensionless numbers (Reynolds, Prandtl, Schmidt, Nusselt, Sherwood) | wiki=Transport_phenomena
+      - Shell-and-tube heat-exchanger design (TEMA) | Selecting baffle spacing, tube pitch, and pass arrangement to maximize overall heat-transfer coefficient within allowable pressure drop. | wiki=Shell-and-tube_heat_exchanger
+        - Fouling resistance and asymptotic dirt build-up | Insulating scale, biofilm, or coking layers accumulating on tube walls over runtime, steadily degrading heat duty and driving up pumping head.
+          - Flow-induced tube vibration (vortex shedding and fluidelastic instability) | Cross-flow turbulence exciting natural bending modes of long unsupported tube spans until tubes fret through baffles and leak. | fail=Increasing shell-side flow rate to overcome fouling can push the bundle past the fluidelastic instability threshold
+            - Pinch analysis and heat-exchanger network (HEN) synthesis | Constructing composite hot and cold enthalpy curves to identify the thermodynamic pinch point and achieve minimum external utility heating and cooling.
+  - Viscosity | Resistance of a fluid to flow. | wiki=Viscosity
+  - Newtonian fluid | Fluid with viscosity independent of shear rate. | wiki=Newtonian_fluid
+  - Non-Newtonian fluid | Fluid whose viscosity depends on shear rate. | wiki=Non-Newtonian_fluid
+  - Laminar flow | Smooth, parallel layered fluid motion at low Reynolds numbers with minimal cross-stream mixing. | wiki=Laminar_flow
+  - Turbulent flow | Chaotic flow with mixing. | wiki=Turbulence
+  - Reynolds number | Ratio of inertial to viscous forces, predicting flow regime. | wiki=Reynolds_number | prompt=Check the Reynolds number to decide between laminar and turbulent correlations.
+  - Navier-Stokes equations | Equations describing fluid motion. | wiki=Navier–Stokes_equations
+  - Bernoulli's equation | Relation of pressure, velocity and elevation along a streamline. | wiki=Bernoulli's_principle
+  - Pressure drop | Loss of pressure along a pipe or equipment. | wiki=Pressure_drop
+  - Friction factor | Dimensionless factor for frictional pressure loss. | wiki=Darcy_friction_factor_formulae
+  - Pump head | Energy per unit weight delivered by a pump. | wiki=Pump
+  - Boundary layer | Thin layer near a surface where velocity or concentration changes. | wiki=Boundary_layer
+    - Dimensionless number | Ratio of physical quantities with no units. | wiki=Dimensionless_quantity
+    - Computational fluid dynamics (CFD) | Numerical simulation of fluid flow. | wiki=Computational_fluid_dynamics
+  - Momentum transfer and rheology | Relating shear stress, velocity gradients, and fluid viscosity across industrial piping and vessels.
+    - Newtonian vs non-Newtonian fluids | Distinguishing constant-viscosity liquids from shear-thinning polymers, shear-thickening slurries, Bingham plastics, and viscoelastic melts.
+    - Laminar, transitional and turbulent regimes (Reynolds number) | Predicting parabolic laminar profiles versus flat-core chaotic turbulent eddy mixing.
+    - Boundary layer growth and flow separation | Explaining drag, wake eddies, and pressure loss around baffles, orifices, and bends.
+  - Pipe-network hydraulics and fluid movers | Sizing pumps, compressors, and control valves reliably across operating turndown.
+    - Darcy-Weisbach friction and Moody diagram | Computing frictional head loss from pipe roughness and Reynolds number plus minor losses through fittings.
+    - Centrifugal pump curves and system curves | Matching pump head-capacity intersection, Best Efficiency Point (BEP), and affinity laws for variable-speed drives.
+    - Net Positive Suction Head (NPSH_a vs NPSH_r) and cavitation | Keeping suction pressure safely above fluid vapor pressure so collapsing vapor bubbles do not pit impellers and stall flow.
+    - Positive-displacement pumps and reciprocating compressors | Moving viscous slurries, metering precise dosing streams, or compressing gases to high discharge pressures.
+    - Choked (critical) compressible flow | Sonic velocity limitation through nozzles and relief valves where downstream pressure drops no longer increase mass flow rate.
+    - Two-phase flow regimes | Avoiding slugging, water hammer, and maldistribution in gas-liquid transfer lines and boiler tubes.
+  - Mixing and agitation engineering | Selecting impellers and baffles for blending, suspension, gas dispersion, and heat transfer.
+    - Power number, tip speed and pumping capacity | Scaling impeller shear versus bulk circulation from benchtop flasks to multi-cubic-meter tanks.
+    - Radial (Rushton) vs axial (pitched-blade/hydrofoil) impellers | Matching high-shear gas-liquid dispersion against gentle low-shear solids suspension.
+    - Wall baffles and vortex prevention | Breaking solid-body swirling rotation so fluid turns over top-to-bottom efficiently.
+  - Compressible pipe flow (Fanno and Rayleigh lines) | Modeling frictional pressure drop and heat addition in high-velocity gas headers and flare relief networks.
+  - Slurry transport and settling velocity | Maintaining minimum transport velocity in horizontal slurry pipes so dense crystals or catalyst fines do not form sliding beds and plug lines.
+  - Fluidization and minimum fluidization velocity | Balancing upward gas drag against particle weight in fluidized-bed reactors and dryers while avoiding slugging or excessive elutriation.
+  - Control valve sizing (Cv and inherent characteristics) | Selecting linear, equal-percentage, or quick-opening valve trims so installed flow response stays controllable across normal and turndown rates.
+  - Water hammer and surge suppression | Computing Joukowsky pressure spikes from rapid valve closures and installing surge tanks or slow-closing actuators to protect piping.
+  - Static-electricity grounding in low-conductivity solvents | Limiting pipe velocity and bonding tanks when pumping toluene, heptane, or dry powders to prevent spark-ignited vapor explosions.
+  - Orifice plate, Venturi and Coriolis flowmeters | Trading permanent pressure drop, turndown ratio, and direct mass-flow accuracy across gas, liquid, and slurry streams.
+  - Drag reduction and boundary-layer tripping | Managing turbulent friction losses in long crude pipelines and high-speed agitator shafts.
+  - Ejectors and vacuum steam jets | Pulling reliable process vacuum on distillation towers using high-velocity motive steam without rotating seals.
+  - Cyclones and baghouse dust collectors | Separating entrained catalyst fines and dry solids from gas streams using centrifugal cut-size correlations (Lapple)
+  - Demister pads and vane-pack coalescers | Capturing fine entrained liquid mist at the top of knockout drums and flash vessels to protect downstream compressors.
+- Heat and mass transfer | Core concepts and practitioner terminology spanning Conduction, Convection, Radiation, Heat transfer coefficient.
+  - Conduction | Heat transfer through a material without bulk motion. | wiki=Thermal_conduction
+  - Convection | Heat transfer by fluid motion. | wiki=Convection
+  - Radiation | Heat transfer by electromagnetic waves. | wiki=Thermal_radiation
+  - Heat transfer coefficient | Relates heat flux to temperature difference. | wiki=Heat_transfer_coefficient
+  - Fourier's law | Heat flux proportional to temperature gradient. | wiki=Thermal_conduction
+  - Nusselt number | Ratio of convective to conductive heat transfer. | wiki=Nusselt_number
+  - Prandtl number | Ratio of momentum diffusivity to thermal diffusivity. | wiki=Prandtl_number
+  - Heat exchanger | Device transferring heat between fluids. | wiki=Heat_exchanger
+  - LMTD | Log mean temperature difference used to size exchangers. | wiki=Logarithmic_mean_temperature_difference
+  - NTU method | Number of transfer units method for heat exchanger analysis. | wiki=NTU_method
+  - Diffusion | Net movement from high to low concentration. | wiki=Diffusion
+  - Fick's law | Diffusive flux proportional to concentration gradient.
+  - Mass transfer coefficient | Relates mass flux to concentration difference. | wiki=Mass_transfer_coefficient
+  - Sherwood number | Ratio of convective to diffusive mass transfer. | wiki=Sherwood_number
+    - Film theory | Model of mass transfer through a stagnant film. | wiki=Film_theory
+  - Conduction, convection and radiation mechanisms | Quantifying thermal resistance networks across pipe walls, fouling layers, and fluid films.
+    - Overall heat-transfer coefficient (U) and LMTD | Combining inside film, wall conduction, outside film, and fouling resistances with log-mean temperature difference.
+    - Nusselt, Prandtl and Grashof numbers | Dimensionless correlations linking convective film coefficients to fluid properties and forced or natural flow regimes.
+    - Fouling resistance and cleaning cycles | Accounting for scale, coke, and biofilm deposits that steadily degrade heat-exchanger duty over run campaigns.
+  - Industrial heat exchanger design | Matching thermal duty, pressure drop, fouling tolerance, and mechanical cleanability.
+    - Shell-and-tube exchangers (TEMA types) | Balancing fixed-tube-sheet economy, U-tube thermal-expansion relief, and floating-head removable bundles for fouling service.
+    - Plate-and-frame and brazed aluminum exchangers | Delivering high surface-area compactness and close temperature approaches in clean or cryogenic service.
+    - Boiling and condensation regimes | Avoiding critical heat flux (film-boiling burnout) in reboilers and managing non-condensable gas blanketing in condensers.
+  - Mass transfer fundamentals | Modeling molecular diffusion and convective interfacial transport across gas-liquid and liquid-liquid boundaries.
+    - Fick's law and binary diffusivity | Relating molar diffusive flux to concentration gradients in gases, liquids, and porous catalyst pellets.
+    - Two-film theory and overall mass-transfer coefficients | Identifying whether gas-film or liquid-film resistance controls absorption or stripping rate.
+    - Sherwood, Schmidt and Peclet numbers | Mass-transfer analogs of Nusselt and Prandtl governing packed-bed, membrane, and wetted-wall transport.
+  - Heat-exchanger vibration and baffle-cut design | Preventing tube-bundle acoustic resonance and vortex-shedding fatigue inside high-velocity shell-and-tube exchangers.
+  - Air-cooled exchangers (fin-fans) | Sizing finned tube banks and variable-pitch fans for arid plant sites where cooling water is scarce or expensive.
+  - Condenser subcooling and venting | Sizing vent nozzles at the coldest point of condensers to purge non-condensable air or nitrogen that otherwise blankets heat-transfer area.
+  - Fired heaters and radiant-vs-convective sections | Balancing radiant firebox flux limits against convective economizer recovery while preventing tube-wall coking.
+  - Interfacial area and Marangoni convection | Recognizing how surface-tension gradients driven by local concentration shifts accelerate or destabilize droplet coalescence and tray foam.
+  - Axial dispersion and Taylor dispersion | Quantifying how velocity profiles and turbulent eddies broaden concentration fronts inside long tubular reactors and chromatography columns.
+  - Drying kinetics (constant-rate vs falling-rate) | Identifying the shift from surface-evaporation control to internal solid-diffusion control when sizing rotary, tray, or fluid-bed dryers.
+  - Fouling-mitigation tube velocity discipline | Keeping shell-and-tube fluid velocity above minimum shear thresholds so suspended silt and biofilms do not settle rapidly.
+  - Direct-contact quench towers | Cooling hot cracked-gas streams instantaneously via sprayed water or oil droplets without foulable metal heat-transfer walls.
+  - Heat-pipe and thermosiphon reboilers | Driving natural-circulation vapor-liquid boiling loops off distillation bottoms via density differences without circulating pumps.
+  - Falling-film evaporators | Concentrating heat-sensitive juices, polymers, and pharmaceuticals cleanly with minimal residence time and low hydrostatic boiling-point elevation.
+  - Wetted-wall and gas-sparged mass transfer | Correlating interfacial bubble area and liquid-side mass-transfer coefficient (k_L a) in tall bubble columns and fermenters.
+- Separations and reactors | Core concepts and practitioner terminology spanning Distillation, Reflux, Theoretical plate, McCabe-Thiele method.
+  - Distillation | Separation by differences in volatility. | wiki=Distillation
+  - Reflux | Condensed vapor returned to a column. | wiki=Reflux
+  - Theoretical plate | Hypothetical stage where phases reach equilibrium. | wiki=Theoretical_plate
+  - McCabe-Thiele method | Graphical method for binary distillation stages. | wiki=McCabe–Thiele_method | prompt=Use the McCabe-Thiele method to find the number of stages and minimum reflux.
+  - Absorption | Gas component dissolving into a liquid. | wiki=Absorption_(chemistry)
+  - Stripping | Removing a dissolved component from liquid into gas. | wiki=Stripping_(chemistry)
+  - Extraction | Separating using a solvent.
+  - Adsorption (PSA, TSA, chromatography) | Capturing trace contaminants or purifying gases and pharmaceuticals on zeolites, activated carbon, or resins. | wiki=Adsorption
+  - Membrane separations (RO, ultrafiltration, pervaporation, gas) | Overcoming concentration polarization and fouling while trading flux against selectivity. | wiki=Membrane_technology
+  - Crystallization | Forming solid crystals from solution or melt. | wiki=Crystallization
+  - Filtration | Separating solids from fluid through a medium. | wiki=Filtration
+  - Reactor | Vessel where reactions occur. | wiki=Chemical_reactor
+  - CSTR | Continuous stirred-tank reactor. | wiki=Continuous_stirred-tank_reactor
+  - Plug flow reactor (PFR) | Reactor where fluid moves as plugs with no axial mixing. | wiki=Plug_flow_reactor_model | prompt=Compare conversion in a PFR versus a CSTR for second-order kinetics.
+  - Batch reactor | Reactor operated in batches. | wiki=Batch_reactor
+  - Residence time | Time material spends in a reactor or vessel. | wiki=Residence_time
+    - Reaction kinetics | Quantitative study of chemical reaction rates, mechanisms, and sensitivity to temperature and catalysts. | wiki=Chemical_kinetics
+    - Rate law | Equation relating rate to concentrations. | wiki=Rate_equation
+    - Activation energy | Minimum energy needed for a reaction. | wiki=Activation_energy
+    - Arrhenius equation | Temperature dependence of reaction rate. | wiki=Arrhenius_equation
+    - Catalyst | Substance increasing reaction rate without being consumed. | wiki=Catalysis
+    - Damköhler number | Ratio of reaction rate to transport rate.
+    - Residence Time Distribution (RTD) | Measuring tracer response curves (E(t), F(t)) to diagnose dead zones, channeling, and bypassing in real vessels. | wiki=Residence_time
+  - Distillation engineering | Separating liquid mixtures by boiling-point differences across staged or packed columns.
+    - McCabe-Thiele graphical analysis | Visualizing equilibrium stages, feed-stage thermal condition (q-line), minimum reflux, and minimum stages.
+    - Reflux ratio optimization | Trading capital cost of extra trays against ongoing reboiler steam and condenser cooling operating costs.
+    - Tray hydraulics (sieve, valve, bubble-cap) | Operating safely inside the hydraulic window bounded by flooding, weeping, entrainment, and downcomer backup.
+    - Structured vs random packing and HETP | Achieving low pressure drop for vacuum and heat-sensitive separations while preventing liquid maldistribution.
+    - Pressure-swing, extractive and azeotropic distillation | Breaking azeotropes cleanly by shifting column pressure or introducing a selective entrainer solvent.
+  - Alternative separation unit operations | Selecting non-thermal or hybrid separations when distillation is too energy-intensive or thermally destructive.
+    - Absorption and stripping columns | Scrubbing acid gases or recovering volatile solvents using countercurrent liquid solvents.
+    - Liquid-liquid extraction (mixer-settlers, columns) | Separating close-boiling or heat-sensitive bio-products via selective solubility partitioning. | wiki=Liquid–liquid_extraction
+    - Crystallization, filtration and drying | Controlling nucleation vs crystal growth to yield filterable, free-flowing solid products.
+  - Chemical reaction engineering | Sizing and operating reactors for high selectivity, safe thermal control, and catalyst longevity. | wiki=Chemical_reaction_engineering
+    - Ideal reactor archetypes (Batch, CSTR, PFR, PBR) | Contrasting back-mixed CSTR residence times against plug-flow PFR conversion efficiency for positive-order kinetics.
+    - Heterogeneous catalysis and internal diffusion | Quantifying Thiele modulus and effectiveness factor when fast intrinsic reactions outpace pore diffusion inside catalyst pellets.
+    - Catalyst deactivation mechanisms | Managing sintering, coking, poisoning, and attrition across fixed-bed and fluidized-bed cycles.
+    - Multiphase reactors (trickle-bed, slurry, bubble-column, fluidized-bed) | Balancing gas-liquid-solid mass transfer, pressure drop, and hotspot removal.
+  - Divided-wall distillation columns (DWC) | Merging two sequential columns into one partitioned shell to cut capital cost and reboiler energy on ternary separations.
+  - Reactive distillation | Combining chemical reaction and continuous product removal inside one column to drive equilibrium-limited esterifications past single-pass limits. | wiki=Reactive_distillation
+  - Batch distillation and reflux policies | Operating constant-reflux vs constant-overhead-composition campaigns with slop-cut recycling for multi-product specialty chemical plants.
+  - Crystallizer archetypes (MSMPR, Oslo, draft-tube baffle) | Controlling fines dissolution and slurry circulation to produce narrow, dust-free crystal size distributions.
+  - Solid-liquid separation (centrifuges, filter presses, rotary vacuum) | Matching cake compressibility, wash-ratio efficiency, and containment needs to slurry particle size.
+  - Packed-bed pressure drop (Ergun equation) | Balancing small catalyst pellet size for high effectiveness factor against excessive laminar-plus-turbulent bed pressure drop.
+  - Hot-spot sensitivity and parametric runaway in fixed beds | Mapping inlet temperature and coolant margins in exothermic oxidation reactors so small feed bumps do not trigger runaway spikes.
+  - Biochemical and enzymatic reactors | Managing shear sensitivity, dissolved-oxygen transfer (k_L a), sterile containment, and substrate inhibition in industrial fermenters.
+  - Membrane module geometries (spiral-wound, hollow-fiber, tubular) | Trading packing density against cleanability and foulant tolerance in desalination and gas separation skids.
+  - Simulated Moving Bed (SMB) chromatography | Switching rotary valve ports synchronously across packed beds to perform continuous high-purity chiral and sugar separations.
+  - Steam stripping and sour-water treatment | Removing dissolved ammonia and hydrogen sulfide cleanly from refinery wastewater before biological treatment.
+  - Polymerization reactor viscosity escalation | Managing Trommsdorff gel-effect auto-acceleration and heat-transfer collapse as monomer converts into viscous polymer melt.
+  - Photochemical and electrochemical reactors | Overcoming light attenuation (Beer-Lambert depth) or electrode overpotential and ohmic drop during commercial scale-up.
+  - Catalyst regeneration (oxidative decoking) | Burning carbon coke gently off deactivated zeolite or reforming catalysts under tight oxygen and temperature limits to avoid sintering.
+- Control, scale-up and safety | Core concepts and practitioner terminology spanning Process control, PID controller, Setpoint, Cascade control.
+  - Process control | Maintaining process variables at desired values. | wiki=Industrial_process_control
+  - PID controller | Controller using proportional, integral and derivative terms. | wiki=PID_controller
+  - Setpoint | Desired value of a controlled variable. | wiki=Setpoint_(control_system)
+  - Cascade control | Control loop whose setpoint is set by another loop.
+  - Scale-up | Moving a process from lab to industrial scale.
+  - Pilot plant | Small-scale plant used to test processes before full scale. | wiki=Pilot_plant
+  - Pinch analysis | Method for minimizing energy use by heat integration. | wiki=Pinch_analysis
+  - Process intensification | Making processes dramatically smaller, cleaner or more efficient.
+  - HAZOP (Hazard and Operability Study) | Systematic guideword review (More Flow, No Cooling, Reverse Flow) node-by-node across every P&ID. | wiki=Hazard_and_operability_study
+  - Inherently Safer Design (minimize, substitute, moderate, simplify) | Reducing hazardous inventories and harsh operating conditions before adding complex alarms. | wiki=Inherent_safety
+    - Microreactor | Reactor with small channels, high heat and mass transfer. | wiki=Microreactor
+    - Flow chemistry | Running reactions continuously in flowing streams. | wiki=Flow_chemistry
+    - Digital twin | Virtual replica of a plant used for monitoring and optimization. | wiki=Digital_twin
+  - Process dynamics and feedback control | Keeping plant temperatures, pressures, levels, and compositions steady under feed disturbances.
+    - PID control tuning and dead-time limits | Balancing proportional gain, integral reset, and derivative lead while respecting process dead time that destabilizes aggressive loops.
+    - Cascade, feedforward and ratio control | Rejecting jacket-temperature or feed-flow upsets rapidly before they disturb primary reactor composition.
+    - Model Predictive Control (MPC) | Coordinating multivariable interacting constraints across distillation towers and refinery units simultaneously. | wiki=Model_predictive_control
+  - Scale-up pitfalls and pilot-plant strategy | Recognizing why surface-area-to-volume ratio shrinks as vessels grow larger.
+    - Heat-removal area scaling bottleneck | Volume and reaction heat scale with diameter cubed while jacket cooling area scales only with diameter squared.
+    - Mixing-time growth on scale-up | Longer circulation times in commercial tanks creating local pH, concentration, or hotspot excursions unseen in lab flasks.
+  - Process Safety Management (PSM) and inherent safety | Preventing fires, toxic releases, and runaway explosions through layered protection.
+    - Layers of Protection Analysis (LOPA) and SIL | Quantifying independent protection layers (BPCS, alarms, Safety Instrumented Systems, relief valves, dikes) against tolerable risk.
+    - Relief-device sizing (PSV, rupture discs, flares, scrubbers) | Protecting vessels against blocked outlets, fire exposure, and runaway overpressure safely.
+  - Process gain, time constant and dead time (FOPDT) | Identifying first-order-plus-dead-time dynamics from open-loop step tests to tune industrial controllers cleanly.
+  - Split-range and override (selector) control | Coordinating heating and cooling valves seamlessly on one temperature loop or letting high-pressure overrides protect equipment automatically.
+  - Alarm management (ISA-18.2) | Eliminating nuisance chattering alarms and alarm floods during plant upsets so operators focus immediately on actionable safety alerts. | wiki=Alarm_management
+  - Dust-explosion pentagon and K_st testing | Characterizing combustible powder explosibility (MIE, MEC, K_st) to design explosion venting, suppression, or nitrogen inerting on mills and dryers.
+  - Flare systems and knock-out drums | Separating entrained liquid droplets cleanly before routing emergency relief vapors to elevated or ground flares.
+  - Relief-header backpressure limits | Checking superimposed and built-up backpressure across shared flare headers so conventional spring-loaded relief valves do not chatter or fail to lift.
+  - Management of Change (MOC) and Pre-Startup Safety Review (PSSR) | Auditing every hardware, software, or recipe modification rigorously before introducing hazardous chemicals into the unit.
+  - Turnaround and catalyst-changeout planning | Sequencing equipment isolation (LOTO), nitrogen purging, confined-space entry, and hydrotesting cleanly during scheduled plant shutdowns.
+  - Anti-windup clamping in PID loops | Stopping integral error accumulation when a control valve hits 0% or 100% saturation so recovery does not overshoot violently.
+  - Statistical Process Monitoring (multivariate PCA/PLS) | Detecting subtle correlated sensor drifts across dozens of plant tags before individual high/low alarms trip.
+  - Chemical compatibility matrix | Auditing reactive hazards (acid-base, oxidizer-organic, water-reactive) across shared transfer hoses, drain sumps, and warehouse bays.
+  - Toxic gas dispersion modeling | Estimating downwind plume footprints for chlorine, ammonia, or H2S releases to site emergency scrubbers, wind socks, and muster zones.
+  - Instrumented Protective Functions (SIF) proof testing | Scheduling periodic valve stroke tests and sensor trip verifications so Safety Instrumented Systems stay reliably available.

@@ -1,0 +1,273 @@
+# color-theory | Color theory
+O | Color theory gives precise names to what people loosely call "color". Hue, saturation and value (or lightness and chroma) separate the three things that change when a color changes. Color models (RGB, HSL, Lab, OKLCH) decide how those changes are computed, and perceptual spaces like CIELAB and OKLCH make equal numeric steps look like equal visual steps. Perception effects (simultaneous contrast, color constancy, color vision deficiencies) explain why colors look different in context. Naming the model and the harmony tells an agent exactly how to build a palette.
+R | Josef Albers, Interaction of Color | https://en.wikipedia.org/wiki/Josef_Albers
+R | Johannes Itten, The Art of Color | https://en.wikipedia.org/wiki/Johannes_Itten
+R | ColorAide documentation (color spaces and conversions) | https://facelessuser.github.io/coloraide/
+R | Wikipedia: Color theory | https://en.wikipedia.org/wiki/Color_theory
+R | Wikipedia: Color space | https://en.wikipedia.org/wiki/Color_space
+R | MDN: CSS color module | https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_colors
+R | W3C: Web Content Accessibility Guidelines (WCAG) 2.2 | https://www.w3.org/TR/WCAG22/
+R | Bruce MacEvoy, Handprint color theory notes | https://www.handprint.com/HP/WCL/wcolor.html
+
+- Basics of color | Core concepts and practitioner terminology spanning Hue, Saturation, Value, Lightness.
+  - Hue | The attribute that makes a color red, green, blue and so on. | wiki=Hue
+    - Perceptual color spaces and uniform hue interpolation | Working in opponent-process perceptual spaces (OKLCH, CIELAB, CAM16) rather than legacy HSL/HSV where equal numeric hue steps jump wildly in perceived lightness. | wiki=Oklab_color_space
+      - Bezold-Brücke hue shift with luminance | Perceived hue shifting slightly toward yellow/blue at high luminance and toward red/green at low luminance even when dominant wavelength stays constant. | wiki=Bezold–Brücke_shift
+        - Abney effect (desaturation hue drift) | Adding white light to a monochromatic hue shifts its perceived hue (making desaturated blues look purplish unless compensated along curved constant-hue loci) | wiki=Abney_effect
+          - Gamut clipping and chroma mapping (P3 to sRGB) | Clamping out-of-gamut Display-P3 OKLCH colors naively channel-by-channel shifts hue violently; preserving L and H while binary-searching maximum in-gamut chroma C keeps brand ramps harmonious. | fail=Naive RGB clipping of vivid P3 blues shifts them visibly toward cyan or magenta on standard sRGB monitors
+            - Simultaneous contrast and chromatic induction | Neutral gray UI surfaces appearing subtly tinted with the complementary hue of a saturated surrounding background, requiring neutral-tint compensation in dark and tinted themes.
+              - Helmholtz-Kohlrausch effect | Highly saturated colors (especially deep reds, blues, and violets) appearing perceptually brighter than achromatic grays of identical measured photometric luminance Y. | wiki=Helmholtz–Kohlrausch_effect
+    - Frontier Color Science Modeling (Oklch+: A Three-Parameter Extension of Oklab for Improved Co) | Recent 2025-2026 computational color modeling research advancing perceptual accuracy and cross-device color consistency. | src=https://arxiv.org/abs/2606.05255 | frontier=2026
+  - Saturation | Intensity or purity of a color relative to gray. | wiki=Colorfulness
+  - Value | Lightness or darkness of a color in painting terms. | wiki=Lightness
+    - Luminance hierarchy and achromatic value sketching | Designing grayscale value structure first so contrast, readability, and depth survive colorblindness and poor displays.
+      - Weber-Fechner logarithmic lightness perception | Human vision responding roughly logarithmically (L* cube-root law) to physical luminance, meaning dark-end 8-bit steps need perceptual gamma encoding to avoid posterization.
+        - Color-vision deficiency (CVD) safe palette verification | Simulating protanopia, deuteranopia, and tritanopia (Brettel/Machado matrices) so semantic states never rely on red-vs-green hue alone without luminance or shape redundancy.
+  - Lightness | Perceived brightness of a color relative to white. | wiki=Lightness
+  - Brightness | Perceived amount of light emitted or reflected. | wiki=Brightness
+  - Chroma | Colorfulness relative to the brightness of a similarly lit white. | wiki=Colorfulness
+  - Tint | Color variation produced by mixing a pure hue with white to raise its lightness. | wiki=Tint,_shade_and_tone
+  - Shade | Color variation produced by mixing a pure hue with black to lower its lightness. | wiki=Tint,_shade_and_tone
+  - Tone | Color variation produced by mixing a pure hue with neutral gray to reduce its chroma. | wiki=Tint,_shade_and_tone
+  - Primary colors | Colors that combine to make others; depends on the medium. | wiki=Primary_color
+  - Secondary colors | Colors made by mixing two primaries. | wiki=Secondary_color
+  - Tertiary colors | Colors made by mixing a primary and a secondary. | wiki=Secondary_color
+  - Color wheel | Circular arrangement of hues showing relationships. | wiki=Color_wheel
+  - Warm and cool colors | Hues associated with warmth (reds, oranges) or coolness (blues, greens). | wiki=Color_temperature
+  - Neutral colors | Grays, browns and near-blacks with low chroma. | wiki=Grey
+  - Achromatic | Colors without hue: black, white, gray. | wiki=Grey
+  - Luminance | Measure of luminous intensity per area, the physical basis of brightness. | wiki=Luminance
+  - Hue, saturation and value (HSV/HSB) | Cylindrical breakdown separating spectral angle, chromatic purity, and brightness relative to white.
+    - Spectral vs non-spectral hues | Distinguishing single-wavelength rainbow hues from magentas and purples formed only by mixing red and violet light.
+    - Value (lightness) primacy | Luminance contrast carries shape and readability even when all hue and chroma are stripped to grayscale.
+    - Chroma vs saturation | Separating absolute colorfulness relative to a reference white (chroma) from colorfulness relative to a color's own brightness (saturation)
+  - Tints, shades and tones | Modifying a pure hue by adding white (tint), black (shade), or neutral gray (tone) | wiki=Tint,_shade_and_tone
+    - High-key vs low-key value palettes | Composing predominantly in light tints for airy openness versus deep shades for dramatic intimacy.
+    - Muted chromatic neutrals | Desaturating a base hue heavily so grays carry subtle warm or cool temperature rather than feeling sterile.
+  - Color temperature (warm vs cool) | Perceptual axis running from amber-red warmth to cyan-blue coolness that shapes spatial depth and mood. | wiki=Color_temperature
+    - Relative temperature shift | A neutral or green reads warm next to icy blue and cool next to bright vermilion.
+    - Atmospheric perspective temperature | Distant landscapes shift cooler and lower in contrast due to Rayleigh scattering.
+    - Warm light, cool shadow rule | Outdoor sunlight casts warm illuminated planes and cool sky-filled shadows, while cool overcast light flips the relationship.
+  - Additive vs subtractive mixing | Combining emitted light primaries (RGB) toward white versus filtering reflected light with pigments or dyes (CMY/RYB) toward dark neutral.
+    - Optical (partitive) color mixing | Placing tiny unmixed dots or halftone screens side by side so the eye blends them at viewing distance.
+    - Pigment undertone vs masstone | Comparing a paint's opaque full-strength appearance against its transparent thin-wash bias.
+    - Muddy mixing causes | Mixing pigments with broad overlapping absorption bands lowers reflectance and drains chroma into dull brown or gray.
+  - Primary, secondary and tertiary sets | Distinguishing historical painter's RYB, print CMYK, and display RGB primary triangles.
+    - Split-primary palette | Using both a warm and a cool version of red, yellow, and blue pigments so secondary mixes stay clean and saturated.
+    - Process vs spot color inks | Mixing four halftone CMYK plates versus printing a premixed Pantone spot ink for exact brand fidelity.
+  - Light spectrum and electromagnetic bands | Visible wavelengths spanning violet through blue, green, yellow, orange, and red.
+    - Monochromatic vs broadband sources | Comparing narrow single-wavelength lasers against continuous blackbody daylight spectra.
+    - Spectral reflectance curve | Fraction of incident light a physical pigment reflects at each wavelength, fully determining its surface color under any illuminant. | wiki=Colorimetry
+    - Selective absorption and transmission | Colored glass and dyes transmitting specific bands while converting absorbed wavelengths into heat.
+  - Structural color in nature and materials | Vivid iridescence produced by microscopic interference gratings rather than chemical pigments.
+    - Thin-film interference | Soap bubbles, oil slicks, and anodized titanium shifting hue with viewing angle due to path-length phase cancellation. | wiki=Thin-film_interference
+    - Photonic crystals and Rayleigh scattering | Nanoscale structures scattering short blue wavelengths preferentially in feathers, skies, and opals.
+  - Pigment chemistry and archival permanence | Physical traits governing how real paints and inks mix, cover, and age.
+    - Opacity vs transparency (glazing) | High-refractive-index pigments like titanium white hiding underlying layers versus transparent quinacridones glowing over white grounds.
+    - Tinting strength | Disproportionate dominance of intense pigments such as phthalocyanine blue when mixed in tiny amounts.
+    - Lightfastness (ASTM ratings) | Resistance of pigments and dyes to UV fading over decades of exhibition.
+    - Granulation and flocculation | Heavy mineral pigments settling into paper valleys in watercolor to create organic tonal texture.
+  - Blackbody radiator locus (Planckian locus) | Curved path of thermal white points from candlelight amber through daylight neutral to crisp sky blue.
+  - Correlated Color Temperature (CCT) | Kelvin temperature of the closest blackbody emitter matching a light source's perceived warmth or coolness.
+  - Duv (green-magenta tint shift) | Distance above or below the Planckian locus quantifying whether a white LED leans sickly green or rosy magenta.
+  - Fluorescence and optical brightening | Absorbing short-wavelength UV energy and re-emitting visible light so neon inks and bright papers exceed ordinary diffuse reflectance.
+  - Colorimetric purity vs excitation purity | Radiometric ratio comparing a color's monochromatic spectral component against its mixed white component.
+- Harmony and relationships | Core concepts and practitioner terminology spanning Complementary colors, Monochromatic harmony, Analogous harmony, Complementary contrast.
+  - Complementary colors | Hues opposite on the wheel, giving maximum contrast. | wiki=Complementary_colors
+    - Analogous colors | Neighboring hues on the wheel, giving harmony. | wiki=Analogous_colors | prompt=Build an analogous palette of teal, cyan and blue with one warm accent.
+    - Triadic | Three hues evenly spaced on the wheel.
+    - Split-complementary | A hue plus the two neighbors of its complement.
+    - Tetradic (rectangle) | Four hues forming a rectangle on the wheel.
+    - Square scheme | Four hues evenly spaced on the wheel.
+    - Monochromatic | Variations of a single hue in value and saturation. | wiki=Monochrome
+    - Achromatic scheme | Only black, white and grays. | wiki=Grey
+    - Key | Overall lightness level: high-key is light, low-key is dark. | wiki=High-key_lighting
+    - Accent color | A small amount of contrasting color used for emphasis.
+    - Dominant color | The color that occupies most of a composition.
+    - Color contrast | Difference between colors that makes them distinguishable. | wiki=Contrast_(vision)
+    - Subtractive pigment mixing vs additive light mixing | Distinguishing RYB/CMY spectral absorption (where blue + yellow absorbs into green) from RGB tristimulus emission (where blue + yellow adds into white)
+      - Kubelka-Munk two-constant pigment reflectance modeling | Predicting opaque and translucent paint mixing behavior from wavelength-dependent absorption (K) and scattering (S) coefficients rather than naive RGB averaging. | wiki=Kubelka–Munk_theory
+        - Optical mixing and spatial frequency assimilation (Bezold effect) | Fine alternating stripes or halftone dots fusing perceptually toward their surrounding hue instead of contrasting against it once spatial frequency exceeds cone acuity.
+          - Metamerism and illuminant-dependent color matching | Two ink or paint formulations matching under D65 studio daylight but splitting apart under tungsten or retail LED lighting due to differing underlying spectral reflectance curves. | fail=Approving print or physical CMF proofs under uncalibrated office fluorescents instead of a D50/D65 ISO 3664 viewing booth hides severe metameric mismatch
+  - Monochromatic harmony | Varying lightness and chroma within a single hue family for quiet cohesion.
+    - Value-stepped monochrome hierarchy | Relying on wide lightness separation so monochromatic layouts remain scannable.
+  - Analogous harmony | Pairing neighboring hues on the color wheel for natural, low-tension transitions.
+    - Dominant-supporting-accent balance | Letting one hue carry the main surface, a neighbor support secondary areas, and a restrained third punctuate focal points.
+  - Complementary contrast | Pairing opposing hues across the color wheel to maximize chromatic vibration and mutual intensification.
+    - Simultaneous complementary vibration | Placing two full-chroma complements of equal lightness side by side causes uncomfortable edge shimmer (chromostereopsis)
+    - Neutralizing a hue with its complement | Adding a small touch of a hue's complement lowers chroma naturally without turning lifeless like pure black.
+  - Split-complementary harmony | Pairing one base hue with the two hues flanking its direct complement for lively contrast with lower visual tension.
+  - Triadic harmony | Selecting three evenly spaced hues around the color wheel and letting one dominate while muting the other two.
+  - Tetradic (double-complementary) harmony | Balancing two complementary pairs by assigning clear warm-cool dominance and generous neutral breathing room.
+  - Discordant and expressive palettes | Intentionally inverting natural value order (such as dark yellow beside pale violet) to create avant-garde tension.
+  - Natural value order of hues | Yellow peaks naturally at high lightness while blue and violet peak at low lightness; ignoring this creates awkward muddy tints or heavy shadows.
+  - Accent isolation and neutral scaffolding | Surrounding a single high-chroma accent with calm warm or cool neutrals so small splashes carry high visual impact.
+  - Hue shifting in shading (hue-ramp curves) | Rotating highlight hues slightly toward warm yellow and shadow hues slightly toward cool blue-violet so rendered surfaces look lively rather than chalky.
+  - Semantic color roles | Assigning consistent hues to success, warning, error, and informational states while pairing every cue with shape or text.
+  - Johannes Itten seven color contrasts | Classical pedagogy cataloging contrast of hue, light-dark, cold-warm, complementary, simultaneous, saturation, and extension.
+    - Contrast of extension (proportion) | Balancing small areas of luminous yellow against larger expanses of deep violet so visual weights equalize.
+    - Contrast of saturation | Pairing one pure vivid swatch against muted grays and earth tones to command focus without visual fatigue.
+  - Josef Albers interaction of color | Demonstrating empirically that a single physical swatch can appear as two different colors depending on its surrounding ground.
+    - Optical transparency illusion | Mixing a visual middle tone at the overlap of two colored strips so one reads as translucent film over the other.
+    - Vanishing boundaries | Placing two distinct hues of matched lightness side by side so their shared edge softens or dissolves.
+  - Gamut-masking palette design (James Gurney) | Restricting a composition to a deliberate polygon carved inside the color wheel so every mix shares cohesive atmosphere.
+    - Atmospheric triad | Anchoring a scene around three muted subjective primaries shaped by ambient sky and bounce light.
+    - Mood-keyed color scripts | Mapping hue, saturation, and value arcs scene-by-scene across a film or product journey.
+  - Historical and earth-pigment palettes | Classical limited palettes such as the Zorn palette (yellow ochre, vermilion, ivory black, titanium white) proving warm-cool depth needs no vivid blue.
+  - Atmospheric color perspective | Compressing dark shadows upward toward sky hue and lowering chroma with distance to build painterly depth.
+  - Chromatic grays in UI and illustration | Blending slight cool blue or warm umber undertones into neutral surfaces so layouts feel unified rather than sterile.
+  - Accent temperature polarity | Pairing cool neutral surfaces with a warm focal accent (or warm paper surfaces with a cool cobalt accent) for crisp hierarchy.
+  - Value-grouping discipline | Limiting a composition to three or four clear value tiers so color harmony never collapses into midtone mud.
+  - Color-script pacing | Shifting overall scene saturation and warmth intentionally across chapters or workflow states to mirror emotional tension.
+- Color models and spaces | Core concepts and practitioner terminology spanning Additive color, Subtractive color, RGB, CMYK.
+  - Additive color | Mixing light, where red, green and blue add toward white. | wiki=Additive_color
+  - Subtractive color | Mixing pigments or inks, which absorb light. | wiki=Subtractive_color
+  - RGB | Red, green, blue model for screens. | wiki=RGB_color_model
+  - CMYK | Cyan, magenta, yellow, black model for printing. | wiki=CMYK_color_model | prompt=Convert the brand colors to CMYK and check for gamut clipping in print.
+    - HSL | Hue, saturation, lightness cylindrical model. | wiki=HSL_and_HSV
+    - HSV (HSB) | Hue, saturation, value cylindrical model. | wiki=HSL_and_HSV
+    - CIELAB (Lab) | Perceptually uniform color space with L*, a*, b* axes. | wiki=CIELAB_color_space | prompt=Interpolate the gradient in CIELAB so midpoints don't turn muddy.
+    - CIELUV | Perceptual color space often used for additive light. | wiki=CIELUV
+    - LCH | Cylindrical form of Lab: lightness, chroma, hue. | wiki=CIELAB_color_space
+    - OKLab and OKLCH | Modern perceptually uniform space designed for smooth gradients, accurate constant-lightness palettes, and clean blue-hue linearity. | wiki=Oklab_color_space | prompt=Generate the palette in OKLCH, holding lightness constant and stepping hue evenly.
+      - Constant-lightness palette generation | Sweeping OKLCH hue at fixed L and C produces distinct brand and chart colors with matched visual weight.
+      - Chroma-clamped gamut mapping | Stepping OKLCH chroma inward until a color fits inside sRGB or Display P3 without shifting perceived hue or lightness.
+    - sRGB | Standard RGB color space for the web and most displays. | wiki=SRGB
+    - Display P3 | Wide-gamut RGB space used by many modern displays. | wiki=DCI-P3
+    - CIE 1931 XYZ | Foundational color space from which many others are derived. | wiki=CIE_1931_color_space
+      - Gamut | Range of colors a device or space can reproduce. | wiki=Gamut
+      - Color management | Controlling color conversion between devices using profiles. | wiki=Color_management
+      - ICC profile | File describing a device's color characteristics. | wiki=ICC_profile
+      - Delta E | Numeric measure of perceived difference between two colors. | wiki=Color_difference | prompt=Keep Delta E 2000 under 2 between the rendered and reference brand color.
+      - Perceptual uniformity | Property where equal numeric distances look equally different. | wiki=Color_difference
+      - Spot color | Premixed ink such as Pantone, used instead of process colors. | wiki=Spot_color
+      - Pantone Matching System | Standardized spot color system. | wiki=Pantone
+  - CIE 1931 XYZ color space | Device-independent tristimulus foundation derived from human cone-response matching experiments.
+    - Standard observer (2-degree vs 10-degree) | Distinguishing foveal small-field color matching from wider-field visual judgment.
+    - Chromaticity diagram (xy horseshoe) | 2D projection separating chromaticity coordinates from luminance Y, with the spectral locus along the outer curve. | wiki=Chromaticity
+    - White point (D65, D50, Illuminant A) | Reference daylight or incandescent spectrum defining what counts as neutral white in a color space.
+    - MacAdam ellipses | Regions on the CIE xy diagram inside which human observers cannot distinguish color differences, exposing xy's perceptual non-uniformity.
+  - CIELAB (L*a*b*) and CIELCH | Perceptually structured spaces separating lightness L* from opposing green-red (a*) and blue-yellow (b*) axes.
+    - CIEDE2000 (Delta E 2000) | Refined perceptual color-difference formula accounting for hue, chroma, and lightness weighting. | wiki=Color_difference
+    - Blue-hue nonlinearity in Lab | Known flaw where constant-hue ramps in CIELAB blue drift visually toward purple as lightness changes.
+  - Munsell color system | Empirical three-axis physical atlas organizing colors by Hue, Value, and Chroma with visually equal perceptual steps. | wiki=Munsell_color_system
+  - NCS (Natural Color System) | European architectural color notation based on Hering's six elementary visual sensations (white, black, yellow, red, blue, green)
+  - RGB working spaces and gamuts | Device-referred additive spaces defined by red, green, and blue primary coordinates plus transfer curve.
+    - sRGB standard gamut | Universal web baseline space with piecewise gamma transfer function.
+    - Display P3 wide gamut | Wider cinema-derived RGB gamut standard on modern Apple and HDR displays with richer reds and greens.
+    - Rec. 2020 and ProPhoto RGB | Ultra-wide broadcast and archival photo spaces containing colors beyond current consumer monitors.
+    - Linear light vs gamma-encoded RGB | Performing blending, blur, and lighting math in linear light so dark midtones do not collapse into muddy seams.
+    - Out-of-gamut clipping artifacts | Hard-clamping wide-gamut channels independently shifts hue and flattens highlight roll-off.
+  - CMYK and ICC color management | Device-dependent subtractive ink space mapped across monitors and presses through ICC profiles.
+    - Rendering intents (perceptual, relative colorimetric, saturation, absolute) | Strategies for compressing out-of-gamut colors when moving from a wide display to a narrower print gamut.
+    - Total ink limit (TAC) | Capping combined CMYK ink coverage so wet paper does not smudge, warp, or fail to dry on press.
+    - Rich black vs pure K black | Backing black ink with controlled cyan and magenta for deep solid areas while keeping small body text pure K to prevent registration halos.
+    - Soft proofing | Simulating target paper white and press gamut on a calibrated monitor before committing print plates. | wiki=Monitor_proofing
+  - HSL vs HSV pitfalls | Why cylindrical sRGB transforms produce wildly uneven perceived lightness across yellow, cyan, and blue at identical L values.
+  - CAM16 and CIECAM02 color appearance models | Advanced perceptual models predicting hue, lightness, chroma, and colorfulness across changing surround brightness and white points.
+    - Hunt effect | Colors appearing more saturated as overall illumination intensity rises.
+    - Stevens effect | Perceived lightness contrast expanding as ambient luminance increases.
+    - Bartleson-Breneman effect | Dark viewing surrounds (such as a movie theater) lowering perceived image contrast compared to bright surrounds. | wiki=Color_appearance_model
+  - YCbCr, YUV and chroma subsampling | Separating luma (Y) from color-difference channels (Cb, Cr) so video codecs compress chroma resolution (4:2:0) with minimal perceived loss.
+    - Chroma subsampling edge bleed | Thin saturated red or blue text blurring or fringing when encoded in 4:2:0 video streams.
+  - High Dynamic Range (HDR) transfer functions | Encoding extended highlight brightness cleanly without banding.
+    - Perceptual Quantizer (PQ / ST 2084) | Absolute-luminance HDR curve tuned to human contrast sensitivity thresholds.
+    - Hybrid Log-Gamma (HLG) | Scene-referred broadcast HDR curve maintaining backward compatibility with standard dynamic range displays. | wiki=Hybrid_log–gamma
+    - Tone-mapping roll-off | Compressing bright HDR highlights gracefully into SDR displays while preserving hue linearity and specular snap.
+  - Spectral rendering vs tristimulus RGB | Simulating full wavelength spectra in path tracers to render accurate dispersion, fluorescence, and metamerism.
+  - ProPhoto RGB and wide-gamut editing hazards | Editing in spaces containing imaginary colors outside human vision requires careful soft-proofing before sRGB export.
+  - LMS cone-response space | Fundamental physiological space representing direct Long, Medium, and Short retinal cone excitations used inside chromatic adaptation transforms.
+  - ICtCp HDR perceptual space | Wide-gamut Dolby/ITU color space designed for constant-hue PQ/HLG video compression and tone mapping.
+  - Gray Component Replacement (GCR) | Substituting equal CMY ink mixtures with pure black (K) ink in print separations to cut ink cost and improve press stability.
+  - Under Color Removal (UCR) | Reducing cyan, magenta, and yellow ink selectively in deep neutral shadows to prevent wet-paper smudging. | wiki=Under_color_removal
+- Perception and context | Core concepts and practitioner terminology spanning Simultaneous contrast, Successive contrast, Color constancy, Chromatic adaptation.
+  - Simultaneous contrast | A color looks different depending on surrounding colors. | wiki=Contrast_effect
+  - Successive contrast | Afterimage effect after viewing a color. | wiki=Afterimage
+  - Color constancy | Perception that object colors stay stable under changing light. | wiki=Color_constancy
+  - Chromatic adaptation | Visual system's adjustment to illumination color. | wiki=Chromatic_adaptation
+  - Opponent process | Theory that color is coded as red-green, blue-yellow and light-dark pairs. | wiki=Opponent_process
+  - Trichromacy | Human vision based on three cone types. | wiki=Trichromacy
+    - Metamerism | Two physical spectra matching under one light source while diverging visibly under another. | wiki=Metamerism_(color)
+      - Illuminant metamerism | Painted plastic and anodized aluminum matching under factory daylight but clashing under warm retail LEDs.
+      - Observer metamerism | Narrow-band OLED or laser primaries looking subtly different to viewers with normal variations in cone photopigment sensitivity.
+    - Purkinje effect | Shift toward blue sensitivity in dim light. | wiki=Purkinje_effect
+    - Bezold-Brücke shift | Perceived hue changes with luminance. | wiki=Bezold–Brücke_shift
+    - Color vision deficiency (CVD) | Congenital or acquired shifts in cone photopigments altering hue discrimination. | wiki=Color_blindness | prompt=Check the chart palette for deuteranopia and protanopia simulation.
+      - Protanopia and protanomaly | Missing or shifted L-cones reducing red sensitivity and darkening deep reds.
+      - Deuteranopia and deuteranomaly | Missing or shifted M-cones collapsing red-green distinctions while preserving red brightness.
+      - Tritanopia and tritanomaly | Rare S-cone deficiency confusing blue-yellow and blue-green pairs.
+      - Double-encoding beyond hue | Backing every color distinction with luminance contrast, labels, patterns, or icons so CVD viewers never lose meaning.
+    - Deuteranopia | Absence of green-sensitive cones; red-green confusion. | wiki=Color_blindness
+    - Protanopia | Absence of red-sensitive cones. | wiki=Color_blindness
+    - Tritanopia | Absence of blue-sensitive cones; blue-yellow confusion. | wiki=Color_blindness
+  - Trichromatic theory (Young-Helmholtz) | Color vision beginning with three retinal cone classes tuned to short (S), medium (M), and long (L) wavelengths. | wiki=Young–Helmholtz_theory
+  - Opponent-process theory (Hering) | Post-retinal neural channels encoding opposing red-green, blue-yellow, and light-dark signals, explaining afterimages and why reddish-green is impossible. | wiki=Opponent-process_theory
+  - Bezold-Brucke hue shift | Perceived hue drifting slightly as overall light intensity rises or falls.
+  - Purkinje shift | Visual sensitivity shifting toward blue-green wavelengths under dim scotopic lighting as rods take over from cones. | wiki=Purkinje_effect
+  - Chromatic adaptation and color constancy | Brain discounting ambient light color so a white sheet still looks white under tungsten bulbs or blue shade.
+    - Dress illusion (illumination-prior ambiguity) | Ambiguous lighting cues causing different viewers to discount warm versus cool illumination and see completely different surface colors.
+  - Simultaneous contrast and induction | Surrounding color pushing a central swatch toward the surround's complementary hue and opposite lightness.
+  - Crispening effect | Perceived difference between two colors increasing markedly when the background lightness lies between them.
+  - Spreading (von Bezold assimilation) | Fine interlaced lines blending perceptually toward the surrounding hue rather than contrasting against it.
+  - Retinal photopigment distribution | High cone density in the central fovea giving sharp color acuity versus rod-dominated peripheral vision tuned to motion and dim light.
+    - S-cone scarcity and blue-edge softness | Sparse short-wavelength cones explaining why tiny pure-blue text on black looks fuzzy and hard to focus.
+  - Chromatic aberration of the human eye | Blue and red light focusing at slightly different retinal depths, producing chromostereopsis (red advancing over blue)
+  - Afterimages and cone fatigue | Staring at a saturated patch temporarily adapts local cones so a neutral wall flashes the complementary hue.
+  - Color memory bias | Human memory exaggerating the saturation and prototypical hue of familiar objects like grass, sky, and skin tones.
+  - Linguistic relativity and color naming | How cultural vocabulary boundaries (such as separate words for light blue and dark blue) sharpen categorical discrimination.
+  - Achromatic constancy under colored glare | Maintaining neutral gray perception on glossy screens despite warm indoor lamps or cool window reflections.
+  - Benham's top subjective colors | Spinning black-and-white patterned disks inducing illusory pastel hues via differing temporal response speeds of retinal cone pathways.
+  - McCollough orientation-contingent aftereffect | Long-lasting color aftereffect tied to line orientation demonstrating neural adaptation in early visual cortex.
+  - Watercolor illusion | A bright colored line hugging a darker contour causing its faint hue to bleed perceptually across the entire enclosed white interior. | wiki=Watercolor_illusion
+  - Rayleigh vs Mie scattering color | Fine atmospheric molecules scattering short blue light selectively while larger water droplets in clouds scatter all wavelengths equally white.
+  - Scotopic vs photopic luminance efficiency | Peak visual sensitivity shifting from yellow-green in daylight cones to blue-green in dark-adapted rods.
+- Application and standards | Core concepts and practitioner terminology spanning Contrast ratio, WCAG, Spectral power distribution (SPD) and CRI, Color-critical viewing booths.
+  - Contrast ratio | WCAG ratio of relative luminance between text and background. | wiki=Contrast_(vision) | prompt=Meet WCAG AA: at least 4.5:1 for body text.
+  - WCAG | Web Content Accessibility Guidelines, including contrast requirements. | wiki=Web_Content_Accessibility_Guidelines
+    - APCA | Advanced Perceptual Contrast Algorithm, a candidate successor to WCAG contrast ratios.
+    - Color grading | Adjusting color in images or video for mood and consistency. | wiki=Color_grading
+    - LUT (lookup table) | Table mapping input colors to output colors. | wiki=3D_lookup_table
+    - Palette quantization | Reducing an image to a limited set of colors. | wiki=Color_quantization
+    - Dithering | Adding noise to simulate more colors with a limited palette. | wiki=Dither
+    - Gradient | Smooth transition between colors. | wiki=Color_gradient
+    - Duotone | Image rendered in two colors. | wiki=Duotone
+      - HDR color | High dynamic range imaging with brighter highlights and wider gamut. | wiki=High-dynamic-range_television
+      - Spectral rendering | Computing color from full light spectra rather than RGB. | wiki=Spectral_rendering
+  - Spectral power distribution (SPD) and CRI | Measuring how evenly a light source emits across visible wavelengths so illuminated surfaces render faithfully.
+    - TM-30 Rf and Rg metrics | Modern fidelity and gamut-area lighting metrics replacing legacy CRI for LED evaluation.
+  - Color-critical viewing booths | Standardized D50 and D65 light booths with neutral matte surrounds used to inspect print proofs and physical CMF samples.
+  - Monitor calibration and profiling | Measuring display primaries, white point, and tone response with a colorimeter or spectrophotometer to build an accurate ICC profile.
+    - Ambient flare and surround luminance | Controlling room lighting and neutral wall reflections so dark shadow detail is not masked on screen.
+  - Contrast standards for legibility | Ensuring text and graphical controls remain readable across displays and visual acuities.
+    - WCAG 2.1 contrast ratios | Relative luminance contrast benchmarks of 4.5:1 for normal text, 3:1 for large text and UI components, and 7:1 for enhanced contrast.
+    - APCA perceptual contrast | Polarity-aware lightness contrast model accounting for font weight, size, and dark-mode versus light-mode adaptation.
+  - Palette engineering for digital products | Building scalable ramps from near-white to near-black across brand, neutral, and semantic hues.
+    - Semantic token decoupling | Mapping functional tokens (surface, border, accent, danger) to underlying palette steps so dark and high-contrast themes swap cleanly.
+    - Dark-mode chroma attenuation | Softening accent saturation slightly on dark surfaces to prevent harsh halation and eye fatigue.
+    - Elevation lightness stepping | Stepping dark-mode surfaces gently lighter as elevation rises instead of relying solely on drop shadows.
+  - Data-visualization color discipline | Selecting palettes that preserve quantitative accuracy without introducing false visual boundaries.
+    - Sequential single- and multi-hue ramps | Ordering monotonic lightness from low to high values so magnitude reads accurately even in grayscale.
+    - Diverging midpoint ramps | Anchoring a meaningful zero or average at a pale neutral midpoint flanked by two contrasting hue ramps.
+    - Rainbow (jet) colormap failure | Avoiding non-monotonic rainbow ramps that create artificial yellow bands and distort quantitative slopes.
+  - Brand and packaging color consistency | Maintaining tight Delta E tolerances across coated paper, uncoated board, injection-molded plastic, and backlit screens.
+    - Substrate fluorescence and optical brighteners | Paper brighteners glowing blue under UV light and shifting warm brand hues outdoors.
+  - Print prepress color workflows | Preparing digital artwork reliably for offset lithography, flexography, and packaging presses.
+    - Overprint vs knockout | Printing dark ink directly over a lighter color to avoid white misregistration gaps versus knocking out the background cleanly.
+    - Trapping (choke and spread) | Overlapping adjacent ink plates slightly so tiny mechanical press shifts do not expose white paper hairlines.
+    - Dot gain (tonal value increase) | Halftone ink dots spreading slightly on porous uncoated paper and darkening midtones unless compensated by press curves. | wiki=Dot_gain
+    - Duotone, tritone and spot-varnish accents | Extending limited-plate print runs with rich tonal depth and selective gloss-matte contrast.
+  - Film and cinema color grading | Shaping emotional tone and visual continuity across shots in post-production.
+    - Primary balance vs secondary isolation | Correcting global exposure, contrast, and white balance before isolating skin tones or skies via HSL qualifiers.
+    - Look-Up Tables (1D and 3D LUTs) | Precomputed color-transform cubes mapping camera log footage to display spaces or stylized film emulations.
+    - ACES (Academy Color Encoding System) | Standardized wide-gamut linear pipeline unifying cameras, VFX, grading, and archival theatrical deliverables.
+    - Skin-tone vectorscope line | Checking facial hues along the narrow I-line on a color vectorscope to keep complexions natural under stylized lighting.
+  - Physical material and architectural color | Accounting for daylight orientation, bounce light, and texture when specifying paints, textiles, and coatings.
+    - Light Reflectance Value (LRV) | Percentage of visible light a painted wall or floor reflects, used in architectural lighting and wayfinding contrast specs. | wiki=Light_reflectance_value
+    - North-light vs south-light shift | Cool northern daylight emphasizing blue undertones while warm southern sun intensifies yellows and creams.
+    - Specular sheen dilution | High-gloss surfaces reflecting white room light at grazing angles and washing out perceived dark pigment depth.
+  - Color-blind simulation and verification tooling | Checking live UI and charts through Brettel/Machado CVD matrices and grayscale desaturation before release.
+  - Pantone Matching System (PMS) spot standards | Standardized physical ink formulas enabling exact repeatable brand colors across coated, uncoated, and textile substrates.
+  - Munsell soil and geological color charts | Standardized physical reference chips used in archaeology, agronomy, and earth sciences for objective field color classification.
+  - Color-checker targets (24-patch Macbeth) | Known-reflectance reference cards photographed under scene lighting to build accurate camera color profiles.
+  - Spectrophotometer vs colorimeter | Measuring full narrow-band spectral reflectance curves versus sampling through three broadband RGB filters.
+  - Proof-to-press Delta E tolerance | Contractual color-difference ceilings verified with handheld spectrophotometers during commercial print press checks.

@@ -1,0 +1,272 @@
+# generative-art | Algorithmic and generative art
+O | Generative art is made by a system with some autonomy, usually code, randomness and rules. The core vocabulary covers randomness (seeds, noise, distributions), geometry (L-systems, fractals, tilings), simulation (particles, agents, cellular automata, reaction-diffusion) and composition (flow fields, palettes, recursion). Expert practitioners control emergence: simple local rules producing complex global structure. Saying "Perlin flow field with curl noise and particle trails" gets a specific result; "make generative art" does not.
+R | Daniel Shiffman, The Nature of Code (free online) | https://natureofcode.com/
+R | Tyler Hobbs, essays on generative art | https://www.tylerxhobbs.com/words
+R | The Book of Shaders | https://thebookofshaders.com/
+R | p5.js reference | https://p5js.org/reference/
+R | Wikipedia: Generative art | https://en.wikipedia.org/wiki/Generative_art
+R | Wikipedia: Perlin noise | https://en.wikipedia.org/wiki/Perlin_noise
+R | Processing | https://processing.org/
+R | Philip Galanter, What is Generative Art? | https://www.philipgalanter.com/downloads/ga2003_paper.pdf
+
+- Foundations | Core concepts and practitioner terminology spanning Generative art, Algorithm, Procedural generation, Randomness.
+  - Generative art | Art created by an autonomous system such as rules or algorithms. | wiki=Generative_art
+  - Algorithm | Finite set of steps for solving a problem or producing output. | wiki=Algorithm
+  - Procedural generation | Creating content algorithmically rather than manually. | wiki=Procedural_generation
+    - Constraint-based tiling and synthesis | Generating coherent structures from local adjacency rules rather than global hand-authored layouts.
+      - Wave Function Collapse (WFC) constraint propagation | Representing each grid cell as a superposition of valid tiles, collapsing the lowest-entropy cell, and propagating adjacency constraints via arc consistency.
+        - Contradiction dead-ends and backtracking strategies | Handling zero-candidate cell states caused by incompatible local choices via restart-on-conflict or chronological backtracking.
+          - Tile-set symmetry augmentation and weighted priors | Rotating/reflecting base tiles automatically and weighting occurrence frequencies so rare landmarks do not dominate the canvas.
+            - Pen-plotter vector optimization (TSP path sorting) | Reordering disjoint generated polylines by nearest-endpoint greedy or 2-opt search to minimize pen-up travel time and paper drag on AxiDraw plotters. | fail=Unsorted stroke order causes repeated pen lifts over wet ink and smears the final print
+    - Style-CCL Curriculum Continual Style Transfer | Preserving structural content fidelity while adapting generative style-transfer models sequentially across diverse artistic idioms without catastrophic forgetting. | src=https://arxiv.org/abs/2606.14746 | frontier=2026
+  - Randomness | Unpredictability; in code, pseudo-random numbers. | wiki=Randomness
+  - Pseudorandom number generator | Deterministic algorithm producing sequences that look random. | wiki=Pseudorandom_number_generator
+  - Seed | Starting value that makes a random sequence reproducible. | wiki=Random_seed | prompt=Expose the random seed so each output can be reproduced.
+  - Parameter | Value controlling a system's behavior. | wiki=Parameter
+  - Iteration | Repeated application of a rule or transformation where each output feeds the next generation. | wiki=Iteration
+  - Recursion | Defining something in terms of itself. | wiki=Recursion
+  - Emergence | Complex global behavior arising from simple local rules. | wiki=Emergence
+  - Deterministic | Same input always gives same output. | wiki=Deterministic_algorithm
+  - Stochastic | Process driven by controlled probability distributions and randomness rather than purely deterministic rules. | wiki=Stochastic
+  - Canvas | Two-dimensional drawing surface and coordinate buffer where procedural graphics are rendered. | wiki=Canvas_element
+  - Pixel | Smallest addressable element of an image. | wiki=Pixel
+  - Vector graphics | Images defined by geometry rather than pixels. | wiki=Vector_graphics
+  - Raster | Fixed-resolution rectangular grid of pixels representing a digital image. | wiki=Raster_graphics
+  - Rule-based authorship and meta-design | Designing the generative system, constraint boundaries, and aesthetic fitness space rather than hand-placing every single mark.
+    - Parameter space exploration | Sweeping key variables systematically across grid thumbnails to discover emergent sweet spots and brittle failure boundaries.
+    - Deterministic seeding (PRNG reproducibility) | Anchoring every random draw to an explicit seed hash so any piece can be reproduced at higher print resolution or inspected later.
+    - Curation and editioning | Evaluating large ensembles of generated outputs to tune probability distributions until every sample meets the studio quality bar.
+    - Controlled serendipity | Balancing tight compositional invariants (margins, palette harmony, symmetry rails) with open stochastic variation so outputs surprise without collapsing into noise.
+  - Historical algorithmic art lineage | Tracing generative aesthetics from 1960s mainframe plotters (Frieder Nake, Vera Molnar, Manfred Mohr, Georg Nees) through Processing and modern shaders.
+    - Vera Molnar's 1% disorder | Introducing tiny controlled perturbations into strict geometric grids to study the exact threshold where order feels alive.
+    - Sol LeWitt wall-drawing instructions | Conceptual art executed from plain-language algorithmic specifications independent of the author's hand.
+    - Processing and p5.js creative coding ecosystem | Sketchbook-oriented APIs democratizing live visual iteration, interactive canvas graphics, and algorithmic pedagogy.
+  - Composition and aesthetic discipline in code | Applying classical graphic design fundamentals inside procedural algorithms.
+    - Compositional margin and frame breathing room | Enforcing generous paper margins and clean clipping windows so procedural density reads as deliberate art.
+    - Visual hierarchy via multi-scale density | Pairing bold macro structural anchors with fine micro-detail clusters and quiet negative-space rests.
+    - Palette sampling and probability weighting | Assigning explicit weights to background, midtone, and rare accent colors instead of uniform random RGB picks.
+    - Aspect-ratio independence | Expressing every coordinate, stroke weight, and step size relative to canvas scale so pieces adapt cleanly from phone screens to wall prints.
+  - Generative system architecture | Structuring sketches cleanly into deterministic seed state, immutable palette/layout config, simulation step, and resolution-independent renderer.
+    - Resolution-independent vector vs raster pipelines | Designing core math in normalized coordinates so outputs render identically to 4K PNGs, SVGs for plotters, or live WebGL canvases.
+    - Trait rarity and collection balance | Tuning discrete and continuous parameter weights so multi-edition series exhibit recognizable visual families without monotonous clones.
+    - Edge-case visual fuzzing | Rendering hundreds of random seeds automatically into contact sheets to spot rare degenerate overlaps, blank frames, or muddy palettes.
+  - Aesthetic evaluation heuristics | Judging generative outputs systematically on silhouette clarity, tonal balance, figure-ground separation, and detail-to-rest ratio.
+    - Macro-meso-micro readability | Ensuring a piece reads clearly as a thumbnail across the room, reveals coherent structure at arm's length, and rewards close inspection.
+    - Intentional imperfection and organic wobble | Perturbing sterile Euclidean lines with subtle multi-frequency noise, pressure tapers, and paper-grain overlays.
+  - Seed hashing and readable edition IDs | Encoding deterministic PRNG seeds into compact hex or base58 hashes so collectors and artists can reference exact outputs cleanly.
+  - Parametric constraint envelopes | Defining safe min-max bounds and coupled invariants (such as margin-to-stroke ratios) so extreme parameter corners remain balanced.
+  - Iterative visual critique journals | Logging parameter snapshots alongside contact sheets to track why an algorithmic rule improved or degraded visual rhythm.
+  - Algorithmic minimalism | Seeking the shortest mathematical rule set capable of generating rich, non-repetitive visual structure across thousands of seeds.
+  - Spatial balance diagnostics | Measuring luminance histograms and center-of-mass across quadrants programmatically to flag lopsided or overly empty seeds.
+  - Palette perceptual spacing | Sampling color palettes in OKLCH space so random accent picks maintain crisp lightness contrast against paper or dark grounds.
+- Randomness, noise and distributions | Core concepts and practitioner terminology spanning Uniform distribution, Gaussian (normal) distribution, Poisson-disk sampling (Bridson's algorithm), Noise.
+  - Uniform distribution | Every value equally likely. | wiki=Continuous_uniform_distribution
+  - Gaussian (normal) distribution | Bell-shaped distribution clustered around a mean. | wiki=Normal_distribution
+  - Poisson-disk sampling (Bridson's algorithm) | Enforcing a strict minimum distance between neighboring points for organic stippling, foliage, and city placement. | prompt=Use Poisson disk sampling to scatter points without clumping.
+    - Blue-noise spatial point distributions | Enforcing a minimum separation radius between random points so clusters and voids disappear while avoiding regular grid aliasing. | wiki=Supersampling
+      - Bridson's O(N) dart-throwing algorithm | Maintaining an active list and background spatial hash grid to test candidate annulus samples in constant time per point.
+        - Variable-radius density-driven sampling | Modulating the local exclusion radius by an underlying luminance or flow-field image for stippling and painterly stroke placement.
+          - Lloyd's relaxation (Voronoi centroidal iteration) | Repeatedly moving each point to the centroid of its Voronoi cell to regularize spacing before triangulation or pen-plotter hatching. | wiki=Lloyd's_algorithm
+            - Over-relaxation crystalline honeycomb artifact | Running too many Lloyd iterations turns organic blue noise into a rigid hexagonal lattice, losing visual randomness. | fail=Stopping after a few iterations or adding jitter preserves isotropic blue-noise spectrum
+  - Noise | Smooth pseudo-random function over space. | wiki=Gradient_noise
+  - Perlin noise | Gradient noise invented by Ken Perlin, smooth and natural-looking. | wiki=Perlin_noise
+    - Gradient-lattice procedural fields | Interpolating dot products of pseudo-random unit gradients at integer lattice corners with quintic smoothstep curves. | wiki=Perlin_noise
+      - Simplex and OpenSimplex noise grids | Replacing hypercube lattices with simplex meshes to eliminate axis-aligned directional artifacts and reduce higher-dimensional corner lookups. | wiki=Simplex_noise
+        - Fractional Brownian Motion (fBm) octave stacking | Summing progressively higher-frequency (lacunarity) and lower-amplitude (gain/persistence) noise octaves for multi-scale natural detail.
+          - Domain warping (nested coordinate distortion) | Feeding one noise field into the input coordinates of another (f(p + f(p))) to generate swirling fluid marbling and psychedelic topography. | prompt=Apply two levels of domain warping to get marbled flow.
+            - Analytical gradient vs finite-difference curl noise | Computing divergence-free velocity fields from the curl of a 3D potential noise field so advected particles swirl without clumping or sinking into attractors. | wiki=Curl_(mathematics)
+              - RK4 particle advection and step-size aliasing | Integrating particle streamlines through curl fields with fourth-order Runge-Kutta rather than Euler steps so high-curvature vortices stay crisp and non-spiraling. | fail=Oversized Euler steps eject particles out of tight eddies and produce polygonal kinks in plotted lines
+  - Simplex noise | Improved noise with fewer directional artifacts. | wiki=Simplex_noise
+  - Value noise | Noise interpolating random values at lattice points. | wiki=Value_noise
+  - Worley (cellular) noise | Computing distance to nearest feature points (F1, F2 - F1) to synthesize stone cracks, caustics, cells, and scales. | wiki=Worley_noise
+  - Fractal noise (fBm) | Sum of noise octaves at increasing frequency and decreasing amplitude. | wiki=Fractional_Brownian_motion | prompt=Layer 5 octaves of fractal Brownian motion for terrain.
+  - Octave | One layer of noise in fractal noise. | wiki=Fractional_Brownian_motion
+  - Lacunarity | Factor by which frequency increases per octave. | wiki=Lacunarity
+  - Persistence (gain) | Factor by which amplitude decreases per octave. | wiki=Fractional_Brownian_motion
+  - Curl noise (divergence-free flow) | Taking the curl of a smooth potential field so advected particles swirl like incompressible smoke without clumping into sinks. | prompt=Drive particles with curl noise so they swirl without clumping.
+  - White noise | Uncorrelated random values. | wiki=White_noise
+  - Blue noise | Noise with minimal low-frequency energy, evenly distributed. | wiki=Colors_of_noise
+  - Pseudo-random number generators (PRNG) | Deterministic math sequences (Mulberry32, xoshiro256**, PCG) replacing unseedable platform random calls.
+    - Hash-based spatial randomness | Deriving deterministic noise directly from integer grid coordinates so parallel GPU shaders evaluate identical values without sequential state.
+  - Probability distributions for natural variation | Shaping randomness to match organic clustering and tail structure instead of flat uniform draws.
+    - Gaussian (normal) clustering | Concentrating strokes, sizes, or angles around a mean with rare graceful outliers via Box-Muller transforms.
+    - Power-law and Pareto sizing | Generating realistic natural hierarchies with a few dominant hero shapes and many tiny supporting fragments.
+    - Exponential and Poisson arrival spacing | Spacing events or cracks along a line with memoryless natural irregularity.
+    - Rejection sampling and importance sampling | Drawing candidate points inside arbitrary masks or density maps by accepting points proportional to target brightness.
+  - Blue-noise and low-discrepancy sampling | Distributing points evenly without rigid grid artifacts or clumpy white-noise gaps.
+    - Halton, Sobol and R2 quasi-random sequences | Deterministic progressive point sequences that cover 2D and 3D space uniformly at every prefix length.
+    - Mitchell's best-candidate algorithm | Approximating blue noise simply by picking the candidate farthest from existing points.
+  - Coherent gradient and value noise | Continuous smooth spatial fields powering terrain, clouds, marble, and organic brush wobble.
+    - Perlin and Simplex noise | Smooth lattice-interpolated gradient fields eliminating blocky artifacts and directional grid bias in higher dimensions.
+    - OpenSimplex2 and periodic tileable noise | Patent-free isotropic noise and torus-mapped 4D projections for seamless wallpaper and texture loops.
+    - Fractal Brownian Motion (fBm) | Summing octaves of noise with rising frequency (lacunarity) and falling amplitude (gain/persistence) for multi-scale natural detail.
+    - Ridged multifractal and billow noise | Folding absolute noise values (1 - |n|) to sculpt sharp mountain ridges, lightning veins, or puffy cumulus billows.
+  - Stratified and jittered grid sampling | Dividing the canvas into regular cells and placing one randomly jittered point per cell for fast, even coverage.
+  - Markov chains for compositional sequencing | Choosing successive stroke styles, palette accents, or architectural modules via transition probability matrices.
+  - Brownian bridges and fractional noise | Constraining random walks to start and end at exact target coordinates for realistic lightning bolts, rivers, and horizon skylines.
+  - Multi-scale Worley cell ridges | Blending F2 - F1 cellular borders across octaves to synthesize cracked dry mud, stained glass, and biological tissue membranes.
+  - Anisotropic noise stretching | Scaling noise lookup coordinates asymmetrically along flow tangents to produce wood grain, brushed silk, and sedimentary rock strata.
+  - Periodic looping noise in 4D | Mapping a 2D circular time loop through 4D Simplex noise so generative animations loop seamlessly without visible seams.
+  - Sobol and Niederreiter sequence scrambling | Applying Owen scrambling to low-discrepancy sequences to eliminate subtle diagonal correlation lines.
+  - Simplex gradient curl in 3D | Taking the cross-product curl of three offset 3D Simplex fields to advect ribbon trails in full 3D space without compression.
+  - Gabor noise | Convolving sparse random impulses with oriented Gabor wavelets for explicit control over anisotropic texture frequency and direction.
+  - Pink (1/f) and brown (1/f^2) spectral noise | Filtering random series by power-law frequency decay to synthesize natural coastlines, musical phrasing, and gentle brush jitter.
+  - Dirichlet and beta distributions | Drawing compositional split weights that sum cleanly to 1.0 for balanced proportional partitioning.
+  - Blue-noise dithering masks | Precomputing void-and-cluster blue-noise tiles for fast stippled shading and smooth tonal transitions on 1-bit plotters and e-ink screens.
+- Geometry, fractals and growth | Core concepts and practitioner terminology spanning Fractal, Self-similarity, Mandelbrot set, Julia set.
+  - Fractal | Shape with self-similar detail across scales. | wiki=Fractal
+  - Self-similarity | Parts resembling the whole. | wiki=Self-similarity
+  - Mandelbrot set | Famous fractal from iterating z = z squared + c. | wiki=Mandelbrot_set
+  - Julia set | Fractal related to the Mandelbrot set for a fixed c. | wiki=Julia_set
+  - Fractal dimension | Measure of how detail scales with magnification. | wiki=Fractal_dimension
+  - L-systems (Lindenmayer grammars) | Parallel string-rewriting rules interpreted by turtle graphics to grow botanical trees, ferns, and coral. | wiki=L-system | prompt=Generate the branching plant with an L-system using rules F -> F[+F]F[-F]F.
+  - Lindenmayer system | Same as L-system, named after Aristid Lindenmayer. | wiki=L-system
+  - Turtle graphics | Drawing by moving a turtle with commands, often used with L-systems. | wiki=Turtle_graphics
+  - Space-filling curves (Hilbert, Peano, Moore, Gosper) | Mapping 1D continuous paths cleanly across 2D canvases for single-line labyrinth drawings and image dithering. | wiki=Space-filling_curve
+  - Hilbert curve | Continuous recursive space-filling curve that maps 1D sequences onto 2D grids while preserving spatial locality. | wiki=Hilbert_curve
+  - Penrose tiling | Aperiodic tiling with fivefold symmetry. | wiki=Penrose_tiling
+  - Voronoi diagram | Partition of space into regions closest to each seed point. | wiki=Voronoi_diagram
+  - Delaunay triangulation | Triangulation dual to the Voronoi diagram. | wiki=Delaunay_triangulation
+  - Tessellation | Covering a plane with shapes without gaps. | wiki=Tessellation
+  - Truchet tiles | Rotating simple quarter-arc or diagonal square tiles randomly to produce continuous emergent mazes and woven ribbons. | wiki=Truchet_tiling
+  - Subdivision | Recursively splitting shapes.
+  - Recursive subdivision | Repeatedly dividing a rectangle or shape with random rules.
+    - Strange attractors (Lorenz, Clifford, De Jong) | Integrating chaotic differential or discrete maps into gossamer density clouds. | wiki=Attractor
+    - Chaos theory | Study of systems highly sensitive to initial conditions. | wiki=Chaos_theory
+    - Lorenz system | Chaotic system producing a butterfly-shaped attractor. | wiki=Lorenz_system
+    - Clifford attractor | Iterated map producing intricate attractor plots.
+    - Phyllotaxis | Spiral arrangement of leaves or seeds, often using the golden angle. | wiki=Phyllotaxis | prompt=Arrange dots by phyllotaxis using the golden angle.
+    - Golden angle | About 137.5 degrees, related to the golden ratio. | wiki=Golden_angle
+  - Recursive subdivision and space partitioning | Splitting surfaces iteratively into rich hierarchical compositions.
+    - Quadtrees and octrees | Subdividing regions selectively where image contrast, density, or curvature exceeds a threshold.
+    - Binary Space Partitioning (BSP) | Splitting rectangles along alternating horizontal and vertical cuts to generate Mondrian grids and architectural floorplans. | wiki=Binary_space_partitioning
+    - Treemap and squarified packing | Dividing a bounding box proportionally by area weights while keeping cell aspect ratios balanced.
+    - Circle packing (Apollonian and greedy) | Fitting non-overlapping tangent circles inside arbitrary boundaries to build intricate organic mosaics. | wiki=Circle_packing
+  - Tessellations and tilings | Covering the plane cleanly with repeating, aperiodic, or distorted polygonal systems.
+    - Multi-scale Truchet grids | Blending large and small Truchet cells seamlessly across quadtree boundaries for intricate ornamental labyrinths.
+    - Penrose and Hat aperiodic tilings | Non-repeating deterministic tilings with local five-fold symmetry that never settle into periodic wallpaper.
+    - Voronoi diagrams and Delaunay triangulation | Dual geometric structures partitioning space by nearest-neighbor regions and maximizing minimum triangle angles.
+    - Islamic geometric star patterns | Constructing intersecting polygonal grids and interlaced strapwork via compass-and-straightedge symmetry rules.
+  - Curves, splines and computational form | Authoring expressive organic ribbons, contours, and sculptural meshes.
+    - Chaikin corner-cutting subdivision | Smoothing jagged polylines rapidly into organic quadratic B-spline curves via iterative midpoint cuts.
+    - Catmull-Rom and cubic Hermite splines | Passing smooth curves directly through control points for flowing ribbons and calligraphic strokes.
+    - Marching squares and marching cubes | Extracting clean contour isolines (topographic maps) and 3D isosurfaces from scalar fields.
+    - Signed Distance Field (SDF) constructive geometry | Blending circles, boxes, and polygons with smooth minimum operators and repeating domains via modulo folding.
+  - Fractals and self-similar systems | Generating infinite multi-scale complexity from compact iterative rules.
+    - Iterated Function Systems (IFS) and fractal flames | Plotting millions of affine and non-linear attractor iterations with log-density tone mapping.
+    - Escape-time sets (Mandelbrot and Julia) | Coloring complex-plane orbits with smooth iteration counts and distance estimation.
+  - Differential and biological growth | Simulating natural morphogenesis where local rules sculpt global form.
+    - Differential line growth | Inserting vertices along a closed curve while applying spring cohesion and short-range repulsion to form ruffled coral and lichen.
+    - Space colonization (venation) | Growing branching leaf veins and root networks toward scattered auxin attraction points. | wiki=Space_colonization
+    - Diffusion-Limited Aggregation (DLA) | Random-walking particles sticking onto a growing crystal seed to form frost dendrites and lightning coral.
+  - Medial axis and straight skeleton | Extracting central spine ridges of arbitrary polygons for calligraphic brush strokes, folded origami, and roof-line generation.
+  - Offset curves and parallel buffering | Expanding or contracting closed polylines iteratively to build concentric topographic contours and woodcut inlays.
+  - Geodesic and spherical subdivisions | Subdividing icosahedra onto spheres for seamless planetary maps, polyhedral sculptures, and radial domes.
+  - Convex hull and alpha shapes | Wrapping scattered point clouds tightly with concave boundaries to turn particle swarms into coherent silhouettes.
+  - Hyperbolic (Poincare disk) tilings | Mapping non-Euclidean polygonal lattices into circular Escher-like infinite borders. | wiki=Uniform_tilings_in_hyperbolic_plane
+  - Wave Function Collapse (WFC) | Propagating local tile adjacency constraints via lowest-entropy selection to synthesize coherent architectural facades, circuits, and maps.
+    - Contradiction backtracking in WFC | Detecting dead-end constraint states cleanly and restarting or locally relaxing tiles without leaving blank holes.
+  - Apollonian gaskets and nested subdivision | Recursively inscribing tangent circles or subdivided triangles inside residual gaps for lace-like filigree.
+  - Iso-contour hatching and elevation bands | Slicing continuous scalar fields into quantized stepped bands filled with alternating hatch angles or palette tones.
+  - Differential mesh growth in 3D | Splitting long triangle edges and repelling nearby vertices on 3D surfaces to grow sculptural coral, brain folds, and ceramic vessels.
+  - Superellipses (Lame curves) and squircles | Sweeping exponent parameters between diamonds, circles, and rounded squares for organic mid-century modernist forms.
+  - Supershapes (Gielis formula) | Generalizing polar superellipses to generate botanical petals, starfish, sea urchins, and crystalline rosettes from six parameters.
+  - Circle inversion and Mobius transformations | Reflecting geometry across reference circles to fold straight grids into intricate tangent-circle filigree.
+  - Origami crease-pattern synthesis | Computing flat-foldable Kawasaki and Maekawa vertex angles for algorithmic paper-folding sculptures.
+  - Minimal surfaces (Gyroid, Schwarz P) | Evaluating triply periodic trigonometric implicit surfaces for sculptural 3D-printed architectural forms.
+  - Geodesic Voronoi on curved meshes | Computing intrinsic surface distances on 3D forms so cellular patterns wrap cleanly without UV seam distortion.
+  - Guilloche and spirograph epitrochoids | Layering phased rolling-circle curves with subtle radial modulation for fine security-engraving aesthetics.
+- Simulation and agents | Core concepts and practitioner terminology spanning Particle system, Flow field, Vector field, Agent-based model.
+  - Particle system | Many small particles simulated with simple rules. | wiki=Particle_system
+  - Flow field | Grid of vectors steering particles. | prompt=Build a Perlin noise flow field and trace 5,000 particles with fading trails.
+  - Vector field | Assignment of a vector to each point in space. | wiki=Vector_field
+  - Agent-based model | Simulation of autonomous agents following rules. | wiki=Agent-based_model
+  - Boids | Flocking model with separation, alignment and cohesion. | wiki=Boids
+  - Flocking | Collective motion of agents. | wiki=Swarm_behaviour
+  - Cellular automaton | Grid of cells updated by local rules. | wiki=Cellular_automaton
+  - Conway's Game of Life | Cellular automaton with simple birth and survival rules. | wiki=Conway's_Game_of_Life
+  - Elementary cellular automaton | One-dimensional binary cellular automaton, classified by Wolfram. | wiki=Elementary_cellular_automaton
+  - Reaction-diffusion | System where chemicals react and spread, forming patterns. | prompt=Simulate Gray-Scott reaction-diffusion for coral-like patterns.
+  - Turing pattern | Pattern formed by reaction-diffusion, proposed by Alan Turing. | wiki=Turing_pattern
+    - Physarum simulation | Agent simulation mimicking slime mold networks. | wiki=Physarum_polycephalum
+    - Differential growth | Growth simulation where curves expand and buckle.
+    - Metaballs | Implicit surfaces blending together. | wiki=Metaballs
+    - Signed distance field | Function giving distance to a shape boundary. | wiki=Signed_distance_function
+    - Marching squares | Algorithm extracting contours from 2D scalar fields. | wiki=Marching_squares
+  - Vector flow fields and streamline art | Guiding thousands of particles along smooth spatial angle fields to weave painterly currents.
+    - Evenly spaced streamlines (Jobard-Lefer) | Seeding new curves at controlled perpendicular offsets and halting when approaching neighbors so line density stays crisp.
+    - Field singularities (sources, sinks, saddles, vortices) | Designing deliberate dipole and vortex landmarks inside a flow field for dramatic compositional focal points.
+  - Reaction-diffusion systems (Gray-Scott) | Coupling two diffusing chemicals that react locally to spontaneously generate Turing stripes, leopard spots, mazes, and coral reefs. | wiki=Reaction–diffusion_system
+    - Parameter-map navigation (f and k phase space) | Tuning feed rate and kill rate smoothly across the canvas to transition from mitosis dots into labyrinth waves.
+  - Cellular automata | Discrete grid worlds evolving via local neighborhood rules. | wiki=Cellular_automaton
+    - Elementary 1D rules (Rule 30, Rule 110) | Rendering spacetime histories of simple binary rules into woven textile-like triangular tapestries.
+    - SmoothLife and Lenia (continuous CA) | Generalizing Conway's Game of Life to continuous kernels and floating-point states for gliding microscopic organisms.
+    - Cyclic and Greenberg-Hastings automata | Generating self-organizing spiral waves and target interference patterns.
+  - Agent-based swarms and emergent ecosystems | Autonomous entities sensing local neighbors and depositing trails.
+    - Boids flocking (separation, alignment, cohesion) | Simple local steering rules producing murmuration ribbons and organic school trajectories.
+    - Physarum polycephalum (slime mold) transport | Millions of agents steering toward chemoattractant trails that diffuse and decay into glowing vascular networks.
+    - Ant-colony pheromone routing | Reinforcing shortest stochastic paths between food and nest nodes into branching foraging webs.
+  - Physical and fluid simulation aesthetics | Harnessing numerical physics solvers as expressive visual brushes.
+    - Eulerian Navier-Stokes fluid grids | Advecting dye, curl vorticity, and ink through incompressible 2D velocity fields for real-time marbling.
+    - Verlet cloth and mass-spring ribbons | Simulating draped silk, elastic nets, and hanging chains with simple position-based constraints.
+    - Rigid-body and soft-body packing | Settling colliding shapes under gravity into dense playful piles and architectural stacks.
+    - Chladni standing-wave nodal patterns | Evaluating vibrating plate eigenfunctions to plot crisp acoustic sand geometries.
+  - Particle life (asymmetric attraction matrices) | Assigning pairwise attraction and repulsion rules between colored particle species to spawn self-propelled gliders and orbiting clusters.
+  - Falling-sand cellular physics | Simulating pixel-scale granular sand, water, smoke, and fire interactions with fast local swap rules.
+  - Lattice-Boltzmann fluid visuals | Modeling microscopic fluid collisions on discrete grids for crisp obstacle wakes and Karman vortex streets.
+  - Spring-mass morphogenesis and tensegrity | Relaxing interconnected struts and elastic cables into balanced organic architectural webs.
+  - Acoustic and harmonic interference | Superposing multiple phase-shifted sine emitters to render shimmering moire interference lattices.
+  - Pendulum harmonographs and Lissajous curves | Integrating damped coupled oscillators to trace intricate guilloche banknote engravings and Spirograph geometry.
+  - Flocking trail weaving | Connecting nearby boids with distance-faded chords or ribbon meshes to turn swarm motion into luminous architectural calligraphy.
+  - Erosion simulation (hydraulic and thermal) | Dropping virtual rain particles that pick up and deposit sediment across heightfields to carve realistic canyons and river deltas.
+  - Double-pendulum and n-body phase portraits | Plotting sensitive chaotic trajectories with subtle initial-condition offsets to weave delicate silk-like interference curtains.
+  - Wave-equation heightfield ripples | Stepping discrete 2D damped wave equations with reflective boundaries and multiple point emitters for shimmering caustic patterns.
+  - Sandpile (Abelian Bak-Tang-Wiesenfeld) models | Toppling overloaded grid cells recursively to reveal self-organized critical fractal symmetries.
+  - DLA with directional drift and branching bias | Adding gentle flow fields or angular sticking rules to diffusion-limited aggregation for botanical frost and lightning trees.
+  - Agent trail collision avoidance | Stopping growing lines cleanly a fixed margin away from existing strokes to weave dense woven-fabric mazes.
+  - Multi-scale reaction-diffusion layering | Coupling a coarse macro Turing pattern with a fine micro-scale solver to mimic natural coral and sea-slug pigmentation.
+- Plotting, print and AI | Core concepts and practitioner terminology spanning Plotter art, Pen plotter, Hatch fill, Halftone.
+  - Plotter art | Drawings made by pen plotters. | wiki=Plotter
+  - Pen plotter | Device moving a pen to draw vector paths. | wiki=Plotter
+  - Hatch fill | Filling shapes with parallel lines. | wiki=Hatching
+  - Halftone | Reproducing tones with dots of varying size. | wiki=Halftone
+  - Dithering | Simulating tones with dot patterns. | wiki=Dither
+  - Risograph | Stencil-based printing with spot colors and texture. | wiki=Risograph
+  - Long exposure aesthetic | Output resembling long-exposure photography, common in plotter work.
+  - Generative adversarial network (GAN) | Model where a generator and discriminator compete. | wiki=Generative_adversarial_network
+  - Diffusion model | Generative model that learns to reverse a noising process. | wiki=Diffusion_model
+    - Neural style transfer | Combining content of one image with style of another using neural networks. | wiki=Neural_style_transfer
+    - CLIP-guided generation | Steering image generation with text-image similarity.
+    - On-chain generative art | Generative art whose output is minted with a seed on a blockchain. | wiki=Non-fungible_token
+    - Creative coding | Programming for expressive and artistic output. | wiki=Creative_coding
+  - Pen-plotter engineering and physical output | Translating digital vector paths into crisp ink-on-paper physical drawings.
+    - Path optimization and traveling-salesman sorting | Reordering and reversing vector segments to cut pen-up travel time and mechanical wear.
+    - Hidden-line removal (2D occlusion) | Clipping occluded background lines cleanly behind foreground polygons so opaque shapes layer properly in ink. | wiki=Hidden-line_removal
+    - Hatching and cross-hatching shading | Filling tonal areas with parallel lines, spiral stipples, or contour-following strokes matched to pen nib width.
+    - Multi-pen CMYK and risograph separation | Splitting artwork into distinct color layers aligned with registration marks for translucent ink overprinting.
+    - Paper tooth, ink bleed and nib wear | Testing fountain pens, technical fineliners, and brush pens on cotton rag versus Bristol vellum to harness physical texture.
+  - Shader-driven live coding and audiovisual performance | Performing real-time generative visuals synchronized to live audio and MIDI.
+    - FFT audio-reactive modulation | Mapping bass, mid, and treble frequency bands plus onset detection to geometry scale, color shift, and camera pulse.
+    - Live-coding environments (Hydra, Strudel, GLSL) | Editing feedback loops and fragment shaders live on stage with instant hot-reload.
+  - Generative typography and kinetic lettering | Parameterizing letterforms through variable-font axes, skeleton offset strokes, and particle-dissolved glyphs.
+  - Archival print and physical fabrication | Moving procedural art cleanly into museum giclee prints, laser-cut wood inlays, jacquard textiles, and ceramic 3D printing.
+    - Vector-to-G-code toolpaths | Exporting continuous non-retracting extrusion spirals for clay and FDM sculptural vessels.
+  - Hybrid algorithmic-plus-AI workflows | Combining deterministic procedural composition, ControlNet depth/edge guides, and custom fine-tuned style models while retaining explicit structural authorship.
+    - Latent-space interpolation choreography | Navigating smooth spherical paths through generative embeddings while locking geometry via procedural masks.
+  - On-chain and long-form generative editions | Packaging compact self-contained deterministic scripts that render faithfully across decades without external asset dependencies.
+  - Pen-plotter calibration and registration | Tuning pen-down height, travel speed, acceleration, and corner dwell so ink neither skips on fast moves nor blobs at corners.
+    - Stippling via weighted Voronoi (Secord) | Converging thousands of dots toward dark image tones via weighted centroidal Voronoi relaxation for crisp single-pen portraits.
+    - TSP art (single continuous line) | Connecting stipple points into one unbroken non-intersecting closed loop via Traveling Salesman heuristics.
+    - Hatch-density tone calibration | Measuring exact ink coverage across line spacings for each pen nib so grayscale gradients translate faithfully to physical paper.
+    - Layered watercolor and metallic-gel ink passes | Pausing between passes for drying time so translucent pigment layers glaze without tearing paper fibers.
+  - Shader feedback buffers (ping-pong textures) | Sampling the previous frame's render target with slight UV warps, blurs, and color shifts to create hypnotic analog video feedback.
+  - SVG cleaning and laser/CNC export | Merging duplicate overlapping paths, closing open contours, and simplifying tiny collinear segments before sending files to laser cutters or mills.
+  - Physical-digital hybrid editions | Combining pen-plotted geometric linework over hand-painted gouache washes or screenprinted paper grounds.
+  - Generative sound-image synesthesia | Driving both visual geometry and procedural WebAudio synthesis from the exact same mathematical oscillator or cellular automaton state.
+  - Archival documentation of generative works | Saving seed hashes, code commit tags, renderer versions, and high-res proofs alongside physical editions.
+  - Pen-plotter multi-pass overprinting | Aligning cyan, magenta, yellow, and black technical pens or fountain inks with calibrated hatch angles to mix optical color on paper.
+  - Brush-pen Z-axis pressure modulation | Mapping stroke curvature or noise intensity to plotter servo depth so tapered calligraphic swells emerge organically.
+  - Risograph soy-ink stencil aesthetics | Embracing slight intentional plate misregistration and translucent soy-ink overprint blends for tactile zine editions.
+  - Jacquard loom and algorithmic weaving | Translating binary cellular automata and Truchet grids directly into warp-and-weft textile draft files.
+  - Shader raymarching signed-distance sculptures | Rendering infinite recursive Mandelbulb and Kleinian fractal architecture in real time with ambient occlusion and soft shadows.
+  - Archival pigment-ink and cotton-rag pairing | Matching acid-free rag papers, UV-resistant archival inks, and calibrated ICC profiles for museum-grade physical longevity.

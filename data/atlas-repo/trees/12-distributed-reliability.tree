@@ -1,0 +1,313 @@
+# distributed-reliability | Distributed systems reliability and failure modes
+O | Distributed systems rarely fail cleanly; they fail through non-linear feedback loops. A slight slowdown in one downstream shard amplifies across fan-out calls into p99.9 tail spikes, naive retries double traffic into a retry storm, expiring caches trigger thundering herds, and network partitions split clusters into two conflicting leaders. Reliability engineering is the vocabulary of those causal chains and the mechanisms (deadlines, backpressure, load shedding, idempotency, fencing) that break them.
+R | Google SRE Book (free online) | https://sre.google/books/
+R | Martin Kleppmann, Designing Data-Intensive Applications | https://dataintensive.net/
+R | Jeff Dean & Luiz André Barroso, The Tail at Scale | https://research.google/pubs/the-tail-at-scale/
+R | Jepsen distributed systems analyses | https://jepsen.io/analyses
+R | Wikipedia: Tail latency | https://en.wikipedia.org/wiki/Latency_(engineering)
+R | Wikipedia: Split-brain (computing) | https://en.wikipedia.org/wiki/Split-brain_(computing)
+R | Google SRE Book: Addressing Cascading Failures | https://sre.google/sre-book/addressing-cascading-failures/
+
+- Tail latency and fan-out amplification | Why average latency lies in microservice architectures.
+  - p99 vs p99.9 latency | The 99th percentile (1 in 100 slowest requests) versus the 99.9th percentile (1 in 1,000); user-facing fan-out pages hit p99.9 constantly.
+  - Tail-latency amplification | When a single user request fans out to N backend shards and waits for all N, the probability of hitting at least one slow shard approaches 1 - (1 - p)^N. | why=With N = 100 shards and 1% slow responses per shard, ~63% of user requests experience tail latency. | prompt=Bound fan-out tail latency with hedged requests, strict per-hop deadlines and partial-result degradation.
+    - Hedged requests (speculative retry after P95 delay) | Sending a duplicate read to a second replica if the first hasn't answered within its P95 latency (brief), canceling the loser immediately -> slashes P99.9 by elevated with only elevated extra load. | fail=Enabling hedged requests without a concurrency budget -> under overload, hedging doubles traffic and accelerates collapse.
+  - Write-amplification monitoring on SSDs | Tracking NVMe SMART wear-out percentage so entire storage fleets bought from one batch don't die on the exact same day.
+  - Correlated batch-hardware failure | Staggering server procurement across vendors/firmware revisions to avoid synchronized fleet SSD/firmware bricking bugs.
+  - Kernel live-patching & graceful node-drain SLA | Draining active TCP/gRPC connections cleanly before rebooting bare-metal or VM hosts.
+  - Graceful backpressure on async webhooks | Exponential backoff + dead-letter replay UI + customer-configurable circuit breaker.
+  - Multi-AZ Kafka rack-awareness | Spreading partition replicas across 3 distinct AZs with broker.rack tags so one AZ outage never loses quorum.
+  - Request-hedging cancellation propagation | Immediately aborting the slower hedged replica query once the winner returns to keep DB CPU overhead low.
+  - Tail-latency flamegraph diffing | Comparing P99.9 slow-request CPU/off-CPU stacks against P50 stacks to spot lock waits and syscall stalls immediately.
+  - Dependency timeout budget spreadsheet | Documenting exact max latency + retry budget for every hop along Tier-0 checkout/auth critical paths.
+  - Chaos-tested read-only fallback mode | Verifying users can still browse docs, history, and status cleanly when the primary write DB is fenced.
+  - Post-incident reliability investment ratio | Protecting dedicated engineering sprint capacity to close systemic reliability debt every quarter.
+  - Hedged request cancellation | Sending a backup request to a second replica when the primary stalls past a latency threshold and immediately canceling whichever finishes second.
+  - Tied requests | Tagging duplicate requests with each other's identity so the first server to start execution tells its peer to drop the redundant copy from its queue.
+  - Straggler mitigation in scatter-gather | Returning partial degraded results when a non-critical leaf misses the parent deadline instead of stalling the whole response.
+- Overload, propagation and cascading failures | The exact causal chains that turn a minor hiccup into a full site outage.
+  - Cascading failure | Failure of one overloaded node shifts its load onto remaining peers, pushing them over their tipping point in a domino collapse. | wiki=Cascading_failure | fail=1 node dies -> peers take +25% load -> GC pauses lengthen -> health checks time out -> load balancer evicts more nodes -> total outage.
+    - Retry storms (retry amplification) | Clients and intermediate services all retrying failed calls simultaneously without jitter, multiplying traffic 3x–10x onto an already dying dependency. | prompt=Add exponential backoff with full jitter and a per-client retry token bucket so retries cannot exceed 10% of normal traffic.
+  - Deadline propagation (context.WithDeadline / gRPC grpc-timeout) | Stamping every RPC with an absolute remaining time budget so downstream services abort work immediately once the caller has already timed out. | fail=No deadline propagation -> timed-out clients retry while servers keep burning CPU on dead requests -> zombie work saturates the cluster.
+    - Timeout hierarchy discipline | Outer gateway timeout must exceed sum/max of inner service timeouts + retry budget; never set infinite/missing HTTP client timeouts.
+    - Retry storms & retry budgets (exponential backoff + full jitter) | Naive immediate retries multiply outage traffic 3x-10x ("metastable failure") -> cap retries to <=10% of total traffic via token-bucket Retry Budgets + decorrelated jitter.
+  - Backpressure and load shedding | Signaling upstream producers to slow down (backpressure) and deliberately dropping low-priority excess requests early (load shedding) to keep goodput high. | wiki=Back_pressure | why=Without load shedding, latency rises toward infinity and goodput drops to zero (metastable congestion collapse).
+    - Little's law and queue-depth bounding | Bounding queues tightly so requests fail fast instead of sitting in multi-second queues past their deadline.
+  - CAP & PACELC theorem | During a network Partition choose Consistency or Availability; Else (normal operation) trade Latency vs Consistency. | wiki=CAP_theorem
+  - Linearizability vs Sequential vs Causal vs Eventual Consistency | Linearizability = real-time single-copy illusion (expensive cross-AZ RTT); Causal = respects happens-before order cleanly; Eventual = converges with conflict resolution.
+  - Quorum reads/writes (R + W > N) & sloppy-quorum trap | Strict quorum guarantees overlap only without membership changes or sloppy-quorum hinted handoffs -> pair with read-repair and Merkle-tree anti-entropy.
+  - Replication lag & Read-Your-Own-Writes (RYOW) anomaly | User writes to Primary, refreshes, and hits a lagging Read Replica short-interval behind -> their post vanishes. Fix with session LSN/watermark pinning or sticky primary reads.
+  - Monotonic reads & causal-token routing | Preventing time-travel regressions where refresh #1 sees new data (Replica A) and refresh #2 sees old data (Replica B)
+  - Physical clock skew (NTP jumps) vs Monotonic clocks vs Hybrid Logical Clocks (HLC) | Never measure elapsed timeouts with wall-clock time (NTP can jump backward) -> use monotonic clock; use HLC or Google TrueTime (GPS+atomic uncertainty bounds) for distributed commit ordering.
+  - Write-Ahead Log (WAL) & fsync durability myths | Unflushed OS page-cache writes vanish on power loss; cheap SSDs lie about fsync unless write-cache barriers and checksummed WAL frames are verified.
+  - Compaction storms & write amplification (LSM-trees) | Background RocksDB/Cassandra SSTable compactions saturating NVMe IOPS and spiking read P99.9 -> rate-limit compaction bandwidth cleanly.
+  - Vacuum freeze & Transaction-ID wraparound (PostgreSQL) | Un-vacuumed long-running idle-in-transaction sessions blocking autovacuum until Postgres hits 2B XID limit and halts all writes globally.
+  - Hot-key / celebrity-partition skew | Consistent hashing balances average keys, not one viral key taking 40% of all QPS -> mitigate with key salting, L1 local micro-caching, or read-replica fanout.
+  - Poison-pill message & Dead-Letter Queue (DLQ) | One malformed payload crashing a consumer in an infinite retry loop blocks the entire Kafka partition -> cap max-attempts and route poison pills cleanly to a monitored DLQ.
+  - Consumer lag & rebalancing storms | Slow consumers triggering Kafka group rebalances that pause all partitions ("stop-the-world rebalance") -> use CooperativeStickyAssignor and tune max.poll.interval.ms.
+  - Work-queue priority inversion & Head-of-Line (HoL) blocking | One giant 100,000-job backfill starving real-time user password-reset emails in a shared queue -> split interactive vs batch queues physically.
+  - Backfill throttling & rate-limited migrations | Pacing background table migrations to <=10% DB IOPS budget with automatic pause whenever replication lag low-latency.
+  - Webhook delivery reliability | Exponential backoff + jitter, HMAC-SHA256 signature verification, strict 5s connect/read timeouts, and per-endpoint circuit breakers so one dead customer URL doesn't block other webhooks.
+  - TCP Incast & microburst packet drops | 100 storage nodes replying simultaneously to one aggregator overflows shallow top-of-rack switch buffers -> TCP RTO short-interval timeout destroys P99.
+  - Connection-pool churn & ephemeral-port (TIME_WAIT) exhaustion | Opening a fresh TCP+TLS connection per HTTP request burns 3 RTTs and exhausts 65k local ports -> enforce HTTP/2 multiplexing or persistent keep-alive pools.
+  - DNS TTL caching & stale-IP blackholing | JVM/Go clients caching resolved DNS forever keep hitting terminated load-balancer IPs -> respect short DNS TTLs and health-checked connection pools.
+  - TLS certificate expiry & automated rotation (ACME / cert-manager) | Single most avoidable recurring Sev-1 outage in tech history -> automate rotation at 30 days remaining + alert at 14 days.
+  - Kubernetes CPU CFS throttling bug | Setting tight CPU limits on bursty Go/Java services triggers Linux CFS short-interval quota freezes, injecting mysterious short-interval P99 latency spikes even at 25% average CPU.
+  - OOM-Killer & memory-leak slow death | Unbounded in-memory caches or leaked goroutines slowly climbing until Linux kills the pod mid-flight -> enforce hard cache byte caps and continuous heap profiles.
+  - Graceful shutdown (SIGTERM -> readiness fail -> drain in-flight -> close pools) | Waiting for load-balancer propagation (~a few seconds) before closing listening sockets so rolling deploys produce zero 502 Bad Gateway blips.
+  - Exponential backoff with decorrelated jitter (AWS architecture) | Spreading retry waves smoothly over time instead of synchronized exponential waves that re-hammer recovering servers in lockstep.
+  - Client-side retry budget (max 10% retry ratio) | Stopping retries globally once a high share of calls are retries so an overloaded service can actually recover instead of drowning in 5x retry storms.
+  - Adaptive timeout tuning (dynamic deadline trimming) | Trimming downstream RPC timeouts tightly to remaining caller budget minus local serialization overhead.
+  - Graceful degradation ladder (feature tiers) | Pre-defined automatic fallback steps: Full ML Personalization -> Cached Popular -> Static Read-Only -> Maintenance Banner.
+  - Stale-cache emergency fallback (circuit-open read) | Serving 10-minute-old cached profiles/catalogs with a subtle freshness badge rather than hard 500 errors during DB failover.
+  - Read-only degraded mode | Keeping 95% of read traffic alive cleanly while write primary fails over or undergoes emergency maintenance.
+  - Admission control at the edge (token bucket + priority queue) | Rejecting excess Sheddable requests at the L7 Envoy/Nginx edge with clean HTTP 429 + Retry-After before they touch app servers or DBs.
+  - Little's Law queue-depth cap | Bounding worker queue size to (Target_Latency * Throughput) so queuing delay never exceeds SLO budget.
+  - Weighted Fair Queuing (WFQ) & per-tenant isolation | Guaranteeing small well-behaved tenants get smooth low-latency slots even while one whale tenant floods the API.
+  - Leaky-bucket smoothing (traffic shaping) | Absorbing bursty cron-job spikes at midnight UTC (classic "top-of-the-hour thundering herd") by jittering scheduled jobs across random seconds.
+  - Cron-job / midnight-UTC thundering herd | Millions of clients/crons firing at 00:00:00 UTC simultaneously -> always hash client ID into a random jitter window.
+  - Connection-pool warmup & min-idle sizing | Pre-opening DB/TLS connections on fresh autoscaled pods so cold-start bursts don't stall on TLS handshakes and pool creation.
+  - Autoscaler lag & predictive scaling | Reactive CPU autoscaling takes several minutes to boot pods and warm caches: too slow for flash traffic spikes -> combine headroom buffers + predictive schedule scaling + fast load shedding.
+  - Pod Disruption Budget (PDB) & anti-affinity | Preventing Kubernetes node upgrades from evicting all 3 replicas of a stateful Raft quorum or API service simultaneously.
+  - Multi-region active-active vs active-passive failover | Active-active cuts user latency and survives full region loss (harder data consistency); active-passive is simpler but routinely fails during real emergencies if failover isn't drilled monthly.
+  - Cold-region / empty-cache failover trap | Shifting 100% traffic to a standby region whose Redis/CDN cache is completely empty immediately melts the standby database -> keep standby caches warm via async shadow replication or gradual traffic shift.
+  - Erlang-C & M/M/1/K bounded-queue modeling | Quantifying exact rejection probability and P99 wait time as server utilization crosses 70% -elevated.
+  - AIMD (Additive Increase, Multiplicative Decrease) concurrency controller | Probing upward by +1 slot when latency is crisp and slashing concurrency by a substantial fraction the millisecond queuing RTT spikes.
+  - Queue-time vs service-time decomposition | Instrumenting server_queue_ms separately from handler_exec_ms so engineers immediately distinguish CPU slowness from thread-pool saturation.
+  - LIFO-with-deadline shedding | Serving the freshest request in the queue during a brief 2-second burst so 80% of users get short-interval responses instead of 100% of users timing out at 3,short-interval.
+  - Priority inversion in lock/mutex/DB-pool contention | Low-priority background report holding a row lock needed by high-priority checkout -> fix with strict lock_timeout + read-replica routing.
+  - Retry amplification factor across N tiers | If Tier 1 retries 3x -> Tier 2 retries 3x -> Tier 3 retries 3x, one transient blip multiplies DB load by 3^3 = 27x. Rule: retry only at the single outermost safe layer.
+  - Hedged-request budget cap | Disabling speculative hedges automatically whenever cluster error rate or CPU crosses 60% so hedging never accelerates an overload.
+  - Token-bucket burst allowance vs leaky-bucket strict smoothing | Token bucket allows healthy short interactive bursts; leaky bucket enforces rigid constant downstream drain rate.
+  - Distributed rate-limiting (Redis Lua sliding-window vs local approximate token bucket) | Avoiding synchronous Redis RTT on every API call by batch-syncing local per-node rate-limit quotas asynchronously within a tight frame budget.
+  - Work-stealing & thread-per-core (Seastar / Tokio / Glommio) | Pinning sharded event loops 1:1 to CPU cores with io_uring to eliminate cross-core mutex contention and tail-latency jitter.
+  - Liveness vs Readiness vs Startup probes | Startup = slow boot grace; Readiness = remove from LB when overloaded/draining; Liveness = only kill on true unrecoverable deadlock.
+  - PreStop sleep hook (a few seconds) | Waiting for kube-proxy/Envoy endpoint removal to propagate across all cluster nodes before terminating the app process.
+  - DNS ndots:5 lookup amplification | Default Kubernetes /etc/resolv.conf appends 4 search domains before resolving external hosts -> 5x CoreDNS QPS. Fix with trailing dot or ndots:2.
+  - conntrack table exhaustion | Linux netfilter conntrack table silently dropping packets at 131k concurrent flows -> monitor nf_conntrack_count / max continuously.
+  - Keep-alive idle timeout race (ALB vs backend) | Backend closing an idle TCP connection short-interval before the load balancer reuses it causes mystery sporadic HTTP 502s -> always set backend keepAliveTimeout > LB idleTimeout.
+  - Slow-start / warm-up load balancing | Ramping traffic linearly to newly booted pods over a few seconds so JIT compilers (JVM/V8) and L1 caches warm up without P99 spikes.
+  - Cross-AZ traffic cost & latency tax | Routing read replicas and caches zone-locally (Topology-Aware Routing) saves huge AWS cross-AZ data-transfer bills AND cuts sub-second RTT.
+  - Control-plane vs data-plane separation | Never letting a broken deployment UI, billing service, or metrics collector block live customer API packets.
+  - Immutable infrastructure & golden AMIs | Never SSH-patching live servers; baking versioned immutable images so every replacement node boots identical in 30 seconds.
+  - Secret-manager outage resilience | Caching fetched DB credentials/JWT public keys in memory with long fallback TTL so a Vault/KMS hiccup doesn't knock out every app pod simultaneously.
+  - Partial-write torn page | Power loss halfway through writing an 8 KB DB page -> prevented by Postgres full_page_writes or doublewrite buffer (MySQL)
+  - Fsync error silent data-loss (fsyncgate) | Linux kernels clearing dirty-page flags after a failed fsync -> modern DBs PANIC immediately on fsync error rather than retrying silently.
+  - TCP slow-start & cwnd collapse after idle | Resetting congestion window after idle connections adds RTTs on bursts -> disable tcp_slow_start_after_idle on internal meshes.
+  - MTU blackhole & Path MTU Discovery (PMTUD) failure | Dropped ICMP Fragmentation-Needed packets causing small health-checks to pass while >1400B payloads hang indefinitely.
+  - BGP route leak & RPKI ROV | Misconfigured peer hijacking internet prefixes -> defend with RPKI Route Origin Validation and Anycast multi-transit.
+  - TLS session-ticket resumption & OCSP stapling | Eliminating 1-RTT TLS handshake overhead and external CA validation stalls on edge proxies.
+  - HTTP/2 head-of-line blocking vs HTTP/3 QUIC | Single lost TCP packet stalls all multiplexed HTTP/2 streams; QUIC (UDP) isolates packet loss per stream and migrates seamlessly across Wi-Fi -> 5G.
+  - Load-balancer draining & 503 Retry-After | Signaling upstream Envoy/ALB cleanly during graceful shutdown while rejecting brand-new requests.
+  - Gossip-protocol convergence & SWIM membership | Scalable O(log N) decentralized failure detection with indirect ping-req probes preventing false-positive node ejections.
+  - Split-brain quorum tie-breaker (odd nodes + witness) | Always deploy 3 or 5 consensus nodes (never 2 or 4), or add a lightweight non-data arbiter/witness in a 3rd AZ.
+  - Witness-node placement across 3rd AZ | Placing a tiny stateless Raft voter in AZ-C so losing AZ-A or AZ-B still retains an automatic 2-of-3 quorum without doubling full DB storage cost.
+  - Leader-lease clock-drift bound | Bounding max NTP drift between leader and followers so lease-based reads never serve stale state during asymmetric pauses.
+  - Vector clocks & Dotted Version Vectors (DVV) | Detecting true concurrent sibling conflicts in leaderless Dynamo-style stores cleanly without unbounded actor-ID growth.
+  - Merkle-tree anti-entropy repair | Comparing cryptographic hash trees of key-ranges between replicas to sync only the exact diverged keys in O(log N) network traffic.
+  - Hinted handoff overflow & read-repair | Buffering writes briefly for a rebooting replica while capping hint retention so a dead disk doesn't fill healthy neighbors' SSDs.
+  - Kafka ISR (In-Sync Replicas) & min.insync.replicas=2 + acks=all | Guaranteeing zero acknowledged-message loss on single-broker failure (setting acks=1 silently loses committed events on leader crash)
+  - Kafka unclean leader election disabled | Never allowing a lagging out-of-sync replica to become partition leader at the cost of data truncation.
+  - Exactly-once Kafka Streams (EOS / transactional producer) | Atomic offset-commit + output-write via two-phase coordinator inside Kafka (still requires idempotent sinks for external DBs)
+  - Consumer-group static membership | Preventing pod rolling-restart from triggering expensive full partition rebalance storms.
+  - Schema Registry compatibility modes (Backward / Forward / Full) | Enforcing Protobuf/Avro schema evolution rules in CI so a producer deploy never crashes downstream consumers.
+  - Backpressure via HTTP 429 / gRPC RESOURCE_EXHAUSTED | Distinct overload status codes telling clients to back off cleanly (unlike 500 Internal Server Error)
+  - Adaptive load-shedding priority propagation (baggage header) | Carrying user request criticality across all downstream hops via W3C baggage so leaf DBs shed analytics before checkout.
+  - Cold-cache stampede protection via warm-up replay | Replaying last 10 minutes of read keys into a brand-new Redis cluster before flipping production traffic.
+  - Consistent-hash hot-key local L1 LRU (5s TTL) | Absorbing 100k QPS on one celebrity key right inside app RAM without melting a single Redis shard.
+  - Database read-after-write replica stickiness | Tracking per-user last_write_ts in a tiny cookie/session token to route reads to primary for 2 seconds after a write, then back to fast read replicas.
+  - Query-plan regression & PostgreSQL pg_stat_statements | Watching P99 SQL execution spikes after table growth flips an index scan into a sequential table scan.
+  - Index bloat & REINDEX CONCURRENTLY | Reclaiming wasted B-tree pages online without blocking live writes.
+  - Connection-pool saturation queue timeout | Failing fast within a tight frame budget waiting for a DB connection instead of hanging 30 seconds and piling up 10,000 goroutines.
+  - Memory-bounded LRU / TinyLFU (Caffeine / Otter) | High hit-rate scan-resistant caches that never OOM under adversarial one-hit-wonder key scans.
+  - Circuit-breaker slow-call-rate trigger | Tripping a circuit open not just on 5xx errors, but also when a high share of calls exceed 2s latency.
+  - Bulkhead semaphore vs thread-pool isolation | Lightweight non-blocking semaphore limits for async/Go/Rust vs dedicated thread pools for blocking JDBC/legacy calls.
+  - Chaos-experiment steady-state hypothesis | Defining exact quantitative SLO steady-state before injecting fault and automatically aborting the chaos experiment if customer blast radius crosses guardrails.
+  - Automated rollback on burn-rate spike | Wiring Argo Rollouts / Flagger directly to Prometheus 5-min error-budget burn rate so bad canaries revert in <90 seconds with zero human intervention.
+  - Synthetic canary transaction (end-to-end checkout probe) | Running a real test-account signup/search/write flow every 60 seconds in production to verify full-stack health across CDN, Auth, API, and DB.
+  - Alert-fatigue quarterly audit | Deleting or tuning every alert that fired repeatedly without requiring human action over the past 30 days.
+  - On-call handoff log & follow-the-sun rotation | Crisp shift-change summary of active mitigations, noisy alerts, and upcoming risky deploys preventing context drops across time zones.
+  - Postmortem action-item completion SLA | Tracking % of P0/P1 postmortem reliability fixes shipped within 30 days so postmortems actually harden the system instead of becoming write-only Google Docs.
+  - Multi-cloud vs single-cloud multi-region realism | Recognizing that cross-cloud active-active doubles complexity and failure modes; single-cloud multi-region with portable Terraform + immutable cross-account backups hits the 99.99% sweet spot.
+  - Disaster-recovery cold-start bootstrap test | Verifying Tier-0 DNS, IAM, KMS, and CI runners can boot cleanly from scratch when every Tier-1 service is offline.
+  - Security-incident vs reliability-incident bridge | Pre-planned escalation path when a DDoS flood or credential-stuffing wave masquerades as a normal traffic spike.
+  - DDoS L3/L4 SYN-flood vs L7 application-flood mitigation | Anycast scrubbing (Cloudflare/AWS Shield) for volumetric floods + WAF/bot-score/per-IP-ASN rate limits for expensive L7 search/login endpoints.
+  - Rate-limit fail-open vs fail-closed trade-off | Failing OPEN on non-critical API rate-limiters when Redis blips (preserving customer availability) while failing CLOSED on auth/billing security gates.
+  - Canary traffic-mirroring PII & side-effect guard | Ensuring mirrored shadow traffic never triggers real Stripe charges, emails, or SMS webhooks.
+  - Graceful degradation UI contract | Returning explicit partial-response flags ('degraded: true, missing: ["recommendations"]') so frontends render calm clean UI instead of broken spinners.
+  - Reliability economics (cost of each extra "nine") | Moving from 99.9% (3 nines) to 99.99% (4 nines) to 99.999% (5 nines) multiplies infra & engineering cost ~3-10x per nine: match SLO strictly to real customer willingness-to-pay.
+  - Service-level dependency map (runtime call graph) | Auto-generating live service topology from OpenTelemetry traces so hidden undocumented Tier-0 -> Tier-2 circular dependencies jump out immediately.
+  - Configuration schema validation & policy-as-code (OPA / CUE) | Rejecting malformed YAML, zero timeouts, or unsafe 100% traffic shifts at PR time before config ever reaches production.
+  - Secret-leak pre-commit & runtime scanner | Blocking accidental API keys in git commits and automatically revoking leaked tokens within minutes.
+  - Load-generator realism (diurnal curve + Zipf key skew + think time) | Testing realistic Zipfian hot-key distributions instead of uniform random keys (which falsely hide hot-shard and lock-contention cliffs)
+  - Chaos-verified disaster recovery certification | Annual full-region failover drill proving real measured RTO and RPO meet contractual enterprise SLAs.
+  - Zero-downtime certificate & key rotation runbook | Automated dual-trust bundle verification across edge, mesh (mTLS SPIFFE/SPIRE), and DB TLS.
+  - Fleet-wide kernel & runtime patching cadence | Rolling security patches via immutable node-pool replacement with strict PDBs and canary waves.
+  - Capacity-headroom chaos margin | Maintaining spare N+1/N+2 compute and DB IOPS headroom so maintenance + AZ loss + peak diurnal traffic can coincide safely.
+  - End-to-end reliability culture (you build it, you run it) | Putting feature engineers on the primary on-call rotation for their own code creates immediate feedback loops for clean timeouts, observability, and defensive design.
+  - Distributed-systems golden truth | Everything fails eventually: networks drop packets, clocks drift, disks stall, and configs typo; true reliability comes from bounding blast radius and recovering automatically in seconds.
+  - Adaptive concurrency limiting | Dynamically adjusting in-flight request limits using Little's Law and measured latency gradients rather than static thread-pool caps.
+  - Priority-based load shedding | Dropping low-priority background and speculative traffic first while preserving checkout, auth, and control-plane requests during overload.
+  - Exponential backoff with full jitter | Spreading retry waves randomly across an expanding window so synchronized clients do not re-trigger an outage after recovery.
+  - Retry budget enforcement | Capping retries as a small share of total outgoing traffic so a failing downstream service cannot amplify load across every upstream caller.
+  - Circuit-breaker half-open probing | Allowing a small trickle of canary requests through an open circuit breaker to verify recovery before restoring full traffic.
+  - SpectrumKV Mixed-Precision Prefill-Decode KV Transfer | Compressing KV-cache blocks asymmetrically per token across disaggregated prefill and decode serving pools to cut interconnect tail latency. | src=https://arxiv.org/abs/2606.08635 | frontier=2026
+  - PolyKV Shared Asymmetrically-Compressed KV Pool for Multi-Agent Serving | Pooling shared prompt prefixes across concurrent multi-agent LLM inference workers with asymmetric precision compression to slash memory bottlenecks. | src=https://arxiv.org/abs/2604.24971 | frontier=2026
+  - PrefillShare Multi-LLM Disaggregated Prefill Reuse | Sharing prefill compute and KV representations across heterogeneous LLM serving tiers to stabilize throughput under bursty multi-tenant traffic. | src=https://arxiv.org/abs/2602.12029 | frontier=2026
+- Cache and concurrency failure modes | High-speed bottlenecks when thousands of clients hit the same key or resource at once.
+  - Thundering herd and cache stampede | Hot cache key expires -> thousands of concurrent requests miss simultaneously -> all slam the origin database with identical expensive queries -> DB dies. | fail=Fixed TTL on popular homepage key -> synchronized expiry -> DB CPU hits 100% -> cascading timeout. | prompt=Prevent cache stampedes with single-flight request coalescing, probabilistic early refresh and stale-while-revalidate.
+    - Request coalescing (singleflight) | Deduplicating concurrent identical cache-miss fetches inside the app/proxy so only 1 request hits the DB while 999 siblings wait on that single promise.
+    - TTL jitter (randomized expiration) | Adding +/-15% random jitter to cache TTLs so 100,000 keys hydrated at deploy time don't all expire at the exact same second.
+    - Probabilistic early recomputation (XFetch algorithm) | Recomputing a hot cache entry probabilistically slightly before its TTL expires, weighted by recomputation time, so only one worker refreshes while others keep reading cached data.
+      - Singleflight in-process coalescing + distributed lease lock | Combining per-node request coalescing with a short Redis/etcd lease so at most one worker across the entire fleet queries the origin DB on a cold miss.
+        - Stale-while-revalidate (SWR) fallback | Serving slightly expired cached bytes during origin refresh or outage instead of blocking user requests on a slow DB rebuild. | fail=Hard TTL expiry without SWR during a DB blip -> every cache miss fails -> total site outage even though 99% of pages were cached seconds ago.
+          - Origin connection-pool bulkheading and admission control | Isolating cache-fill traffic into a bounded DB connection pool so a cache miss storm cannot starve checkout or auth queries. | prompt=Combine singleflight coalescing, probabilistic early refresh, SWR fallback and a dedicated DB connection bulkhead for hot cache keys.
+  - Singleflight request coalescing | Deduplicating concurrent identical cache misses inside a process so only one backend fetch runs while other callers await its result.
+  - Probabilistic early expiration (XFetch algorithm) | Recomputing hot keys slightly before TTL expiry with probability rising near expiration so the cache never actually goes cold under load.
+  - Stale-while-revalidate serving | Returning a recently expired cached value immediately while refreshing asynchronously in the background.
+- Correctness under retries and partitions | Preventing duplicate charges and corrupted state when networks drop packets.
+  - Idempotency keys | Client-generated unique request ID stored server-side with the operation result so network retries return the original outcome instead of double-executing. | wiki=Idempotence | fail=Payment charge succeeds on server, response drops on network, client retries without idempotency key -> customer charged twice.
+  - Split brain | Network partition splits a cluster into two islands that both believe they are the sole leader and accept conflicting writes. | wiki=Split-brain_(computing) | fail=Dual leaders write divergent state -> silent data corruption when partition heals.
+    - Quorum and fencing tokens | Requiring a strict majority quorum for leadership and attaching monotonically increasing fencing tokens to storage writes so stale zombie leaders are rejected by storage.
+  - Incident Command System (IC, Comms Lead, Scribe, Ops Lead) | Separating incident coordination and customer status-page comms from hands-on keyboard debugging so responders never get interrupted by executives asking for ETAs.
+  - Mitigate first, root-cause second | Rolling back the bad deploy, flipping the kill-switch, or draining the sick AZ in 3 minutes before spending 2 hours analyzing heap dumps.
+  - MTTD (Mean Time to Detect) & MTTR (Mean Time to Recover) | Optimizing fast detection and 1-click rollback/mitigation beats futile attempts to achieve 0% deploy bugs.
+  - Blameless postmortem & 5-Whys / Swiss-Cheese Model (Reason) | Treating human error as a SYMPTOM of missing guardrails, unclear UI, or brittle tooling: never blaming the engineer who clicked the button.
+  - Action-item priority & recurrence prevention | Tagging P0 systemic fixes (automated canary rollback, schema lint, circuit breaker) with owners and due dates so the same outage class never happens twice.
+  - Runbooks & automated remediation | Crisp copy-pasteable diagnostic queries and safe rollback commands linked directly inside every PagerDuty alert.
+  - Capacity planning & load-testing headroom (N+2 / 50% AZ cap) | Keeping regional peak utilization <=a substantial fraction so losing an entire Availability Zone or suffering a 2x viral spike never pushes queues past the latency knee.
+  - Queuing-theory knee (Utilization -> 1/(1-rho)) | Average wait time explodes asymptotically past a substantial expansion margin server utilization -> running clusters at 90% CPU to "save cloud cost" guarantees catastrophic tail-latency cliffs.
+  - Toil budget (<=50% SRE cap) | Automating repetitive manual tickets/restarts so reliability engineers spend >=50% of time on structural engineering leverage.
+  - Production Readiness Review (PRR) | Pre-launch checklist verifying SLOs, dashboards, alerts, runbooks, timeouts, idempotency, rate limits, backups, and rollback drills before taking real customer traffic.
+  - Raft leader election, term numbers & log matching | Randomized election timeouts (sub-second) break ties cleanly; leaders only commit entries from their current term once replicated to a majority.
+  - Pre-Vote extension in Raft | Preventing a partitioned isolated node from incrementing its term repeatedly and disrupting a healthy cluster the moment it reconnects.
+  - ReadIndex / LeaseRead linearizable reads | Serving strongly consistent reads from a Raft leader without writing a dummy entry to the WAL on every read.
+  - Multi-Paxos & Flexible Paxos (Q1 + Q2 > N) | Separating Phase-1 election quorums from Phase-2 replication quorums to optimize latency and availability.
+  - Two-Phase Commit (2PC) blocking failure mode | If the 2PC coordinator crashes after participants vote Prepare-Yes, locks stay held indefinitely -> prefer Saga pattern (compensating transactions) or Raft-replicated coordinators (Spanner/CockroachDB)
+  - Saga pattern (orchestration vs choreography) | Breaking distributed workflows (Reserve Inventory -> Charge Card -> Ship) into local ACID steps paired with idempotent compensating actions on failure.
+  - Consistent hashing with virtual nodes (vnodes) | Minimizing key remapping (~1/N keys) when adding/removing cache/storage nodes while balancing load variance across heterogeneous hardware.
+  - Bounded-load consistent hashing (Google Maglev / Mirrokni) | Capping any node's load at (1 + epsilon) * average so hot keys spill smoothly to the next ring neighbor.
+  - Database connection-pooler (PgBouncer / ProxySQL / RDS Proxy) | Multiplexing 10,000 ephemeral serverless/app connections onto 100 lean backend Postgres processes in transaction-pooling mode so Postgres doesn't die from fork/context-switch overhead.
+  - Lock-timeout & statement-timeout guardrails | Setting strict a few seconds lock_timeout on DDL migrations so an ALTER TABLE waiting on a slow analytical query doesn't queue up and block every subsequent SELECT/UPDATE on the entire table.
+  - MVCC bloat & long-running transaction kill-switch | Alerting and terminating idle-in-transaction sessions >5 min before they pin old Postgres tuple versions and bloat tables 10x.
+  - Read-replica failover promotion & STONITH (Shoot The Other Node In The Head) | Physically fencing or cutting network power to a presumed-dead primary before promoting a replica so two primaries never accept divergent writes.
+  - Checksums & silent data corruption (bit-rot) | Enabling end-to-end page checksums (ZFS/Postgres/S3 CRC32C) and periodic background scrubbing to catch silent SSD/RAM bit-flips before corrupt backups overwrite good ones.
+  - Point-in-Time Recovery (PITR) & WAL archiving | Replaying continuous WAL segments over daily base snapshots to recover cleanly to 1 second before an accidental 'DELETE FROM users;'
+  - Wide structured canonical log lines (Stripe pattern) | Emitting one rich JSON event per request carrying trace_id, tenant_id, status, latency_ms, db_queries, cache_hits, and error_code -> makes debugging 10x faster than 40 scattered grep lines.
+  - Log-volume cardinality & PII scrubbing | Redacting tokens, emails, and credit cards at the logger middleware and sampling noisy 200-OK health logs so logging bills don't exceed compute bills.
+  - Synthetic probing (blackbox outside-in monitoring) | Running global canary probes from external ISPs every 30s to catch DNS, TLS, CDN, and BGP outages that internal cluster metrics never see.
+  - Distributed tracing context propagation (W3C traceparent) | Passing trace-id and span-id headers through HTTP, gRPC, Kafka messages, and async job queues so end-to-end latency waterfalls never break across async hops.
+  - eBPF zero-instrumentation kernel observability | Tracing TCP retransmits, DNS latency, syscall stalls, and TLS handshakes directly in the Linux kernel with negligible overhead.
+  - Property-based & deterministic simulation testing (FoundationDB / TigerBeetle / Antithesis) | Running the entire distributed cluster inside a single deterministic seeded event loop simulating thousands of hours of partitions, crashes, and clock skew in seconds: and replaying any discovered bug deterministically from one integer seed.
+  - Shadow-traffic diffing & replay | Replaying anonymized production write/read streams against staging clusters to expose subtle concurrency races before release.
+  - Dependency-graph circuit-break drills | Periodically turning off non-critical dependencies (recommendations, analytics, avatar resize) in production to prove the core app truly degrades gracefully.
+  - Wheel-of-Misfortune on-call training | Role-playing historical real outages with new engineers on a whiteboard so junior responders build calm incident muscle memory before their first 2 AM Sev-1.
+  - On-call health & page-load cap (<=2 pages/shift) | Treating excessive noisy pages as a P0 engineering bug: burned-out engineers cause outages.
+  - Change-freeze & error-budget freeze policy | Automatically pausing risky non-urgent feature launches whenever a service exhausts its monthly SLO error budget, shifting 100% effort to reliability hardening.
+  - Mean Time Between Failures (MTBF) vs Mean Time to Recovery (MTTR) | In complex cloud systems, fast automated rollback/mitigation (low MTTR) drives far higher real-world availability than chasing impossible zero-bug perfection.
+  - Status-page honesty & proactive customer comms | Updating external status pages within several minutes of confirmed impact with plain facts ("Elevated API 5xx in us-east-1; mitigation in progress") builds enduring enterprise trust.
+  - Configuration-drift & GitOps reconciliation | Declaring all infra, alerts, dashboards, and IAM in version-controlled Terraform/ArgoCD so manual SSH console hotfixes never leave undocumented ticking time bombs.
+  - Secret rotation & zero-downtime dual-key rollover | Supporting two active API keys/JWT signing keys simultaneously during rotation so revoking an old key never triggers an authentication blackout.
+  - DNS failover TTL & Anycast BGP routing | Keeping failover DNS TTLs short (a few seconds) and using BGP Anycast edge proxies so regional edge failures reroute transparently in seconds.
+  - End-to-end reliability maturity checklist | Auditing every Tier-0/Tier-1 service quarterly on: SLOs, burn-rate alerts, deadlines, bounded queues, adaptive concurrency, idempotency, bulkheads, PITR restore drill, and AZ evacuation.
+  - Write-behind vs Write-through vs Cache-aside | Cache-aside is safest and simplest; write-behind risks silent data loss on cache crash unless backed by durable WAL.
+  - Cache penetration, breakdown and avalanche | Penetration = querying non-existent keys (fix: Bloom filter + negative cache); Breakdown = single hot key expires (fix: singleflight); Avalanche = mass simultaneous expiry (fix: TTL jitter)
+  - Two-level (L1 in-process + L2 Redis) cache coherence | Short a few seconds L1 LRU absorbing celebrity hot-keys locally while pub/sub invalidations clear stale entries on rare writes.
+  - Read-after-write consistency token (LSN / vector clock) | Returning commit_lsn in HTTP response headers so subsequent client reads wait briefly or route to a replica caught up to >= commit_lsn.
+  - Snapshot Isolation vs Serializable (SSI: Write Skew anomaly) | Classic Write Skew: two doctors simultaneously check "is >=1 doctor on call?" and both go off call under Snapshot Isolation -> use SELECT FOR UPDATE or Serializable Isolation.
+  - Phantom reads & gap locks | Concurrent range inserts slipping past row-level locks unless guarded by predicate/gap locks or unique constraints.
+  - Schema migration zero-lock DDL (pt-online-schema-change / gh-ost / Postgres CONCURRENTLY) | Building indexes with CREATE INDEX CONCURRENTLY and adding nullable columns without taking AccessExclusive table locks.
+  - Replication lag circuit breaker | Automatically routing reads back to primary (or shedding non-critical reads) if read-replica lag exceeds 2 seconds.
+  - WAL disk-full outage prevention | Alerting at 70% disk and reserving a 5 GB emergency ballast file so operators can delete it cleanly to unstick a full-disk Postgres primary.
+  - Backup restore verification (automated weekly restore test) | Restoring latest production snapshot + PITR WAL into an isolated sandbox weekly and running integrity checksums automatically.
+  - Cross-region immutable object-lock backups (WORM) | Protecting backups against ransomware or rogue-admin deletion via S3 Object Lock Compliance Mode.
+  - Error-budget burn-rate policy table | Explicit engineering agreement: elevated burn = ship freely; elevated burn = feature freeze, reliability-only sprint until SLO recovers.
+  - Alert deduplication & inhibition rules | Suppressing 40 downstream "API slow" pages automatically when the root "Primary DB unreachable" alert is already firing.
+  - Cardinality budgeting & metric relabeling | Dropping unbounded HTTP path parameters (/users/12345 -> /users/:id) at instrumentation time so Prometheus never explodes.
+  - OpenTelemetry Collector tail-sampling & batching | Buffering traces in a dedicated gateway collector to retain 100% of 5xx + low-latency traces while sampling healthy 200s to 1%.
+  - Continuous load-testing in staging (replay production curve) | Catching subtle N+1 queries, memory leaks, and lock contention automatically before code hits production.
+  - Canary metric statistical rigor (Mann-Whitney U test) | Comparing canary vs baseline latency distributions non-parametrically so heavy-tailed outliers don't fool simple mean comparisons.
+  - Feature-flag blast-radius targeting | Rolling out risky code: Internal staff -elevated free tier -elevated -elevated -elevated enterprise with instant 1-click kill switch.
+  - Rollback-first discipline (<5 min MTTR target) | Keeping every deploy backward-compatible with the previous DB schema so reverting a bad release is always a safe 60-second button press.
+  - Incident severity matrix (SEV-1 to SEV-4) | Crisp objective definitions (SEV-1 = elevated users down or data loss -> immediate page + 15m comms; SEV-3 = minor degraded non-critical feature -> next business day)
+  - Incident timeline reconstruction | Auto-logging Slack commands, deploy SHAs, alert timestamps, and mitigation steps into one clean postmortem timeline.
+  - Contributing-factors vs "single root cause" | Complex outages almost never have one cause: they require 3-5 aligned holes in the Swiss Cheese (missing timeout + un-jittered retry + stale cache + alert gap)
+  - Corrective-action verification (proof of fix) | Closing a postmortem action item only after verifying the fix under simulated fault injection, not merely merging a PR.
+  - Reliability review of third-party SaaS dependencies | Auditing every external payment, SMS, auth, and LLM API with strict timeouts, circuit breakers, and multi-provider fallback.
+  - Multi-provider LLM / API fallback routing | Automatically failing over from Provider A (429/5xx/high TTFT) to Provider B with normalized schema and prompt-cache awareness.
+  - Clock-drift & leap-second smearing | Using monotonic clocks for durations and Google/AWS leap-second smearing so 23:59:60 never crashes timers or consensus leases.
+  - Memory fragmentation & jemalloc / mimalloc tuning | Swapping default glibc malloc for jemalloc/mimalloc in long-lived Rust/C++ servers to stop steady RSS creep under variable allocations.
+  - Garbage-collector pause tuning (Go GOGC/GOMEMLIMIT, JVM ZGC/Shenandoah) | Bounding stop-the-world GC pauses under low-latency so P99.9 stays flat even on 64 GB heaps.
+  - File-descriptor (ulimit -n) & ephemeral-port exhaustion | Auditing max open sockets/files per process before scaling to 50,000 concurrent WebSockets.
+  - Thundering-herd WebSocket reconnect storm | When a gateway pod restarts, 50,000 clients disconnect simultaneously -> enforce client exponential backoff + random a few seconds jitter on WebSocket reconnect.
+  - Graceful backpressure on streaming/SSE/WebSocket | Dropping stale intermediate updates ("latest-value conflation") for slow mobile clients instead of buffering 500 MB per dead socket until server OOM.
+  - Chaos-monkey continuous game-day culture | Treating controlled fault injection as routine weekly hygiene so real production failures feel completely familiar and calm.
+  - End-to-end distributed reliability rubric | Measuring every service against: P99.9 tail budget, zero cascading retry loops, clean idempotency, bounded queues, static stability, and verified PITR recovery.
+  - Fencing tokens for distributed locks | Issuing monotonically increasing lock epochs so a storage server rejects delayed writes from a paused previous lock holder.
+  - Outbox pattern for atomic event publishing | Writing business state and outbound event rows in the same local database transaction before an async relay publishes them.
+  - Quorum intersection (R + W > N) | Sizing read and write replica quorums so every read overlaps at least one replica holding the latest committed write.
+  - Linearizability vs serializability | Distinguishing single-object real-time recency guarantees from multi-object transactional isolation.
+  - Content Addressing | Identifying immutable artifacts by the cryptographic digest (e.g., SHA-256) of their bytes rather than a mutable path or row ID, guaranteeing bit-exact replay and deduplication. | wiki=Content-addressable_storage
+- Tail latency amplification, P99/P99.9 and fan-out physics | Why every backend can look "99% healthy" while 63% of user requests are slow.
+  - Fan-out tail-latency amplification (Dean & Barroso, The Tail at Scale) | If one leaf server is slow 1% of the time (P99), a root request fanning out to N=100 servers hits >=1 slow leaf with probability 1 - 0.99^100 = 63.4%. | wiki=Latency_(engineering)
+    - P50 vs P95 vs P99 vs P99.9 vs P99.99 | Median (P50) hides suffering; P99/P99.9 governs user experience across multi-hop microservice trees and multi-asset page loads.
+    - Coordinated Omission (Gil Tene) | Benchmarking bug where a stalled load generator stops sending requests during a server GC pause, completely erasing the worst tail latency from the histogram -> measure with open-loop HdrHistogram.
+    - Tail-latency root causes | Garbage-collection stop-the-world pauses, noisy-neighbor CPU throttling (CFS quota), background compaction (RocksDB/LSM), network microbursts/TCP incast, and kernel page-cache dirty-writeback stalls.
+    - Canary / micro-partitioning & selective replication | Splitting hot shards into tiny virtual partitions and replicating popular keys across multiple nodes to absorb skew.
+    - Latency-based load balancing (P2C: Power of Two Choices / Peak EWMA) | Picking 2 random healthy backends and routing to the one with lower live in-flight requests/EWMA latency -> dramatically beats naive round-robin.
+- Deadline propagation, backpressure and load shedding | Stopping slow downstream dependencies from turning into total fleet-wide meltdowns.
+  - Backpressure mechanics | Signaling upstream producers to slow down when downstream queues fill instead of buffering infinitely until OOM-kill.
+    - Bounded queues & Little's Law (L = lambda * W) | Unbounded queues turn brief traffic spikes into multi-minute latency swamps -> bound queue depth tightly and fail fast.
+    - CoDel (Controlled Delay) & LIFO queue shedding | Dropping oldest stale queued requests (CoDel) or serving newest requests first (LIFO) during overload so GOODPUT stays high instead of timing out 100% of requests.
+    - Reactive streams / TCP window / gRPC HTTP2 flow control | End-to-end credit-based flow control pushing overload pressure smoothly back to the edge.
+  - Load shedding & graceful degradation | Deliberately rejecting excess low-priority traffic early so the server stays fast and healthy for critical requests.
+    - Adaptive Concurrency Limits (Netflix Gradient2 / Vegas / AIMD) | Continuously measuring min-RTT vs current RTT to dynamically shrink max in-flight concurrency the instant queuing delay starts climbing: zero static thread-pool tuning.
+    - Priority-based / criticality shedding (Critical+ > Critical > Sheddable+ > Sheddable) | Dropping background analytics, recommendations, and prefetch traffic at the edge while preserving Checkout, Auth, and Core Writes at 100%.
+    - Client-side vs server-side throttling (token bucket / leaky bucket / GCRA) | Enforcing fair per-tenant rate limits at the API gateway so one runaway customer script cannot starve 10,000 others.
+    - Circuit Breaker pattern (Closed -> Open -> Half-Open) | Tripping open automatically when a downstream error rate breaches threshold so callers fail fast in 0.short-interval (returning stale cache/fallback) instead of blocking threads for 30s timeouts.
+- Cascading failures, thundering herds and cache stampedes | How one small localized glitch topples an entire production region in 90 seconds.
+  - Cascading failure anatomy (Google SRE) | Node A dies -> traffic shifts to Nodes B & C -> B & C exceed saturation -> latency spikes -> GC/OOM kills B & C -> entire cluster collapses even after traffic returns to normal (metastable state)
+    - Metastable failure (sustained post-trigger outage) | System trapped in a self-sustaining bad equilibrium (retry loops, cold caches, connection-pool churn) that requires explicit load shedding or reboot to escape.
+    - Death spiral via health-check flapping | Overloaded servers miss L7 liveness probes -> orchestrator kills and restarts them -> remaining servers absorb even more load -> every pod enters CrashLoopBackOff. | rule=Keep liveness probes ultra-lightweight (never query downstream DBs in a liveness check); use readiness probes for traffic draining
+    - Connection-pool exhaustion & thread-pool starvation | One slow downstream endpoint holding all 200 shared HTTP worker threads blocks completely unrelated healthy endpoints -> isolate with Bulkheads (per-dependency connection/thread pools)
+  - Thundering herd & cache stampede (dogpile effect) | Thousands of concurrent requests hitting an expired hot cache key simultaneously, slamming the origin database with 10,000 identical SQL queries.
+    - Stale-While-Revalidate (SWR) & Stale-If-Error | Serving a slightly stale cached value in short-interval while refreshing asynchronously in the background (and continuing to serve stale during DB outages)
+    - Negative caching | Caching "404 Not Found" results briefly so bots hammering non-existent user IDs don't bypass the cache and DoS the primary database. | wiki=Negative_cache
+- Idempotency, split-brain and distributed consensus failure modes | Preventing double-charges, corrupted state, and warring primary databases during network partitions.
+  - Idempotency keys & exactly-once illusions | Network timeouts leave clients unsure whether a POST /charge succeeded -> clients must attach a unique Idempotency-Key UUID stored atomically in the DB alongside the mutation so safe retries return the exact original receipt without double-charging.
+    - At-least-once + Idempotent consumer = Effective exactly-once | True network exactly-once is impossible (Two Generals Problem) -> build every queue worker, webhook handler, and payment API idempotent via dedup keys + DB unique constraints.
+    - Transactional Outbox & Change Data Capture (CDC / Debezium) | Writing the business row AND an outbox event row in the SAME local ACID transaction, then streaming outbox rows reliably to Kafka -> eliminates dual-write inconsistency bugs.
+  - Split-brain & fencing tokens | Network partition tricks two nodes into both believing they are the active primary leader, corrupting data simultaneously.
+    - Quorum consensus (Raft / Paxos: N = 2f + 1) | Requiring strict majority (2 of 3, or 3 of 5) votes to elect a leader and commit writes -> impossible for two disjoint partitions to both form a majority.
+    - Asymmetric / gray network partitions & lease drift | Clock skew or GC stop-the-world pauses letting an old deposed leader think its lease is still valid and issue a delayed stale write.
+    - Monotonic Fencing Tokens (Kleppmann) | Every leader lease issues a strictly increasing epoch/term number passed to storage; storage rejects any delayed write carrying an older fencing token.
+    - Jepsen fault-injection verification | Testing databases under ruthless asymmetric partitions, clock jumps, fsync drops, and SIGSTOP pauses to expose hidden linearizability/split-brain bugs.
+- Observability, SLOs, error budgets and alerting discipline | Seeing failures before customers do without drowning engineers in PagerDuty noise.
+  - SLIs, SLOs and Error Budgets (Google SRE) | SLI = measured user-facing ratio (e.g. % requests low-latency & non-5xx); SLO = target (e.g. 99.9% = 43.8 min/mo); Error Budget = 1 - SLO governing release velocity vs reliability work. | wiki=Service-level_objective
+    - Multi-window, multi-burn-rate alerting | Paging on-call only when error budget is burning fast across both a short confirmation window (5m) and a longer window (1h) (e.g. 14.4x burn = 2% monthly budget gone in 1h) -> slashes false-positive pages by 90%.
+    - Availability math of serial vs parallel dependencies | 5 serial 99.9% services yield 0.999^5 = 99.5% overall. -> decouple non-critical dependencies asynchronously or degrade gracefully.
+    - Symptom-based vs cause-based alerting | Page on user-visible symptoms (elevated 5xx, P99 SLO burn), not noisy internal causes (CPU at 82% while latency is short-interval)
+  - Three pillars + continuous profiling | Logs, Metrics, Distributed Traces, and Continuous CPU/Memory Profiles linked by a single TraceID.
+    - RED method (Rate, Errors, Duration) vs USE method (Utilization, Saturation, Errors) | RED for request-driven microservices; USE (Brendan Gregg) for hardware/OS resources (CPU, RAM, Disk IOPS, NIC, connection pools)
+    - High-cardinality metric explosion | Putting user_id or request_id into Prometheus labels creates millions of time series and OOM-kills monitoring -> use structured wide-event logs / OpenTelemetry traces for high-cardinality slicing.
+    - Tail-based vs head-based trace sampling | Head-based 1% sampling drops 99% of rare P99.9 errors; tail-based sampling buffers traces briefly and keeps 100% of errors and slow low-latency traces.
+    - Continuous profiling (Pyroscope / Parca / eBPF) | Low-overhead (elevated CPU) always-on production flamegraphs catching slow memory leaks and mutex contention live.
+    - Exemplars (linking metrics to traces) | Clicking a single P99 latency spike dot on a Grafana heatmap jumps straight to the exact slow OpenTelemetry waterfall trace.
+    - Golden Signals (Latency, Traffic, Errors, Saturation) | The 4 non-negotiable dashboard panels every production service must expose at the top of its home dashboard.
+- Blast-radius isolation, chaos engineering and resilient architecture | Designing systems where any single failure stays tiny, local, and boring.
+  - Cell-based architecture & Blast-radius bounding | Partitioning a global fleet into independent self-contained Cells (e.g. 5% of tenants per cell) with a thin stateless routing layer so a bad config push or DB crash affects at most 1 cell.
+    - Shuffle sharding (AWS Route 53 / Hyperplane) | Assigning each tenant a random subset of K=2 nodes out of N=100 -> combinatorial overlap is tiny (1 in 4,950), isolating noisy-neighbor/poison-pill attacks far better than fixed shards.
+    - Bulkhead isolation | Separate thread pools, DB connection pools, and Kafka consumer groups per tenant tier or dependency so one broken partner API cannot drain resources from core traffic.
+    - Static stability (AWS reliability pattern) | Designing data planes to keep serving cleanly from cached local state even when the control plane (config service, IAM, autoscaler, DB primary) is completely down.
+    - Dependency tiering (Tier 0 -> Tier 1 -> Tier 2) | Strict acyclic rule: Tier 0 (Auth, DNS, Core Storage) can never depend on Tier 1/2 services (prevents circular bootstrap deadlocks during cold region recovery)
+  - Safe deployments & progressive delivery | Shipping 50 times/day without breaking production.
+    - Canary deployment & automated canary analysis (ACA) | Routing 1% -elevated -elevated -a high share of live traffic to the new build while statistically comparing error rate, P99, and CPU against a concurrent baseline pod: auto-rolling back on regression.
+    - Blue-Green deployment & zero-downtime DB migrations (Expand-and-Contract) | Never dropping or renaming a SQL column in one step. Phase 1: Add new column + dual-write; Phase 2: Backfill + switch reads; Phase 3: Drop old column next deploy.
+    - Feature flags & kill switches | Decoupling code deploy from feature release so a misbehaving feature turns off in 2 seconds without waiting 20 minutes for a CI rollback.
+    - Dark launching & traffic shadowing (mirroring) | Cloning production read requests asynchronously to a new service version to validate P99 latency and response diffs under real traffic before exposing a single user.
+    - Configuration-as-code staged rollout | Rolling out config/flag changes across cells with the exact same canary discipline as code (config typos cause a substantial expansion margin of major cloud outages)
+  - Chaos engineering & GameDays | Proving resilience experimentally before 3 AM proves it for you.
+    - Fault-injection taxonomy | Killing pods, injecting short-interval packet latency, dropping 5% packets, blackholing an Availability Zone (AZ evacuation), filling disk to 100%, and expiring TLS certs in staging/canary.
+    - Gray failures (partial / slow degradation) | Worse than clean crash-stop failures: a NIC dropping 3% packets or a half-dead SSD stalling fsync for 4 seconds passes basic pings while poisoning P99 across the whole cluster.
+    - Availability Zone (AZ) evacuation drill | Periodically draining 100% of traffic out of one AZ in production to verify remaining AZs hold spare capacity headroom and zero hidden cross-AZ single points of failure exist.
+    - Disaster Recovery (RPO & RTO) | Recovery Point Objective (max acceptable data loss in minutes/seconds) and Recovery Time Objective (max acceptable downtime): untested backups are not backups.

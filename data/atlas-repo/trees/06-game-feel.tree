@@ -1,0 +1,209 @@
+# game-feel | Game feel, juice and player feedback
+O | Game feel is the kinesthetic sensation of controlling a virtual object in real time. Great games feel tight and responsive not because of photorealistic graphics, but because of millisecond-level input forgiveness (coyote time, input buffering), clear anticipation (telegraphing, signposting), layered sensory feedback (juice: hitstop, screenshake, particle bursts, audio pitch variation) and clean spatial UI (diegetic indicators).
+R | Steve Swink, Game Feel | https://en.wikipedia.org/wiki/Game_feel
+R | Wikipedia: Game feel | https://en.wikipedia.org/wiki/Game_feel
+R | Wikipedia: Head-up display (video games) | https://en.wikipedia.org/wiki/Head-up_display_(video_games)
+R | Game Maker's Toolkit (Design principles) | https://www.youtube.com/@GMTK
+
+- Input forgiveness and responsive controls | Bending strict physical rules by milliseconds so controls feel fair and crisp to human reflexes.
+  - Coyote time (ledge grace window, sub-second / a few frames) | Allowing a player to press Jump cleanly for brief after running off a ledge (named after Wile E. Coyote) -> eliminates the #1 "I swear I pressed Jump" platformer rage. | why=Compensates for human reaction latency and visual edge ambiguity; without it, players blame the controls. | prompt=Add 100 ms of coyote time and 120 ms of jump input buffering to the platformer controller.
+    - Frame-rate independent physics fixed timestep | Running jump timers and gravity integration on a fixed physics tick (e.g. 60 or 120 Hz) with render interpolation so coyote time does not vary between 60 Hz and 240 Hz monitors.
+      - Corner correction (head-bonk nudge) | Silently nudging a jumping player 3-6 pixels sideways around a ceiling corner or upward onto a platform lip when they barely graze the edge instead of slamming them straight down into a pit. | why=Prevents frustrating missed jumps that look fair on screen.
+        - Jump-apex hang time (anti-gravity threshold) | Slightly reducing gravity when vertical velocity is near zero at the top of a jump to give players crisp mid-air horizontal control.
+          - Hitbox vs hurtbox forgiveness asymmetry | Making the player's hurtbox slightly smaller than their sprite and enemy hurtboxes slightly larger than their visual silhouette. | prompt=Make player hurtboxes ~15% tighter than visuals, add corner-nudge forgiveness and apex hang time.
+        - Ledge-grab forgiveness envelope | Extending a generous vertical catch zone below platform lips so near-miss jumps convert smoothly into climbs.
+        - Step-up height tolerance | Automatically lifting characters over minor terrain lips and stairs without requiring a manual jump.
+  - Input buffering (jump/attack/dodge buffer, sub-second) | Queuing a player's button press made slightly before an action becomes legal (e.g. pressing jump right before landing) and firing it on the first valid frame. | fail=No input buffer -> pressing jump 2 frames before touchdown does nothing -> controls feel unresponsive and dropped.
+  - Animation canceling | Allowing players to interrupt recovery frames of an attack or move with a dodge, block or next combo input.
+    - Startup, active and recovery frames | Classic three-phase breakdown of an action's timing: wind-up (startup), hitbox live (active), and cool-down (recovery).
+  - Variable jump height and asymmetric gravity | Cutting upward velocity on early jump-button release and applying higher gravity on descent so jumps feel snappy rather than floaty.
+  - Jump apex hang-time modulation | Temporarily reducing gravity and boosting horizontal air control near the peak of a jump arc so mid-air corrections feel precise.
+    - Peak-velocity threshold tuning | Triggering reduced gravity only while vertical speed stays within a narrow band around zero.
+    - Apex horizontal acceleration boost | Increasing air-steering responsiveness at the top of a jump to help players land cleanly on narrow ledges.
+  - Turnaround skid and momentum preservation | Blending brief opposite-direction traction with responsive re-acceleration so quick direction reversals feel grounded rather than slippery.
+    - Air-drag vs ground-friction split | Separating horizontal deceleration curves on solid ground from airborne drag so platforming arcs stay controllable.
+    - Crouch-slide momentum transfer | Carrying sprint velocity into a low slide that ducks under obstacles while preserving forward pace.
+  - Dash invulnerability frames (i-frames) | Granting a brief collision-immunity window during dodge rolls or dashes so players can thread attacks reliably.
+    - Recovery vulnerability window | Pairing dash i-frames with a short punishable tail so spamming dodges carries clear tactical risk.
+    - Ghost-trail afterimage readability | Rendering translucent silhouette echoes along a dash path to communicate invulnerability timing visually.
+  - Aim assist and magnetism layers | Combining subtle reticle slowdown over targets, gentle rotational tracking, and bullet magnetism so controllers feel crisp without stealing agency.
+    - Reticle friction envelope | Lowering stick sensitivity inside a soft zone around a target silhouette to stabilize micro-adjustments.
+    - Bullet magnetism (cone forgiveness) | Bending borderline near-miss shots onto the target hitbox when the reticle is within a tight angular margin.
+    - Target-priority tie-breaking | Resolving aim-assist lock cleanly when two enemies cross paths so the camera does not yank unexpectedly.
+  - Input-queue priority and overwrite rules | Deciding whether a newer buffered button press replaces an earlier queued action or waits in sequence.
+    - Buffer consumption on state entry | Clearing a buffered jump or attack immediately once executed so a single tap never triggers twice.
+    - Hold-to-repeat vs tap-only separation | Distinguishing actions that fire continuously while held from single-commitment inputs that require a fresh release.
+  - Hitbox vs hurtbox asymmetry | Making player hurtboxes slightly smaller than visual silhouettes while making player attack hitboxes slightly larger so close calls favor the player.
+    - Active, startup, and recovery frame anatomy | Splitting every combat move into anticipation startup, active damage frames, and post-swing recovery.
+    - Early-cancel windows into defensive moves | Allowing attack recovery to cancel into block or dodge so combat stays reactive without removing commitment.
+  - Analog stick deadzone and response curves | Filtering resting stick drift with an inner radial deadzone and shaping outer sensitivity with a smooth power curve.
+    - Axial vs radial deadzone choice | Avoiding sticky cardinal-axis snapping in twin-stick aiming while keeping crisp 4-way movement in grid games.
+    - Outer-ring sprint threshold | Reserving the outermost stick deflection for full run speed so players can walk smoothly without a separate toggle.
+  - Sub-frame input polling and latency reduction | Sampling controller state right before simulation ticks and decoupling render-queue buffering so presses register promptly.
+    - Fixed-timestep simulation with render interpolation | Running physics at a steady tick rate while interpolating visual transforms to keep jump arcs deterministic across refresh rates.
+  - Lock-on camera and strafe-orbit ergonomics | Switching movement from free heading to target-relative orbiting while keeping both combatants framed cleanly.
+    - Soft-lock vs hard-lock switching | Letting players flick the right stick to swap targets seamlessly without fighting camera resistance.
+  - Context-sensitive interact priority | Highlighting the single highest-relevance nearby object based on facing angle and proximity so one button never triggers the wrong action.
+  - Wall-jump stickiness and climb grace | Holding the character briefly against a wall when the player presses away before jumping so wall-kicks do not fail from early stick release.
+    - Wall-slide terminal velocity cap | Capping downward wall-slide speed so players have time to read obstacles below and plan their next jump.
+  - Coyote jump buffer pairing | Combining late-edge coyote forgiveness with early-landing input buffering so rapid consecutive jumps feel responsive across uneven terrain.
+  - Fast-fall gravity multiplier | Increasing downward acceleration when the player holds down mid-air so aerial positioning and dive attacks feel decisive.
+  - Variable dash distance control | Letting players tap for a short hop-dash or hold for a full-length lunge to adapt cleanly to tight platform spacing.
+  - Slope-normal velocity projection | Projecting horizontal run speed smoothly along ramps and inclines so characters neither launch off crests nor stall on uphill transitions.
+  - Automatic obstacle vaulting | Detecting waist-high ledges during sprints and blending seamlessly into a vault animation without breaking forward flow.
+  - Edge-push micro-sliding | Gently nudging characters off tiny pixel-wide overhangs when standing mostly in open air so landings feel fair and predictable.
+  - Combo-window visual rhythm | Aligning generous melee chain windows with weapon recovery poses so players time follow-up swings by sight rather than frame counting.
+  - Parry startup forgiveness | Opening parry active frames immediately on button press with a clean grace window so reactive defense feels crisp.
+  - Input-device hot-swap continuity | Switching button prompts, deadzones, and aim-assist layers instantaneously when the player touches a gamepad or mouse.
+  - Stamina-exhaustion grace recovery | Allowing a final queued action to complete smoothly at zero stamina while clearly signaling temporary fatigue afterward.
+  - Quick-turn pivot snap | Letting players execute an instant 180-degree turnaround during combat without waiting through a wide running turn radius.
+  - Grappling and tether swing conservation | Preserving tangential momentum smoothly when releasing a grapple hook so aerial launches feel natural and expressive.
+  - Camera-relative vs character-relative steering | Keeping movement aligned to the active camera facing even during abrupt angle cuts until the player releases and re-tilts the stick.
+  - Sub-pixel collision resolution | Resolving position remainders cleanly in pixel-art platformers so slow acceleration never stutters or snags on tile seams.
+  - Cancel-into-jump universal escape | Letting players jump out of minor recovery animations such as landing crouch or reload startup when immediate evasion is needed.
+  - Hold-to-charge release threshold | Firing a partial charge cleanly if released early while rewarding full hold with a clear visual and audio peak cue.
+- Juice and visceral feedback | Layered micro-responses that make every impact, movement and UI click feel weighty and alive.
+  - Juice | Non-essential sensory polish (hitstop, recoil, squash-and-stretch, dust puffs, pitch-shifted SFX) that amplifies feedback without altering core rules. | wiki=Juice | fail=Over-juicing -> visual clutter and camera motion obscure hitboxes and cause fatigue.
+    - Hitstop (hit freeze) | Pausing attacker and target animations briefly on contact while keeping camera shake and particles alive so blows feel weighty.
+      - Weighted hitstop scaling | Using shorter pauses for light jabs and longer pauses for heavy finishers or parries to convey relative force.
+      - Micro-vibration during freeze | Jittering the struck sprite slightly during hitstop so the impact feels energized rather than frozen by lag.
+    - Screenshake with directional impulse and decay | Brief camera offset biased along impact direction with rapid exponential decay rather than random jitter.
+    - Audio pitch randomization and layering | Slightly varying SFX pitch/volume on repeated events (footsteps, hits) to prevent robotic "machine-gun" repetition.
+  - Directional camera shake and trauma decay | Driving camera translation and roll from a decaying trauma accumulator rather than raw random noise so impacts settle smoothly.
+    - Perlin-noise rotational shake | Sampling smooth coherent noise for camera jitter to avoid harsh frame-to-frame teleportation.
+    - Axis-aligned recoil kick | Pushing the camera briefly opposite the weapon firing vector and recovering along a damped spring.
+  - Squash, stretch and anticipation posing | Deforming character scale on takeoff, landing, and impact while preserving approximate visual volume.
+    - Landing dust puff and knee compression | Triggering subtle footstep particles and crouch compression proportional to fall velocity.
+    - Follow-through and secondary motion | Driving capes, hair, antennae, and weapon straps with trailing spring physics so stops feel kinetic.
+  - Layered foley and dynamic impact audio | Combining a low-end thump, mid-range crunch, and high-frequency transient with slight pitch randomization so repeated hits stay fresh.
+    - Velocity-mapped audio intensity | Scaling footstep, collision, and scrape volume and filter cutoff continuously from impact speed.
+    - Audio ducking on critical events | Briefly attenuating ambient music during parries, level-ups, or boss roars so key cues cut through cleanly.
+    - Harmonic combo escalation | Stepping pitch upward along a musical scale across consecutive hits or pickups to reward sustained streaks.
+  - Haptic rumble choreography | Pairing sharp high-frequency actuator clicks for UI and triggers with low-frequency rumble pulses for explosions and engine revving.
+    - Adaptive trigger resistance curves | Shaping mechanical trigger tension to distinguish light semi-auto pulls from heavy charge shots.
+  - Hit-flash and silhouette confirmation | Briefly flashing struck enemies solid white or bright accent tint for a clear frame so damage registration is unmistakable.
+    - Floating damage-number motion arcs | Popping damage values upward with crisp scale easing and distinct styling for crits, resists, and healing.
+    - Knockback arc and wall-splat bounce | Launching struck foes along a readable trajectory with secondary bounce feedback when they collide with walls.
+  - Weapon recoil, muzzle flash and shell ejection | Synchronizing brief light bloom, ejected casings, and crosshair bloom expansion with each shot.
+    - Reload rhythm and active-reload timing | Turning weapon downtime into a crisp tactile sequence with distinct mechanical clicks per stage.
+  - Camera framing, look-ahead and deadzones | Shifting the camera smoothly ahead of player movement direction while ignoring minor micro-adjustments inside a central deadzone.
+    - Vertical platform-snap camera | Keeping the camera Y-axis steady during small hops and smoothly reframing only when the player lands on a new elevation.
+    - Dynamic FOV speed cues | Gently widening field of view during boosts or sprints to heighten sensation of speed without inducing motion sickness.
+    - Zoom-in emphasis on finishers | Tightening framing momentarily during critical strikes or boss staggers to spotlight peak moments.
+  - Environmental reactivity | Bending grass, rippling water, cracking decals, and scattering loose props as characters move and fight through spaces.
+    - Persistent battle scars and scorch marks | Leaving temporary craters, skid marks, and debris so arenas visibly reflect the intensity of an encounter.
+  - UI micro-juice and tactile menus | Giving buttons subtle spring overshoot, crisp hover sounds, and immediate press depression so menus feel cohesive with gameplay.
+    - Counter roll-up and bar-catchup lag | Draining a secondary trailing damage bar slightly behind instant health loss so players immediately see how much damage a single hit dealt.
+    - Screen-edge vignette feedback | Pulsing subtle peripheral color or desaturation at low health or high speed without obscuring central play space.
+  - Motion-blur and smear frames | Adding directional weapon-arc trails and brief silhouette smears during fast swings so motion reads cleanly between frames.
+  - Slow-motion (bullet-time) ramp curves | Easing time-scale transitions with brief pitch-shifted audio sweeps so dramatic slows feel deliberate rather than stuttery.
+  - Victory and checkpoint fanfare pacing | Allowing a brief beat of visual and audio celebration after clearing a hard encounter before cutting to transitions.
+  - Anticipation-contact-follow-through triad | Balancing brief pre-action windup, crisp contact impact, and lingering recovery motion on every core verb.
+  - Material-aware impact particles | Spawning distinct sparks on metal, splinters on wood, dust on stone, and splashes on water so world surfaces feel tangible.
+  - Ragdoll-to-animation hit blending | Blending localized physics impulse onto struck limbs without losing readable character silhouettes during combat.
+  - Screen-space distortion ripple | Emitting a subtle radial refraction wave on heavy explosions, parries, or shockwaves to convey air pressure visually.
+  - Dynamic lighting flash on discharge | Casting brief real-time point lights from gunfire, spells, and welding sparks onto surrounding walls and floors.
+  - Persistent footstep and tire tracks | Stamping fading prints in snow, mud, and sand so player traversal leaves visible spatial history.
+  - Pitch-shifted time-dilation audio | Lowering sound pitch smoothly during slow-motion windows and snapping back crisply as normal speed resumes.
+  - Procedural breathing and idle sway | Adding subtle chest rise, weapon sway, and eye blinks during stillness so avatars feel alive between inputs.
+  - Knockback wall-bounce sparks | Triggering secondary dust, camera thump, and stun animation when a launched enemy slams into solid geometry.
+  - Destructible cover feedback stages | Showing progressive cracks, chipping debris, and structural collapse so players read remaining cover durability at a glance.
+  - Pickup magnetism and arc collection | Pulling nearby coins, orbs, or ammo toward the player along snappy curved trajectories with escalating chime pitches.
+  - Combo-meter decay tension | Animating a pulsing drain bar and subtle border glow as a combo timer nears expiry to heighten pacing.
+  - Tactile inventory and crafting audio | Pairing distinct material clinks, fabric rustles, and lock clicks with menu actions so UI feels physically grounded.
+  - Engine and velocity wind layering | Fading aerodynamic wind rush and tire hum smoothly with speed so traversal velocity is felt through ears as well as eyes.
+  - Boss stagger audio-visual crescendo | Dropping background clutter for a beat and triggering a resonant low-frequency chime when a boss posture bar breaks.
+  - Micro-pause on critical loot reveal | Inserting a brief dramatic beat before unveiling rare items so rewards feel ceremonial without wasting player time.
+  - Causal Physics Steering in Video World Models | Intervening on internal Concept Activation Vectors inside playable video world models to enforce physical invariants like gravity and collision response. | src=https://arxiv.org/abs/2605.24322 | frontier=2026
+  - Hunyuan-GameCraft-2 Interactive Game World Model | Generating instruction-following, real-time playable game environments with camera and character control directly from video world models. | src=https://arxiv.org/abs/2511.23429 | frontier=2025
+  - Learned Physical Invariant Correction in World-Model Rollouts | Detecting and projecting out drift in conserved physical quantities during autoregressive world-model simulation to eliminate floaty long-horizon motion. | src=https://arxiv.org/abs/2608.23526 | frontier=2026
+- Telegraphing, signposting and spatial UI | Communicating rules, danger and world state clearly without walls of text.
+  - Telegraphing | Distinct visual and audio anticipation cues before an enemy attack or hazard fires, giving the player a fair window to read and react. | fail=Un-telegraphed instant attacks -> player feels cheated instead of outplayed.
+  - Signposting | Environmental cues (lighting, color accents, leading lines, wear marks) subtly guiding player navigation through a level.
+  - Diegetic vs non-diegetic UI | Classifying interface elements by whether they exist inside the game world or float over the screen.
+    - Diegetic UI (exists inside the fictional world & visible to the character) | Indicators physically present in the game fiction and visible to the character (e.g. health bar on a spacesuit spine, ammo counter on a rifle). | why=Preserves immersion and keeps eyes on the character instead of screen corners.
+    - Non-diegetic UI (classic 2D screen-space HUD overlay) | Street Fighter health/super bars, Hades boon icons, RTS minimaps: maximum instantaneous readability and crisp tabular precision when milliseconds decide victory.
+    - Spatial and meta UI | World-space floating markers (spatial) or screen-edge blood/frost effects (meta) bridging diegetic and HUD layers.
+  - Attack wind-up silhouette clarity | Posing enemies into unmistakable, high-contrast anticipation silhouettes before active hit frames begin.
+    - Distinct audio-visual tell pairing | Backing visual wind-up flashes with a recognizable rising sound cue so players can react even in crowded scenes.
+    - Color-coded defense language | Using consistent visual cues to separate standard blockable strikes, parryable counters, and unblockable dodges.
+    - Ground danger-zone decals | Projecting clear expanding area-of-effect outlines onto terrain that fill up to show exact detonation timing.
+  - Environmental leading lines and lighting | Guiding player attention naturally toward exits, objectives, and climbable paths using architectural framing, light shafts, and color contrast.
+    - Value-contrast figure-ground separation | Keeping interactive characters, projectiles, and pickups in a distinct luminance and saturation band from background scenery.
+    - Breadcrumb collectibles and sightline landmarks | Placing coins, lights, or distant skyline towers along intended routes so players navigate intuitively without constant map checks.
+    - Consistent interactive-material language | Assigning recognizable visual treatments to climbable ledges, destructible walls, and slippery ice across every level.
+  - Diegetic status and world-space indicators | Embedding ammo counters, health gauges, or stamina meters directly onto character gear, weapons, or posture.
+    - Spatial off-screen threat arrows | Positioning compact directional edge indicators that scale or pulse with proximity for threats outside the viewport.
+    - World-space interaction prompts | Anchoring button icons cleanly above interactive objects with distance-based fade so they never clutter distant vistas.
+  - Stagger, posture and vulnerability readability | Communicating enemy guard-break buildup and stunned windows through posture collapse, glowing cracks, and distinct audio chimes.
+    - Boss phase-transition choreography | Using brief invulnerable arena shifts and clear visual state changes to signal new attack patterns.
+  - Cooldown and resource peripheral awareness | Placing core ability cooldowns and stamina arcs near the character or reticle so players keep eyes on the action.
+    - Ready-state flash and chime | Triggering a subtle glint and soft tone the moment a key ability finishes recharging.
+  - Damage-direction and threat prioritization | Showing crisp directional hit arcs around the reticle and distinguishing ranged snipers, melee flankers, and hazards.
+    - Projectile trail and speed contrast | Giving enemy shots bright core contrast and trailing ribbons so trajectories read clearly against busy environments.
+  - Safe-tutorialization through level geometry | Introducing each new mechanic in a low-stakes space where experimentation is obvious before combining it under pressure.
+    - Escalation loop (introduce, test, twist, climax) | Teaching a mechanic safely, testing mastery, adding a fresh constraint, and culminating in a memorable set piece.
+  - Accessibility toggles for visual and motion comfort | Providing independent sliders for camera shake, hitstop intensity, flash reduction, high-contrast outlines, and directional subtitles.
+    - Audio-to-visual cue redundancy | Ensuring every gameplay-critical sound telegraph has a matching visual indicator for deaf or muted play.
+    - Colorblind-safe telegraph shapes | Pairing color distinctions on attacks and team markers with distinct geometric icons or pattern fills.
+  - Navigation compass and waypoint decluttering | Folding distant objectives cleanly along a subtle compass ribbon and dimming non-active markers during combat.
+  - Feedback on invalid or blocked actions | Playing a distinct dull clack, subtle shake, and clear icon state when an ability is out of range, on cooldown, or lacking resources.
+  - Cooperative and multiplayer spatial callouts | Letting teammates drop quick world-space pings with contextual icons and brief directional audio cues.
+  - Post-death clarity and rapid restart loop | Highlighting what killed the player clearly and cutting respawn reload friction so learning from mistakes stays immediate.
+  - Silhouette contrast against busy backgrounds | Tuning rim lighting, subtle outlines, and value separation so threats remain legible during dense particle effects.
+  - Escalating charge-up pitch cue | Raising audio frequency steadily while an enemy charges a beam or lunge so players time their dodge by ear.
+  - Directional laser and sightline warnings | Projecting crisp sniper beams or ground target lines that tighten and brighten just before firing.
+  - Interactive object rim shimmer | Applying a subtle periodic sheen to climbable, breakable, or lootable props so players spot affordances naturally.
+  - Threat-level enemy posture differentiation | Separating agile skirmishers, heavy brutes, and ranged casters through unmistakable stance, scale, and gait.
+  - Off-screen projectile warning ticks | Flashing brief edge chevrons along the trajectory of fast incoming hazards outside the current camera frame.
+  - Environmental storytelling hazard cues | Placing scorch marks, broken railings, or warning beacons ahead of traps so careful players anticipate danger fairly.
+  - Health and shield state audio-visual shift | Changing shield crack patterns, hum pitch, and hit-spark color as defensive layers near depletion.
+  - Clean objective sightline framing | Composing doorway reveals and camera vistas right after loading or checkpoints so the next landmark sits naturally in view.
+  - Co-op teammate status and revive beacons | Showing unobtrusive directional markers and clear revive progress rings so squads coordinate without voice chat.
+  - Readable status-effect iconography | Combining distinct character VFX (frost crust, burn embers, shock arcs) with compact standardized status badges.
+  - Adaptive HUD opacity in calm moments | Fading non-essential gauges softly during exploration and snapping them back to crisp visibility when combat begins.
+  - Lock-on reticle target health integration | Wrapping compact enemy health and posture arcs directly around the active lock-on pip to keep eyes centered.
+  - Clear failure-state boundary marking | Using unambiguous visual barriers such as hazard tape, cliff dropoffs, or shimmering energy walls so play-space limits never surprise players.
+  - Audio spatialization and occlusion clarity | Muffling sounds behind solid walls while keeping nearby footsteps and flank cues distinctly directional.
+  - Progressive boss-arena hazard telegraphs | Previewing collapsing floor tiles or sweeping lasers in a safe opening cycle before layering them with active attacks.
+- Diegetic, non-diegetic, spatial and meta UI | Communicating health, ammo, objectives, and state inside or outside the game world without breaking immersion.
+  - Spatial UI (3D world-anchored but invisible to characters) | Floating enemy health bars, damage numbers, grenade warning chevrons, and quest markers pinned cleanly in 3D space.
+  - Meta UI (2D screen-space representing character sensation) | Blood-spatter vignette, muffled low-pass heartbeat audio at critical HP, cracked visor frost, and chromatic aberration shockwaves.
+  - Dynamic / contextual HUD fading | Fading non-critical HUD bars cleanly out during peaceful exploration and snapping them back instantly on combat or button tap (Elden Ring / Breath of the Wild)
+- Juice and game feel (Swink / Jonasson & Purho) | Layered micro-feedback turning dry mathematically identical mechanics into visceral, tactile, distinctive play.
+  - Hitstop / Hitpause / Freeze-frames (a few frames at 60fps) | Pausing only the attacker and victim animations for sub-second right on melee impact (Street Fighter, Hollow Knight, God of War, Zelda) | why=Sells massive kinetic weight and gives players a crisp micro-beat to register heavy hits and chain combos
+  - Screen shake (trauma-squared damped Perlin noise: Squirrel Eiserloh) | Driving camera translational + subtle rotational shake from 'shake = trauma^2 * noise(t)' so small hits give crisp micro-nudges while massive explosions roar without nauseating sine-wave wobble. | rule=Always offer a 0%-100% Screen Shake accessibility slider
+  - Squash and stretch (volume-preserving) | Compressing jump takeoff/landing sprites (scaleX=1.25, scaleY=0.75) and snapping back via spring damping so movement feels elastic and alive. | wiki=Squash_and_stretch
+  - Hit-flash (a few frames solid white/emissive silhouette) | Flashing damaged enemies pure white for 2 frames alongside directional spark/blood particles and knockback impulse -> instant unmistakable hit confirmation even in chaotic 20-enemy brawls.
+  - Directional knockback & hit-reaction stagger | Pushing enemies cleanly along the exact attack vector with weight-scaled momentum and brief poise-break stagger.
+  - Particle bursts, decals & persistent aftermath | Leaving scorch marks, shell casings, dust puffs on dash-stops, and directional impact sparks that ground combat physically in the arena.
+  - Anticipation, follow-through & smear frames | Drawing 1-2 stylized motion-blur arc smears across fast sword swings so a 3-frame attack reads like a fluid 60fps anime slash.
+  - Procedural audio juice & pitch/volume randomization | Varying footstep, coin, and gunshot pitch randomly (+/-a substantial fraction semitones) + cycling 3-5 sound variations so rapid repeated impacts never sound like robotic "machine-gun" loops.
+  - Layered impact SFX (transient crack + low-end sub-thump + metallic tail) | Combining crisp high-frequency attack, punchy 60Hz sub-bass thump, and material-specific resonance + subtle audio ducking so big hits feel massive in the chest.
+  - Haptic / controller rumble choreography | Pairing high-frequency subtle triggers (bowstring tension, footsteps) with asymmetric low-frequency heavy motor thuds on explosions and parries (DualSense adaptive triggers)
+- Coyote time, input buffering and hidden player-forgiveness mechanics | Secret invisible generosity rules that make great platformers and action games feel "fair and razor-responsive" instead of frustrating.
+  - Variable jump height & apex hang-time | Cutting upward velocity cleanly when Jump is released early, and lowering gravity slightly near the jump apex (|vy| < threshold) for silky mid-air control.
+  - Asymmetric jump gravity (fall faster than rise) | Applying ~1.4x-2.0x stronger gravity during descent than ascent (Mario / Celeste) so jumps feel snappy and weighty instead of floaty moon-physics.
+  - Hitbox vs Hurtbox generosity | Making the player's defensive HURTBOX slightly smaller than their sprite while making player offensive HITBOXES slightly larger -> near-misses feel heroic and hits feel crisp.
+  - Invulnerability frames (i-frames) & dodge-roll grace | Granting brief invincibility during dodge rolls (Dark Souls / Hades) and post-damage flicker so players never get instantly 100-to-0 stunlocked inside overlapping enemy hitboxes.
+  - Cancel windows (animation canceling / dash-cancel / parry-cancel) | Letting skilled players interrupt slow attack recovery frames into a dodge or parry so controls feel responsive and high-skill.
+  - Aim assist (reticle slowdown + bullet magnetism + rotational tracking) | Subtle invisible console/controller precision aids scaling smoothly with target distance without feeling like an obvious auto-aim bot.
+- Telegraphing, signposting, camera craft and spatial readability | Teaching players how to read threats, navigate levels, and enter deep flow without walls of tutorial text.
+  - Combat telegraphing (3-beat attack grammar: Windup -> Active -> Recovery) | Giving every dangerous enemy attack an unmistakable silhouette pose + distinct audio chime + bright glint/ground-decal before active damage frames start -> hard bosses feel fair and learnable, never cheap.
+    - Audio telegraphing for off-screen threats | Distinct directional whoosh/warning chirp (God of War / Hades) alerting players to off-screen attacks so camera blindspots never feel unfair.
+    - Unblockable vs parryable color/icon language | Consistent universal cue (e.g. gold glint = parryable, red skull/flash = unblockable dodge-only) trained in Act 1 and honored relentlessly through the final boss.
+  - Environmental signposting & silent level design | Guiding players effortlessly through 3D worlds without glowing GPS arrows.
+    - Leading lines, lighting contrast & color breadcrumbing | Placing warm sunlit doorways, yellow climb-paint ledges, wind-blown leaves, and framed vista landmarks ("weenies": Disney/Breath of the Wild) along the intended path.
+    - Silhouette & figure-ground readability | Keeping playable characters and enemy threats high-contrast and crisp against slightly desaturated, lower-contrast backgrounds so combat never turns into unreadable visual soup.
+    - Safe-room teaching loop (Kishotenketsu: Nintendo 4-step level grammar) | (1) Introduce mechanic in zero-death safe room -> (2) Develop with moderate stakes -> (3) Twist by combining with another mechanic -> (4) Climax mastery test.
+  - Camera craft & motion comfort | Invisible camera engineering that players only notice when it is done badly.
+    - Camera deadzone & spring-damped lookahead | Letting the player walk small distances without jittering the camera, then smoothly panning ahead in the facing/velocity direction so incoming hazards appear early.
+    - Platform-snapping Y-camera | Locking vertical camera cleanly to grounded platform height while jumping so short hops don't nauseatingly bob the entire background up and down.
+    - Camera collision pull-in & obstacle dither-fade | Preventing 3D third-person cameras from clipping behind walls or blocking the character behind a tree (dither-fading foreground foliage smoothly)
+    - FOV kick on sprint/dash & subtle zoom-in on critical hits | Expanding camera FOV by +5-10 deg during high-speed boosts to amplify visceral sense of velocity.
+  - Input latency, frame pacing & tactile responsiveness | Hardware-level foundation beneath every great game feel.
+    - Input-to-photon latency budget (sub-second for action/fighting games) | Minimizing render queue depth (1 frame max), polling raw input right before simulation tick, and avoiding triple-buffered VSync lag.
+    - Fixed-timestep physics + render interpolation (Gaffer on Games) | Running deterministic physics at fixed 60/120 Hz steps while interpolating visual transforms smoothly for 144/240 Hz monitors.
+    - Rollback netcode (GGPO) | Predicting remote player inputs locally with 0-frame input delay and silently rolling back + re-simulating a few frames on packet mismatch -> makes online fighting/action games feel like local couch play. | wiki=Netcode
+    - Flow channel & dynamic pacing (tension-and-release rhythm) | Alternating intense high-focus combat spikes with calm exploration/loot valleys so players experience sustained mastery instead of exhaustion or boredom.
+    - Micro-progression & tactile menu juice | Giving inventory clicks, level-ups, card flips, and loot chests crisp spring pops, ascending harmonic arpeggios, and zero sluggish low-latency transition delays.

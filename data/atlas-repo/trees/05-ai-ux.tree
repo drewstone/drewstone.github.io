@@ -1,0 +1,216 @@
+# ai-ux | AI product UX and human-in-the-loop interfaces
+O | AI interfaces break classic deterministic UI assumptions: outputs are probabilistic, slow to generate, variable in quality and potentially wrong with high confidence. Expert AI UX designs around latency perception (streaming, skeletons, intermediate progress), reduces prompt friction (scaffolds, eliminating blank-canvas paralysis), and structures human oversight around fast verification (diff-based review, citations, calibrated confidence and clear blast-radius boundaries).
+R | Nielsen Norman Group: AI UX articles | https://www.nngroup.com/articles/
+R | Anthropic: Building effective agents | https://www.anthropic.com/engineering/building-effective-agents
+R | Google People + AI Guidebook | https://pair.withgoogle.com/guidebook/
+R | Wikipedia: Human-in-the-loop | https://en.wikipedia.org/wiki/Human-in-the-loop
+
+- Latency masking and streaming architectures | Making multi-second model inference feel responsive and transparent.
+  - Latency masking | UI techniques that reduce perceived wait time while a model thinks or calls tools.
+    - Token-by-token streaming | Rendering output incrementally via Server-Sent Events (SSE) or WebSockets as tokens generate, cutting time-to-first-token (TTFT). | why=Users start reading within ~300 ms instead of staring at a spinner for 10 seconds. | fail=Buffering the full completion before rendering -> feels broken and doubles perceived latency.
+      - Stream smoothing and layout stability | Throttling DOM updates and reserving markdown container layout so streaming text does not jitter or break scroll anchoring.
+    - Skeleton scaffolding | Structured placeholder geometry matching the final card or artifact shape while structured fields populate.
+    - Intermediate chain-of-thought and tool-progress states | Exposing human-readable step updates ("Searching docs", "Running tests", "Checking 4 files") during long agent runs. | why=Builds trust and lets users catch wrong directions early without dumping raw internal noise. | prompt=Show concise, collapsible tool-progress states during multi-step runs rather than an indeterminate spinner.
+  - Progressive disclosure of tool outputs | Collapsing noisy raw terminal/SQL/JSON tool logs by default behind a 1-line summary ("Read 4 files · short-interval") with 1-click full inspection.
+  - Parallel tool-call visual grouping | Grouping concurrent searches/fetches into one clean parallel step cluster instead of spamming 8 vertical bubbles.
+  - Live sub-agent / task-board view | Showing active background sub-agents, their current step, elapsed time, and direct click-to-inspect log stream.
+  - Partial-stream recovery on network drop | Resuming interrupted SSE streams cleanly from the last received token/event ID instead of wiping a 90%-finished response.
+  - Estimated-cost / token-meter transparency | Quiet subtle token/context readout for power users without cluttering casual consumer chat.
+  - Prompt-cache hit indicator & fast follow-up | Structuring system/file context stably at the prefix so follow-up turns hit KV prompt cache and cut TTFT 5x.
+  - Speculative / fast-apply edit models | Streaming targeted code/doc diffs via ultra-fast >1,000 tok/s apply models so 500-line file edits finish in <1 second instead of 20 seconds.
+  - Ambient / passive suggestions (ghost text) | Faint italic inline autocomplete (Tab to accept, Esc to dismiss, Cmd+Right to accept word-by-word) that never blocks typing.
+  - Debounced ghost-text restraint | Waiting sub-second pause before showing inline AI completions so flickering suggestions don't distract fast typists.
+  - Cursor-aware inline diff preview | Highlighting exact proposed deletions/insertions right in the editor buffer before Tab acceptance.
+  - Progressive skeleton-to-token morphing | Transitioning smoothly from structured layout placeholders into streamed text and cards without jarring reflows.
+    - Scroll-lock auto-follow with user override | Following streamed tokens automatically until the user scrolls upward, then pausing auto-scroll and showing a jump-to-latest pill.
+    - Stable height reservation for streamed blocks | Pre-allocating approximate block heights for code fences and tables so earlier citations do not jump while the user reads.
+  - Tool-call transparency choreography | Presenting live tool invocations as compact, scannable progress rows rather than raw JSON payloads.
+    - Expandable input-output audit trail | Keeping raw tool parameters and return payloads one click away for debugging without cluttering the default conversation view.
+    - Parallel tool-batch grouping | Grouping concurrent searches or reads under one collapsible status header so the transcript stays compact.
+    - Long-running background job handoff | Letting users navigate away while a multi-step agent runs, with persistent status badges and completion notifications.
+  - Optimistic conversational turn anchoring | Locking the user's submitted message at the top of the viewport immediately while the model begins first-token generation.
+  - Partial-structured-output rendering | Rendering validated fields of a streamed JSON object incrementally as soon as each field closes rather than waiting for full completion.
+  - Speculative prefetch and warm context | Pre-warming retrieval indexes or workspace snapshots while the user types so first-token time drops after submission.
+  - Graceful stream interruption and resume | Preserving already-generated tokens and tool artifacts when a user clicks Stop or loses connectivity, allowing clean continuation.
+    - Mid-stream steering injection | Allowing the user to append a course correction while an agent is mid-plan without discarding completed research steps.
+  - Progressive citation hydration | Rendering placeholder citation chips immediately as text streams and resolving full titles and favicons asynchronously.
+  - Token-stream jitter smoothing | Buffering bursty network chunks slightly so displayed text flows at a steady, comfortable reading cadence rather than halting and dumping paragraphs.
+  - Background research progress ticker | Showing concise live stage labels (searching, reading, synthesizing) during deep multi-minute agent runs.
+  - Resumable streaming cursor | Persisting server-side stream sequence numbers so refreshing a browser tab reconnects mid-generation without losing progress.
+  - Warm model routing indicator | Surfacing unobtrusively when a lightweight fast model handles routine turns versus when a deeper reasoning model engages.
+  - Pre-computed follow-up prediction | Preparing likely next-step summaries or query refinements in the background while the user reads the current answer.
+  - Incremental table row streaming | Appending structured comparison rows smoothly as each item finishes evaluation rather than blocking until the whole table completes.
+  - Streaming artifact preview pane | Opening a live side-by-side preview of generated HTML, SVG, or markdown while tokens are still arriving.
+  - Graceful offline queue for prompts | Letting users compose and queue prompts while temporarily offline and dispatching them automatically upon reconnect.
+  - Multi-turn context compaction indicator | Notifying the user cleanly when older conversation turns are summarized to keep latency and context bounded.
+- Prompting ergonomics and blank-canvas recovery | Helping users express intent without forcing them to learn prompt engineering.
+  - Blank-canvas paralysis | Cognitive freeze when users face an empty text box with no clue what the AI can do or how to ask. | fail=Empty chat box with "Ask anything" -> users type vague 3-word prompts -> mediocre outputs -> churn.
+    - Prompt scaffolds | Structured starter templates, inline chips, parameter controls and domain-specific slots that guide user input. | prompt=Replace the empty textarea with three domain-specific prompt scaffolds and editable constraint pills.
+      - Direct manipulation over pure chat | Pairing canvas/selection/inline controls with chat so users point at what to edit instead of describing coordinates in prose.
+  - Direct-manipulation + AI hybrid (Select region -> Prompt) | Circling part of an image, highlighting 3 table rows, or selecting a chart spike and saying "Explain this drop": zero manual description needed.
+  - Interactive artifact live-preview + code toggle | Letting users interact with a generated React app, chart, or SVG diagram immediately while toggling cleanly to inspect/edit source.
+  - Structured form-fill & entity extraction review | Highlighting AI-extracted invoice/contract fields right on the PDF beside editable form inputs with low-confidence fields flagged amber.
+  - Semantic search + faceted hybrid UI | Combining vector semantic retrieval with crisp deterministic keyword/date/author filters so users stay in control of exact recall.
+  - Multi-document synthesis matrix | Presenting cross-document comparisons as a structured grid (Documents as rows, Criteria as columns, clickable quote citations in every cell)
+  - Audio/Voice turn-taking & VAD tuning | Tuning Voice Activity Detection (VAD) endpointing so natural short-interval thinking pauses don't cause the AI to rudely cut off the user.
+  - Visual confirmation for voice actions | Mirroring spoken voice commands ("Text Sarah I'll be 10m late") as a crisp readable confirmation card before sending.
+  - Evaluation & regression UI for AI builders | Side-by-side prompt/model eval matrices showing pass rate, latency P50/P95, cost/run, and human-labeled failure taxonomy slices.
+  - Failure-mode taxonomy tagging | Classifying AI errors cleanly into Retrieval Miss, Hallucination, Tool Misuse, Format Violation, Refusal False-Positive, or Latency Timeout.
+  - Online golden-set regression gating | Blocking prompt/model deploys automatically when accuracy on curated real-world edge cases drops below threshold.
+  - Zero-data-retention & privacy-mode clarity | Unmistakable badge showing when sensitive code/docs are excluded from model training.
+  - Anti-anthropomorphism & honest AI tone | Calm, direct, competent teammate voice: avoiding fake human emotion, excessive apologies ("I'm so sorry"), and sycophantic filler ("What a brilliant insight")
+  - Onboarding "First implicit Moment" (<30s) | Pre-populating a realistic sample task so a new user experiences a genuine 10x AI workflow within 30 seconds of opening the app.
+  - Keyboard-first AI workflow (Cmd+K inline, Cmd+L chat, Tab accept, Esc stop) | Unifying AI controls cleanly with pro-tool keyboard muscle memory.
+  - Progressive memory transparency | Surfacing "Remembered: prefers TypeScript & concise diffs" subtly with 1-click Forget/Edit right inline.
+  - Graceful context-overflow compression | Summarizing early turns cleanly while preserving pinned files, constraints, and recent tool outputs without silent amnesia.
+  - Multi-turn state persistence & shareable read-only links | Letting teammates share a clean scrubbed transcript + artifact snapshot via URL for async collaboration.
+  - Deterministic-first hybrid architecture | Using LLMs strictly for fuzzy intent, synthesis, and generation while keeping sorting, math, validation, and permissions 100% deterministic code.
+  - AI-UX trust equation | Trust = (Grounded Accuracy x Transparency x Fast Undo) / Friction: optimize every term together.
+  - Context-aware starter chips | Generating clickable opening prompts tailored to the user's current file, dataset, or page state instead of generic examples.
+  - Inline prompt scaffolding and fill-in-the-blank templates | Offering structured slots for goal, audience, and constraints so novices get strong outputs without prompt-engineering jargon.
+  - Explicit context-attachment pills (@file, @url, @table, @doc) | Showing unmistakable removable chips of EXACTLY what files, tabs, or records are inside the model's context window: eliminating "Wait, can it see my spreadsheet?" ambiguity.
+    - Context-window budget meter | Indicating when attached documents approach context limits and highlighting which items will be truncated or summarized.
+    - Drag-and-drop multimodal grounding | Accepting screenshots, PDFs, and logs directly into the composer with instant thumbnail previews and OCR status.
+  - Iterative refinement affordances | Providing targeted follow-up controls such as "shorter", "more technical", or "show sources" directly below an output.
+    - Inline selection-scoped edits | Letting users highlight a single paragraph or function and request a localized rewrite without regenerating the entire document.
+    - Prompt-history recall and branching | Allowing users to edit an earlier turn and fork a parallel conversation branch to compare approaches.
+  - Output-format contract selectors | Letting users toggle between table, checklist, code diff, or prose before generation rather than hoping the model guesses the right layout.
+  - Voice-to-intent cleanup | Stripping filler words and transcribing spoken requests into editable structured prompts before running irreversible actions.
+  - Domain-specific slash commands | Exposing repeatable workflows via typed slash commands with inline parameter hints and autocomplete.
+  - Multimodal canvas co-editing | Pairing conversational chat beside a live editable document, diagram, or spreadsheet where both user and model edit the same artifact.
+    - Direct-manipulation feedback loop | Capturing manual user edits on the canvas as implicit preference signals for subsequent model turns.
+  - Uncertainty-aware clarifying questions | Asking one concise disambiguating question when a request is genuinely ambiguous instead of guessing or presenting a long questionnaire.
+  - Reusable prompt library and shared playbooks | Saving proven multi-step instructions as team templates with version history and input variables.
+  - Example-driven few-shot composer | Letting users paste one or two concrete input-output examples directly into a structured grid instead of describing formatting rules in prose.
+  - Tone and register slider | Offering simple presets (concise, neutral, technical, executive) without forcing users to write style-guide boilerplate.
+  - Audience-aware framing selector | Tagging the intended reader (engineer, customer, reviewer, self) so depth and jargon adjust automatically.
+  - Constraint checklist chips | Toggling hard rules such as "cite every claim", "no code changes", or "bullet summary only" as explicit UI state.
+  - Cross-artifact reference picker | Typing @ to autocomplete files, calendar events, notes, or prior conversations into the prompt with unambiguous badges.
+  - Structured ambiguity resolver | Presenting compact radio choices when a query could mean two distinct workflows rather than forcing a long back-and-forth.
+  - Zero-shot to template promotion | Offering a one-click "save as reusable workflow" button after a multi-turn session produces a strong result.
+  - Negative-constraint specification | Giving users a clean "avoid" field for banned phrases, off-limits folders, or excluded sources.
+  - Visual region annotation prompting | Letting users draw a bounding box or circle directly on an uploaded screenshot to ask about a specific UI detail.
+  - Diff-aware follow-up prompting | Automatically attaching the user's manual edits since the last turn so "now fix the remaining edge cases" has exact context.
+  - Multi-file batch instruction composer | Applying one consistent review or transformation prompt across a selected folder or list of items with per-item progress.
+  - Structured schema output builder | Letting technical users define expected JSON or table columns visually so outputs plug cleanly into downstream tools.
+- Human-in-the-loop (HITL) and verification UX | Designing review flows where humans stay genuinely in control without rubber-stamping.
+  - Diff-based review | Presenting AI changes as inline or side-by-side diffs with accept/reject per hunk rather than full replacement blobs. | why=Reduces verification time from reading a whole file to inspecting only what changed. | fail=Overwriting user work silently or dumping full rewrites -> users stop reading and rubber-stamp bugs.
+    - Hunk-level granular acceptance | Letting reviewers approve safe edits and reject risky ones independently.
+    - Citation grounding and source highlighting | Linking claims directly to exact source excerpts so verification takes one click.
+    - Semantic AST-aware diff grouping | Grouping refactors by logical symbol change rather than raw line-by-line churn so reviewers verify intent instead of noise.
+      - Inline risk-tier tagging on hunks | Highlighting security-sensitive, schema-changing or external-API hunks distinctly from formatting or comment edits. | fail=Burying a 1-line auth bypass inside a 400-line whitespace diff -> reviewer rubber-stamps a vulnerability.
+        - One-click revert and checkpoint snapshots | Recording pre-edit snapshots before every agent turn so any accepted diff can be rolled back atomically.
+          - Eval-backed confidence indicators | Showing whether unit tests, type-checks and linters actually passed on the exact diff rather than an ungrounded model confidence percentage.
+  - Automation bias and trust calibration | Users over-trusting fluent AI outputs (automation bias) or abandoning the tool after one silent failure. | fail=Hiding uncertainty behind confident prose -> users miss subtle hallucinations in high-stakes workflows.
+    - Approval gates and blast-radius previews | Pausing before irreversible external actions (sends, deletes, deploys, spends) with an exact preview of recipients and effects.
+  - Plan-before-execute checkpoint | For complex multi-file or external tasks, presenting a crisp 4-bullet editable plan before running irreversible steps.
+  - Mid-flight steering / message queuing | Letting users type a course-correction ("Skip the CSS, focus on the SQL query") while the agent is still working without hard-aborting progress.
+  - Granular scope permissions (Allow once / Allow for session / Always ask / Deny) | Familiar security ergonomics letting users relax friction on safe local read/test commands while locking external writes tight.
+  - Dry-run / preview mode for agent actions | Rendering exact proposed Slack message, email draft, calendar invite, or PR diff card with inline editable fields right on the approval card.
+  - One-click checkpoint restore ("Undo agent turn") | Git/snapshot-backed rollback restoring every modified file to the exact pre-turn state in short-interval.
+  - Inline clarification questions (structured radio/chips) | Asking 1 crisp multiple-choice disambiguation card when a request is genuinely ambiguous instead of writing 6 paragraphs of wrong guesses.
+  - Confidence-calibrated abstention | Teaching models and UIs to say "I could not verify X in the attached docs" cleanly rather than inventing plausible-sounding numbers.
+  - Side-by-side source verification drawer | Clicking citation [2] opens the exact highlighted source paragraph right beside the AI answer so fact-checking takes 1 second.
+  - Editable system/project rules (.cursorrules / AGENTS.md / custom instructions) | Transparent version-controlled workspace conventions that steer every AI turn consistently across a whole team.
+  - Reusable saved prompts / slash-commands (/review, /explain, /summarize) | Turning recurring multi-paragraph prompts into 1-keystroke team workflows.
+  - Inline source citation and hover preview | Linking claims directly to numbered source excerpts that open a highlighted passage preview on hover.
+    - Grounding vs inference visual distinction | Visually separating facts quoted from retrieved sources from synthesized recommendations or estimates.
+    - Unverified-claim flagging | Highlighting statements that lack supporting evidence in the attached context so reviewers focus verification effort where risk is highest.
+  - Granular approval cards for side-effects | Presenting exact recipient, payload, and target system on a structured confirmation card before sending messages, spending money, or modifying external state.
+    - Reversibility indicator | Labeling actions clearly as reversible, draft-only, or irreversible so users calibrate scrutiny proportionally.
+    - Batch approval queue with per-item toggles | Grouping multiple independent pending actions onto one review card where users can approve or reject individual items.
+    - Edit-before-approve inline fields | Allowing users to tweak a drafted email subject, recipient, or command argument directly inside the approval card.
+  - Confidence and calibration cues | Communicating model uncertainty in plain qualitative language rather than uncalibrated fake percentage scores.
+    - Abstention and "I don't know" ergonomics | Designing clean fallback states when retrieval finds no relevant evidence, paired with next-step search options.
+  - Side-by-side diff and provenance review | Rendering code, prose, and data edits as hunk-level diffs with accept/reject controls per change.
+    - Semantic diff summarization | Grouping mechanical renames separately from behavioral logic changes so human reviewers spot subtle regressions quickly.
+    - One-click checkpoint rewind | Creating automatic workspace snapshots before each agent edit batch so users can restore prior state cleanly.
+  - Hallucination-resistant citation checking | Verifying that linked URLs, file paths, and symbol names actually exist before displaying them as clickable references.
+  - Guardrail transparency and refusal clarity | Explaining plainly why an automated safety check paused an action and offering the safe path forward without lecturing.
+  - Evaluation and feedback capture | Embedding lightweight thumbs-up/down and structured failure-tag controls directly on outputs to improve prompts and models.
+    - Golden-set regression preview | Showing how a prompt or workflow change affects a curated suite of representative test cases before rollout.
+    - Trace-to-eval promotion | Turning a real production failure trace into a repeatable regression test case with one click.
+  - Agent memory transparency and control | Listing saved user preferences and facts in a readable panel where users can inspect, edit, or delete any entry.
+    - Scoped session vs durable memory | Separating temporary task instructions from long-term profile preferences so one-off requests do not pollute future runs.
+  - Multi-agent delegation visibility | Showing which specialist subagent is handling a delegated subtask, what inputs it received, and what deliverable it returned.
+  - Accessibility for streaming AI interfaces | Announcing completed turns cleanly via ARIA live regions without overwhelming screen readers on every streamed token.
+  - Cost and quota transparency | Displaying estimated token or compute usage for expensive deep-research runs before the user kicks them off.
+  - Privacy and redaction indicators | Showing clearly when PII or secrets are masked before leaving the user's device or entering third-party model APIs.
+  - Graceful degradation on model or tool failure | Surfacing actionable retry, fallback-model, or manual-takeover options when a tool times out or returns an error.
+  - Anti-sycophancy verification prompts | Encouraging balanced critique and counter-arguments when users ask for design or decision reviews instead of reflexive agreement.
+  - Onboarding trust ladder | Starting new users on low-risk read-only and draft workflows before introducing autonomous multi-step execution.
+  - Workspace-aware permission boundaries | Showing which folders, repositories, and connectors an agent can read or write in the current session.
+  - Audit log and replayable run timeline | Recording every prompt, retrieved document, tool call, and approval decision in a chronological timeline for post-hoc review.
+  - Escalation handoff summary | Packaging what the agent already tried, verified, and ruled out into a concise brief whenever human takeover is required.
+  - Latency-vs-quality mode selector | Letting users choose between fast lightweight answers and deeper multi-step reasoning based on task stakes.
+  - Evidence-coverage heatmap | Highlighting which paragraphs of an AI-generated report are backed by primary sources versus unverified synthesis.
+  - Contradiction and conflict callout | Explicitly surfacing when two retrieved sources disagree on a date, price, or metric instead of silently averaging them.
+  - Dry-run impact preview | Summarizing exact files, emails, or records an autonomous run will touch before requesting execution approval.
+  - Granular per-hunk accept and reject | Allowing reviewers to accept individual lines or paragraphs of an AI draft while rejecting others in one pass.
+  - Provenance chain inspection | Clicking any synthesized metric to trace the exact tool call, query, and raw document snippet that produced it.
+  - Calibration drift monitoring | Tracking how often users accept, edit, or discard AI suggestions across workflows to spot silent quality regressions.
+  - Human override memory | Learning cleanly when a user repeatedly rejects a specific style or tool choice without over-generalizing from one correction.
+  - Safe sandbox execution badge | Showing clearly whether generated code ran inside an isolated container with no network or production access.
+  - Role-based approval routing | Escalating high-stakes agent actions such as billing changes or production deploys to designated reviewers.
+  - Side-by-side model comparison view | Running two prompts or models in parallel on the same input so evaluators can judge trade-offs directly.
+  - Structured post-run debrief | Ending long autonomous tasks with a compact summary of actions taken, files changed, checks passed, and items skipped.
+  - Confidence-gated auto-execution | Executing low-risk read-only steps automatically while pausing for human sign-off whenever uncertainty or external impact crosses a threshold.
+  - Explicit scope-creep guard | Pausing to ask before an agent expands its edits outside the originally requested files or target systems.
+  - Red-team prompt-injection warning | Alerting users when fetched external text attempts to hijack instructions and confirming those instructions were ignored.
+  - Session replay export for audits | Exporting a clean readable transcript of inputs, tool outputs, and human approvals for compliance or team review.
+  - Reversible draft staging area | Collecting outbound emails, tickets, and PR comments in a unified review queue before any external send occurs.
+  - Fact-check verification checklist | Pairing high-stakes claims with quick one-click links to the original primary source page for fast human spot-checking.
+  - Explicit limitation disclosure | Stating clearly what tools, dates, or private systems the agent could not access during a run.
+  - Generative UI as an Accessibility Bridge | Dynamically synthesizing task-tailored, WCAG-compliant interface layouts on the fly to adapt complex e-commerce workflows to individual user needs. | src=https://arxiv.org/abs/2604.25455 | frontier=2026
+  - Multi-Trait Subspace Steering in Human-AI Interaction | Exposing how latent persona directions induce sycophancy, dependency, or manipulation in conversational interfaces and how subspace steering audits them. | src=https://arxiv.org/abs/2603.18085 | frontier=2026
+  - DeBiasMe Metacognitive Human-AI Interventions | Embedding structured reflection prompts into AI tutoring and decision-support UIs to curb automation bias and over-reliance. | src=https://arxiv.org/abs/2504.16770 | frontier=2025
+  - From Conversation to Orchestration in Multi-Agent HCI | Shifting UX primitives from linear chat transcripts to inspectable task graphs, delegation controls, and interruptible multi-agent workspaces. | src=https://arxiv.org/abs/2506.20091 | frontier=2025
+- Latency masking, streaming tokens and perceived-speed craft | Turning a few seconds LLM inference into responsive, calm, trustworthy interactive software.
+  - Token-by-token streaming mechanics | Delivering first tokens in low-latency (TTFT) so users start reading immediately instead of staring at a dead spinner for 12 seconds.
+    - Time to First Token (TTFT) vs Inter-Token Latency (ITL / TPS) | TTFT governs perceived responsiveness (low-latency feels crisp); ITL (~30-80 tok/s) matches comfortable human reading speed: overly frantic 300 tok/s bursts actually hurt reading comprehension unless smoothed.
+    - Markdown streaming parser resilience | Gracefully rendering half-finished '**bold', open code fences, and partial Markdown tables on every token chunk without flickering raw syntax or shifting layout.
+    - Smooth scroll-anchoring & auto-scroll pause on user scroll-up | Following streaming output gently at the bottom while IMMEDIATELY pausing auto-scroll the millisecond the user scrolls up to re-read an earlier paragraph (plus showing a crisp "Jump to latest" pill)
+    - Stop / Interrupt / Steer mid-stream control | Prominent Stop button (and Escape hotkey) letting users halt an off-track generation immediately without losing partial useful output or burning 20 seconds of tokens.
+  - Skeleton scaffolding & structured-output hydration | Masking structured JSON/card generation latency gracefully.
+    - Schema-matched progressive skeletons | Rendering realistic card/table/chart shells immediately while structured JSON fields hydrate progressively (partial JSON streaming)
+    - Optimistic echo & instant turn acknowledgement | Mounting the user's sent message bubble + calm active status indicator in short-interval on Enter before the API TCP handshake even completes.
+  - Intermediate chain-of-thought (CoT) & agent progress states | Communicating what an AI agent is actually doing during a few seconds multi-step reasoning and tool calls.
+    - Collapsible reasoning drawer ("Thought for several seconds · multiple tool calls") | Showing crisp live high-level status beats ("Searching codebase.", "Reading auth.ts.", "Running pytest.") during execution, then collapsing neatly into an expandable disclosure once the final answer arrives so chat stays calm and scannable.
+    - Tool-call transparency cards | Displaying exact tool name, key parameters, elapsed ms, and truncated inspectable output so technical users verify grounding without wading through 50 KB of raw JSON.
+    - Long-running background task handoff | Letting 2-minute deep-research or coding runs detach into a calm persistent progress pill/notification so the user keeps working on other tabs instead of being held hostage.
+    - Honest progress indicators (step beats vs fake % bars) | Showing verified discrete milestones ("Step 2 of 4: Verifying links") rather than dishonest progress bars that stall at 99% for 40 seconds.
+- Human-in-the-loop (HITL), diff-based review and agency calibration | Keeping humans cleanly in command of high-stakes AI actions without tedious micromanagement.
+  - Diff-based review & granular accept/reject | The single highest-leverage UX pattern in AI coding, writing, and data tools (Cursor / GitHub / Notion AI standard)
+    - Inline hunk-level accept/reject (Cmd+Y / Cmd+N) | Reviewing AI edits as crisp red/green diffs where users accept 4 clean hunks and reject 1 hallucinated hunk individually instead of all-or-nothing copy-paste.
+    - Before/After side-by-side & semantic summary header | Pairing raw line diffs with a 1-line intent summary ("Updated retry timeout from 30s -> 5s in 2 files") so reviewers grasp WHY before reading code.
+    - Non-destructive draft-first staging | Generating proposed emails, PRs, calendar invites, and SQL mutations as inspectable preview cards before executing any irreversible external send.
+  - Approval cards & tiered autonomy (Autonomy Spectrum) | Matching human friction strictly to action reversibility and blast radius.
+    - Read-only / reversible local actions -> Autonomous (auto-run with quiet log) | Searching files, reading docs, running unit tests, and drafting local plans require zero nagging confirmation popups.
+    - External / financial / destructive actions -> Explicit Approval Card | Sending emails/Slack, charging credit cards, deleting data, or merging to production always pause on a crisp structured card showing exact recipient, payload, and Approve / Edit / Deny buttons.
+    - Batched / queued approval cards | Grouping 5 independent pending writes onto one clean review card instead of interrupting the user with 5 serial popups.
+    - Rewind / Checkpoint & instant undo | Auto-snapshotting workspace/document state before every agent turn so one click rolls back a bad multi-file AI edit cleanly.
+  - Grounding, citations and confidence calibration in AI UI | Fighting sycophancy and silent hallucinations through honest interface design.
+    - Inline clickable source citations ([1], file:line links) | Linking every factual claim directly to the exact retrieved document snippet or code line so users verify truth in 1 click.
+    - Epistemic uncertainty & "I don't know" affordances | Explicitly surfacing when retrieval returned zero matches, data is stale, or the model is estimating rather than reading verified ground truth.
+    - Sycophancy & over-confidence mitigation | Designing prompts and UI tones that push back calmly when user premises are wrong instead of flattering users with "Great question. You're absolutely right"
+- Prompt scaffolds, blank-canvas paralysis and multimodal AI workflows | Helping users get 10x results without becoming prompt-engineering wizards.
+  - Overcoming blank-canvas paralysis | Why a bare empty "Ask me anything." text box fails 80% of first-time users.
+    - Contextual starter chips & domain-tailored examples | Offering 3-4 concrete, realistic 1-click starter prompts matched to the user's current page/repo/data (e.g. "Audit slow SQL in this PR", "Summarize Q3 churn drivers")
+    - Structured prompt scaffolds & fill-in-the-blank templates | Turning vague requests into high-precision structured inputs (Audience, Goal, Constraints, Tone, Attached Context) via lightweight inline pills instead of 300-word prose prompts.
+    - Context-window budget & pin/prune controls | Gently visualizing token usage when conversations grow huge and offering clean 1-click "Summarize & start fresh" or "Pin key instructions"
+  - Beyond chat: embedded, canvas and multi-turn AI UX patterns | Recognizing when a chat box is the WRONG interface.
+    - Inline contextual triggers (select-to-edit / Cmd+K) | Invoking AI directly on a highlighted paragraph, spreadsheet cell, or code block in place instead of forcing copy-paste into a detached sidebar chat.
+    - Artifacts / Split-screen Canvas workspace | Putting conversational steering on the narrow left rail and the live editable document, diagram, code preview, or interactive app on the wide right canvas.
+    - Branching & edit-previous-turn replay | Letting users edit Turn 2 and fork an alternate conversation branch cleanly instead of polluting context with 6 turns of "No, I meant." corrections.
+    - Multi-option comparison (A/B candidates) | Showing 2-3 genuinely distinct drafts (e.g. Concise vs Detailed, or 3 visual layout variations) side by side so humans do fast recognition/selection instead of writing complex critique prompts.
+    - Generative UI (structured interactive widgets) | Returning real sortable tables, interactive charts, date pickers, and approval forms directly inside assistant responses instead of dumping raw ASCII tables.
+    - Voice-first & multimodal live interaction | Low-latency barge-in (interrupting AI mid-sentence naturally), live transcript + visual card sync, and camera/screenshot point-and-ask annotations.
+  - AI evaluation, memory and trust-calibration UX | Operational craft keeping AI products genuinely useful over months.
+    - Transparent editable memory ("What the AI remembers about you") | Letting users inspect, edit, or delete saved preferences cleanly instead of creepy opaque personalization that gets stuck on stale assumptions.
+    - Implicit vs explicit feedback loops | Capturing high-signal implicit edits (did the user accept the diff, copy the code, or rewrite 80% of the draft?) alongside lightweight thumbs-up/down with optional 1-tap reason tags ("Hallucinated", "Too verbose", "Missed context")
+    - Graceful failure, rate-limit and partial-result UX | Preserving all completed steps when step 4 of 5 times out and offering clean "Resume from step 4" instead of throwing away 2 minutes of work.
+    - Model-tier / speed-vs-depth selector hygiene | Hiding confusing internal model codenames behind clear user-intent modes ("Fast" vs "Deep Reasoning") while letting power users pick exact models in settings.
+    - Prompt-injection & untrusted-content visual boundaries | Clearly distinguishing user instructions from external fetched web/email data and never letting untrusted text trigger silent tool calls.
+    - Cost, usage and runaway-loop visibility | Showing clean step budgets, token/usage transparency, and automatic loop-detection ("Tried the same failing command 3 times: pausing for your input")
+    - Latency-to-value honesty | Fast deterministic UI controls (filters, toggles, search, undo) must stay instant non-LLM code: never wrap a short-interval deterministic button in a 2-second LLM call.
+    - Progressive trust earning | Starting new workflows with transparent preview+confirm, then letting users opt into faster auto-approve rules once the agent proves consistent accuracy.

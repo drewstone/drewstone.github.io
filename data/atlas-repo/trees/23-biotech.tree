@@ -1,0 +1,279 @@
+# biotech | Bioengineering and biotech
+O | Bioengineering applies engineering principles to biological systems, and biotech turns that into products: drugs, diagnostics, enzymes, crops and materials. The vocabulary spans molecular biology tools (PCR, cloning, CRISPR), synthetic biology (genetic circuits, chassis), bioprocess engineering (fermentation, bioreactors, scale-up), biomedical engineering (tissue engineering, biomaterials, devices) and the drug development path (discovery, preclinical, trials). Experts distinguish design-build-test-learn cycles from one-off experiments. Naming the modality and the development stage tells an agent which constraints apply.
+R | James Bailey and David Ollis, Biochemical Engineering Fundamentals | https://en.wikipedia.org/wiki/Biochemical_engineering
+R | MIT OpenCourseWare: Biological Engineering | https://ocw.mit.edu/search/?d=Biological%20Engineering
+R | iGEM | https://igem.org/
+R | Addgene | https://www.addgene.org/
+R | Wikipedia: Biotechnology | https://en.wikipedia.org/wiki/Biotechnology
+R | Wikipedia: Synthetic biology | https://en.wikipedia.org/wiki/Synthetic_biology
+R | Wikipedia: CRISPR gene editing | https://en.wikipedia.org/wiki/CRISPR_gene_editing
+R | Benchling resources | https://www.benchling.com/
+
+- Foundations | Core concepts and practitioner terminology spanning Biotechnology, Bioengineering, Cell, Plasmid.
+  - Biotechnology | Using living systems or their parts to make products. | wiki=Biotechnology
+  - Bioengineering | Applying engineering to biology and medicine. | wiki=Biological_engineering
+    - Upstream mammalian and microbial bioprocessing | Scaling engineered cell lines from shake flasks through benchtop bioreactors to commercial fed-batch or perfusion stainless-steel and single-use tanks.
+      - Dissolved oxygen (DO) and kLa mass-transfer scaling | Balancing impeller tip speed and sparger bubble size to supply oxygen without hydrodynamic shear damage to fragile CHO cells.
+        - Lactate shift and ammonia toxicity in CHO fed-batch | Controlling glucose feed profiles so cells switch from wasteful aerobic glycolysis (lactate buildup) to lactate consumption, protecting viability and monoclonal antibody glycosylation.
+          - Protein A affinity chromatography and viral clearance | Capturing secreted antibodies from clarified harvest followed by low-pH viral inactivation and anion-exchange polishing to meet ICH Q5A bioburden and HCP purity limits. | fail=Aggregate formation during low-pH elution reduces monomer yield and increases immunogenicity risk unless buffer residence time is tightly controlled
+    - Distilled Protein Language Model Implicit Solvent Force Fields | Distilling representations from protein language models into transferable implicit-solvent molecular dynamics potentials. | src=https://arxiv.org/abs/2601.05388 | frontier=2026
+    - Systemic-Risk Governance of Frontier Protein Foundation Models (ESM3) | Evaluating dual-use biological design capabilities of multimodal protein foundation models under emerging regulatory frameworks. | src=https://arxiv.org/abs/2605.01611 | frontier=2026
+    - Structural Shortcut Diagnostics in AlphaFold 3 | Identifying memorization versus physics-based folding shortcuts inside diffusion-based biomolecular structure predictors. | src=https://arxiv.org/abs/2610.08937 | frontier=2026
+  - Cell | Fundamental membrane-bound structural and functional unit of all living organisms. | wiki=Cell_(biology)
+  - Plasmid | Small circular DNA used as a vector. | wiki=Plasmid
+  - Vector | DNA molecule carrying foreign DNA into a cell. | wiki=Vector_(molecular_biology)
+  - Promoter | DNA region where transcription starts, controlling expression. | wiki=Promoter_(genetics)
+  - Expression | Production of RNA or protein from a gene. | wiki=Gene_expression
+  - Transcription | Enzymatic synthesis of an RNA strand from a DNA template catalyzed by RNA polymerase. | wiki=Transcription_(biology)
+  - Translation | Making protein from mRNA. | wiki=Translation_(biology)
+  - Enzyme | Protein catalyst that accelerates specific biochemical reactions by lowering activation energy without being consumed. | wiki=Enzyme
+  - Restriction enzyme | Enzyme cutting DNA at specific sequences. | wiki=Restriction_enzyme
+  - Ligase | Enzyme joining DNA fragments. | wiki=DNA_ligase
+  - PCR | Polymerase chain reaction, amplifying DNA. | wiki=Polymerase_chain_reaction
+  - Gel electrophoresis | Separating DNA fragments by size in a gel. | wiki=Gel_electrophoresis
+  - Cloning | Making copies of DNA or organisms. | wiki=Molecular_cloning
+  - Transformation | Introducing DNA into cells. | wiki=Genetic_transformation
+  - Transfection | Introducing nucleic acids into eukaryotic cells. | wiki=Transfection
+  - Central dogma engineering abstraction | Treating DNA transcription, mRNA translation, and post-translational folding as programmable biological control layers.
+    - Codon optimization and rare-codon pausing | Balancing host tRNA abundance for high expression against local translational pauses needed for proper co-translational protein folding.
+    - Expression host selection | Matching protein complexity, glycosylation needs, and cost across E. coli, yeast (Pichia/S. cerevisiae), insect (Sf9), and mammalian CHO cells.
+    - Plasmid copy number and metabolic burden | Avoiding runaway plasmid replication that drains host nucleotides and triggers genetic escape mutations in bioreactors.
+    - Inclusion body refolding vs soluble secretion | Trading high-titer bacterial inclusion bodies against oxidative periplasmic or mammalian secretion for disulfide-rich biologics.
+  - Biological assays and quantitative measurement | Measuring binding, potency, stability, and purity reproducibly across discovery and development.
+    - ELISA and electrochemiluminescence (MSD) | High-sensitivity antibody-capture immunoassays quantifying protein titers, cytokines, and host-cell protein contaminants.
+    - Surface Plasmon Resonance (SPR) and Biolayer Interferometry (BLI) | Label-free real-time optical measurement of association rate (k_on), dissociation rate (k_off), and equilibrium affinity (K_D)
+    - Flow cytometry and FACS | Multi-parameter laser sorting of single living cells by surface markers, viability dyes, and intracellular fluorescence.
+    - Quantitative PCR (qPCR) and digital droplet PCR (ddPCR) | Measuring viral vector titers, transgene copy number, and residual host DNA with absolute partitioning precision.
+    - Differential Scanning Fluorimetry (DSF / nanoDSF) | Tracking protein thermal unfolding temperature (T_m) and aggregation onset (T_agg) to screen stable formulations early.
+    - Dynamic Light Scattering (DLS) and SEC-MALS | Detecting soluble protein aggregates, oligomers, and nanoparticle polydispersity index (PDI) before in vivo dosing.
+  - Regulatory and clinical translation pathways | Bridging benchtop proof-of-concept to GMP manufacturing and regulatory approval.
+    - IND-enabling toxicology and GLP studies | Establishing safety margins, biodistribution, and immunogenicity in preclinical species prior to first-in-human trials.
+    - Chemistry, Manufacturing and Controls (CMC) | Documenting cell banks, process specs, analytical release assays, and stability studies required for clinical and commercial biologics.
+    - Critical Quality Attributes (CQAs) and comparability | Proving that a scaled-up or site-transferred biologic maintains identical potency, glycosylation, and safety to clinical trial material.
+    - Master Cell Bank (MCB) and Working Cell Bank (WCB) | Archiving rigorously characterized, mycoplasma-free, adventitious-virus-tested clonal seed vials to anchor decades of consistent production.
+    - Biosafety Levels (BSL-1 through BSL-4) | Matching physical containment, negative-pressure airflow, and autoclave sterilization to pathogen risk and aerosol transmission.
+  - Sterile technique and contamination control | Maintaining laminar-flow biosafety cabinets, mycoplasma PCR surveillance, and antibiotic-free screening to keep cell lines authentic.
+    - Short Tandem Repeat (STR) cell-line authentication | Profiling genetic markers periodically so HeLa or cross-line contamination never invalidates months of experiments.
+    - Endotoxin (LAL) testing | Detecting bacterial lipopolysaccharide pyrogens in buffers, water-for-injection, and clinical biologics before animal or human dosing.
+  - Protein formulation and stability engineering | Controlling pH, ionic strength, tonicity, and excipient blends so biologics resist deamidation, isomerization, and interfacial shear aggregation.
+    - Silicone-oil syringe particulate risk | Screening prefilled glass syringes for sub-visible protein-silicone micro-droplets that trigger immunogenicity.
+    - Cold-chain vs lyophilized shelf life | Weighing liquid vial convenience against freeze-dried cake stability for global vaccine and mAb distribution.
+  - Bioassay potency and comparability | Developing cell-based functional potency assays linked directly to mechanism of action for GMP lot release.
+    - Parallelism and EC50 potency ratio | Validating sigmoidal dose-response curves against a qualified reference standard per USP <1032>.
+  - Intellectual property and freedom to operate | Navigating composition-of-matter claims, method-of-use patents, and foundational platform licenses (CRISPR, LNP, display) early in program design.
+  - Analytical method validation (ICH Q2) | Proving specificity, linearity, accuracy, precision, and limit of quantitation before deploying a release assay in GMP QC.
+  - Reference standard qualification | Characterizing primary and working reference lots thoroughly so potency and impurity trends stay anchored across product lifecycle.
+  - Bioburden and sterility assurance | Monitoring microbial load prior to sterile filtration and validating media-fill simulations on aseptic lines.
+  - Biosimilarity and analytical fingerprint | Proving an off-patent biologic matches its reference product across primary sequence, glycan profile, higher-order structure, and clinical PK/PD.
+  - Technology transfer protocols | Documenting process parameters, raw material specs, and analytical methods cleanly when moving from clinical CDMO to commercial plant.
+  - Stability-indicating assays | Selecting forced-degradation tests (heat, light, oxidation, pH stress) that resolve degradation products reliably over shelf life.
+- Molecular and genetic engineering | Core concepts and practitioner terminology spanning Recombinant DNA, Molecular cloning, Gibson assembly, Golden Gate assembly.
+  - Recombinant DNA | DNA combining sequences from different sources. | wiki=Recombinant_DNA
+  - Molecular cloning | Inserting DNA into a vector and propagating it. | wiki=Molecular_cloning
+    - Seamless DNA construct assembly and verification | Joining promoters, coding sequences, and terminators into expression plasmids without restriction-site scars.
+      - Golden Gate Type IIS restriction-ligation | Using enzymes such as BsaI or BsmBI that cut outside their recognition site to assemble ordered multi-part genetic circuits in a single one-pot reaction. | wiki=Golden_Gate_Cloning
+        - Overhang fidelity and palindromic scar cross-ligation | Selecting non-palindromic 4-bp overhang sets validated by high-throughput ligation profiling so adjacent DNA fragments never mis-anneal in high-part assemblies.
+          - Metabolic burden and plasmid recombination instability | Overexpressing toxic or repetitive heterologous pathways in E. coli triggering RecA-mediated homologous deletion and selection for non-producing escape mutants. | fail=Sanger sequencing only the coding region misses promoter deletions or backbone copy-number mutations that whole-plasmid nanopore sequencing catches immediately
+            - Whole-plasmid long-read verification | Replacing multi-primer Sanger walking with rapid single-read nanopore plasmid sequencing to confirm the entire circular vector sequence including repetitive regions.
+  - Gibson assembly | Method joining DNA fragments with overlapping ends. | wiki=Gibson_assembly | prompt=Assemble the construct with Gibson assembly from three fragments.
+  - Golden Gate assembly | Cloning using Type IIS restriction enzymes. | wiki=Golden_Gate_Cloning
+  - CRISPR-Cas9 | Gene editing system using a guide RNA and Cas9 nuclease. | wiki=CRISPR_gene_editing
+    - Programmable RNA-guided nuclease genome editing | Targeting double-strand breaks via a 20-nucleotide spacer guide RNA adjacent to a protospacer adjacent motif (PAM) | wiki=CRISPR_gene_editing
+      - NHEJ vs HDR DNA repair pathway competition | Cell-cycle-dependent competition between error-prone non-homologous end joining (indels) and template-guided homology-directed repair (precise knock-in)
+        - Off-target cleavage and chromosomal translocations | Guide-RNA mismatch tolerance at distal PAM-distal bases cutting unintended genomic loci and occasionally triggering large deletions or p53-mediated DNA damage responses. | fail=In silico off-target predictors miss cryptic structural off-targets that empirical assays like GUIDE-seq or CIRCLE-seq detect
+          - Base editing (CBE / ABE) nickase deamination | Fusing a cytidine or adenosine deaminase to Cas9 nickase to convert single base pairs chemically without creating double-strand breaks.
+            - Bystander editing within the activity window | Unintended conversion of adjacent identical bases sitting inside the deaminase's exposed single-stranded R-loop editing window.
+              - Prime editing (PE) pegRNA reverse transcription | Using a Cas9 nickase fused to an engineered reverse transcriptase and a prime editing guide RNA (pegRNA) to write arbitrary small insertions, deletions, or substitutions directly into the nicked strand. | wiki=Prime_editing
+  - Guide RNA (gRNA) | RNA directing Cas to a target sequence. | wiki=CRISPR_gene_editing
+  - PAM | Short motif required next to the CRISPR target. | wiki=Protospacer_adjacent_motif
+  - Knockout | Targeted genetic inactivation of a specific gene to determine its biological function or alter cellular pathways. | wiki=Gene_knockout
+  - Knock-in | Inserting a gene or sequence at a locus. | wiki=Gene_knock-in
+  - Base editing (CBE and ABE) | Converting single C-to-T or A-to-G bases cleanly without double-strand DNA breaks, cutting translocation and indel risk. | wiki=Genome_editing
+  - Prime editing (pegRNA + reverse transcriptase) | Writing targeted small insertions, deletions, and all twelve base substitutions cleanly via nickase-guided reverse transcription. | wiki=Prime_editing
+    - Off-target effect | Editing at unintended sites. | wiki=CRISPR_gene_editing
+    - RNA interference (RNAi) | Silencing genes with small RNAs. | wiki=RNA_interference
+    - siRNA | Small interfering RNA, short double-stranded RNA molecules that silence target gene expression via RISC. | wiki=Small_interfering_RNA
+    - Antisense oligonucleotide | Short nucleic acid binding RNA to alter expression. | wiki=Antisense_therapy
+    - Epigenome editing | Changing gene regulation marks without changing sequence. | wiki=Epigenetics
+  - DNA assembly and cloning architectures | Constructing scarless multi-gene pathways rapidly and reliably.
+    - Gibson assembly and isothermal exonuclease joining | Stitching overlapping linear DNA fragments cleanly in a single enzymatic reaction without restriction-site scars.
+    - Golden Gate (Type IIS) modular cloning | Using BsaI/BsmBI enzymes that cut outside their recognition site to assemble ordered multi-part promoter-gene-terminator libraries in one pot.
+    - Yeast homologous recombination (TAR cloning) | Assembling massive bacterial or synthetic chromosomes seamlessly inside Saccharomyces cerevisiae.
+    - Oligo-pool synthesis and error correction | Printing tens of thousands of custom DNA variants on silicon chips and stripping synthesis indels via mismatch-cleaving enzymes.
+  - Precision genome editing modalities | Selecting the optimal editor for knockouts, point corrections, or large gene insertions.
+    - CRISPR-Cas9 nuclease and repair pathways | Understanding competition between error-prone Non-Homologous End Joining (NHEJ) for knockouts and Homology-Directed Repair (HDR) for templated edits.
+    - Epigenetic editing (CRISPRi / CRISPRa) | Silencing or activating endogenous promoters reversibly using catalytically dead dCas9 fused to KRAB, DNMT, or VP64 effectors.
+    - Site-specific integrases and transposases (CAST / Bxb1) | Inserting multi-kilobase therapeutic cargo deterministically into genomic safe-harbor loci without double-strand breaks.
+    - Off-target profiling (GUIDE-seq, CIRCLE-seq, CHANGE-seq) | Empirically mapping unintended genomic cleavage sites across the human genome before clinical advancement.
+  - Protein engineering and directed evolution | Optimizing enzyme activity, antibody affinity, and thermal stability beyond natural baselines.
+    - Error-prone PCR and DNA shuffling | Generating randomized mutant libraries and recombining beneficial mutations across iterative selection rounds.
+    - Site-saturation mutagenesis (NNK / NNS) | Exploring all twenty amino acids systematically at key active-site or binding-interface positions.
+    - Display technologies (phage, yeast, mRNA display) | Linking genotype physically to phenotype across billions of variants to pan high-affinity binders rapidly.
+    - Deep Mutational Scanning (DMS) | Sequencing every single-point mutant before and after functional selection to map complete protein fitness landscapes.
+    - Antibody humanization and affinity maturation | Grafting murine CDR loops onto human frameworks to minimize anti-drug antibody (ADA) immunogenicity while sharpening binding.
+    - Developability screening | Filtering early antibody candidates for viscosity, polyspecificity, self-interaction (AC-SINS), deamidation, and oxidation hotspots.
+  - Cas-variant PAM engineering | Expanding genome-editing targetability beyond canonical NGG PAMs using engineered SpRY, Cas12a (Cpf1), and miniature Cas12f nucleases.
+  - RNA editing (ADAR / Cas13) | Recruiting endogenous ADAR enzymes with guide RNAs to convert adenosine to inosine transiently without permanent genomic DNA edits.
+  - Ribonucleoprotein (RNP) vs mRNA vs plasmid delivery | Delivering transient Cas9 protein-gRNA complexes to cut off-target exposure time and eliminate random plasmid integration.
+  - Synthetic promoter and enhancer libraries | Screening massively parallel reporter assays (MPRA) to design tissue-specific promoters active only in liver, retina, or tumor microenvironments.
+  - Non-canonical amino acid (ncAA) incorporation | Reassigning amber stop codons with orthogonal tRNA/synthetase pairs to install click-chemistry handles for site-specific ADC conjugation.
+  - De novo enzyme and binder design | Combining structure-based Rosetta design with generative diffusion models (RFdiffusion) to create picomolar binders against previously undruggable targets.
+  - Nanobodies (VHH) and single-domain scaffolds | Leveraging compact camelid heavy-chain fragments for deep tissue penetration, brain-shuttle engineering, and high thermal stability.
+  - FcRn recycling and half-life extension | Engineering YTE or LS mutations in antibody Fc domains to boost acidic endosomal salvage and extend clinical dosing intervals from weeks to months.
+  - Glycoengineering (afucosylation and sialylation) | Modifying CHO cell glycosylation pathways (FUT8 knockout) to amplify NK-cell ADCC tumor killing or tune serum clearance.
+  - Multiplexed CRISPR screens (CRISPRko / CRISPRi / CRISPRa) | Perturbing thousands of genes simultaneously in pooled cell populations to map synthetic lethality and drug resistance mechanisms.
+  - Lentiviral vs transposon (PiggyBac / Sleeping Beauty) integration | Trading viral transduction efficiency against non-viral cargo capacity and simpler GMP plasmid manufacturing.
+  - Circularly permuted and split proteins | Rewiring protein termini or splitting enzymes into conditionally reconstituting halves for live-cell biosensors and proximity labeling (TurboID)
+  - Bispecific format engineering (knobs-into-holes, CrossMab) | Enforcing correct heavy-light chain pairing in asymmetric antibodies to prevent scrambled inactive byproducts.
+  - Affinity-matured peptide macrocycles | Screening cyclic peptide libraries (mRNA display / RaPID) with non-natural backbones to inhibit flat protein-protein interfaces with oral stability.
+  - DNA-encoded chemical libraries (DEL) | Tagging billions of small-molecule compounds with unique DNA barcodes for rapid affinity selection against purified protein targets.
+- Synthetic biology | Designing and building new biological parts and systems. | wiki=Synthetic_biology
+  - BioBrick | Standardized, interchangeable DNA sequence assembly part flanked by universal restriction sites for synthetic biology. | wiki=BioBrick
+  - Genetic circuit | Network of genes regulating each other to perform logic. | wiki=Synthetic_biology | prompt=Design a genetic toggle switch with two mutually repressing genes.
+  - Toggle switch | Bistable genetic circuit. | wiki=Switch
+  - Repressilator | Oscillating genetic circuit of three repressors. | wiki=Repressilator
+  - Chassis | Host organism engineered to run synthetic constructs.
+  - Metabolic engineering | Optimizing cellular metabolism to produce compounds. | wiki=Metabolic_engineering
+  - Directed evolution | Iterating mutation and selection to improve proteins. | wiki=Directed_evolution
+    - Design-build-test-learn (DBTL) cycle | Iterative engineering loop in synthetic biology. | wiki=Synthetic_biology
+    - Cell-free system | Using cellular machinery without living cells. | wiki=Cell-free_system
+    - Minimal genome | Smallest genome supporting life. | wiki=Minimal_genome
+    - Gene drive | Genetic element spreading through populations. | wiki=Gene_drive
+    - Xenobiology | Biology using non-natural building blocks. | wiki=Xenobiology
+      - De novo protein design | Designing new proteins computationally. | wiki=Protein_design
+      - Orthogonal translation | Expanding the genetic code with non-canonical amino acids. | wiki=Expanded_genetic_code
+      - Biocontainment | Preventing engineered organisms from surviving outside intended settings. | wiki=Biocontainment
+  - Genetic circuit design and standardization | Building predictable logic, memory, and feedback controllers inside living cells.
+    - Orthogonal promoters, RBS calculators and terminators | Tuning transcription and translation initiation rates quantitatively while preventing unintended read-through between adjacent cassettes.
+    - Toggle switches and bistable memory | Pairing mutually repressing transcription factors so cells latch stably into distinct states after a transient chemical pulse.
+    - Genetic oscillators (repressilator and dual-feedback) | Engineering periodic gene expression rhythms while managing single-cell stochastic noise and phase drift.
+    - Riboswitches and toehold RNA switches | Sensing small molecules or specific viral RNA sequences directly at the mRNA secondary-structure level for rapid translation gating.
+    - Inducible and optogenetic control systems | Triggering gene circuits cleanly with small-molecule inducers (doxycycline, IPTG, rapamycin) or light-responsive photoreceptors.
+  - Metabolic engineering and strain optimization | Redirecting cellular carbon flux toward fuels, specialty chemicals, or natural-product pharmaceuticals.
+    - Flux Balance Analysis (FBA) and genome-scale models | Simulating steady-state metabolic networks to identify gene knockouts that couple product synthesis directly to cell growth.
+    - Cofactor balancing (NADH/NADPH and ATP) | Preventing pathway bottlenecks caused by depleted redox cofactors or toxic intermediate accumulation.
+    - Dynamic feedback regulation | Putting pathway enzymes under intermediate-sensing promoters so cells throttle synthesis automatically when toxic precursors spike.
+    - Adaptive Laboratory Evolution (ALE) | Passaging engineered strains under gradual selection pressure to evolve higher product tolerance and faster growth naturally.
+  - Cell-free systems and biosensors | Running transcription-translation (TX-TL) machinery outside intact cells for rapid prototyping and point-of-care diagnostics.
+    - Freeze-dried paper-based diagnostics | Deploying shelf-stable cell-free toehold or CRISPR-Cas12/Cas13 (SHERLOCK/DETECTR) assays for field pathogen detection.
+  - Biocontainment and orthogonal biosafety | Preventing engineered organisms from persisting outside controlled environments.
+    - Synthetic auxotrophy | Engineering host dependence on non-natural amino acids or synthetic nutrients absent in the wild.
+    - Kill-switch genetic circuits | Triggering self-lysis or nuclease-mediated DNA destruction whenever environmental temperature or containment signals disappear.
+  - Orthogonality and retroactivity | Designing genetic modules whose downstream binding load does not distort upstream promoter behavior.
+  - Quorum-sensing population coordination | Wiring acyl-homoserine lactone (AHL) signaling channels so engineered bacteria synchronize lysis, secretion, or biofilm behavior by cell density.
+  - CRISPR-based cellular lineage recording | Writing progressive irreversible edits into genomic DNA barcodes during development to reconstruct whole-organism cell division trees.
+  - Whole-genome recoding and viral resistance | Compressing synonymous codons across an entire bacterial genome (Syn61) so invading bacteriophages cannot translate their proteins.
+  - Engineered living therapeutics (ELTs) | Programming commensal gut bacteria (E. coli Nissle, Bacteroides) to sense inflammation biomarkers and secrete localized anti-inflammatory payloads.
+  - Biosynthetic pathway refactoring | Re-encoding native plant or fungal secondary-metabolite clusters (artemisinin, cannabinoids, paclitaxel precursors) cleanly into yeast fermentation hosts.
+  - Minimal synthetic genomes | Stripping non-essential bacterial genes down to a minimal self-replicating core (JCVI-syn3A) to study fundamental cellular design rules.
+  - Genetic stability and evolutionary escape | Measuring how rapidly high-burden engineered circuits lose function via transposon insertion or promoter deletion over fermentation generations.
+  - Orthogonal ribosomes and genetic-code expansion | Engineering dedicated ribosome-mRNA pairs to translate synthetic polymers without interfering with host housekeeping translation.
+  - Spatial metabolic channeling (scaffolds and microcompartments) | Co-localizing sequential pathway enzymes on protein scaffolds or bacterial carboxysomes so unstable intermediates pass directly between active sites.
+  - Whole-cell heavy-metal and toxin biosensors | Coupling transcriptional metal-responsive regulators to colorimetric or luminescent reporters for low-cost environmental water testing.
+  - Cell-free metabolic prototyping | Testing dozens of enzyme ortholog combinations in crude lysates in hours before cloning winning pathways into production microbes.
+  - Automated DNA design-build software | Using constraint-aware sequence compilers to avoid cryptic splice sites, hairpins, homopolymers, and forbidden restriction sites automatically.
+- Bioprocess engineering | Core concepts and practitioner terminology spanning Bioprocess, Fermentation, Bioreactor, Upstream processing.
+  - Bioprocess | Process using cells or enzymes to make products. | wiki=Bioprocess
+  - Fermentation | Microbial conversion of substrates, often in bioreactors. | wiki=Fermentation
+  - Bioreactor | Vessel for growing cells under controlled conditions. | wiki=Bioreactor
+  - Upstream processing | Steps to grow cells and produce product. | wiki=Bioprocess
+  - Downstream processing | Recovery and purification of product. | wiki=Downstream_processing
+  - Fed-batch | Batch culture with nutrient feeding. | wiki=Fed-batch_culture
+  - Chemostat | Continuous culture with constant volume and nutrient feed. | wiki=Chemostat
+  - Growth curve | Phases of microbial growth: lag, log, stationary, death. | wiki=Bacterial_growth
+  - Specific growth rate | Rate of biomass increase per unit biomass. | wiki=Bacterial_growth
+  - Monod equation | Model relating growth rate to substrate concentration. | wiki=Monod_equation
+  - Yield coefficient | Biomass or product per substrate consumed.
+  - Titer | Measured concentration of a target biologic, antibody, or metabolite produced per liter of bioreactor broth. | wiki=Titer
+    - Scale-up | Increasing process volume while keeping performance.
+    - Oxygen transfer rate | Rate at which oxygen dissolves into culture.
+    - kLa | Volumetric oxygen mass transfer coefficient.
+    - Chromatography | Separation method used in purification. | wiki=Chromatography
+    - GMP | Good manufacturing practice. | wiki=Good_manufacturing_practice
+    - Single-use bioreactor | Disposable bioreactor bag. | wiki=Single-use_bioreactor
+  - Upstream fermentation and cell culture | Scaling living production systems from shake flasks to multi-thousand-liter stainless or single-use bioreactors.
+    - Batch, fed-batch and continuous perfusion modes | Trading simple batch campaigns against nutrient-metered fed-batch titers or cell-retaining perfusion for unstable biologics.
+    - Dissolved oxygen (DO) and k_L a scaling | Balancing sparger bubble size, impeller tip speed, and headspace pressure to supply oxygen without shearing fragile mammalian cells.
+    - pH, CO2 stripping and osmolality control | Preventing dissolved CO2 buildup and lactic-acid drift that suppress CHO productivity and alter antibody glycosylation.
+    - Chemically defined media optimization | Eliminating animal-derived serum and undefined peptones so batch-to-batch lot variability and viral contamination risk drop sharply.
+    - Single-use (disposable) vs stainless-steel bioreactors | Weighing rapid changeover and zero SIP/CIP validation cost of polymer bags against scale economy of large fixed steel trains.
+    - Seed-train expansion and inoculation density | Stepping cell cultures reliably across progressively larger vessels while keeping population doubling levels (PDL) within validated genetic stability limits.
+  - Downstream purification and recovery | Isolating clinical-grade biologics cleanly from cells, media, DNA, host-cell proteins, and aggregates.
+    - Harvest clarification (depth filtration and disc-stack centrifugation) | Removing whole cells and sub-micron debris gently without lysing cells and dumping intracellular proteases into the broth.
+    - Affinity capture chromatography (Protein A / Ni-NTA) | Pulling target monoclonal antibodies or tagged proteins cleanly out of crude harvest in one high-selectivity binding step.
+    - Polishing chromatography (IEX, HIC, mixed-mode) | Removing charge variants, leached Protein A, host-cell DNA, and high-molecular-weight aggregates across anion, cation, and hydrophobic resins.
+    - Viral inactivation and nanofiltration | Combining low-pH or solvent-detergent inactivation with nanometer-pore size-exclusion filters to guarantee multi-log viral clearance.
+    - Tangential Flow Filtration (TFF / UFDF) | Concentrating purified protein and exchanging into final formulation buffer continuously across cross-flow membranes without dead-end cake fouling.
+    - Lyophilization (freeze-drying) and formulation | Selecting cryoprotectants (sucrose, trehalose), surfactants (polysorbate 80), and buffer pH so biologics survive shipping without unfolding.
+  - Process Analytical Technology (PAT) and automation | Deploying in-situ Raman, capacitance biomass probes, and off-gas mass spectrometry for real-time closed-loop bioprocess control.
+    - Clean-in-Place (CIP) and Sterilize-in-Place (SIP) | Validating automated caustic/acid wash cycles and steam sterilization across piping dead-legs to maintain aseptic sterility.
+  - Scale-down bioreactor modeling (Ambr 15 / 250) | Running parallel automated micro-bioreactors that mimic commercial shear, mixing time, and gas transfer profiles for rapid Design of Experiments (DoE)
+  - Media component precipitation and osmolality drift | Balancing concentrated amino acid feeds (tyrosine, cysteine) to prevent salt crashes and osmotic shock during high-density fed-batch runs.
+  - Antifoam selection and membrane fouling | Choosing silicone or PPG antifoams carefully because excess antifoam blinds downstream TFF ultrafiltration membranes.
+  - Continuous biomanufacturing (PCC / SMB capture) | Coupling perfusion bioreactors directly to multi-column continuous Protein A chromatography to shrink facility footprint and capital cost.
+  - Host-Cell Protein (HCP) clearance risk | Monitoring persistent co-eluting CHO proteases (like cathepsin D or lipase) that slowly cleave antibodies or degrade polysorbate excipients on the shelf.
+  - Extractables and leachables (E&L) qualification | Testing single-use polymer bags, tubing, and sterilizing filters under solvent stress to ensure plasticizers do not poison cell culture or contaminate drug product.
+  - Aseptic fill-finish and isolator technology | Filling sterile drug product inside closed gloveless robotic isolators under ISO 5 laminar airflow to eliminate human contamination risk.
+  - Cold-chain and freeze-thaw cryoconcentration | Controlling freezing rates in large bioprocess bags so solutes do not segregate into concentrated pockets that denature proteins.
+  - Continuous viral clearance validation | Proving multi-log retrovirus and parvovirus removal across steady-state continuous chromatography and low-pH hold loops.
+  - Membrane adsorbers vs packed-bed resins | Using convective Q-membrane capsules for rapid trace DNA and virus polishing at high flowrates without diffusion-limited resin columns.
+  - Shear-stress characterization in pumps and spargers | Selecting low-shear diaphragm or magnetic-levitation pumps so mammalian cells and fragile viral vectors do not lyse during transfer.
+  - Off-gas respiratory quotient (RQ) monitoring | Tracking CO2 evolution divided by O2 uptake continuously to detect overflow metabolism (acetate/ethanol shift) in real time.
+  - Raw-material lot variability control | Screening peptones, trace metals, and chromatography resins proactively so subtle vendor shifts do not alter mAb charge variants or galactosylation.
+  - Facility segregation and unidirectional flow | Designing GMP suites with positive/negative pressure cascades and separate gowning, material, and waste airlocks to eliminate cross-contamination.
+- Biomedical engineering and therapeutics | Core concepts and practitioner terminology spanning Tissue engineering, Scaffold, Biomaterial, Biocompatibility.
+  - Tissue engineering | Growing tissues using cells, scaffolds and signals. | wiki=Tissue_engineering
+  - Scaffold | Structure supporting cell growth. | wiki=Tissue_engineering
+  - Biomaterial | Material designed to interact with biological systems. | wiki=Biomaterial
+  - Biocompatibility | Ability of a material to perform without adverse reactions. | wiki=Biocompatibility
+  - Stem cell | Cell that can differentiate into other cell types. | wiki=Stem_cell
+  - Induced pluripotent stem cell (iPSC) | Adult cell reprogrammed to pluripotency. | wiki=Induced_pluripotent_stem_cell
+  - Organoid | Miniature organ-like structure grown in vitro. | wiki=Organoid
+  - Bioprinting | 3D printing with living cells. | wiki=3D_bioprinting
+  - Microfluidics | Manipulating small fluid volumes in microchannels. | wiki=Microfluidics
+  - Lab-on-a-chip | Miniaturized device integrating lab functions. | wiki=Lab-on-a-chip
+    - Monoclonal antibody | Antibody from a single clone targeting one epitope. | wiki=Monoclonal_antibody
+    - Biologic | Drug derived from biological sources. | wiki=Biopharmaceutical
+    - mRNA vaccine | Vaccine delivering mRNA encoding an antigen. | wiki=MRNA_vaccine
+    - CAR-T cell therapy | T cells engineered with chimeric antigen receptors. | wiki=CAR_T_cell
+    - Gene therapy | Treating disease by modifying genes. | wiki=Gene_therapy
+    - AAV vector | Adeno-associated virus used to deliver genes. | wiki=Adeno-associated_virus
+    - Pharmacokinetics | How the body absorbs, distributes, metabolizes and excretes a drug. | wiki=Pharmacokinetics
+    - Pharmacodynamics | What a drug does to the body. | wiki=Pharmacodynamics
+    - Clinical trial phases | Phases I to IV testing safety and efficacy. | wiki=Clinical_trial
+    - IND | Investigational new drug application. | wiki=Investigational_New_Drug
+      - Organ-on-a-chip | Microfluidic device mimicking organ function. | wiki=Organ-on-a-chip
+      - Synthetic cell | Engineered cell-like system. | wiki=Artificial_cell
+  - Biologic drug modalities | Expanding far beyond small molecules into targeted protein, nucleic-acid, and living-cell medicines.
+    - Monoclonal antibodies (mAbs) and Fc engineering | Tuning half-life (FcRn binding) and immune-effector recruitment (ADCC/CDC) alongside high-affinity Fab target specificity.
+    - Bispecific antibodies and T-cell engagers | Bridging tumor antigens directly to CD3 on cytotoxic T-cells while managing cytokine-release syndrome (CRS) risk.
+    - Antibody-Drug Conjugates (ADCs) | Linking potent cytotoxic payloads to targeting antibodies via cleavable or non-cleavable linkers with tightly controlled Drug-to-Antibody Ratio (DAR)
+    - mRNA therapeutics and Lipid Nanoparticles (LNPs) | Combining N1-methylpseudouridine base modification to evade innate TLR sensing with ionizable lipids that release mRNA cleanly upon endosomal acidification.
+    - Antisense oligonucleotides (ASOs) and siRNA | Silencing disease-causing transcripts or redirecting exon splicing using chemically stabilized phosphorothioate and GalNAc liver-targeted conjugates.
+  - Gene and cell therapies | Delivering durable genetic edits or living engineered immune cells to patients.
+    - Adeno-Associated Virus (AAV) vector engineering | Matching capsid tropism (liver, CNS, muscle), empty-to-full capsid separation, and pre-existing neutralizing antibody screening.
+    - Lentiviral ex vivo transduction | Integrating therapeutic genes permanently into harvested hematopoietic stem cells or T-cells under strict replication-competent lentivirus (RCL) testing.
+    - Autologous vs allogeneic CAR-T cells | Weighing patient-specific vein-to-vein manufacturing complexity against off-the-shelf donor-edited cells designed to evade graft-versus-host and host rejection.
+    - TCR-T, NK-cell and macrophage therapies | Extending engineered cell therapy beyond surface antigens toward intracellular peptide-MHC targets and solid-tumor infiltration.
+  - Biomaterials, tissue engineering and medical devices | Interfacing engineered materials safely with living human physiology.
+    - Biocompatibility testing (ISO 10993) | Evaluating cytotoxicity, sensitization, hemocompatibility, pyrogenicity, and chronic implant foreign-body encapsulation.
+    - Hydrogels and decellularized extracellular scaffolds | Tuning stiffness, porosity, and degradation rate to support vascularized cell growth and controlled localized drug release.
+    - Organ-on-a-chip microfluidics | Culturing perfused human liver, lung, or gut tissue micro-models to catch human-specific toxicity missed in rodent studies.
+    - Implantable biosensors and closed-loop delivery | Pairing continuous glucose or neural monitoring with biofouling-resistant coatings and automated dosing pumps.
+  - Lab automation and biofoundries | Scaling wet-lab throughput with liquid-handling robotics, acoustic nanoliter dispensers (Echo), LIMS sample barcoding, and closed-loop active-learning Design-Build-Test-Learn (DBTL) cycles.
+  - Tissue-targeted LNP tropism (SORT lipids) | Tuning permanently charged supplemental lipids to redirect LNP delivery beyond the liver toward lung, spleen, or bone marrow.
+  - Circular RNA (circRNA) therapeutics | Removing free 5-prime and 3-prime ends via back-splicing to resist exonuclease degradation and extend durable protein translation.
+  - Self-amplifying RNA (saRNA) | Encoding viral replicase alongside the antigen so tiny vaccine doses amplify intracellularly. | wiki=Self-amplifying_RNA
+  - In vivo CAR-T engineering | Delivering targeted LNPs or lentiviruses directly into patients to reprogram circulating T-cells without costly ex vivo leukapheresis and cleanroom manufacturing.
+  - Induced Pluripotent Stem Cells (iPSCs) and hypoimmune editing | Differentiating master donor iPSCs into pancreatic islets, dopaminergic neurons, or cardiomyocytes while knocking out HLA and overexpressing CD47 to evade immune rejection.
+  - Targeted protein degradation (PROTACs and molecular glues) | Hijacking cellular E3 ubiquitin ligases to destroy disease-driving scaffolding proteins catalytically rather than merely occupying an active site.
+  - Radiolabeled antibody conjugates (radiopharmaceuticals) | Pairing tumor-homing peptides or antibodies with alpha/beta emitters (Lu-177, Ac-225) for localized radiation ablation.
+  - Companion diagnostics (CDx) | Co-developing validated biomarker assays alongside targeted therapeutics so clinical trials enroll responsive patient subpopulations.
+  - Implantable neural interfaces and bioelectronics | Balancing electrode impedance, flexible polymer compliance, and chronic glial-scar encapsulation for stable brain-computer recording.
+  - Microfluidic droplet screening | Encapsulating single antibody-secreting plasma cells or enzyme-producing yeast in picoliter water-in-oil droplets for ultra-high-throughput functional sorting.
+  - Exosome and extracellular vesicle engineering | Loading therapeutic RNAs or proteins into cell-derived lipid vesicles for low-immunogenicity natural tissue targeting.
+  - Oncolytic viral therapy | Engineering tumor-selective herpes, adeno, or vaccinia viruses that lyse cancer cells directly while recruiting systemic anti-tumor immunity.
+  - Personalized neoantigen cancer vaccines | Sequencing individual patient tumors to synthesize bespoke mRNA or peptide vaccines encoding tumor-specific somatic mutations.
+  - Bioresorbable implants and scaffolds | Tuning polylactic-co-glycolic acid (PLGA) or magnesium alloy degradation rates so surgical plates dissolve safely as native tissue heals.
+  - Point-of-care lateral flow and isothermal diagnostics | Deploying LAMP, RPA, and gold-nanoparticle strips for rapid instrument-free clinical testing in low-resource settings.
+  - Digital biomarkers and wearable physiology | Pairing continuous ECG, optical PPG, and accelerometry sensors with validated clinical endpoints in decentralized trials.

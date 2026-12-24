@@ -1,0 +1,286 @@
+# representation-learning | Machine learning and representation learning
+O | Suggested because Drew's interest in manifolds, topology and data connections is largely about learned representations. Representation learning finds features or embeddings that make data easier to use. The vocabulary spans supervised and unsupervised learning, latent spaces and embeddings, autoencoders, contrastive and self-supervised learning, and generative models. Experts distinguish the geometry of latent spaces (disentanglement, interpolation, manifold structure) and care about generalization, overfitting and evaluation. Naming the learning paradigm and the representation objective gets precise model designs.
+R | Ian Goodfellow, Yoshua Bengio, Aaron Courville, Deep Learning (free online) | https://www.deeplearningbook.org/
+R | Yoshua Bengio, Aaron Courville, Pascal Vincent, Representation Learning: A Review | https://arxiv.org/abs/1206.5538
+R | Distill journal | https://distill.pub/
+R | Dive into Deep Learning | https://d2l.ai/
+R | Wikipedia: Feature learning | https://en.wikipedia.org/wiki/Feature_learning
+R | Stanford CS231n notes | https://cs231n.github.io/
+R | 3Blue1Brown neural networks series | https://www.3blue1brown.com/topics/neural-networks
+
+- Foundations | Core concepts and practitioner terminology spanning Machine learning, Supervised learning, Unsupervised learning, Semi-supervised learning.
+  - Machine learning | Algorithms that learn patterns from data. | wiki=Machine_learning
+  - Supervised learning | Learning from labeled examples. | wiki=Supervised_learning
+  - Unsupervised learning | Learning structure from unlabeled data. | wiki=Unsupervised_learning
+  - Semi-supervised learning | Learning from few labeled and many unlabeled examples. | wiki=Weak_supervision
+  - Self-supervised learning | Learning from labels created from the data itself. | wiki=Self-supervised_learning
+    - Contrastive vs non-contrastive joint-embedding architectures | Learning semantic representations from unlabeled data without hand-crafted labels by pulling augmented views together while preventing trivial constant collapse. | wiki=Self-supervised_learning
+      - InfoNCE temperature scaling and hard-negative mining | Tuning softmax temperature tau in contrastive losses (SimCLR / CLIP) to control gradient concentration on the hardest false-negative pairs in a batch.
+        - Dimensional collapse and implicit rank regularization | Embedding vectors collapsing onto a low-dimensional linear subspace even when total variance stays non-zero, diagnosed via singular-value effective rank (RankMe) of the representation covariance matrix.
+          - Variance-Invariance-Covariance regularization (VICReg / Barlow Twins) | Replacing huge negative-pair batches with explicit hinge variance and off-diagonal cross-correlation decorrelation terms so every embedding dimension carries independent non-redundant signal. | fail=Setting covariance decorrelation weight too low lets representations drift silently into partial dimensional collapse while training loss still looks low
+            - Joint-Embedding Predictive Architecture (I-JEPA / V-JEPA) | Predicting masked target patch embeddings in abstract latent space rather than pixel space, avoiding wasted capacity on unpredictable fine-grained stochastic texture while relying on EMA target encoders to avoid collapse.
+              - Stop-gradient and EMA target encoder asymmetry (BYOL / DINO) | Stabilizing non-contrastive self-distillation by updating the teacher network as an exponential moving average of the student weights with centering and sharpening on teacher outputs.
+      - Attention pooling vs Attentive Probing | Replacing rigid mean or [CLS] pooling with a lightweight cross-attention head to extract task-relevant subspaces from frozen foundation encoders.
+      - Dual-stream vs single-stream multimodal encoders | Trading modular precomputable independent modality towers against deep early cross-attention fusion for fine-grained spatial reasoning.
+      - Hierarchical patch merging (Swin / ConvNeXt) | Shrinking spatial resolution progressively while widening channel dimension to capture both local texture and global object context efficiently.
+      - Rotary and learned relative positional embeddings in encoders | Generalizing sequence representations cleanly to longer documents and higher image resolutions at inference time.
+      - Bottleneck adapters and LoRA on frozen backbones | Specializing giant foundation encoders to domain-specific retrieval tasks by training tiny low-rank residual projections.
+      - Quantized latent diffusion autoencoders (SD-VAE / Flux-VAE) | Compressing high-resolution RGB images spatially by 8x into smooth perceptual latent grids so diffusion transformers scale cleanly.
+      - Graph-level readout pooling (sum, mean, max, Set2Set) | Preserving multiset cardinality in molecular graphs via sum pooling rather than mean pooling which erases molecule size.
+      - Time-series foundation encoders (Chronos, PatchTST) | Tokenizing continuous sensor or financial windows into overlapping patches for zero-shot forecasting and anomaly-detection embeddings.
+      - Evolutionary Model Merge | Technique using evolutionary algorithms (such as CMA-ES) to discover optimal recipes for combining open-source models in parameter space (weight interpolation) and data-flow space (layer routing) without gradient training. | src=https://arxiv.org/abs/2403.13187
+        - Parameter-Space Merging | Combining weights of distinct models layer-by-layer (e.g., via TIES-Merging or DARE) using evolutionarily optimized mixing coefficients. | src=https://arxiv.org/abs/2403.13187
+        - Data-Flow-Space Merging | Evolving non-linear execution paths that route intermediate activations across layers from different source models without averaging their weights. | src=https://arxiv.org/abs/2403.13187
+      - Temporally Adaptive Interpolated Distillation (TAID) | Knowledge distillation method that smoothly interpolates a dynamic intermediate target distribution from student to teacher over training time, preventing capacity-gap collapse in small models. | src=https://arxiv.org/abs/2501.16937 | frontier=2025
+      - Transformer² (Self-Adaptive LLMs) | Two-pass inference-time adaptation framework that classifies an incoming task and linearly combines RL-trained singular-value expert vectors to reweight an LLM on the fly. | wiki=Transformer_(deep_learning) | src=https://arxiv.org/abs/2501.06252 | frontier=2025
+        - Singular Value Fine-Tuning (SVF) | Parameter-efficient fine-tuning that freezes singular vectors from an SVD of weight matrices and learns only compact scaling vectors (z-vectors) for rapid compositional adaptation. | src=https://arxiv.org/abs/2501.06252 | frontier=2025
+      - Amortized LoRA Hypernetwork | Meta-trained neural network that predicts task- or document-specific LoRA weight adapters in a single sub-second forward pass, amortizing fine-tuning cost. | src=https://arxiv.org/abs/2602.15902 | frontier=2026
+        - Text-to-LoRA (T2L) | Hypernetwork that generates a zero-shot LoRA adapter directly from a natural-language task description without gradient steps at deployment. | src=https://arxiv.org/abs/2506.06105 | frontier=2025
+        - Doc-to-LoRA | Hypernetwork that internalizes arbitrary documents directly into LLM weights via sub-second LoRA generation, replacing long context windows with weight updates. | src=https://arxiv.org/abs/2602.15902 | frontier=2026
+      - Discovered Preference Optimization (DiscoPOP / LLM²) | LLM-driven evolutionary discovery of new preference optimization loss functions that blend logistic and exponential terms to outperform human-designed DPO. | src=https://arxiv.org/abs/2406.08414
+      - Continuous Thought Machine (CTM) | Neural architecture where each neuron maintains private temporal history and outputs are decoded from cross-neuron temporal synchronization, enabling emergent adaptive compute over internal ticks. | src=https://arxiv.org/abs/2505.05522 | frontier=2025
+        - Neural Synchronization Representation | Using the inner product of neuron firing histories across internal time ticks as the latent representation for attention and output readout in a CTM. | src=https://arxiv.org/abs/2505.05522 | frontier=2025
+      - Scaling In-Context Imitation Learning (SAIL) | Sakana AI method for scaling in-context imitation from demonstration trajectories without weight updates. | src=https://sakana.ai/sail/ | frontier=2026
+    - End-to-End Test-Time Training (TTT) for Long Context | Updating fast inner-loop neural weights directly during inference over streaming context tokens to replace quadratic KV-cache growth. | src=https://arxiv.org/abs/2512.23675 | frontier=2025
+    - GradLev Token-Parallel Test-Time Training via Costate Prediction | Eliminating sequential token dependencies inside Test-Time Training layers using parallel costate gradient predictors. | src=https://arxiv.org/abs/2609.34174 | frontier=2026
+    - Consolidating Reasoning with Test-Time Training | Adapting model weights temporarily on test-time problem structure to consolidate multi-step reasoning gains without permanent catastrophic forgetting. | src=https://arxiv.org/abs/2611.02104 | frontier=2026
+  - Reinforcement learning | Learning by acting and receiving rewards. | wiki=Reinforcement_learning
+  - Feature | Individual measurable property of data. | wiki=Feature_(machine_learning)
+  - Representation | Encoded form of data used by a model.
+  - Representation learning | Learning representations automatically rather than hand-engineering features. | wiki=Representation_learning
+  - Embedding | Mapping of discrete or complex objects into vectors. | wiki=Word_embedding
+  - Latent space | Space of hidden representations learned by a model. | wiki=Latent_space
+  - Latent variable | Variable not directly observed. | wiki=Latent_and_observable_variables
+  - Neural network | Model of layers of connected units. | wiki=Neural_network_(machine_learning)
+  - Loss function | Function measuring prediction error. | wiki=Loss_function
+  - Gradient descent | Optimization following negative gradients. | wiki=Gradient_descent
+  - Backpropagation | Computing gradients through a network. | wiki=Backpropagation
+  - Training set | Data used to fit a model. | wiki=Training,_validation,_and_test_data_sets
+  - Overfitting | Fitting training data too closely, hurting generalization. | wiki=Overfitting
+  - Generalization | Performance on unseen data. | wiki=Generalization_(learning)
+  - The representation hypothesis | Deep learning's core leverage comes from transforming raw entangled sensory inputs (pixels, waveforms, tokens) into structured geometric spaces where downstream tasks become simple linear or nearest-neighbor operations.
+    - Distributed representations vs localist one-hot codes | Encoding concepts as dense overlapping activation patterns yields exponential representational capacity and natural compositional generalization.
+    - Manifold hypothesis | High-dimensional natural data (images, speech, proteins, text) concentrates tightly near low-dimensional smooth manifolds embedded inside ambient space. | wiki=Manifold_hypothesis
+    - Disentanglement and factorized latents | Seeking representations where independent generative factors of variation (pose, lighting, object identity, style) align with separate orthogonal or modular subspaces.
+    - Invariance vs equivariance | Trading nuisance-discarding invariance (same class label regardless of rotation) against structure-preserving equivariance (rotating input rotates internal features predictably)
+  - Inductive biases and symmetry priors | Baking domain geometry cleanly into architectures so representations generalize from far fewer examples.
+    - Locality and translation equivariance (CNNs) | Exploiting spatial stationarity in images and audio via shared sliding filter weights.
+    - Permutation equivariance and relational graphs (GNNs / Transformers) | Treating unordered sets, molecules, and token sequences without arbitrary index ordering bias.
+      - Representation geometry and attention-rank dynamics | Tracking how residual-stream norm, token isotropy, and attention entropy evolve across depth during pretraining and fine-tuning.
+        - Anisotropy ("representation degeneration cone") in embeddings | Learned token and sentence embeddings clustering into a narrow high-cosine-similarity cone rather than filling the hypersphere uniformly, degrading naive cosine retrieval until whitened or contrastively fine-tuned.
+          - Rank collapse in deep self-attention without residual/MLP mixing | Pure stacked self-attention acting as a low-pass smoothing operator that contracts all token vectors exponentially toward a rank-1 average unless counteracted by skip connections, LayerNorm, and nonlinear MLPs.
+            - Attention sinks and massive activation outliers | Initial BOS or punctuation tokens absorbing large residual attention probability mass via a handful of extreme-magnitude hidden-state channels, breaking naive INT8/INT4 post-training quantization. | fail=Quantizing models with massive activation outliers per-tensor without channel smoothing (SmoothQuant) or rotation (QuaRot/SpinQuant) collapses perplexity catastrophically
+              - Rotary Position Embedding (RoPE) frequency base scaling | Encoding relative token distance via 2D pairwise rotations in Q/K subspaces and extending context length beyond pretraining windows via NTK-aware or YaRN frequency-band interpolation.
+      - SLCA-GRPO Cross-Segment Credit Assignment in Tool-Calling RL | Fixing group-relative policy optimization credit misattribution across multi-turn reasoning and tool-execution segments. | src=https://arxiv.org/abs/2609.29050 | frontier=2026
+      - Pref-GRPO Pairwise Preference Reward for Generative RL | Stabilizing GRPO policy updates with pairwise preference rewards to prevent reward-model exploitation in text-to-image generation. | src=https://arxiv.org/abs/2508.20751 | frontier=2025
+    - Group-equivariant networks (SE(3), E(n)) | Preserving 3D rotational and translational physical laws exactly in molecular folding, point-cloud perception, and robotics.
+    - Bottlenecks and sparsity priors | Forcing representations through low-rank, quantized, or sparse-coding bottlenecks to strip memorization noise and encourage reusable primitives.
+  - Representation vs end-to-end supervision | Comparing task-specific supervised features (prone to narrow shortcut overfitting) against broad self-supervised foundation representations that transfer cleanly across dozens of downstream tasks.
+  - Compositional generalization in latent space | Testing whether representations combine familiar primitives ("red" + "cube") cleanly into novel unseen combinations without retraining from scratch.
+  - Linear separability and kernel perspective | Viewing deep encoders as learned adaptive feature maps phi(x) that project tangled raw inputs into spaces where simple linear classifiers or cosine retrieval succeed.
+  - Identifiability in latent variable models | Fundamental theoretical result (Locatello et al.) proving purely unsupervised disentanglement is unidentifiable without inductive biases, weak supervision, temporal smoothness, or sparse interventions.
+  - Causal representation learning (Schölkopf et al.) | Seeking latent variables that correspond directly to independent physical causal mechanisms so out-of-distribution interventions only perturb sparse local factors.
+  - Information-theoretic view of representation quality | Balancing sufficiency (retaining task-relevant mutual information) against minimality (discarding nuisance background variation)
+  - Shortcut learning and Clever Hans features | Recognizing that representations trained on biased correlations encode watermarks, camera metadata, or dataset artifacts unless explicitly audited and regularized.
+  - Neural Collapse (NC1–NC4, Papyan et al.) | Empirical phenomenon in terminal supervised training where within-class penultimate features collapse onto their class means, forming a maximally separated Equiangular Tight Frame (simplex ETF)
+  - Feature reuse vs rapid adaptation | Separating deep pretrained features that transfer unchanged across tasks from meta-learned initializations positioned for fast gradient adaptation.
+  - Geometric inductive bias matching | Aligning representation space curvature (Euclidean, spherical, hyperbolic, product manifolds) directly to the underlying relational structure of the domain.
+  - Dimensionality-vs-generalization trade-off | Wider embeddings reduce superposition interference and boost retrieval recall while demanding stronger regularization and larger negative pools.
+  - Representation invariance auditing | Measuring cosine stability of embeddings under benign perturbations (paraphrase, lighting shift, audio noise, synonymous codon swaps)
+  - Representation compactness vs downstream linearity | Measuring how few latent dimensions are needed before linear-probe accuracy plateaus across diverse transfer benchmarks.
+  - Feature-norm scaling and logit temperature | Controlling embedding vector norms during training so softmax saturation does not freeze gradient updates on hard examples.
+  - Symmetry-breaking in latent spaces | Understanding how random initialization and mini-batch noise break permutation symmetry among hidden neurons during self-supervised learning.
+  - Multi-task gradient conflict (PCGrad) | Resolving opposing gradient directions when one shared encoder trains simultaneously on retrieval, classification, and generation objectives.
+  - Continual feature plasticity | Preserving an encoder's capacity to absorb novel visual or linguistic concepts cleanly without losing prior geometric neighborhoods.
+  - Latent-space smoothness and Lipschitz regularization | Bounding encoder sensitivity to tiny input perturbations so neighboring points in input space stay neighboring in representation space.
+  - Representation geometry of hierarchies | Observing how fine-grained child classes cluster inside coarser parent cones inside deep pretrained vision and language encoders.
+  - Inductive bias of data ordering and curriculum | Presenting clean high-signal canonical examples before noisy hard negatives to stabilize early embedding geometry.
+- Architectures | Core concepts and practitioner terminology spanning Multilayer perceptron, Activation function, Convolutional neural network, Recurrent neural network.
+  - Multilayer perceptron | Fully connected feedforward network. | wiki=Multilayer_perceptron
+  - Activation function | Nonlinearity applied to neuron outputs. | wiki=Activation_function
+  - Convolutional neural network | Network using convolutional layers. | wiki=Convolutional_neural_network
+  - Recurrent neural network | Network with loops for sequences. | wiki=Recurrent_neural_network
+  - Attention | Weighting inputs by relevance. | wiki=Attention_(machine_learning)
+  - Autoencoder | Network learning to reconstruct its input through a bottleneck. | wiki=Autoencoder
+  - Variational autoencoder (VAE) | Regularizing encoder posteriors toward a smooth continuous prior (typically isotropic Gaussian) via KL divergence for smooth generative interpolation. | wiki=Variational_autoencoder
+  - Denoising autoencoder | Autoencoder reconstructing clean inputs from corrupted ones. | wiki=Autoencoder
+  - Generative adversarial network (GAN) | Generator and discriminator trained adversarially. | wiki=Generative_adversarial_network
+  - Diffusion model | Generative model reversing a gradual noising process. | wiki=Diffusion_model
+  - Normalizing flow | Generative model using invertible transformations. | wiki=Flow-based_generative_model
+  - Energy-based model | Model defining probabilities via an energy function. | wiki=Energy-based_model
+    - Graph neural network | Network operating on graphs. | wiki=Graph_neural_network
+    - Foundation model | Large model trained on broad data adaptable to many tasks. | wiki=Foundation_model
+    - Large language model | Large model trained on text. | wiki=Large_language_model
+  - Autoencoder family | Learning compact latent codes through input reconstruction or denoising.
+    - Vector-Quantized Autoencoders (VQ-VAE / FSQ / LFQ) | Snapping continuous latents onto discrete learned codebook tokens (or finite scalar grids) to interface cleanly with autoregressive transformers for image, audio, and video generation.
+    - Masked Autoencoders (MAE / BERT / AudioMAE) | Masking a large fraction of input patches or tokens and reconstructing missing content from unmasked context to learn rich semantic structure without labeled pairs.
+  - Transformer and sequence-representation backbones | Scalable attention and state-space architectures unifying text, vision, audio, and biology.
+    - Bidirectional encoders vs causal decoders | Contrasting full-context bidirectional embeddings (DeBERTa, ModernBERT, ViT, ESM-2) against autoregressive causal representations repurposed via last-token or mean pooling.
+    - Cross-attention and Perceiver latent bottlenecks | Compressing massive arbitrary multimodal inputs into a fixed array of learned latent query tokens cleanly.
+    - State-Space Models (S4, Mamba, hybrid attention-SSM) | Learning continuous-time recurrent latent summaries with linear sequence-length scaling.
+  - Multimodal joint-embedding architectures | Aligning disparate sensory modalities inside one shared geometric space.
+    - Dual-encoder contrastive alignment (CLIP, SigLIP, CLAP) | Training separate vision/audio and text towers to map matched pairs close in cosine similarity while pushing mismatched pairs apart.
+    - Cross-modal fusion connectors (Q-Former, MLP projectors) | Translating frozen vision or audio patch embeddings cleanly into an LLM's native token-embedding space.
+  - Graph and geometric encoders | Learning node, edge, and whole-graph representations across molecules, social networks, and 3D meshes.
+    - Message-Passing Neural Networks (MPNN, GAT, GraphSAGE) | Aggregating local neighborhood features iteratively while guarding against oversmoothing and oversquashing across narrow graph bridges.
+    - Positional and structural graph encodings (Laplacian PE, RWSE) | Injecting spectral and random-walk geometry so Graph Transformers distinguish non-isomorphic structures beyond the 1-WL test.
+  - Residual connections and identity-preserving feature refinement | Viewing deep ResNet and Transformer layers as iterative continuous refinements along a shared representation highway rather than destructive layer-by-layer re-encodings.
+  - Feature Pyramid Networks (FPN) and multi-scale fusion | Combining high-resolution fine-detail early features with low-resolution semantic late features for dense object detection and segmentation.
+  - Pooling strategies for sequence embeddings | Comparing [CLS] token pooling, mean pooling, attention-weighted pooling, and last-token causal pooling (with bidirectional-attention adaptation) for document retrieval.
+  - Late-interaction multi-vector encoders (ColBERT / ColPali) | Retaining per-token or per-patch embeddings and computing fast MaxSim cross-token alignment at query time for much sharper fine-grained retrieval than single-vector compression.
+  - Sparse learned lexical representations (SPLADE) | Projecting transformer outputs onto vocabulary space with ReLU and FLOPS regularization so semantic expansion runs directly inside classic inverted-index search engines.
+  - Discrete neural audio and video tokenizers (EnCodec, SoundStream, Cosmos) | Compressing continuous waveforms and video clips into Residual Vector Quantization (RVQ) streams for unified multimodal autoregressive transformers.
+  - Slot Attention and object-centric encoders | Partitioning visual scenes unsupervised into a small set of permutation-equivariant object slots for relational reasoning and robotic manipulation.
+  - Equivariant Point-Cloud and Molecular Encoders (EGNN, PaiNN, NequIP) | Separating invariant scalar features from equivariant 3D vector/tensor channels so atomic forces and conformations rotate cleanly with the molecule.
+  - Hypernetworks and implicit neural representations (INR / SIREN) | Representing continuous 2D images, 3D SDFs, or audio fields directly as compact coordinate-to-value neural network weights.
+  - Mixture-of-Experts (MoE) representation routing | Allocating specialized sparse sub-networks dynamically per token or modality to scale representational capacity without proportional inference FLOPs.
+  - Cross-encoder vs bi-encoder retrieval trade-off | Bi-encoders precompute scalable document vectors for millisecond ANN search, while cross-encoders attend jointly over query+document pairs for top-K reranking precision.
+  - Residual Vector Quantization (RVQ) | Quantizing continuous latent residuals iteratively across hierarchical codebooks so coarse-to-fine audio and video tokens compress cleanly.
+  - Finite Scalar Quantization (FSQ) | Replacing brittle learned VQ-VAE codebooks (which suffer codebook collapse) with simple fixed per-dimension integer grids.
+  - Multi-head latent attention and KV compression | Compressing key-value representations into low-rank shared latents to cut long-context memory bandwidth without losing retrieval fidelity.
+- Embeddings and latent geometry | Core concepts and practitioner terminology spanning Word2vec, GloVe, Cosine similarity, Vector database.
+  - Word2vec | Method learning word embeddings from context. | wiki=Word2Vec
+    - Metric learning and retrieval embedding alignment | Mapping heterogeneous modalities (text, code, images, molecules) into a shared geometry optimized for approximate nearest-neighbor (ANN) recall.
+      - Matryoshka Representation Learning (MRL) | Training nested multi-granularity loss objectives across truncated prefix slices of the embedding vector so downstream vector databases can trade dimension for recall dynamically without re-embedding.
+        - Modality gap in dual-encoder vision-language models (CLIP) | Image and text embeddings occupying two cleanly separated cones on the unit hypersphere due to initialization and contrastive temperature, limiting zero-shot cross-modal arithmetic until calibrated.
+  - GloVe | Word embeddings from global co-occurrence statistics. | wiki=GloVe
+  - Cosine similarity | Similarity based on angle between vectors. | wiki=Cosine_similarity
+  - Vector database | Database for storing and searching embeddings. | wiki=Vector_database
+  - Nearest neighbor search | Algorithmic retrieval of the closest embedding vectors in a metric space, typically accelerated via HNSW or IVF indexes. | wiki=Nearest_neighbor_search
+  - Approximate nearest neighbor | Fast, approximate search for nearest vectors. | wiki=Nearest_neighbor_search
+  - Dimensionality reduction | Reducing number of variables. | wiki=Dimensionality_reduction
+  - Manifold learning | Nonlinear reduction assuming data lies on a manifold. | wiki=Nonlinear_dimensionality_reduction
+  - Interpolation in latent space | Generating intermediate samples between latent points. | prompt=Interpolate linearly between two latent codes and decode the sequence.
+    - Disentanglement | Latent factors corresponding to independent generative factors.
+    - Disentangled representation | Representation where each factor varies independently.
+    - Beta-VAE | VAE variant encouraging disentanglement.
+    - Latent arithmetic | Combining latent vectors to manipulate attributes.
+    - Posterior collapse | VAE failure where latent variables are ignored.
+    - Mode collapse | GAN failure producing limited variety. | wiki=Generative_adversarial_network
+    - Intrinsic dimension | Dimension of underlying data manifold. | wiki=Intrinsic_dimension
+  - Cosine similarity, dot products and hyperspherical geometry | L2-normalizing embeddings onto the unit hypersphere S^(d-1) so magnitude noise vanishes and angular distance governs semantic proximity.
+    - Alignment and uniformity (Wang & Isola) | Two core geometric invariants of strong contrastive spaces: positive pairs cluster tightly (alignment) while all classes spread evenly over the hypersphere (uniformity)
+    - Anisotropy and representation degeneration (narrow cone problem) | Untuned causal LLM and BERT token embeddings often cluster inside a tight narrow cone, requiring whitening, contrastive fine-tuning, or mean-centering before retrieval.
+    - Modality gap in CLIP | Empirical phenomenon where image embeddings and text embeddings occupy distinct separated shells on the hypersphere despite strong cross-modal retrieval accuracy.
+  - Dimensionality, collapse and rank diagnostics | Measuring whether a learned representation uses its full capacity or collapses into trivial subspaces.
+    - Complete collapse vs dimensional collapse | Distinguishing total constant-vector collapse from subtle collapse where embeddings span only a tiny low-rank subspace (diagnosed via singular-value spectrum / RankMe)
+    - Binary and product quantization (BQ / PQ / SQ) | Compressing float32 embeddings into 1-bit Hamming codes or sub-vector centroids for massive vector-index RAM reduction with minimal recall drop.
+  - Non-Euclidean and structured embedding spaces | Matching ambient geometry to the intrinsic topology of the data.
+    - Hyperbolic (Poincaré / Lorentz) embeddings | Packing exponentially branching trees, ontologies, and hierarchies cleanly into low-dimensional negatively curved space.
+    - Box embeddings and order embeddings | Representing asymmetric entailment and set containment ("dog" inside "mammal") via nested hyper-rectangles rather than symmetric point distances.
+    - Metric learning and triplet/ArcFace margins | Adding angular margin penalties on the hypersphere so face-recognition and retrieval embeddings separate hard negative look-alikes cleanly.
+  - Embedding arithmetic and latent traversal | Navigating smooth semantic directions, analogy offsets, and spherical interpolation (SLERP) across generative and retrieval latents.
+  - Whitening and ZCA decorrelation | Post-processing raw embeddings to zero mean and identity covariance so isotropic cosine similarity stops being dominated by a handful of high-variance outlier axes.
+  - Isotropy metrics and effective rank (RankMe / AlphaReQ) | Tracking singular-value entropy of embedding matrices during training to detect silent dimensional collapse early without waiting for labeled downstream evals.
+  - Hubness problem in high-dimensional retrieval | Phenomenon where certain "hub" vectors appear as nearest neighbors to disproportionately many unrelated queries; mitigated by CSLS (Cross-domain Similarity Local Scaling) or inverted softmax.
+  - Approximate Nearest Neighbor (ANN) index geometry | Navigating recall-vs-latency-vs-RAM trade-offs across HNSW hierarchical navigable small-world graphs, IVF-PQ inverted file clusters, and DiskANN Vamana SSD graphs.
+  - Cross-lingual and cross-modal Procrustes alignment | Mapping independently trained English and Japanese (or text and protein) embedding spaces onto each other via linear orthogonal rotations when anchor pairs exist.
+  - Spherical k-means and von Mises-Fisher clustering | Clustering L2-normalized embeddings naturally on the unit hypersphere rather than applying unnormalized Euclidean centroids.
+  - Concept bottlenecks and interpretable projection heads | Factoring intermediate representations through human-verifiable attribute vectors or sparse dictionary codes so downstream decisions stay auditable.
+  - Hierarchical and tree-structured embeddings | Encoding taxonomy depth cleanly via vector norm in Poincaré balls or nested entailment cones.
+  - Asymmetric query-vs-document encoding | Using distinct query and passage prefixes (or lightweight query towers paired with heavy offline document towers) to capture asymmetric search intent cleanly.
+  - Quantization-aware embedding training | Training representations explicitly with straight-through binary or int8 rounding so compressed production vector indexes retain near-float32 recall.
+  - Centered Kernel Alignment (CKA) across layers | Quantifying representational similarity between two models or layers invariantly to orthogonal rotations and isotropic scaling.
+  - Local intrinsic dimension (LID) of embeddings | Tracking how sharply representation manifolds expand in early layers and compress into clean low-dimensional task subspaces near the output.
+  - Temperature scaling and similarity calibration | Calibrating raw cosine similarity scores into meaningful calibrated probabilities before setting production retrieval or deduplication thresholds.
+  - Sparse-dense hybrid fusion (Reciprocal Rank Fusion / RRF) | Combining ranked lists from dense semantic vectors and sparse lexical BM25 cleanly without brittle score-scale normalization.
+  - Nearest-neighbor graph reciprocity (mutual k-NN) | Filtering asymmetric hub neighbors by requiring two items to appear inside each other's top-k neighborhood before linking them.
+  - Subspace clustering and low-rank projection | Modeling multi-faceted documents or polysemous words as unions of distinct linear subspaces rather than single centroid points.
+  - Geodesic interpolation on the hypersphere (SLERP) | Moving smoothly between two L2-normalized embeddings along the great-circle arc rather than cutting through low-norm interior space.
+  - Orthogonal Procrustes drift monitoring | Measuring how much an updated embedding model's geometry rotated relative to the previous production index using a fixed anchor set.
+  - Product-space embeddings (Euclidean + Spherical + Hyperbolic) | Combining flat, positively curved, and negatively curved component manifolds to embed mixed relational graphs faithfully.
+  - Sparse binary hashing (SimHash / LSH) | Projecting dense vectors via random hyperplanes into compact locality-sensitive bit signatures for ultra-fast near-duplicate detection.
+  - Vector-index recall-latency tuning (efSearch, nprobe) | Calibrating ANN graph traversal breadth at query time to balance p99 latency against exact-kNN recall cleanly.
+  - Out-of-vocabulary and rare-entity embedding fragility | Recognizing that rare proper nouns and fresh technical codes suffer noisy dense vectors unless backed by lexical BM25 hybrid scoring.
+- Contrastive and self-supervised methods | Core concepts and practitioner terminology spanning Contrastive learning, Positive pair, Negative sample, InfoNCE.
+  - Contrastive learning | Learning by pulling similar pairs together and pushing dissimilar apart. | wiki=Self-supervised_learning
+  - Positive pair | Two views of the same item treated as similar.
+  - Negative sample | Example treated as dissimilar.
+  - InfoNCE | Contrastive loss used in many self-supervised methods.
+  - SimCLR | Contrastive self-supervised method with augmentations.
+  - MoCo | Contrastive method with momentum encoder.
+  - BYOL | Self-supervised method without negative samples.
+  - Data augmentation | Creating modified training examples. | wiki=Data_augmentation
+    - CLIP | Model learning joint image-text embeddings with contrastive learning.
+    - Multimodal embedding | Embedding aligning data from different modalities.
+    - Cross-modal retrieval | Retrieving items in one modality using another. | wiki=Cross-modal_retrieval
+    - Linear probe | Training a linear classifier on frozen representations.
+    - Transfer learning | Reusing representations learned on one task for another. | wiki=Transfer_learning
+    - Fine-tuning | Continuing training on a new task.
+    - Pretraining | Initial training on large data.
+  - Instance-discrimination contrastive learning | Pulling augmented views of the same sample together while repelling negatives.
+    - InfoNCE / NT-Xent loss and temperature tau | Softmax cross-entropy over cosine similarities where temperature tau controls how sharply the loss focuses on hard negatives.
+    - SimCLR vs MoCo (momentum queue) | Trading giant in-batch negative sizes against a momentum-updated memory bank of past keys to decouple negative count from GPU batch size.
+    - Hard-negative mining and false-negative bias | Finding semantically close distractors that sharpen decision boundaries while avoiding pushing apart unlabeled identical-class pairs.
+    - Data-augmentation design as implicit invariance | Recognizing that cropping, color-jitter, and blur define *exactly* which visual features the encoder discards versus preserves.
+  - Non-contrastive self-distillation | Eliminating explicit negative pairs completely without collapsing to constant outputs.
+    - BYOL and SimSiam (stop-gradient + predictor asymmetry) | Preventing collapse purely through an asymmetric online predictor head and momentum target encoder with stop-gradient.
+    - DINO and DINOv2 (self-distillation with Sinkhorn/centering) | Matching sharpened teacher-student softmax distributions across local-to-global image crops to yield crisp emergent semantic object segmentation.
+  - Redundancy-reduction and covariance regularization | Preventing dimensional collapse explicitly via matrix-level geometric penalties.
+    - Barlow Twins | Pushing the cross-correlation matrix between twin augmented embeddings cleanly toward the identity matrix.
+    - VICReg (Variance, Invariance, Covariance) | Decomposing self-supervised learning into three explicit interpretable terms: pull pairs together, keep per-dimension variance above floor, and decorrelate off-diagonal covariances.
+  - Retrieval-specialized text embedding training (E5, BGE, Nomic, GTE) | Combining large-scale weak contrastive pretraining with hard-negative instruction-prefixed fine-tuning and late-interaction token matching (ColBERT / MaxSim)
+  - Positive-pair construction across modalities | Designing domain-faithful augmentations: random resized crops and color jitter for vision, time-frequency SpecAugment for audio, dropout masks (SimCSE) for text, and subgraph/conformer views for molecules.
+  - SigLIP (pairwise sigmoid contrastive loss) | Replacing global batch-wide softmax normalization with independent pairwise binary sigmoid loss, cutting distributed all-gather communication and improving small-batch scaling. | wiki=Contrastive_language–image_pre-training
+  - Supervised Contrastive Learning (SupCon) | Generalizing InfoNCE to pull all same-class examples together simultaneously in a batch for tighter intra-class clusters and higher calibration robustness.
+  - Predictive coding and Contrastive Predictive Coding (CPC) | Predicting future latent states across temporal horizons in speech, video, and RL via InfoNCE to capture slow-moving global semantics.
+  - Masked Language vs Masked Image vs Masked Audio Modeling | Tuning mask ratio dramatically by modality redundancy (low in dense text, high in spatially redundant pixels and spectrograms) so the encoder cannot cheat by local interpolation.
+  - Multimodal alignment beyond two towers (ImageBind / LanguageBind) | Anchoring audio, depth, thermal, IMU, and 3D point clouds simultaneously to a shared image-text hub so emergent zero-shot cross-modal retrieval works between pairs never seen together.
+  - Distillation of giant teachers into compact embedders | Transferring dense similarity geometry from multi-billion-parameter vision/text teachers into fast edge-ready student encoders via KL-matching on pairwise cosine matrices.
+  - Curriculum and multi-stage hard-negative mining | Stepping cleanly from easy in-batch random negatives to mined BM25 and cross-encoder-filtered hard negatives (removing false negatives via margin distillation)
+  - Debiased contrastive learning | Reweighting negative terms mathematically to counteract accidental same-class collisions when class cardinality is small.
+  - Multi-crop augmentation strategy (SwAV / DINO) | Pairing two high-resolution global views with several smaller local crops to teach object-part-to-whole semantic correspondence efficiently.
+  - Stop-gradient and exponential moving average (EMA) teacher dynamics | Stabilizing non-contrastive self-distillation so slow-moving target representations provide consistent regression anchors.
+  - Hard-negative false-negative filtering | Using a stronger teacher cross-encoder to discard candidate hard negatives that are actually valid positive answers before contrastive training.
+  - Masked latent trajectory prediction in video | Predicting future abstract scene tokens across masked spacetime cubes so video encoders learn object dynamics instead of fluttering leaves.
+  - In-batch vs cross-device negative gathering | Gathering embeddings across distributed GPUs cleanly before computing InfoNCE so global negative diversity scales with cluster size.
+  - Asymmetric loss weighting for noisy web pairs | Down-weighting low-confidence alt-text or scraped captions dynamically so noisy web data does not pull clean clusters apart.
+  - Masked-prediction target stabilization (EMA / Sinkhorn) | Preventing representation collapse in JEPA and data2vec by predicting contextualized features from a slowly updated momentum teacher.
+  - Multi-positive contrastive objectives | Handling datasets where multiple distinct captions, photos, or paraphrases map to the exact same semantic entity without treating true siblings as negatives.
+  - Cross-modal hard-negative synthesis | Generating subtle minimally altered captions (swapped verb, flipped color, altered count) to train compositionally sharp multimodal encoders.
+  - Self-supervised speech representations (wav2vec 2.0, HuBERT) | Predicting masked discrete acoustic cluster targets from raw audio waveforms to learn phoneme and speaker geometry without transcripts.
+  - Molecular 3D conformer pretraining | Denoising perturbed 3D atomic coordinates to learn physical force-field and binding-pocket representations unsupervised.
+  - Augmentation-free self-supervised learning | Using natural temporal video adjacency, multi-view camera geometry, or document-section co-occurrence instead of hand-crafted pixel crops.
+- Evaluation and frontier | Core concepts and practitioner terminology spanning Regularization, Dropout, Batch normalization, Layer normalization.
+  - Regularization | Techniques reducing overfitting. | wiki=Regularization_(mathematics)
+  - Dropout | Randomly dropping units during training. | wiki=Dropout_(neural_networks)
+  - Batch normalization | Normalizing layer inputs across a batch. | wiki=Batch_normalization
+  - Layer normalization | Normalizing across features per example. | wiki=Normalization_(machine_learning)
+    - Mutual information estimation | Estimating dependence between representations and inputs. | wiki=Mutual_information
+    - Information bottleneck | Compressing representations while keeping task-relevant information. | wiki=Information_bottleneck_method
+    - Representational similarity | Comparing representations across models.
+    - Grokking | Abrupt delayed jump from pure training-set memorization to near-perfect test generalization long after training loss plateaus.
+      - Mechanistic interpretability | Reverse-engineering representations and circuits. | wiki=Mechanistic_interpretability
+      - World model | Learned model of environment dynamics used for prediction and planning. | wiki=Mental_model
+  - Standard representation evaluation protocols | Measuring embedding quality rigorously across transfer, retrieval, and geometry.
+    - Linear probing vs k-NN vs fine-tuning | Testing whether semantic classes are already linearly separable (linear probe) or locally clustered (k-NN) in frozen features without distorting the backbone.
+    - MTEB and BEIR retrieval benchmarks | Auditing zero-shot out-of-domain document retrieval, reranking, clustering, and semantic textual similarity across diverse specialized corpora.
+    - Compositionality and relational benchmarks (Winoground, SugarCrepe) | Exposing bag-of-words shortcuts in multimodal encoders where swapped word order or attribute binding breaks retrieval.
+  - Embedding drift, versioning and production engineering | Managing vector spaces reliably inside live search and RAG systems.
+    - Re-indexing and backward-compatible embeddings | Avoiding silent cosine-similarity breakage when upgrading embedding models; asymmetric compatible training lets queries upgrade without re-embedding billions of archived documents.
+    - Hybrid dense + sparse (BM25 / SPLADE) retrieval | Pairing semantic dense embeddings with lexical sparse matching and cross-encoder rerankers so exact part numbers, rare acronyms, and novel names never slip through.
+  - Frontier directions in representation learning | Where modern representation theory is heading.
+    - Platonic Representation Hypothesis (Huh et al.) | Evidence that sufficiently scaled vision and language models trained on distinct modalities converge toward a shared statistical model of underlying physical reality.
+    - World-model latent prediction | Learning temporally predictive video and action-conditioned embeddings (JEPA, Genie) that capture physics and causality directly in latent space without pixel reconstruction waste.
+    - Test-time representation adaptation | Refining embeddings dynamically on unlabeled test-domain batches via entropy minimization or self-supervised auxiliary heads to survive severe distribution shift.
+  - Linear probe vs MLP probe vs few-shot transfer | Checking whether new tasks require only a single linear hyperplane (strong representation) or heavy nonlinear re-encoding (weak entangled representation)
+  - Out-of-distribution (OOD) and domain-shift robustness | Evaluating frozen embeddings across distribution shifts (ImageNet-R, ImageNet-Sketch, biomedical/legal BEIR splits) to expose brittle dataset-specific shortcuts.
+  - Embedding space visualization pitfalls | Understanding that 2D t-SNE/UMAP projections compress thousands of dimensions aggressively and must always be paired with quantitative k-NN, recall@K, and RankMe metrics.
+  - RAG chunking and contextual embedding | Enriching split document chunks with document-level headers or late-chunking contextual attention so pronouns and acronyms retain full meaning inside retrieval vectors.
+  - Embedding inversion and privacy risks | Recognizing that dense text embeddings retain enough syntactic and entity information to partially reconstruct original private input sentences unless protected or obfuscated.
+  - Multimodal unified token spaces | Exploring whether native early-fusion transformers processing interleaved text, image, audio, and video tokens surpass stitched dual-encoder adapters.
+  - Continual representation learning without drift | Updating foundation encoders on fresh world knowledge while preserving backward geometric compatibility with existing billion-scale vector indexes.
+  - Scaling laws of self-supervised representation quality | Studying how data curation, deduplication, and diversity (as in DINOv2's automated retrieval curation) yield far sharper representations than raw uncurated web volume alone.
+  - Foundation embeddings in science | Applying self-supervised representation learning to histopathology whole-slide images, single-cell transcriptomes, seismic waveforms, and satellite Earth-observation imagery.
+  - Retrieval recall@K vs NDCG@K vs MRR | Selecting the right ranking metric for first-stage vector retrieval (Recall@100) versus final top-of-page precision (NDCG@10 / MRR)
+  - Domain adaptation via lightweight LoRA on embedders | Specializing general text or image embedders onto proprietary legal, medical, or code corpora rapidly without catastrophic forgetting.
+  - Zero-shot cross-modal transfer | Evaluating whether aligning text, vision, and audio into one shared embedding hub unlocks unseen task combinations without paired training labels.
+  - Representation steering and concept editing | Subtracting spurious bias directions or projecting embeddings onto task-relevant subspaces directly at inference time.
+  - Linear-probe hyperparameter sensitivity | Standardizing learning-rate sweeps and L2 regularization when comparing frozen encoders so evaluation noise does not masquerade as model quality.
+  - Retrieval calibration across domain shifts | Checking similarity score distributions on out-of-domain queries so fixed cosine cutoffs do not silently return empty or noisy results.
+  - Embedding compression benchmarks (float32 vs int8 vs binary + rescoring) | Storing compact binary vectors in RAM for fast first-stage candidate fetch and rescoring top candidates with int8 or float32 vectors from SSD.
+  - Multimodal grounding evaluation | Verifying that aligned embeddings preserve spatial relations, negation, counting, and fine-grained OCR text inside images.
+  - Long-context document embedding fidelity | Testing whether full-document embeddings retain facts buried in the middle of 32k-token contracts rather than biasing solely toward opening paragraphs.
+  - Synthetic data generation for specialized embedders | Using strong LLMs to generate realistic domain-specific query-passage pairs and hard negatives for low-resource enterprise retrieval.
+  - Unified world-model representations for embodied agents | Training shared visual-proprioceptive latent spaces that predict future states cleanly under candidate robot actions.
+  - Geometric interpretability of learned manifolds | Combining intrinsic-dimension tracking, CKA alignment, and sparse autoencoders to audit exactly what structure a representation captures.

@@ -1,0 +1,1004 @@
+# architecture | Physical architecture
+O | Architecture is the design and construction of buildings and spaces. The vocabulary covers elements (columns, arches, vaults), spatial organization (plan, section, circulation, parti), structure (load paths, trusses, cantilevers), building science (envelope, daylighting, thermal performance), representation (plans, elevations, sections, BIM) and styles across history. Architects think in section and circulation as much as facade, and they speak of program, massing and parti. Naming these precisely gets designs that respect structure and use.
+R | Francis D. K. Ching, author of Architecture: Form, Space, and Order | https://en.wikipedia.org/wiki/Francis_D._K._Ching
+R | Wikipedia: Architecture | https://en.wikipedia.org/wiki/Architecture
+R | Wikipedia: Glossary of architecture | https://en.wikipedia.org/wiki/Glossary_of_architecture
+R | ArchDaily | https://www.archdaily.com/
+R | MIT OpenCourseWare: Architecture | https://ocw.mit.edu/search/?d=Architecture
+R | Royal Institute of British Architects (RIBA) | https://www.architecture.com/
+R | Le Corbusier, Towards a New Architecture | https://en.wikipedia.org/wiki/Toward_an_Architecture
+
+- Foundations | Core architectural principles covering site analysis, proportion, tectonic expression, representation conventions, and architectural theory.
+  - Architecture | Art and science of designing buildings and spaces. | wiki=Architecture
+  - Plan | Horizontal drawing showing layout from above. | wiki=Floor_plan
+  - Section (drawing) | A view showing a vertical cut through a building, revealing floor levels, structure and spaces. | wiki=Architectural_drawing | prompt=Draw a longitudinal section showing the double-height atrium.
+  - Elevation (drawing) | An orthographic view of a building face or interior wall. | wiki=Multiview_orthographic_projection
+  - Facade | The exterior face of a building. | wiki=Façade
+    - Pro-DG Procedural Diffusion Guidance for Architectural Facades | Combining grammar-based architectural facade rules with diffusion sampling so generated elevations respect structural bays, glazing ratios, and floor levels. | src=https://arxiv.org/abs/2504.01571 | frontier=2025
+      - Masonry and structural load-path mechanics | Channeling gravity loads cleanly along compression thrust lines without inducing unreinforced tensile cracking. | wiki=Arch
+        - Line of thrust and middle-third kern rule (Heyman's safe theorem) | Ensuring the resultant compressive force stays within the middle third of a masonry voussoir section so mortar joints never open in tension.
+          - Lateral thrust resolution via flying buttresses and iron tie rods | Counteracting outward horizontal arch/vault reactions through heavy exterior piers, pinnacles adding vertical dead weight, or concealed tension ties.
+            - Differential foundation settlement and hinge formation | Three-hinge cracking in masonry arches remaining statically stable while a fourth hinge turns the arch into a kinematic collapse mechanism. | fail=Replacing lime mortar with overly rigid Portland cement repointing traps moisture and spalls softer historic brick faces during freeze-thaw cycles
+              - Seismic base isolation and ductile moment-frame detailing | Decoupling superstructure natural period from ground motion via lead-rubber or friction-pendulum bearings while enforcing strong-column/weak-beam plastic-hinge hierarchies.
+    - Tokenized Multimodal LLM Floor-Plan Understanding and Editing | Representing architectural rooms, walls, and adjacency graphs as structured tokens so multimodal LLMs can critique and edit floor plans accurately. | src=https://arxiv.org/abs/2603.11640 | frontier=2026
+    - Building enclosure and hygrothermal control layers | Separating rainscreen water shedding, continuous air barrier, vapor control, and continuous exterior thermal insulation to prevent hidden wall rot. | wiki=Building_envelope
+      - Drained and back-ventilated rainscreen cavity | Creating a capillary-break air gap behind cladding with top and bottom vents so wind-driven rain drains out and vapor dries outward rather than soaking sheathing. | wiki=Rainscreen
+        - Thermal bridging across structural slab edges and shelf angles | Conductive steel or concrete penetrations bypassing exterior insulation, dropping interior surface temperatures below dew point and driving local condensation and mold.
+          - Thermal-break structural connectors (Schöck Isokorb) | Inserting insulated stainless-steel tension-compression modules at cantilevered balcony slabs to maintain structural capacity while cutting conductive heat loss. | fail=Omitting continuous air-barrier tape at window rough openings lets warm moist interior air exfiltrate into cold wall cavities, causing winter interstitial condensation
+            - Blower-door airtightness testing (ASTM E779 / ISO 9972) | Pressurizing and depressurizing a building envelope to measure air changes per hour at 50 Pa (ACH50) and pinpoint leakage paths with infrared thermography and theatrical smoke.
+              - WUFI hygrothermal transient moisture simulation | Modeling multi-year hourly wind-driven rain, solar drive, and vapor diffusion through wall assemblies to verify that drying potential exceeds wetting load in the local climate zone.
+  - Floor plan | A horizontal cut through a building, viewed from above, showing walls, openings and spaces. | wiki=Floor_plan
+  - Wall | Vertical structure enclosing or dividing space. | wiki=Wall
+  - Column | Vertical structural support. | wiki=Column
+  - Beam | Horizontal structural member. | wiki=Beam_(structure)
+  - Roof | Covering on top of a building. | wiki=Roof
+  - Foundations (spread footings, mat slabs, piles, caissons) | Matching soil bearing capacity and frost depth to distribute structural loads without differential settlement. | wiki=Foundation_(engineering)
+  - Door | Movable barrier at an entrance. | wiki=Door
+  - Window | Opening letting in light and air. | wiki=Window
+  - Stair | Stepped circulation assembly connecting floor levels, governed by strict riser-tread proportions and egress codes. | wiki=Stairs
+  - Scale | Ratio of drawing size to real size. | wiki=Scale_(ratio)
+  - Proportion | Relationship of sizes of parts. | wiki=Proportion_(architecture)
+  - Vitruvian Triad (Firmitas, Utilitas, Venustas) | Balancing structural durability (firmness), functional usefulness (commodity), and aesthetic resonance (delight) | wiki=Firmness,_commodity,_and_delight
+  - Site analysis and contextual responsiveness | Reading solar path, prevailing winds, topography, drainage, acoustic exposure, and urban street grain before drawing a floorplan.
+    - Microclimate orientation | Turning primary glazing toward winter sun while shielding harsh low-angle west afternoon heat with deep overhangs or deciduous trees.
+    - Urban fabric and street-wall continuity | Respecting datum cornice lines, active ground-floor shopfronts, and pedestrian scale along historic or dense city blocks.
+  - Scale, proportion and anthropometric fit | Anchoring ceiling heights, stair risers, doorway widths, and counter depths to human posture, sightlines, and accessibility clearances.
+    - Le Corbusier Modulor and golden-section grids | Proportional dimensioning systems tying building bays, window mullions, and room volumes to human stature.
+    - Compression and release | Narrowing a low dim entry vestibule deliberately before opening into a tall sunlit hall to heighten spatial drama.
+  - Architectural representation and drawing conventions | Communicating 3D space unambiguously across design, permitting, and construction.
+    - Plan, section and elevation | Horizontal cut slices (plans), vertical cut slices exposing structure and daylight (sections), and orthographic exterior faces (elevations)
+    - Axonometric and isometric projections | Parallel-line 3D drawings preserving exact measurable scale along every axis without perspective convergence.
+    - Parti diagram | Single distilled graphic capturing a building's core organizing idea, circulation spine, and structural logic at a glance.
+    - Physical massing and tectonic models | Studying daylight penetration, shadow throw, and material weight rapidly in basswood, museum board, and foam before committing details.
+    - Orthographic projection | Parallel projection method used in plans, sections, and elevations so all dimensions remain true to scale without perspective distortion. | wiki=Orthographic_projection
+    - Exploded-view drawing | Diagram that separates building assemblies along construction axes to clarify layer sequence, fasteners, and trade interfaces. | wiki=Exploded-view_drawing
+    - Cutaway drawing | Three-dimensional illustration removing part of an exterior shell to reveal interior spatial organization, structure, and mechanical systems. | wiki=Cutaway_drawing
+    - Poche | Solid dark fill representing cut walls and structural mass in plan or section so solid enclosure reads instantly against open space.
+    - Parti | Core organizing diagram or conceptual scheme that anchors a building's massing, circulation, and program hierarchy. | wiki=Parti_(architecture)
+    - Massing | Overall three-dimensional volume and silhouette of a building studied early to evaluate daylight, setbacks, urban scale, and solar exposure. | wiki=Massing
+    - Site plan | Scaled overhead drawing locating buildings, property lines, setbacks, grading, utilities, drainage, and access across a parcel. | wiki=Site_plan
+    - Reflected ceiling plan (RCP) | Overhead projection looking up at the ceiling plane to coordinate lighting fixtures, diffusers, sprinklers, soffits, and acoustic grids.
+  - Tectonics and structural expression | Celebrating how joints, fasteners, beams, and masonry courses visibly carry gravity and weather rather than hiding structure behind drywall.
+  - Stereotomic vs tectonic construction (Gottfried Semper) | Contrasting heavy carved earth-bound mass (stone, rammed earth, poured concrete) against lightweight assembled linear frames (timber, steel)
+  - Genius loci (spirit of place) | Grounding architectural form deeply in local geology, cultural memory, horizon lines, and seasonal light quality. | wiki=Genius_loci
+  - Phenomenology in architecture (Peter Zumthor, Juhani Pallasmaa) | Designing for multi-sensory lived experience: acoustic hush, cool stone underfoot, warm cedar scent, and raking daylight across plaster.
+  - Figure-ground urban mapping (Nolli Plan) | Mapping solid private building footprints in black and continuous public civic space (streets, plazas, church naves, arcades) in white.
+  - Zoning, FAR and setback envelopes | Understanding Floor Area Ratio, sky-exposure planes, lot coverage, and height limits that shape real city skylines.
+  - Building Information Modeling (BIM) and coordination | Integrating architectural, structural, and MEP (mechanical, electrical, plumbing) 3D models to catch duct-beam clashes before construction.
+  - Construction delivery phases | Stepping systematically from Schematic Design (SD) and Design Development (DD) through Construction Documents (CD), Bidding, and Construction Administration (CA)
+  - Embodied carbon vs operational carbon | Weighing upfront extraction and manufacturing emissions of concrete and steel against decades of heating, cooling, and lighting energy.
+  - Context vs object building | Weighing quiet background fabric buildings that reinforce street coherence against iconic sculptural landmarks reserved for civic anchors.
+  - Human-scale ground-plane articulation | Breaking long street facades into frequent doors, display windows, awnings, and tactile masonry at eye level so walking feels engaging.
+  - Material aging and patina detailing | Designing copper, corten steel, cedar, and limestone facades with drip edges so rainwater stains evenly rather than streaking uglily.
+  - Post-Occupancy Evaluation (POE) | Auditing thermal comfort, acoustics, daylight glare, and real human circulation patterns months after move-in to improve future designs.
+  - Architectural precedent analysis | Diagramming classic buildings systematically by structure, circulation, daylight, and proportion to build a disciplined design vocabulary.
+  - Value engineering without soul loss | Preserving core spatial proportion, daylight, and tactile touchpoints while simplifying hidden structural or secondary finish costs.
+  - Architectural theory and criticism | Practitioner concepts, systems, and assemblies for architectural theory and criticism.
+    - Functionalism (architecture) | Design principle holding that a building's form should derive directly from its intended use and structural performance rather than applied ornament. | wiki=Functionalism_(architecture)
+    - De re aedificatoria | Leon Battista Alberti's fifteenth-century treatise establishing Renaissance principles of proportion, structural logic, and civic decorum. | wiki=De_re_aedificatoria
+    - Critical Regionalism (Kenneth Frampton) | Grounding contemporary tectonic architecture deeply in local topography, light, climate, and craft traditions without kitschy historic imitation. | wiki=Critical_regionalism
+    - Type and typology | Classification of buildings by underlying spatial and structural diagram so precedents can be adapted across sites and programs. | wiki=Typology_(urban_planning_and_architecture)
+    - Ornament and Crime | Adolf Loos's 1908 polemic arguing against redundant applied decoration in favor of honest material expression and industrial efficiency. | wiki=Ornament_and_Crime
+    - Structural rationalism | Design philosophy in which visible form expresses load paths, material properties, and construction joints directly. | wiki=Rationalism_(architecture)
+- Elements and classical vocabulary | Building components, classical orders, arches, vaults, openings, roofs, stairs, and architectural ornament used to articulate form and enclosure.
+  - Arch | Curved structure spanning an opening. | wiki=Arch
+  - Vault | Self-supporting arched masonry or concrete roof structure spanning an interior volume in compression. | wiki=Vault_(architecture)
+  - Dome | Hemispherical or polygonal vaulted roof spanning a wide column-free space through meridional and hoop stresses. | wiki=Dome
+  - Keystone (architecture) | Central locking voussoir at the crown of an arch that stabilizes the assembly under compression. | wiki=Keystone_(architecture)
+  - Buttress | Support resisting lateral thrust. | wiki=Buttress
+  - Flying buttress | Inclined masonry arch bridging across a side aisle to transfer upper vault thrust outward to a heavy exterior pier, allowing thin glazed walls. | wiki=Flying_buttress
+  - Arcade (architecture) | Series of contiguous arches carried on piers or columns, forming a rhythmically structured sheltered passage or ground-floor street edge. | wiki=Arcade_(architecture)
+  - Colonnade | Continuous row of evenly spaced columns supporting an entablature or roof to define a sheltered walkway or civic edge. | wiki=Colonnade
+  - Portico | Roofed entrance porch supported by columns leading to a primary doorway, signaling civic hierarchy and sheltering visitors from weather. | wiki=Portico
+  - Pediment | Triangular gable above columns. | wiki=Pediment
+  - Entablature (architrave, frieze, cornice) | Horizontal superstructure resting on classical columns, composed of architrave, frieze, and cornice to span bays and shed water. | wiki=Entablature
+  - Classical orders | Doric, Ionic and Corinthian column styles. | wiki=Classical_order
+  - Cornice | Projecting upper molding crowning an entablature or facade wall that throws rainwater clear of the masonry below. | wiki=Cornice
+  - Pilaster | Shallow rectangular vertical projection engaged in a wall that echoes column proportions and articulates structural bays. | wiki=Pilaster
+  - Atrium | A large vertical opening connecting two or more stories, often requiring smoke control. | wiki=Atrium_(architecture)
+  - Courtyard | Open space enclosed by walls or buildings. | wiki=Courtyard
+  - Clerestory | High band of windows positioned above eye level along an upper wall to bring deep, glare-controlled daylight into interior spaces. | wiki=Clerestory
+  - Cantilever | Rigid structural beam or slab anchored at one end and projecting freely without outer support to create dramatic overhangs and corner openness. | wiki=Cantilever
+  - Truss | Framework of triangles carrying loads. | wiki=Truss
+  - Balustrade | Protective barrier composed of a handrail supported by spaced vertical balusters along stairs, balconies, and elevated landings. | wiki=Baluster
+  - Parapet | Low protective wall extending above the roof edge to conceal rooftop equipment, provide fall protection, and terminate waterproofing membranes. | wiki=Parapet
+  - Plinth | Heavy base block supporting a column, pedestal, or wall to elevate load-bearing elements above ground moisture and visual clutter. | wiki=Pedestal
+  - Classical orders and proportional grammar | Doric (austere fluted shaft), Ionic (volute scrolls), Corinthian (acanthus capitals), Tuscan, and Composite systems.
+    - Pediment, tympanum and portico | Triangular gable roof termination over a columned entry porch.
+    - Pilaster, engaged column and rustication | Shallow wall-embedded vertical articulations and deeply beveled heavy masonry base courses signaling structural weight.
+  - Arches, vaults and domes | Spanning openings cleanly in compression using stone, brick, or cast concrete.
+    - Voussoirs, keystone and springline | Wedge-shaped arch stones transferring gravity load sideways into outward horizontal thrust.
+    - Barrel vault, groin vault and ribbed Gothic vault | Extruded and intersecting masonry ceilings channeling roof weight cleanly onto discrete corner piers.
+    - Flying buttress and pinnacle | Exterior masonry arches carrying lateral vault thrust safely outside tall stained-glass nave walls.
+    - Pendentive and squinch | Curved triangular masonry transitions seating a circular dome cleanly over a square room below.
+    - Oculus and lantern | Central top opening or glazed turret crowning a dome to admit zenithal daylight and vent warm air.
+    - Voussoir | Wedge-shaped masonry block forming the curved ring of an arch and transferring vertical loads into lateral compression. | wiki=Voussoir
+    - Springing (architecture) | Level at which an arch or vault begins to curve inward from its vertical support, defining the critical plane of lateral thrust.
+    - Impost (architecture) | Projecting horizontal block or molding at the top of a pier from which an arch springs. | wiki=Impost_(architecture)
+    - Archivolt | Continuous molded band framing the curved underside and face of an arch opening. | wiki=Archivolt
+    - Spandrel | Roughly triangular wall zone between the outer curve of an arch and the rectangular frame above it, or the opaque panel between stacked curtain-wall windows. | wiki=Spandrel
+    - Extrados | Outer upper curve of an arch, controlling how wall loads bear onto the arch ring. | wiki=Arch
+    - Intrados | Inner underside curve or soffit of an arch that defines the clear opening profile. | wiki=Arch
+    - Relieving arch | Blind masonry arch built directly into a wall above a lintel to divert upper loads safely around the opening below. | wiki=Discharging_arch
+    - Segmental arch | Shallow arch formed from less than a full semicircle, spanning wide openings with minimal headroom while generating higher outward thrust. | wiki=Segmental_arch
+    - Pointed arch | Arch formed by two intersecting arcs meeting at an apex, directing thrust more vertically than a round arch to enable taller, lighter masonry bays. | wiki=Pointed_arch
+    - Catenary arch | Arch shaped as an inverted hanging chain so uniform gravity loads act in pure axial compression with zero bending moment. | wiki=Catenary_arch
+    - Barrel vault | Continuous semicircular masonry or concrete ceiling extruded along an axis, requiring continuous lateral abutment along its springing walls. | wiki=Barrel_vault
+    - Groin vault | Vault formed by the perpendicular intersection of two barrel vaults, concentrating loads at four corner piers and freeing walls for large windows. | wiki=Groin_vault
+    - Rib vault | Vault reinforced along its groins and edges by projecting stone ribs that simplify centering and channel loads cleanly into slender piers. | wiki=Rib_vault
+    - Fan vault | Late Gothic vault with identical radiating ribs forming concave half-cones that distribute compression evenly across the stone shell. | wiki=Fan_vault
+    - Pendentive | Curved triangular masonry section transitioning smoothly from a square bay below to a circular dome drum above. | wiki=Pendentive
+    - Squinch | Corbeled arch or niche bridging the corners of a square room to create an octagonal base capable of supporting a dome. | wiki=Squinch
+    - Drum (architecture) | Cylindrical or polygonal vertical wall supporting a dome, raising its silhouette and permitting clerestory windows around the base. | wiki=Tholobate
+    - Geodesic dome | Triangulated spherical shell whose strut network distributes stresses evenly across the entire surface for high strength-to-weight spans. | wiki=Geodesic_dome
+  - Contemporary envelope and facade elements | Articulating glass, metal, timber, and masonry skins for performance and rhythm.
+    - Curtain wall vs punched window openings | Non-load-bearing hung glass-and-aluminum exterior skins versus structural walls pierced by individual framed windows.
+    - Brise-soleil and exterior louvers | Fixed or motorized shading fins blocking solar heat gain *outside* the glass before energy enters the room.
+    - Clerestory, monitor and sawtooth skylights | Elevated upper-wall or north-facing roof glazing washing deep interior floors with glare-free diffuse daylight.
+    - Cantilever, loggia, colonnade and arcade | Projecting unsupported slabs, recessed open-air galleries, and covered pedestrian passages mediating indoors and outdoors.
+    - Reveal, shadow gap and flashing drip edge | Precision recessed trim joints and overhanging metal drips hiding construction tolerances and shedding rainwater away from wall planes.
+  - Rustication, quoins and stringcourses | Emphasizing masonry corners and horizontal floor-level bands to break tall facades into human-scaled proportions.
+  - Colonnade rhythm and intercolumniation | Tuning column spacing ratios so porticos feel neither cramped nor structurally spindly.
+  - Mullion, transom and spandrel panel | Vertical and horizontal window framing bars plus opaque insulated facade panels concealing floor-slab edges on glass towers.
+  - Parapet, coping and scupper | Low perimeter roof wall capped with sloped weather-tight metal or stone coping and overflow drainage chutes.
+  - Soffit, fascia and eaves overhang | Underside and vertical trim of projecting roofs protecting walls from driving rain and high summer sun.
+  - Wainscoting, base molding and shadow-reveal trim | Protecting lower interior walls from scuffs while resolving floor-to-wall material transitions cleanly.
+  - Louvered screen, mashrabiya and jali | Perforated wood, stone, or terracotta lattice screens admitting cooling breezes and dappled daylight while preserving interior privacy.
+  - Skylight wells and light scoops | Sculpted deep ceiling shafts softening harsh zenithal sun into gentle indirect gallery illumination.
+  - Expansion and control joints | Deliberate flexible gaps allowing concrete slabs, brick facades, and long steel roofs to expand and contract seasonally without cracking.
+  - Balustrade, handrail ergonomics and guardrails | Detailing continuous graspable handrails and safe vertical-picket or laminated-glass guards cleanly at stairs and terraces.
+  - Dormer, gable, hip and butterfly roofs | Roof geometries balancing attic volume, snow shedding, wind uplift resistance, and rainwater harvesting.
+  - Clerestory vs transomed storefront | Admitting deep winter daylight high above eye-level signage and interior shelving along commercial streets.
+  - Pivot door, pocket door and concealed jamb | Clean minimal interior threshold details eliminating bulky casing trim where crisp planar walls meet openings.
+  - Juliet balcony, recessed loggia and brise-soleil | Delivering outdoor air and solar shading cleanly without projecting cold thermal-bridging concrete slabs past the insulation line.
+  - Terrazzo, board-formed concrete and lime plaster | Tactile monolithic architectural finishes prized for durability, repairability, and subtle light diffusion.
+  - Acoustic wood slats and perforated gypsum | Integrating sound-absorbing mineral wool cleanly behind warm architectural timber or crisp ceilings.
+  - Classical orders, entablature and ornament | Practitioner concepts, systems, and assemblies for classical orders, entablature and ornament.
+    - Architrave | Lowest structural beam of an entablature spanning directly between column capitals, or the molded frame surrounding a door or window opening. | wiki=Architrave
+    - Frieze | Middle horizontal band of an entablature between architrave and cornice, often articulated with triglyphs, metopes, or relief sculpture. | wiki=Frieze
+    - Abacus (architecture) | Flat square slab crowning a column capital to provide a wide bearing surface for the architrave or arch springing above. | wiki=Abacus_(architecture)
+    - Echinus | Convex curved molding beneath the abacus of a Doric capital that transitions visual and structural load from the broad slab to the shaft.
+    - Volute | Spiral scroll ornament defining the Ionic and composite capitals, softening the junction between vertical shaft and horizontal beam. | wiki=Volute
+    - Dentil | Row of small rectangular tooth-like blocks set beneath a cornice to create rhythmic shadow lines across a classical facade. | wiki=Dentil
+    - Modillion | Ornamental horizontal bracket supporting the overhanging corona of a Corinthian or Composite cornice. | wiki=Modillion
+    - Triglyph | Vertically channeled tablet in a Doric frieze that aligns over columns and bays, originally echoing timber beam ends. | wiki=Triglyph
+    - Metope | Square panel between triglyphs in a Doric frieze, left plain or carved in relief to modulate facade rhythm. | wiki=Metope
+    - Fluting (architecture) | Shallow concave vertical grooves carved along a column shaft to accentuate verticality and sharpen light-and-shadow modeling. | wiki=Fluting_(architecture)
+    - Entasis | Subtle convex swelling along a column shaft that corrects the optical illusion of concavity in straight-sided tall cylinders. | wiki=Entasis
+    - Aedicula | Small framed shrine or niche flanked by columns or pilasters and topped by a pediment, used to give hierarchy to openings and altars. | wiki=Aedicula
+    - Rustication (architecture) | Masonry finish with deeply recessed joints and textured stone faces that conveys weight and visual anchoring at a building's base. | wiki=Rustication_(architecture)
+    - Quoin | Interlocking corner masonry blocks dressed differently from adjacent walling to reinforce corners structurally and frame facade edges. | wiki=Quoin
+    - Stringcourse | Continuous projecting horizontal band of masonry running across a facade to mark floor levels and break up wall height. | wiki=Belt_course
+    - Corbel | Stepped bracket projecting from a wall to carry an overhanging load such as a beam, cornice, or upper story without a column below. | wiki=Corbel
+    - Coffer | Recessed geometric panel in a ceiling, soffit, or vault that reduces dead weight while stiffening the structural slab and catching light. | wiki=Coffer
+    - Ogee | Double-curved S-shaped molding profile combining concave and convex arcs, common in classical cornices and Gothic tracery. | wiki=Ogee
+    - Cyma | Wave-shaped classical molding (cyma recta or cyma reversa) used at cornices and bases to transition cleanly between vertical and horizontal planes.
+    - Egg-and-dart | Carved ornamental molding alternating ovoid and pointed motifs along ovolo profiles to sharpen shadow contrast. | wiki=Egg-and-dart
+    - Fret (architecture) | Repeating rectilinear geometric band pattern used along friezes, parapets, and borders. | wiki=Meander_(art)
+  - Openings, windows and doors | Practitioner concepts, systems, and assemblies for openings, windows and doors.
+    - Lintel | Horizontal structural beam spanning above a door or window opening to carry wall loads safely to the jambs on either side. | wiki=Lintel
+    - Jamb | Vertical framing member forming the side of a door or window opening that anchors hinges, latches, and weatherstripping. | wiki=Jamb
+    - Mullion | Primary vertical or structural bar dividing adjacent window units or glazed panels and resisting wind loads across the opening. | wiki=Mullion
+    - Muntin | Slender secondary glazing bar dividing individual panes of glass within a single window sash. | wiki=Muntin
+    - Transom (architecture) | Horizontal structural crosspiece separating a door from a window above it, or the operable glass panel set above that bar for ventilation. | wiki=Transom_(architecture)
+    - Sill | Sloped horizontal member at the bottom of a window or door opening that sheds rainwater away from the wall cavity. | wiki=Windowsill
+    - Reveal (architecture) | Exposed side surface of a wall thickness inside an opening, controlling daylight grazing, shading depth, and weather protection.
+    - Casement window | Side-hinged window sash that swings outward or inward, allowing full-opening ventilation and tight compression weatherstripping. | wiki=Casement_window
+    - Sash window | Window with one or more vertically sliding glazed frames balanced by counterweights or springs to ventilate without projecting into walkways. | wiki=Sash_window
+    - Oriel window | Projecting upper-story bay window supported by corbels or brackets rather than extending to the ground. | wiki=Oriel_window
+    - Bay window | Window assembly projecting outward from the main facade plane to enlarge interior space and capture oblique daylight and views. | wiki=Bay_window
+    - Dormer | Roofed projection housing a vertical window that rises from a pitched roof plane to add headroom and daylight to attic stories. | wiki=Dormer
+    - Fanlight | Semicircular or elliptical glazed transom window above a doorway, admitting daylight into narrow entry halls. | wiki=Fanlight
+    - Sidelight | Narrow vertical fixed window flanking a door frame to brighten entries and improve visual connection between inside and out. | wiki=Sidelight
+    - Revolving door | Multi-wing rotating vestibule door that maintains a continuous airlock seal, dramatically reducing stack-effect drafts and HVAC losses in tall buildings. | wiki=Revolving_door
+    - Pocket door | Sliding door leaf that retracts completely into an adjacent wall cavity to save swing clearance in tight floor plans. | wiki=Pocket_door
+    - Brise soleil | Fixed or operable exterior solar shading screen of louvers or fins that blocks high summer sun before heat penetrates the glazing. | wiki=Brise_soleil
+    - Louver | Assembly of angled horizontal or vertical slats that admits air or diffused light while deflecting rain, direct sun, and sightlines. | wiki=Louver
+    - Jalousie window | Window composed of parallel overlapping glass or wood louvers operated in unison for maximum airflow in humid climates. | wiki=Jalousie_window
+    - Lightwell | Vertical unroofed or skylit shaft cut through a deep building plan to bring natural light and stack ventilation to interior rooms. | wiki=Lightwell
+  - Roofs, towers and roof elements | Practitioner concepts, systems, and assemblies for roofs, towers and roof elements.
+    - Gable | Triangular upper wall section enclosed between the sloping edges of a pitched roof, shedding water cleanly to two eaves. | wiki=Gable
+    - Hip roof | Pitched roof sloping downward on all four sides to the eaves, eliminating vulnerable gable end walls for superior wind resistance. | wiki=Hip_roof
+    - Mansard roof | Four-sided double-pitched roof with a steep lower slope punctured by dormers, maximizing usable attic floor area under height limits. | wiki=Mansard_roof
+    - Gambrel | Symmetrical two-sided roof with a shallow upper slope and steep lower slope that expands upper-level volume without raising the ridge. | wiki=Gambrel
+    - Saw-tooth roof | Series of asymmetrical ridges with steep glazed north-facing planes that flood deep industrial or studio floors with even, shadowless daylight. | wiki=Saw-tooth_roof
+    - Monitor (architecture) | Raised clerestory structure running along a roof ridge to admit zenithal daylight and exhaust hot air through natural stack buoyancy. | wiki=Monitor_(architecture)
+    - Butterfly roof | V-shaped roof sloping inward toward a central valley to capture rainwater and lift perimeter ceilings for taller clerestory glazing. | wiki=Butterfly_roof
+    - Coping (architecture) | Sloped cap of metal, stone, or precast concrete topping a parapet or freestanding wall to shed water and prevent freeze-thaw infiltration. | wiki=Coping_(architecture)
+    - Eaves | Overhanging lower edge of a pitched roof that throws rainwater clear of exterior walls and shades upper glazing from summer sun. | wiki=Eaves
+    - Soffit | Finished underside surface of a roof overhang, balcony, beam, or arch, often vented at eaves to supply attic intake air. | wiki=Soffit
+    - Fascia (architecture) | Vertical trim board capping the exposed rafter tails along a roof eave and providing a continuous mounting face for gutters. | wiki=Fascia_(architecture)
+    - Scupper | Waterproofed opening through a parapet wall or roof edge that drains stormwater from flat roofs into conductor heads or downspouts. | wiki=Scupper
+    - Sarking | Rigid boarding or breathable membrane laid over rafters beneath roof tiles or slates as a secondary wind and water barrier. | wiki=Sarking
+  - Stairs, walls, floors and interior elements | Practitioner concepts, systems, and assemblies for stairs, walls, floors and interior elements.
+    - Stair nosing | Durable projecting front edge of a stair tread that increases effective tread depth, resists heavy wear, and improves step visibility. | wiki=Stair_nosing
+    - Stringer (stair) | Inclined structural beam supporting the treads and risers of a stair flight along its sides or center. | wiki=Stairs
+    - Newel | Primary structural post anchoring the start, turn, or termination of a stair handrail and balustrade. | wiki=Newel
+    - Winder (stair) | Wedge-shaped stair tread that turns a corner without a flat landing, saving floor space while requiring strict minimum inside-radius code compliance. | wiki=Stairs
+    - Baseboard | Trim molding along the base of an interior wall that conceals the floor-to-wall expansion joint and shields plaster or drywall from scuffs. | wiki=Baseboard
+    - Wainscoting | Protective paneling applied to the lower portion of an interior wall to resist impact wear and establish human-scale datum lines. | wiki=Panelling
+    - Dado (architecture) | Lower section of an interior wall between the baseboard and chair rail, historically articulated to protect high-traffic surfaces. | wiki=Dado_(architecture)
+    - Batter (walls) | Intentional inward slope of a masonry or concrete wall face from base to top to increase stability against overturning and lateral earth pressure. | wiki=Batter_(walls)
+    - Mezzanine | Intermediate partial floor level inserted between two main stories to increase usable area while maintaining double-height spatial volume. | wiki=Mezzanine
+    - Loggia | Covered exterior gallery or corridor open on at least one side through a colonnade or arcade, mediating indoor rooms and outdoor climate. | wiki=Loggia
+    - Peristyle | Continuous colonnade surrounding a courtyard or building perimeter to provide shaded outdoor circulation and visual unity. | wiki=Peristyle
+    - Apse | Semicircular or polygonal vaulted recess terminating a major hall or nave axis, focusing acoustic projection and visual hierarchy. | wiki=Apse
+    - Nave | Central longitudinal hall of a basilica or church flanked by side aisles and lit from above by clerestory windows. | wiki=Nave
+    - Transept | Transverse arm intersecting the main nave of a cruciform building to create a central crossing and expand sanctuary capacity. | wiki=Transept
+    - Tracery | Interlacing stone ribs dividing large Gothic window openings into geometric panes while bracing tall stained glass against wind loads. | wiki=Tracery
+- Space, program and organization | Spatial typologies, circulation sequences, daylighting, acoustics, and thermal comfort governing how occupants experience interior volume.
+  - Program | List of functions and spaces a building must accommodate. | prompt=Write the program with areas for each space before massing.
+    - Circulation, egress, and life-safety code geometry | Organizing public/private adjacency, vertical cores, and fire-rated exit paths to satisfy occupancy and egress codes (IBC / NFPA 101)
+      - Core-to-lease-span efficiency and net-to-gross ratio | Sizing elevator banks, fire stairs, and MEP risers tightly around the structural core to maximize daylighted leasable floorplate depth without dead corridors.
+        - Travel distance, common path of egress, and exit separation (diagonal rule) | Ensuring occupants reach two remote fire-rated stairwells separated by at least half the building diagonal (or one-third when sprinklered under IBC) without dead-end corridor traps. | fail=Late mechanical-shaft expansion encroaching on stair-landing clearance triggers costly structural core redesigns during permit review
+          - Acoustic isolation (STC and IIC assembly ratings) | Decoupling party walls with staggered studs or resilient channels and floating floor assemblies to block airborne speech (STC) and footfall impact noise (IIC)
+  - Circulation | Movement paths through a building.
+  - Axis | Line organizing a composition.
+  - Symmetry | Balanced mirror or rotational arrangement of building massing and openings around a primary axis. | wiki=Symmetry
+  - Hierarchy of spaces | Ordering spaces by importance.
+  - Threshold | Transition between spaces.
+  - Promenade architecturale | Le Corbusier's idea of architecture experienced through movement. | wiki=Promenade_architecturale
+  - Raumplan | Adolf Loos's planning of interlocking volumes at different levels. | wiki=Adolf_Loos
+  - Open plan | Layout without interior walls. | wiki=Open_plan
+  - Enfilade | Series of aligned rooms with aligned doorways. | wiki=Enfilade_(architecture)
+  - Site analysis | Study of site conditions like sun, wind, views and access. | wiki=Site_analysis
+  - Context | Surroundings influencing design.
+    - Phenomenology of architecture | Approach emphasizing sensory experience of space.
+    - Space syntax | Theory analyzing spatial configurations and movement. | wiki=Space_syntax
+    - Tectonics | Art of construction expressing structure. | wiki=Tectonics_(architecture)
+    - Stereotomic and tectonic | Massive compressive construction versus lightweight assembled construction. | wiki=Tectonics_(architecture)
+  - Spatial typologies and plan organization | Structuring rooms around clear geometric and social relationships.
+    - Courtyard and atrium typology | Wrapping rooms around an open-air or glazed interior lightwell for natural cross-ventilation, privacy, and social focus.
+    - Enfilade vs double-loaded corridor | Aligning doorways along a ceremonial visual axis through rooms versus serving private rooms off a central hallway.
+    - Open plan (Plan Libre) vs Raumplan (Adolf Loos) | Free-flowing continuous floor plates freed from load-bearing walls versus interlocking split-level room heights tailored to each room's civic importance.
+    - Served vs servant spaces (Louis Kahn) | Separating primary lived halls cleanly from vertical shafts, stairs, restrooms, and mechanical risers so primary geometry stays pure.
+  - Circulation and promenade architecturale | Choreographing movement, views, and orientation from street arrival to deepest interior room.
+    - Vertical circulation (stairs, ramps, elevator cores) | Treating stairs as social connective tissue while sizing fire-egress travel distances and ADA ramp slopes accurately.
+    - Thresholds and transitional zones | Layering public sidewalk, semi-public stoop or porch, foyer, and private rooms cleanly so social boundaries feel natural.
+    - Wayfinding and visual landmarks | Using daylight shafts, material changes, and exterior sightlines so visitors navigate large hospitals, museums, and airports intuitively without wall-to-wall signage.
+  - Programmatic zoning and acoustic separation | Grouping quiet bedrooms or labs away from noisy lobbies, loading docks, and mechanical rooms.
+    - Core-and-shell vs tenant fit-out | Separating long-life structural frames and central risers (50–100+ year lifespan) from flexible interior partitions adapted every decade (Stewart Brand's Shearing Layers)
+    - Adaptive reuse and flexible floorplates | Designing generous floor-to-floor heights and regular structural grids so offices, warehouses, or lofts convert cleanly across future uses.
+  - Axiality vs picturesque asymmetry | Organizing ceremonial civic buildings along formal sightline axes versus meandering organic paths calibrated to landscape views.
+  - Datum, hierarchy and rhythm in plan | Using a long continuous gallery wall, riverfront, or courtyard to anchor varied secondary rooms into one legible composition.
+  - Interstitial and third places | Designing generous benches, window nooks, stoops, and wide stair landings where informal community encounters happen naturally.
+  - Universal design and barrier-free flow | Integrating gentle landscaped ramps, level thresholds, wide turning radii, and clear acoustic-visual cues as primary architecture rather than rear service add-ons.
+  - Daylight-to-depth ratio (floorplate slenderness) | Keeping office and apartment floorplates narrow enough so natural daylight and cross-ventilation reach core workspaces.
+  - Back-of-house logistics and service separation | Routing trash, deliveries, kitchen prep, and mechanical maintenance cleanly out of sight from public lobbies and galleries.
+  - Mixed-use vertical stacking | Pairing active retail street fronts with quiet residential or office floors above while isolating structural column grids and acoustic vibrations cleanly.
+  - Urban transit-oriented and 15-minute neighborhood design | Concentrating density, walkable fine-grained blocks, ground-floor activation, and shaded public plazas around transit hubs.
+  - Prospect and refuge (Jay Appleton) | Designing rooms that pair a sheltered protective back wall or low alcove (refuge) with an open framed view outward (prospect)
+  - Borrowed scenery (Shakkei) | Framing distant mountains, mature trees, or city skylines deliberately through courtyard openings so outside nature visually expands a compact room. | wiki=Borrowed_scenery
+  - Flexible demountable partitions | Designing raised access floors and modular wall tracks so labs and offices reconfigure without demolition waste.
+  - Daylight-zoned interior planning | Placing active desks and living areas along perimeter windows while tucking storage, conference media rooms, and restrooms into the dark core.
+  - Multi-generational and courtyard housing | Pairing shared garden lightwells with independent quiet suites to balance community connection and acoustic privacy.
+  - Civic threshold and public-private gradient | Stepping smoothly from busy plaza through shaded arcade into quiet reading hall so public buildings feel welcoming without security friction.
+  - Daylighting and visual comfort | Practitioner concepts, systems, and assemblies for daylighting and visual comfort.
+    - Daylight factor | Ratio of indoor illuminance to simultaneous unobstructed outdoor sky illuminance, used to benchmark natural light sufficiency under overcast skies. | wiki=Daylight_factor
+    - Light shelf | Horizontal reflective baffle mounted across an upper window that shades near-window desks while bouncing daylight deep across the ceiling plane. | wiki=Architectural_light_shelf
+    - Glare (vision) | Visual discomfort or loss of contrast caused by excessive luminance ratios in the field of view, controlled through shading, baffles, and matte finishes. | wiki=Glare_(vision)
+    - Solar access | Unobstructed geometric exposure of a site or facade to direct sunlight, protected by setback envelopes for passive heating and daylighting. | wiki=Solar_access
+  - Architectural acoustics and noise control | Practitioner concepts, systems, and assemblies for architectural acoustics and noise control.
+    - Reverberation time (RT60) | Seconds required for sound pressure to decay by 60 decibels after a source stops, governing speech intelligibility versus musical richness. | wiki=Reverberation
+    - Sound transmission class (STC) | Single-number rating measuring how effectively a wall, floor, or glazing assembly blocks airborne speech and environmental noise. | wiki=Sound_transmission_class
+    - Impact insulation class (IIC) | Rating of a floor-ceiling assembly's ability to dampen structure-borne impact noise such as footsteps and dropped objects. | wiki=Impact_insulation_class
+    - Noise reduction coefficient (NRC) | Average sound absorption rating (0 to 1) of an interior surface material across speech frequencies, used to tame room reverberation. | wiki=Noise_reduction_coefficient
+    - Flanking transmission | Sound bypassing an acoustic partition through continuous floors, ducts, ceiling plenums, or back-to-back outlets, undermining rated wall assemblies. | wiki=Flanking_transmission
+    - Acoustic baffle | Suspended sound-absorptive panel hung vertically from ceilings to reduce reverberation in open-plan halls where wall area is limited. | wiki=Sound_baffle
+  - Thermal comfort and indoor environmental quality | Practitioner concepts, systems, and assemblies for thermal comfort and indoor environmental quality.
+    - Mean radiant temperature | Area-weighted average surface temperature surrounding an occupant, often dominating perceived comfort near cold glass or radiant slabs. | wiki=Mean_radiant_temperature
+    - Psychrometric chart | Graphical map of air temperature, humidity, dew point, and enthalpy used to size HVAC systems and design passive cooling strategies. | wiki=Psychrometrics
+    - Biophilic design | Integration of natural light, ventilation, vegetation, and organic materials into buildings to measurably lower occupant stress and improve cognitive performance. | wiki=Biophilic_design
+- Structure and building science | Gravity and lateral structural systems, foundations, loads, and primary construction materials including concrete, steel, mass timber, and masonry.
+  - Load-bearing wall | Wall carrying structural loads. | wiki=Load-bearing_wall
+  - Load path | Continuous sequence of structural members and connections transferring gravity and lateral forces safely from roof to soil.
+  - Dead load | Permanent static gravity weight of a building's own structural members, cladding, partitions, and fixed equipment. | wiki=Structural_load
+  - Live load | Variable gravity loads from occupants, furniture, movable equipment, and snow that govern floor deflection and strength design. | wiki=Structural_load
+  - Lateral load | Horizontal loads from wind or earthquakes. | wiki=Structural_load
+  - Shear wall | Rigid vertical wall plane of reinforced concrete, masonry, or sheathed framing that transfers lateral wind and seismic forces down to the foundation. | wiki=Shear_wall
+  - Moment frame | Frame resisting lateral loads through rigid joints.
+  - Reinforced concrete | Composite structural material pairing concrete's high compressive strength with embedded steel rebar's tensile capacity and matched thermal expansion. | wiki=Reinforced_concrete
+  - Steel frame | Structural frame of steel members. | wiki=Steel_frame
+  - Timber frame | Structural frame of timber. | wiki=Timber_framing
+  - Curtain wall | A non-load-bearing exterior wall that hangs from the structure and resists wind and weather. | wiki=Curtain_wall_(architecture)
+    - Stick system curtain wall | A curtain wall assembled on site from individual mullions and panels. | wiki=Curtain_wall_(architecture)
+    - Unitized curtain wall | Factory-assembled, pre-glazed facade panels hoisted and interlocked on site, delivering superior air-water tightness and rapid tower enclosure. | wiki=Curtain_wall_(architecture)
+    - Structural silicone glazing | Glazing method bonding glass directly to aluminum framing with high-strength silicone adhesives to eliminate exterior pressure caps for a flush glass facade. | wiki=Curtain_wall_(architecture)
+    - Spandrel panel | An opaque panel covering the area between the head of one window and the sill of the window above. | wiki=Spandrel
+  - Building envelope | Separation between interior and exterior. | wiki=Building_envelope
+  - Thermal bridge | A path of higher heat flow through the enclosure, often at structural members or junctions. | wiki=Thermal_bridge
+    - Thermal break | A material of low conductivity inserted to interrupt a thermal bridge. | wiki=Building_insulation
+    - Linear thermal transmittance (psi-value) | Heat flow per unit length through a linear thermal bridge. | wiki=Building_insulation
+  - Insulation | Material reducing heat transfer. | wiki=Building_insulation
+  - Passive design | Using climate and building form to heat, cool and light naturally. | wiki=Passive_solar_building_design
+  - Daylighting | Using natural light in interiors.
+  - Natural ventilation | Ventilation driven by wind and buoyancy. | wiki=Ventilation_(architecture)
+    - Cross-laminated timber (CLT) | Large engineered wood panels glued from orthogonally alternating lumber layers, achieving two-way structural strength for mass-timber floors and walls. | wiki=Cross-laminated_timber
+    - BIM | Building information modeling. | wiki=Building_information_modeling
+    - LEED (Leadership in Energy and Environmental Design) | Widely adopted USGBC point-based green building rating system scoring sites, water, energy, materials, and indoor environmental quality. | wiki=LEED
+    - Passive House | Energy performance standard. | wiki=Passive_house
+    - Embodied carbon | Emissions from materials and construction. | wiki=Embodied_energy
+    - Life cycle assessment | Evaluation of environmental impacts over a building's life. | wiki=Life-cycle_assessment
+      - Parametric design | Design driven by parameters and relationships so geometry updates when inputs change. | wiki=Parametric_design
+      - Generative design | Using algorithms to generate and evaluate many design options against goals and constraints. | wiki=Generative_design
+      - Mass timber (CLT and glulam) | Cross-laminated structural wood panels combining high strength-to-weight ratio, carbon sequestration, and fast prefabricated erection. | wiki=Engineered_wood
+  - Structural systems and load paths | Tracing dead loads, live loads, wind, and seismic shear continuously from roof down to soil bedrock.
+    - Post-and-beam (trabeated) frame | Vertical columns carrying horizontal girders in steel, reinforced concrete, or mass timber.
+    - Shear walls, braced frames and moment frames | Three core lateral-force-resisting systems stopping buildings from swaying or collapsing under wind and earthquakes.
+    - Space frames, trusses and diagrids | Triangulated axial-force lattices spanning massive stadiums, hangars, and high-rise tubes with minimal material weight.
+    - Shells, cable-nets and tensile membranes | Ultra-thin curved concrete shells and tensioned fabric roofs carrying load purely through membrane compression or tension.
+  - Building enclosure (the four control layers) | Keeping buildings dry, warm, quiet, and durable for generations.
+    - Water control layer (rainscreen and drainage plane) | Ventilated cladding gap plus continuous weather-resistive barrier and shingled flashing so bulk rain drains safely outward. | wiki=Building_envelope
+    - Air control layer (continuous air barrier) | Sealing every rim joist, window rough opening, and utility penetration to stop drafts and moisture-laden air leaks. | wiki=Air_barrier
+    - Vapor control layer (permeance by climate zone) | Allowing wall assemblies to dry cleanly toward the appropriate side without trapping condensation inside cold sheathing. | wiki=Vapor_barrier
+    - Thermal control layer and thermal-bridge elimination | Wrapping continuous exterior insulation outside studs and slab edges so steel or concrete balconies do not conduct heat and condense mold indoors.
+  - Passive environmental and daylighting design | Cutting mechanical energy demand through architecture before adding oversized HVAC.
+    - Stack-effect and cross-ventilation | Pairing low cool intake openings with high warm exhaust clerestories to flush heat naturally without fan power.
+    - Thermal mass and night-flush cooling | Storing daytime heat inside exposed concrete, stone, or adobe floors and purging it overnight with cool outdoor air.
+    - Daylight factor, glare control and bounce shelves | Using light shelves to reflect direct sun onto white ceilings so soft daylight penetrates deep into classrooms and offices.
+    - Passive House (Passivhaus) principles | Airtight super-insulated thermal-bridge-free envelopes paired with Heat Recovery Ventilation (HRV/ERV) for minimal heating and cooling loads.
+  - Architectural acoustics | Tuning reverberation time (RT60), Sound Transmission Class (STC) wall isolation, Impact Insulation Class (IIC) floor mats, and absorptive baffles so rooms sound calm and intelligible. | wiki=Architectural_acoustics
+  - Life safety, fire egress and universal accessibility | Integrating fire-rated stair enclosures, sprinkler separation, smoke exhaust, step-free entries, and tactile wayfinding seamlessly into architecture.
+  - Post-tensioned concrete slabs | Tensioning high-strength steel tendons inside poured concrete floors to achieve long thin column-free spans with minimal deflection.
+  - Base isolation and tuned mass dampers | Decoupling hospitals and landmarks from seismic ground motion on elastomeric bearings or counteracting skyscraper wind sway with pendulum masses.
+  - Cantilevered back-span balance | Recognizing that every dramatic overhang requires a deep anchored back-span or diagonal tension tie inside the main structure.
+  - Geotechnical soil mechanics and dewatering | Accounting for expansive clays, liquefaction risk, water-table hydrostatic uplift, and adjacent foundation underpinning during excavation.
+  - Hygrothermal moisture modeling (WUFI) | Simulating multi-year rain, vapor diffusion, and solar-driven inward drying across wall layers to prevent hidden wood rot or mold.
+  - Glazing metrics (U-value, SHGC, VLT) | Balancing thermal insulation (low U-value), Solar Heat Gain Coefficient (low in hot climates, higher on passive solar south walls), and Visible Light Transmittance.
+  - Airtightness testing (Blower Door / ACH50) | Pressurizing a finished enclosure to measure air changes per hour and locate hidden leaks with infrared thermography.
+  - Thermal comfort (PMV / radiant temperature) | Understanding that cold glass walls chill occupants via radiative heat loss even when indoor air thermostats read warm.
+  - Dedicated Outdoor Air Systems (DOAS) and radiant slabs | Decoupling fresh ventilation air cleanly from high-efficiency hydronic heating/cooling floors and ceilings.
+  - Stormwater bioswales and green roofs | Retaining and filtering rainwater on-site through vegetated roof assemblies and permeable paving to relieve municipal sewers.
+  - Diaphragm action in floors and roofs | Using rigid floor slabs and roof decks as horizontal beams transferring wind and seismic forces cleanly into vertical shear walls.
+  - Steel fireproofing (intumescent coating vs spray SFRM) | Protecting exposed structural steel columns so they retain load capacity during fires while preserving sleek profiles.
+  - Curtain-wall thermal breaks and unitized panels | Separating exterior aluminum mullions from interior frames with polyamide thermal barriers to stop winter condensation.
+  - Capillary break and foundation damp-proofing | Inserting polyethylene vapor retarders, gravel drainage beds, and footing perimeter drains so groundwater never wicks upward into slabs.
+  - Solar shading geometry (overhang depth by latitude) | Sizing south-facing roof eaves mathematically so steep summer sun is blocked while low winter sun warms interior floors.
+  - Cross-laminated timber acoustic and fire charring design | Exploiting predictable slow wood char layers for structural fire ratings while adding concrete topping slabs for footstep impact isolation.
+  - Structural systems and framing | Practitioner concepts, systems, and assemblies for structural systems and framing.
+    - Moment-resisting frame | Beam-to-column frame with rigid connections that resists lateral wind and seismic forces through bending, keeping floor plans open without diagonal braces. | wiki=Moment-resisting_frame
+    - Braced frame | Structural frame using diagonal steel or timber members to resist lateral loads through axial tension and compression with high stiffness. | wiki=Braced_frame
+    - Diaphragm (structural system) | Horizontal floor or roof deck acting as a deep beam to collect lateral forces and distribute them to vertical shear walls or braced frames. | wiki=Diaphragm_(structural_system)
+    - Outrigger (structure) | Stiff horizontal trusses connecting a skyscraper's central core to perimeter columns, reducing overturning moment and wind drift.
+    - Diagrid | Perimeter structural framework of diagonally intersecting steel or concrete members that carries both gravity and lateral loads without vertical corner columns. | wiki=Diagrid
+    - Tube (structure) | Tall-building system placing closely spaced perimeter columns and deep spandrel beams to act as a hollow cantilevered box against wind. | wiki=Tube_(structure)
+    - Space frame | Three-dimensional triangulated truss grid spanning vast column-free interiors by distributing loads along multiple load paths. | wiki=Space_frame
+    - Vierendeel truss | Rigid-jointed rectangular frame truss without diagonal web members, allowing unobstructed window openings or corridors through deep structural zones. | wiki=Vierendeel_bridge
+    - Transfer beam | Deep structural girder carrying column loads from upper stories horizontally across an open lobby or parking bay below.
+    - Tensile structure | Lightweight roof or canopy stabilized solely by prestressed tensioned membranes and cables, spanning large arenas with minimal material weight. | wiki=Tensile_structure
+    - Thin-shell structure | Curved structural slab so thin relative to its span that it carries loads predominantly through in-plane membrane stresses rather than bending. | wiki=Shell_(structure)
+  - Loads, analysis and structural behavior | Practitioner concepts, systems, and assemblies for loads, analysis and structural behavior.
+    - Bending moment | Internal rotational force couple within a beam caused by transverse loads, governing beam depth and flange or rebar sizing. | wiki=Bending_moment
+    - Shear force | Internal force acting parallel to a member's cross-section that tends to slide adjacent planes past one another, peaking near beam supports. | wiki=Shear_force
+    - Buckling | Sudden lateral instability of a slender compression member such as a column or web plate well below the material's yield stress. | wiki=Buckling
+    - Deflection (engineering) | Elastic displacement of a beam or slab under load, strictly limited by codes to prevent cracked partitions, ponding roofs, and bouncy floors. | wiki=Deflection_(engineering)
+    - Ductility | Capacity of a structural material or connection to undergo large inelastic deformation before fracturing, absorbing seismic energy without sudden collapse. | wiki=Ductility
+    - Base isolation | Flexible elastomeric or friction-pendulum bearings decoupling a building's superstructure from seismic ground motion to sharply cut floor accelerations. | wiki=Seismic_base_isolation
+    - Tuned mass damper | Heavy counter-oscillating pendulum or fluid tank near a tower's crown that dampens wind-induced sway for occupant comfort. | wiki=Tuned_mass_damper
+    - Soft story | Building level with significantly lower lateral stiffness than stories above (often open ground-floor parking) creating a severe seismic collapse hazard. | wiki=Soft_story_building
+    - Progressive collapse | Chain-reaction structural failure where localized damage to one primary column triggers disproportionate collapse of an entire building bay or frame. | wiki=Progressive_collapse
+    - Euler-Bernoulli beam theory | Classical linear elasticity model relating applied loads to beam curvature and deflection, forming the baseline for everyday structural member sizing. | wiki=Euler–Bernoulli_beam_theory
+    - Limit state design | Modern structural code methodology (LRFD) checking both ultimate strength failure and serviceability limits using statistically calibrated load and resistance factors. | wiki=Limit_state_design
+  - Foundations, excavation and geotechnical | Practitioner concepts, systems, and assemblies for foundations, excavation and geotechnical.
+    - Spread footing | Widened reinforced concrete pad beneath a column or wall that spreads building loads over enough soil area to stay within allowable bearing capacity. | wiki=Shallow_foundation
+    - Mat foundation (raft) | Continuous thick reinforced concrete slab spanning the entire building footprint to bridge weak or variable soils and limit differential settlement. | wiki=Floating_raft_system
+    - Deep foundation (pile) | Slender vertical structural column driven or drilled deep through weak upper soils to transfer heavy loads to bedrock or dense strata via end-bearing or skin friction. | wiki=Piling
+    - Caisson (engineering) | Large-diameter drilled shaft or watertight retaining chamber excavated to firm bearing strata to carry concentrated tower or bridge loads. | wiki=Caisson_(engineering)
+    - Grade beam | Reinforced concrete beam spanning between piles or piers at ground level to carry exterior wall loads over expansive or compressible soil. | wiki=Grade_beam
+    - Slurry wall | Deep cast-in-place reinforced concrete perimeter wall constructed in a bentonite-stabilized trench to retain soil and groundwater for deep basements. | wiki=Slurry_wall
+    - Sheet piling | Interlocking steel or vinyl sections driven into the ground to form a rapid earth-retention and cofferdam wall around excavations. | wiki=Piling
+    - Underpinning | Strengthening or extending an existing building's foundation deeper to stabilize settlement or allow deeper adjacent excavation. | wiki=Underpinning
+    - Bearing capacity | Maximum vertical pressure a soil or rock stratum can support safely without shear failure or excessive foundation settlement. | wiki=Bearing_capacity
+    - Differential settlement | Uneven vertical sinking across different parts of a foundation, causing diagonal masonry cracking, racked door frames, and structural distress. | wiki=Settlement_(structural)
+    - Frost line | Maximum depth to which winter ground freezing penetrates, setting the minimum footing depth required to prevent frost heave. | wiki=Frost_line
+    - Soil liquefaction | Loss of strength and stiffness in saturated loose sandy soils during earthquake shaking, causing foundations to sink or tilt. | wiki=Soil_liquefaction
+  - Concrete, prestressing and post-tensioning | Practitioner concepts, systems, and assemblies for concrete, prestressing and post-tensioning.
+    - Post-tensioning | Method of tensioning high-strength steel tendons inside ducts after concrete cures, enabling thinner long-span slabs with minimal cracking and deflection. | wiki=Prestressed_concrete
+    - Precast concrete | Concrete structural or cladding elements cast and cured in controlled factory plants for superior finish quality and rapid on-site erection. | wiki=Precast_concrete
+    - Tilt-up | Construction method casting large concrete wall panels flat on the building floor slab and craning them upright into position for fast industrial shells. | wiki=Tilt_up
+    - Board-formed concrete | Architectural cast-in-place concrete poured against rough-sawn timber formwork so wood grain and board joints imprint permanently onto the finished wall.
+    - Beton brut | Raw, unfinished architectural concrete left exposed directly from the formwork, defining Brutalist tectonic honesty. | wiki=Béton_brut
+    - Autoclaved aerated concrete (AAC) | Lightweight precast foam-concrete block offering integrated thermal insulation, fire resistance, and easy field cutting. | wiki=Autoclaved_aerated_concrete
+    - Water-cement ratio (Abrams' law) | Ratio of water weight to cement weight in a concrete mix; lowering it increases compressive strength and durability while reducing permeability and shrinkage. | wiki=Water–cement_ratio
+    - Concrete cover | Minimum thickness of concrete protecting steel reinforcement from moisture and chlorides, governing both corrosion durability and fire-resistance rating. | wiki=Concrete_cover
+    - Control joint | Intentional weakened groove sawn or tooled into concrete slabs to induce inevitable shrinkage cracks along neat, straight lines. | wiki=Expansion_joint
+    - Cold joint | Weak plane formed where fresh concrete is poured against an earlier batch that has already begun to set, creating a path for water leakage. | wiki=Soldering
+    - Concrete slump test | On-site cone test measuring fresh concrete workability and consistency before placement to catch over-watered mixes. | wiki=Concrete_slump_test
+    - Bughole | Small surface air void trapped against formwork during concrete placement, minimized through proper vibration and release agents on exposed architectural walls. | wiki=Bughole
+    - Shotcrete | Concrete pneumatically sprayed at high velocity onto reinforcing mesh or rock faces for curved shells, pools, and excavation retention. | wiki=Shotcrete
+    - Slip forming | Continuous vertical formwork jacked steadily upward as concrete sets, building skyscraper cores and silos rapidly without horizontal cold joints. | wiki=Slip_forming
+    - Concrete spalling | Flaking and delamination of cover concrete caused by freeze-thaw cycles or corroding rebar expansion, signaling urgent structural repair. | wiki=Spallation
+  - Steel, connections and metal framing | Practitioner concepts, systems, and assemblies for steel, connections and metal framing.
+    - Wide-flange beam (I-beam) | Rolled structural steel section concentrating steel mass in top and bottom flanges to maximize bending efficiency per unit weight. | wiki=I-beam
+    - Hollow structural section (HSS) | Welded tubular steel member (square, rectangular, or round) offering high torsional resistance and clean exposed architectural profiles. | wiki=Hollow_structural_section
+    - Open-web steel joist | Lightweight prefabricated steel roof or floor truss providing long clear spans with open webs for running ducts and conduit. | wiki=Open_web_steel_joist
+    - Composite steel deck | Corrugated metal decking bonded with shear studs to a cast concrete topping slab so steel takes tension and concrete takes compression.
+    - Castellated beam | Steel I-beam cut in a zigzag pattern along its web and re-welded to increase depth and stiffness while creating openings for mechanical services. | wiki=Cellular_beam
+    - Gusset plate | Thick steel plate connecting intersecting truss chords or diagonal braces via bolts or welds to transfer high axial forces cleanly. | wiki=Gusset_plate
+    - Moment connection | Rigid steel beam-to-column joint welding or bolting both flanges and web so bending moments pass continuously into the column. | wiki=Moment-resisting_frame
+    - Shear tab | Simple single-plate steel connection bolted to a beam web to transfer vertical gravity shear without inducing rigid bending moment. | wiki=Bolted_joint
+    - Weathering steel (Corten) | Alloy steel engineered to form a stable protective rust patina outdoors, eliminating repainting while requiring drip detailing to prevent runoff staining. | wiki=Weathering_steel
+    - Intumescent coating | Thin architectural paint on exposed steel that swells into an insulating char layer during fire to maintain structural load capacity. | wiki=Intumescent
+    - Cold-formed steel framing | Lightweight galvanized sheet-steel studs and joists used for non-combustible interior partitions, curtain-wall backup, and mid-rise framing. | wiki=Cold-formed_steel
+  - Mass timber, wood framing and timber joinery | Practitioner concepts, systems, and assemblies for mass timber, wood framing and timber joinery.
+    - Glued laminated timber (Glulam) | Structural beams and columns laminated from parallel stress-rated wood laminations, allowing long straight or curved spans beyond solid-sawn sizes. | wiki=Glued_laminated_timber
+    - Laminated veneer lumber (LVL) | High-strength engineered wood product bonded from thin parallel veneers, eliminating natural knot defects for predictable headers and rim joists. | wiki=Laminated_veneer_lumber
+    - Platform framing | Standard North American light-wood framing where each story's floor deck forms a working platform for erecting the next story's walls, naturally fire-blocking stud cavities. | wiki=Framing_(construction)
+    - Balloon framing | Historic light-wood system running continuous two-story studs from sill to eaves, creating vertical cavities that require retrofit fireblocking. | wiki=Framing_(construction)
+    - Timber framing (post and beam) | Heavy structural timber skeleton joined with mortise-and-tenon carpentry or steel knife plates, enabling open column-free interiors. | wiki=Timber_framing
+    - King post truss | Triangular roof truss with a central vertical tension post linking the apex to the tie beam, efficiently spanning modest clear widths. | wiki=King_post
+    - Queen post truss | Roof truss with two symmetrical vertical posts supporting a collar beam, enabling wider clear spans or central attic openings. | wiki=Queen_post
+    - Joist | Closely spaced horizontal framing member supporting floor decking or ceiling finishes between girders or bearing walls. | wiki=Joist
+    - Rafter | Sloped structural framing member running from ridge to eave to support roof sheathing and transfer roof loads to exterior walls. | wiki=Rafter
+    - Purlin | Horizontal structural beam running longitudinally along a roof slope to support rafters or metal roof decking between primary trusses. | wiki=Purlin
+    - Flitch beam | Composite beam sandwiching a vertical steel plate between two timber joists to achieve high stiffness within a shallow wood-framed depth. | wiki=Flitch_beam
+    - Mortise and tenon | Traditional interlocking timber joint fitting a projecting tongue into a precision cavity, often secured with wooden pegs for pure-wood frames. | wiki=Mortise_and_tenon
+    - Char rate | Predictable speed at which heavy timber burns to form an insulating charcoal layer, allowing mass timber to earn 1- to 3-hour fire ratings without gypsum encapsulation. | wiki=Cross-laminated_timber
+  - Masonry, brick and stone | Practitioner concepts, systems, and assemblies for masonry, brick and stone.
+    - Ashlar | Finely dressed square-cut stone masonry laid in regular courses with thin mortar joints for crisp civic facades. | wiki=Ashlar
+    - Rubble masonry | Uncut or roughly dressed stone laid in irregular courses, relying on generous mortar beds and periodic through-stones for wall stability. | wiki=Rubble_masonry
+    - Running bond | Standard brick pattern offsetting each course by half a brick length, eliminating continuous vertical joints for good in-plane shear strength. | wiki=Brickwork
+    - Flemish bond | Masonry pattern alternating stretchers and headers in every course, tying multi-wythe brick walls together structurally while creating rhythmic texture. | wiki=Brickwork
+    - English bond | Structural brick bond alternating full courses of stretchers and headers, maximizing through-wall tie strength in load-bearing masonry. | wiki=Brickwork
+    - Concrete masonry unit (CMU) | Modular hollow precast concrete block used for economical fire-rated walls, stair cores, and reinforced structural shear walls. | wiki=Concrete_block
+    - Cavity wall | Double-wythe exterior wall separated by a drained air space and continuous insulation, blocking wind-driven rain from reaching the interior backup wall. | wiki=Cavity_wall
+    - Weep hole | Small drainage opening left at the base of a masonry veneer cavity above flashing to let infiltrated rainwater escape cleanly. | wiki=Crying
+    - Shelf angle | Horizontal steel L-angle bolted to a building's structural frame at each floor to carry the dead weight of brick veneer independently. | wiki=Masonry_veneer
+    - Lime mortar | Vapor-permeable, self-healing historic mortar softer than adjacent brick or stone, essential for preservation repointing so masonry units do not spall. | wiki=Lime_mortar
+    - Repointing | Renewing weathered exterior mortar joints to a proper depth with compatible mortar to restore watertightness and masonry longevity. | wiki=Repointing
+    - Efflorescence | White crystalline salt deposit migrating to the surface of brick or concrete as water evaporates, signaling moisture intrusion through the wall assembly. | wiki=Efflorescence
+    - Terracotta | Kiln-fired architectural clay extruded or molded into lightweight rainscreen panels, ornamental cornices, and durable glazed cladding. | wiki=Terracotta
+    - Rammed earth | Monolithic wall construction compacting damp earth mixtures in layers within removable formwork for high thermal mass and low embodied carbon. | wiki=Rammed_earth
+    - Adobe | Sun-dried mudbrick reinforced with straw, providing high thermal inertia that flattens diurnal temperature swings in arid climates. | wiki=Adobe
+    - Gabion | Wire-mesh cage filled with local rock used for free-draining retaining walls, erosion control, and permeable landscape edges. | wiki=Gabion
+- Building envelope and control layers | Exterior wall and roof assemblies managing water, air, vapor, and heat transfer across cladding, curtain walls, insulation, glazing, and waterproofing.
+  - Control layers, air and water management | Layers in the building enclosure that control water, air, vapor and heat.
+    - Thermal control layer | The insulation layer that limits heat flow through the enclosure. | wiki=Building_insulation
+    - Air barrier | A material or assembly that resists air leakage across the enclosure. | wiki=Air_barrier
+      - Air changes per hour (ACH) | The number of times the air volume of a space is replaced per hour. | wiki=Air_changes_per_hour
+      - Blower door test | Diagnostic pressurization test measuring whole-building air leakage in air changes per hour (ACH50) to verify continuous air-barrier execution. | wiki=Building_envelope
+    - Vapor barrier | A material that greatly reduces the diffusion of water vapor. | wiki=Vapor_barrier
+    - Vapor retarder | A material that slows but does not stop vapor diffusion. | wiki=Vapor_barrier
+    - Weather-resistive barrier (WRB) | A membrane behind cladding that resists water penetration. | wiki=Building_envelope
+    - Drainage plane | A surface behind cladding that directs water downward and out. | wiki=Rainscreen
+    - Rainscreen | A cladding approach that separates the outer cladding from a drainage and air barrier layer, equalizing pressure and draining water. | wiki=Rainscreen
+      - Pressure-equalized rainscreen | A rainscreen whose cavity is compartmented and vented so wind pressure across the cladding is reduced. | wiki=Rainscreen
+      - Ventilated facade | A facade with a ventilated cavity behind the cladding that helps dry the wall. | wiki=Rainscreen
+    - Flashing | Material installed to direct water away from joints and openings. | wiki=Flashing_(weatherproofing)
+      - Through-wall flashing | Flashing extending through a wall to collect and drain water to the exterior. | wiki=Flashing_(weatherproofing)
+      - Counterflashing | Flashing that overlaps base flashing to keep water out of the joint. | wiki=Flashing_(weatherproofing)
+      - Sill pan flashing | Flashing under a window or door sill that collects water and drains it outward. | wiki=Flashing_(weatherproofing)
+    - Capillary break | A gap or material that stops water moving by capillary action. | wiki=Building_envelope
+    - Damp-proofing | Treatment that resists moisture but not hydrostatic pressure. | wiki=Damp_proofing
+    - Waterproofing | Treatment that resists water under hydrostatic pressure. | wiki=Waterproofing
+    - Housewrap | A sheet material applied over sheathing as a weather-resistive barrier. | wiki=Housewrap
+  - Cladding, curtain walls and facades | Core concepts and technical vocabulary for cladding, curtain walls and facades.
+    - Facade engineering | Engineering of building facades for structure, weather, thermal and acoustic performance. | wiki=Façade_engineering
+    - Double-skin facade | Two glazed facade layers separated by a ventilated thermal buffer cavity that reduces solar heat gain, blocks street noise, and enables high-rise natural ventilation. | wiki=Double-skin_facade
+    - Exterior insulation and finish system (EIFS) | Multi-layer synthetic stucco cladding over continuous exterior rigid foam insulation, requiring a drained drainage plane behind the foam to prevent trapped moisture. | wiki=Exterior_insulation_finishing_system
+    - Rainscreen cladding | Cladding installed over a drained and ventilated cavity. | wiki=Rainscreen
+    - Cladding | Material applied to the exterior of a building as a finish and weather layer. | wiki=Cladding_(construction)
+    - Stick-built curtain wall | Site-assembled facade framing erected piece by piece from vertical mullions and horizontal transoms, economical for low-rise spans and irregular geometries. | wiki=Curtain_wall_(architecture)
+    - Metal composite material (MCM) | Lightweight architectural cladding panel bonding two thin aluminum skins to a core, requiring fire-retardant mineral cores on high-rise facades. | wiki=Sandwich_panel
+  - Thermal performance, insulation and thermal bridging | Core concepts and technical vocabulary for thermal performance, insulation and thermal bridging.
+    - R-value | A measure of thermal resistance. | wiki=R-value_(insulation)
+    - U-value | A measure of thermal transmittance, the inverse of R-value. | wiki=Thermal_transmittance
+    - Continuous insulation | Insulation that is continuous across structural members without thermal bridges. | wiki=Building_insulation
+    - Exterior insulation | Insulation placed outside the structure to reduce thermal bridging. | wiki=External_wall_insulation
+    - Spray foam insulation | Insulation applied as a foam that expands and adheres to surfaces. | wiki=Spray_foam
+    - Mineral wool | Insulation made from fibers of rock or slag. | wiki=Mineral_wool
+    - Superinsulation | Very high levels of insulation used in low-energy buildings. | wiki=Superinsulation
+    - Insulated concrete form (ICF) | Stay-in-place foam forms filled with concrete, providing insulation and structure. | wiki=Insulating_concrete_form
+    - Structural insulated panel (SIP) | A panel of insulating foam sandwiched between structural facings. | wiki=Structural_insulated_panel
+    - Polyisocyanurate (Polyiso) | High-R-value rigid closed-cell foam board widely used for continuous commercial roof and wall insulation, though its R-value drops in sub-freezing temperatures. | wiki=Polyisocyanurate
+    - Extruded polystyrene (XPS) | Moisture-resistant closed-cell rigid foam board suited for below-grade foundation walls and inverted roof assemblies. | wiki=Polystyrene
+    - Cellulose insulation | Recycled paper fiber blown into framing cavities at dense-pack density to curb convective air looping and lower embodied carbon. | wiki=Cellulose_insulation
+    - Spray polyurethane foam (SPF) | Site-applied expanding foam serving simultaneously as thermal insulation and air barrier, requiring careful ventilation and low-GWP blowing agents. | wiki=Spray_foam
+    - Aerogel insulation | Ultra-low-conductivity nanoporous blanket used to break severe thermal bridges at steel balconies, window jambs, and historic masonry retrofits where thickness is constrained. | wiki=Aerogel
+    - Thermal mass | High-heat-capacity materials like concrete, brick, or stone placed inside the insulated envelope to absorb daytime solar heat and release it slowly at night. | wiki=Thermal_mass
+  - Glazing and fenestration performance | Core concepts and technical vocabulary for glazing and fenestration performance.
+    - Insulated glazing unit (IGU) | Factory-sealed double- or triple-pane glass assembly separated by warm-edge spacers and argon or krypton fill to curb conductive and convective heat transfer. | wiki=Insulated_glazing
+    - Low-emissivity (low-e) coating | Microscopically thin metallic oxide layer deposited on glass to reflect infrared heat while transmitting visible daylight, cutting both winter heat loss and summer solar gain. | wiki=Low_emissivity
+    - Solar heat gain coefficient (SHGC) | The fraction of solar radiation admitted through a window. | wiki=Insulated_glazing
+    - Visible light transmittance (VLT) | The fraction of visible light transmitted through glazing. | wiki=Insulated_glazing
+    - Warm edge spacer | A spacer at the edge of an insulated glazing unit with lower conductivity than aluminum. | wiki=Warm_edge
+    - Quadruple glazing | Ultra-high-performance window assembly using four glass panes and three gas-filled cavities for extreme cold climates. | wiki=Quadruple_glazing
+    - Smart glass | Glass whose light transmission changes with voltage, light or heat. | wiki=Smart_glass
+    - Window-to-wall ratio | The ratio of glazed area to gross exterior wall area. | wiki=Window
+    - Frit glass | Ceramic pigment baked onto glass in dot or line patterns to cut solar glare, reduce cooling loads, and prevent bird collisions. | wiki=Frit
+    - Laminated glass | Safety glazing bonding two glass lites to a tough PVB or ionoplast interlayer that holds shards together on impact and improves acoustic attenuation. | wiki=Laminated_glass
+    - Tempered glass | Heat-treated safety glass four times stronger than annealed glass that crumbles into small blunt granules if broken, required by code near doors and floors. | wiki=Tempered_glass
+    - Electrochromic glass | Smart glazing that shifts tint dynamically via low-voltage electric charge to control solar heat gain and glare without mechanical blinds. | wiki=Smart_glass
+  - Hygrothermal analysis and moisture | Core concepts and technical vocabulary for hygrothermal analysis and moisture.
+    - Hygrothermal analysis | Analysis of combined heat and moisture movement through building assemblies. | wiki=Building_envelope
+    - WUFI | A software tool for hygrothermal simulation of building components. | wiki=Building_envelope
+    - Condensation | Water forming when moist air meets a surface below the dew point. | wiki=Building_envelope
+    - Interstitial condensation | Condensation occurring within a building assembly. | wiki=Building_envelope
+    - Dew point | The temperature at which air becomes saturated and water vapor condenses. | wiki=Building_envelope
+    - Drying potential | The ability of an assembly to dry after wetting. | wiki=Building_envelope
+    - Mold | Fungal growth on damp building materials. | wiki=Indoor_mold
+  - Roofing and waterproofing systems | Core concepts and technical vocabulary for roofing and waterproofing systems.
+    - Membrane roofing | Roofing using continuous sheet membranes to keep water out. | wiki=Membrane_roofing
+    - Built-up roofing (BUR) | Traditional multi-ply low-slope roof layering alternating asphalt bitumen and reinforcing felts for redundant puncture resistance. | wiki=Membrane_roofing
+    - EPDM roofing | Durable single-ply synthetic rubber roof membrane valued for UV resistance, flexibility in cold climates, and long service life on low-slope roofs. | wiki=EPDM_rubber
+    - Cool roof | A roof designed to reflect more sunlight and absorb less heat. | wiki=Reflective_surfaces_(climate_engineering)
+    - Green roof | A roof covered with vegetation over a growing medium. | wiki=Green_roof
+    - Blue roof | A roof designed to temporarily store stormwater. | wiki=Blue_roof
+    - Below-grade waterproofing | Waterproofing of foundations and walls below ground. | wiki=Basement_waterproofing
+    - TPO roofing | Heat-welded white thermoplastic single-ply roof membrane combining high solar reflectance with strong seam integrity for commercial flat roofs. | wiki=Thermoplastic_olefin
+    - Standing seam metal roof | Concealed-fastener metal roofing with raised interlocking vertical seams that accommodate thermal expansion without exposed penetrations. | wiki=Metal_roof
+    - Inverted roof membrane assembly (IRMA) | Protected-membrane flat roof placing rigid XPS insulation and ballast above the waterproofing layer to shield the membrane from UV, thermal shock, and foot traffic. | wiki=Flat_roof
+    - Ponding | Standing water remaining on a low-slope roof 48 hours after rain, accelerating membrane degradation and risking progressive structural deflection. | wiki=Ponding
+    - Positive-side waterproofing | Below-grade waterproofing membrane applied to the exterior earth-facing side of a foundation wall so hydrostatic pressure pushes the membrane tighter against the structure. | wiki=Waterproofing
+    - Foundation drain (French drain) | Perforated perimeter pipe embedded in washed gravel and filter fabric at footing level to relieve hydrostatic groundwater pressure before it enters basements. | wiki=French_drain
+- MEP coordination and building services | Mechanical, electrical, plumbing, fire-protection, and building-automation systems integrated within architectural cores and plenums.
+  - HVAC systems and air distribution | Practitioner concepts, systems, and assemblies for hvac systems and air distribution.
+    - Variable air volume (VAV) | Commercial HVAC system that adjusts conditioned airflow volume to each thermal zone independently, cutting fan energy sharply compared to constant-volume systems. | wiki=Variable_air_volume
+    - Dedicated outdoor air system (DOAS) | Ventilation architecture that decouples fresh-air dehumidification and delivery from space heating and cooling, enabling smaller ducts and higher indoor air quality. | wiki=Dedicated_outdoor_air_system
+    - Variable refrigerant flow (VRF) | Heat-pump HVAC system circulating modulated refrigerant directly to zone evaporators, allowing simultaneous heating and cooling across zones with minimal ceiling plenum depth. | wiki=Variable_refrigerant_flow
+    - Chilled beam | Hydronic ceiling terminal unit using convective or induced air movement across water coils to cool rooms quietly with far less fan power and plenum height than all-air ducts. | wiki=Chilled_beam
+    - Radiant floor heating | Hydronic or electric tubing embedded in floor slabs that warms occupants directly via low-temperature radiant exchange, improving thermal comfort in tall spaces. | wiki=Underfloor_heating
+    - Air handling unit (AHU) | Central mechanical assembly housing fans, heating and cooling coils, filters, and dampers that conditions and circulates air through building ductwork. | wiki=Air_handler
+    - Energy recovery ventilator (ERV) | Air-to-air heat and moisture exchanger transferring both sensible heat and latent humidity between exhaust and incoming fresh air to slash ventilation loads. | wiki=Heat_recovery_ventilation
+    - Heat recovery ventilator (HRV) | Balanced ventilation exchanger transferring sensible heat from stale exhaust air to cold outdoor supply air without mixing airstreams. | wiki=Heat_recovery_ventilation
+    - Ground-source heat pump (geothermal) | High-efficiency heating and cooling system exchanging heat with stable subsurface earth temperatures via closed-loop boreholes or horizontal trenches. | wiki=Ground_source_heat_pump
+    - Displacement ventilation | Low-velocity supply of cool fresh air near floor level that rises naturally around warm occupants and equipment, sweeping contaminants upward to ceiling exhausts. | wiki=Displacement_ventilation
+    - Underfloor air distribution (UFAD) | Conditioned air delivered through a pressurized raised-floor plenum with localized floor diffusers, simplifying office reconfigurations and improving stratification. | wiki=Underfloor_air_distribution
+    - Economizer (HVAC) | Control damper sequence that draws cool outdoor air directly for free cooling whenever ambient enthalpy is favorable, shutting down mechanical chillers. | wiki=Economizer
+    - Plenum space | Dedicated structural cavity above a suspended ceiling or below a raised floor used for routing ductwork, return air, cabling, and piping. | wiki=Plenum_space
+    - Stack effect | Buoyancy-driven vertical airflow through elevator shafts and stairwells caused by indoor-outdoor temperature differences, creating lobby drafts and smoke spread risks in tall towers. | wiki=Stack_effect
+    - Cooling tower | Heat-rejection device evaporating a small fraction of condenser water to cool chiller loops serving large commercial buildings. | wiki=Cooling_tower
+    - Minimum Efficiency Reporting Value (MERV) | ASHRAE particle-filtration scale (1 to 16) rating how effectively air filters capture airborne dust, pollen, and fine particulates without excessive pressure drop. | wiki=Minimum_efficiency_reporting_value
+  - Plumbing, drainage and water systems | Practitioner concepts, systems, and assemblies for plumbing, drainage and water systems.
+    - Drain-waste-vent (DWV) system | Gravity plumbing network carrying wastewater away while venting sewer gases to the roof and equalizing pressure so fixture traps never siphon dry. | wiki=Drain-waste-vent_system
+    - Trap (plumbing) | U- or P-shaped pipe bend retaining a permanent water seal beneath every plumbing fixture to block foul sewer gases from entering occupied rooms. | wiki=Trap_(plumbing)
+    - Backflow prevention device | Mechanical check-valve assembly protecting potable building water lines from contamination if municipal supply pressure drops. | wiki=Backflow_prevention_device
+    - Grease trap | Baffled interceptor tank on commercial kitchen waste lines that cools and separates fats, oils, and grease before they congeal inside municipal sewers. | wiki=Grease_trap
+    - Greywater | Lightly used domestic wastewater from sinks, showers, and laundry that can be filtered and reused on site for landscape irrigation or toilet flushing. | wiki=Greywater
+    - Rainwater harvesting | Collection, filtration, and cistern storage of roof runoff for non-potable irrigation, cooling-tower makeup, or potable supply. | wiki=Rainwater_harvesting
+    - Wet wall (plumbing chase) | Thickened interior partition housing vertical supply risers, waste stacks, and vent pipes so bathrooms and kitchens stack economically across floors. | wiki=Plumbing
+  - Electrical, power and building automation | Practitioner concepts, systems, and assemblies for electrical, power and building automation.
+    - Electrical conduit | Protective metal or PVC tubing routing building wiring to shield conductors from physical damage and simplify future rewiring. | wiki=Electrical_conduit
+    - Busbar (busway) | Enclosed high-amperage copper or aluminum conductor rail distributing main electrical power vertically through high-rise risers more compactly than bundled cables. | wiki=Busbar
+    - Switchgear | Central assembly of disconnect switches, fuses, and circuit breakers controlling, metering, and isolating main building electrical distribution. | wiki=Switchgear
+    - Emergency power system (generator / UPS) | Code-mandated backup power source sustaining exit lighting, fire pumps, smoke control, and critical medical or data loads during utility outages. | wiki=Emergency_power_system
+    - Building automation system (BAS / BMS) | Centralized digital control network monitoring and optimizing HVAC, lighting, shading, metering, and alarms across a facility. | wiki=Building_automation
+    - BACnet | Open ASHRAE data communication protocol allowing multi-vendor HVAC, lighting, and access-control equipment to interoperate cleanly inside a building automation system. | wiki=BACnet
+    - Building-integrated photovoltaics (BIPV) | Solar power modules fabricated directly into roof tiles, skylights, spandrel panels, or sunshades so cladding performs both enclosure and energy generation. | wiki=Building-integrated_photovoltaics
+    - Vertical transportation (elevator core) | Coordinated banks of traction or hydraulic elevators and escalators sized by handling capacity and interval time to anchor a building's structural core. | wiki=Elevator
+  - Fire protection and suppression | Practitioner concepts, systems, and assemblies for fire protection and suppression.
+    - Active fire protection | Systems requiring mechanical or automated action during a fire, including sprinklers, standpipes, smoke detectors, and smoke-exhaust fans. | wiki=Active_fire_protection
+    - Passive fire protection | Built-in fire-resistance assemblies such as rated walls, fire doors, intumescent coatings, and firestops that compartmentalize flames and preserve structural stability. | wiki=Passive_fire_protection
+    - Fire sprinkler system | Pressurized piping network with heat-activated heads that automatically douse fires at inception, earning major code trade-offs in travel distance and fire rating. | wiki=Fire_sprinkler_system
+      - Sprinkler head | The device that releases water from a sprinkler system when its heat-sensitive element activates. | wiki=Fire_sprinkler
+      - Standpipe system | A system of piping and hose connections supplying water for firefighting inside buildings. | wiki=Standpipe_(firefighting)
+      - Fire pump | A pump providing the pressure and flow required by fire protection systems. | wiki=Fire_pump
+    - Standpipe (firefighting) | Vertical pressurized water riser installed in exit stairwells with hose valves on every floor so firefighters can connect directly on upper stories. | wiki=Standpipe_(firefighting)
+    - Firestop | UL-listed intumescent sealant, collar, or pillow sealing pipe, duct, and cable penetrations through fire-rated walls and slabs so smoke and flame cannot bypass barriers. | wiki=Firestop
+    - Fire damper | Fusible-link or motorized steel blade assembly inside HVAC ductwork that snaps shut upon heat or smoke detection to preserve a rated wall's fire compartment. | wiki=Fire_damper
+    - Crash bar (panic hardware) | Full-width horizontal push bar on egress doors that unlatches effortlessly under crowd pressure without keys or fine motor grip. | wiki=Crash_bar
+    - Aspirating smoke detector | High-sensitivity air-sampling tube system detecting microscopic pre-combustion smoke particles far earlier than spot ceiling detectors in museums and data centers. | wiki=Aspirating_smoke_detector
+- Building codes, zoning and life safety | Statutory regulations governing occupancy, construction types, egress, accessibility, land-use zoning, entitlements, and sustainability certifications.
+  - Code administration and compliance | How building codes are adopted, interpreted, permitted and inspected.
+    - Authority having jurisdiction (AHJ) | The agency or official responsible for enforcing the code and approving equipment, materials and installations. | wiki=International_Code_Council
+    - Code official | The official charged with administering and enforcing the building code. | wiki=Building_officials
+    - Model building code | A building code developed and maintained by a standards organization for adoption by jurisdictions. | wiki=Building_code
+    - International Building Code (IBC) | The model building code of the International Code Council used for most commercial and multifamily buildings in the United States. | wiki=International_Code_Council
+    - International Residential Code (IRC) | The model code for one- and two-family dwellings and townhouses. | wiki=Building_code
+    - Performance-based code | A code that states required outcomes and allows alternative ways of meeting them, rather than prescribing specific construction. | wiki=Performance-based_building_design
+    - Prescriptive code | A code that specifies the materials, dimensions and methods that satisfy its requirements. | wiki=Building_code
+    - Alternative means and methods | Approval of a design that differs from prescriptive code provisions but provides equivalent safety. | wiki=Building_code
+    - Building permit | Authorization from the local authority to proceed with construction. | wiki=Planning_permission
+    - Plan review | Review of construction documents by the building department for code compliance before a permit is issued. | wiki=Planning_permission
+    - Building inspection | Official inspection of construction for compliance with codes and approved documents. | wiki=Building_inspection
+    - Certificate of occupancy | A document issued by the authority having jurisdiction permitting a building to be occupied. | wiki=Certificate_of_occupancy
+  - Occupancy classification | Grouping buildings by use and occupant characteristics, which drives egress, fire protection and allowable size requirements.
+    - Occupancy group | A code classification of a building or space by its use, such as assembly, business, residential or storage. | wiki=International_Code_Council
+    - Mixed occupancy | A building containing more than one occupancy group. | wiki=International_Code_Council
+    - Accessory occupancy | A secondary occupancy that is ancillary to the main occupancy and limited in area. | wiki=International_Code_Council
+    - Occupant load | The number of people a space is designed to hold, used to size egress. | wiki=International_Code_Council
+    - Occupant load factor | The floor area per occupant assigned by code to a use, used to compute occupant load. | wiki=International_Code_Council
+    - Allowable building height and area | The maximum height, number of stories and floor area permitted for a building based on occupancy and construction type. | wiki=International_Code_Council
+    - Frontage increase | An increase in allowable building area granted when the building has open space or street frontage around it. | wiki=International_Code_Council
+  - Types of construction | Code classification of buildings by the fire resistance of their structural materials.
+    - Construction type | A classification, such as Type I through Type V in the IBC, based on the combustibility and fire resistance of structural elements. | wiki=International_Code_Council
+    - Noncombustible construction | Construction using materials that do not burn, such as concrete, masonry and steel. | wiki=International_Code_Council
+    - Combustible construction | Construction using materials that can burn, such as wood framing. | wiki=International_Code_Council
+    - Heavy timber construction | A construction type using large solid or laminated wood members with minimum dimensions. | wiki=International_Code_Council
+  - Fire and smoke protection features | Rated walls, floors and openings that limit the spread of fire and smoke.
+    - Fire separation distance | The distance from a building face to the property line, center of a street or an imaginary line between buildings, used to set exterior wall ratings and opening limits. | wiki=International_Code_Council
+    - Fire wall | A fire-resistance-rated wall that extends continuously from foundation to roof, with structural stability to allow collapse of construction on either side. | wiki=Firewall_(construction)
+    - Fire barrier | A fire-resistance-rated wall that restricts the spread of fire and is continuous from floor to floor or roof. | wiki=International_Code_Council
+    - Fire partition | A vertical assembly of materials designed to restrict the spread of fire, often used for corridors and dwelling unit separations. | wiki=International_Code_Council
+    - Smoke barrier | A continuous membrane that restricts the movement of smoke. | wiki=Smoke_control
+    - Smoke partition | A partition designed to limit the movement of smoke. | wiki=Smoke_control
+    - Fire area | An area of a building enclosed by fire walls, fire barriers, exterior walls or horizontal assemblies. | wiki=International_Code_Council
+    - Fire compartment | A space within a building enclosed by fire-resisting construction to contain fire. | wiki=Firewall_(construction)
+    - Firestopping | Sealing openings and joints in fire-rated assemblies to maintain their fire resistance. | wiki=Firestop
+    - Opening protective | A fire-rated door, shutter, window or glazing assembly protecting an opening in a rated wall. | wiki=International_Code_Council
+    - Fire door | A door assembly rated to resist the passage of fire for a specified time. | wiki=Fire_door
+    - Fire-resistance rating | The time, usually in hours, that a building element can withstand fire exposure in a standard test. | wiki=Fire-resistance_rating
+    - Shaft enclosure | A fire-rated enclosure around vertical openings such as stairs, elevators and ducts. | wiki=International_Code_Council
+    - Smoke control system | A system that manages smoke movement during a fire using pressurization, exhaust or barriers. | wiki=Smoke_control
+    - Smoke and heat vent | A vent that opens to release smoke and heat from a building during a fire. | wiki=Heat_and_smoke_vent
+    - Fireproofing | Protecting structural elements so they retain strength during a fire. | wiki=Fireproofing
+  - Means of egress and occupant safety | Core concepts and technical vocabulary for means of egress and occupant safety.
+    - Means of egress | A continuous and unobstructed path of travel from any point in a building to a public way. | wiki=International_Code_Council
+      - Exit access | The portion of the means of egress leading from an occupied space to an exit. | wiki=International_Code_Council
+        - Common path of egress travel | The portion of exit access that occupants must traverse before two separate and distinct paths become available. | wiki=International_Code_Council
+        - Dead end corridor | A corridor with only one direction of exit travel beyond a limit set by code. | wiki=International_Code_Council
+        - Corridor | A passage providing a path of egress travel to an exit. | wiki=International_Code_Council
+        - Travel distance | The distance measured along the path of egress travel from the most remote point to an exit. | wiki=International_Code_Council
+      - Exit | The portion of the means of egress separated from other building spaces that provides a protected path to the exit discharge. | wiki=International_Code_Council
+        - Exit stair | A stair enclosed and protected to serve as an exit. | wiki=Staircase
+        - Stairwell | A vertical shaft containing a staircase. | wiki=Staircase
+        - Horizontal exit | A passage through or around a fire barrier to an area of refuge on the same level. | wiki=International_Code_Council
+        - Area of refuge | An area where people unable to use stairs can wait for assistance. | wiki=International_Code_Council
+        - Exit passageway | An exit component that provides a protected path of egress travel in a horizontal direction. | wiki=International_Code_Council
+      - Exit discharge | The portion of the means of egress between the termination of an exit and a public way. | wiki=International_Code_Council
+        - Public way | A street, alley or parcel of land open to the outside air leading to a street. | wiki=International_Code_Council
+    - Egress width and capacity | The required width of egress components based on occupant load. | wiki=International_Code_Council
+    - Egress door | A door in the means of egress, with requirements for swing, hardware and clear width. | wiki=Door
+    - Panic hardware | Door hardware that releases the latch when pushed, used on egress doors in assembly and educational occupancies. | wiki=Crash_bar
+    - Emergency lighting | Lighting that operates when normal power fails to illuminate egress paths. | wiki=Emergency_light
+    - Exit sign | A sign marking the location of exits and the direction of egress. | wiki=Exit_sign
+    - Fire escape | An external stair providing an escape route in case of fire. | wiki=Fire_escape
+    - Emergency exit | An exit used for evacuation in emergencies. | wiki=Emergency_exit
+  - Accessibility and universal design | Core concepts and technical vocabulary for accessibility and universal design.
+    - Americans with Disabilities Act (ADA) | US civil rights law prohibiting discrimination on the basis of disability, including requirements for accessible buildings. | wiki=Americans_with_Disabilities_Act_of_1990
+    - ADA Standards for Accessible Design | Design standards issued under the ADA specifying accessible routes, spaces and elements. | wiki=Americans_with_Disabilities_Act_of_1990
+    - Accessible route | A continuous unobstructed path connecting accessible elements and spaces. | wiki=Accessibility
+    - Universal design | Design usable by all people to the greatest extent possible without adaptation. | wiki=Universal_design
+    - Visitability | Designing housing so it can be visited by people with mobility disabilities, with a no-step entry, wide doors and an accessible toilet. | wiki=Visitability
+    - Curb ramp | A ramp cutting through a curb to allow wheelchair access between sidewalk and street. | wiki=Curb_cut
+    - Tactile paving | Textured ground surface indicators that warn or guide pedestrians with vision impairments. | wiki=Tactile_paving
+    - Grab bar | A bar mounted on a wall to provide support and stability. | wiki=Grab_bar
+    - Accessible toilet room | A toilet room designed with clearances, fixtures and grab bars for wheelchair users. | wiki=Accessible_toilet
+    - Elevator accessibility | Elevators designed with controls, signals and dimensions usable by people with disabilities. | wiki=Elevator
+    - Assistive technology | Devices and systems that help people with disabilities perform tasks. | wiki=Assistive_technology
+  - Fire protection and fire-resistance | Core concepts and technical vocabulary for fire protection and fire-resistance.
+    - Fire alarm system | A system that detects fire and alerts occupants and responders. | wiki=Fire_alarm_system
+      - Smoke detector | A device that detects smoke and triggers an alarm. | wiki=Smoke_detector
+      - Heat detector | A device that detects heat or a rapid rise in temperature. | wiki=Heat_detector
+    - Fire extinguisher | A portable device for putting out small fires. | wiki=Fire_extinguisher
+    - Smoke damper | A damper that closes to restrict smoke movement through ducts or openings. | wiki=Smoke_damper
+    - Fire retardant | A substance that reduces flammability or slows combustion. | wiki=Fire_retardant
+    - Flashover | The near-simultaneous ignition of most combustible material in an enclosed area. | wiki=Flashover
+  - Zoning districts, FAR and dimensional controls | Core concepts and technical vocabulary for zoning districts, far and dimensional controls.
+    - Zoning | Dividing land into districts with rules on permitted uses, density and building form. | wiki=Zoning
+    - Zoning district | An area subject to a specific set of zoning regulations. | wiki=Zoning_in_the_United_States
+    - Floor area ratio (FAR) | The ratio of a building's total floor area to the area of its lot. | wiki=Floor_area_ratio
+    - Setback | The required distance between a building and a property line, street or other reference. | wiki=Setback_(architecture)
+    - Lot coverage | The portion of a lot covered by buildings. | wiki=Zoning
+    - Height limit | The maximum building height permitted by zoning or other regulation. | wiki=Zoning
+    - Bulk | The overall size and mass of a building as regulated by zoning. | wiki=Zoning
+    - Density | The amount of development per unit of land, such as dwelling units per acre. | wiki=Density
+    - Euclidean zoning | Zoning that separates land uses into districts, named after the village in the landmark US case. | wiki=Zoning_in_the_United_States
+    - Overlay district | A zoning district layered over base districts to add regulations such as design or floodplain rules. | wiki=Zoning
+    - Spot zoning | Rezoning a small parcel in a way inconsistent with surrounding zoning. | wiki=Spot_zoning
+    - Contract zoning | Rezoning conditioned on an agreement by the owner to restrict use or provide benefits. | wiki=Contract_zoning
+    - Exclusionary zoning | Zoning that restricts housing types in ways that exclude lower-income residents. | wiki=Exclusionary_zoning
+    - Inclusionary zoning | Zoning requiring or encouraging affordable units within new residential development. | wiki=Inclusionary_zoning
+    - Nonconforming use | A use that was lawful when established but no longer complies with current zoning. | wiki=Nonconforming_use
+    - Easement | A right to use another person's land for a specific purpose. | wiki=Easement
+    - Abutter | An owner of land adjoining a property. | wiki=Abutter
+  - Entitlements, variances and approvals | Core concepts and technical vocabulary for entitlements, variances and approvals.
+    - Entitlement | Government approval granting the right to develop or use land in a particular way. | wiki=Zoning
+    - Variance | Approval to deviate from zoning requirements because of hardship or unique conditions. | wiki=Variance_(land_use)
+    - Special use permit | Approval for a use allowed in a district only under specified conditions. | wiki=Special-use_permit
+    - Rezoning | Changing the zoning designation of a parcel or area. | wiki=Zoning
+    - Upzoning | Changing zoning to allow greater density or intensity of development. | wiki=Zoning
+    - Subdivision | Dividing land into lots for sale or development. | wiki=Subdivision_(land)
+    - Plat | A map showing the division of land into lots, blocks and streets. | wiki=Plat
+    - Incentive zoning | Zoning that grants additional development rights in exchange for public benefits such as affordable housing or plazas. | wiki=Zoning
+    - Planning permission | Permission required in some countries before building or changing the use of land. | wiki=Planning_permission
+    - Environmental review | Assessment of a project's environmental impacts required before approval. | wiki=Zoning
+    - Public hearing | A meeting where the public can comment on a proposed zoning or development action. | wiki=Zoning
+  - Form-based codes, TOD and growth management | Core concepts and technical vocabulary for form-based codes, tod and growth management.
+    - Form-based code | A land development regulation that focuses on physical form rather than separation of uses. | wiki=Form-based_code
+      - Transect | A planning framework organizing environments along a gradient from rural to urban. | wiki=Transect_(urban)
+      - Regulating plan | A form-based code map assigning building form standards to areas. | wiki=Form-based_code
+      - Build-to line | A line along which a building facade must be placed. | wiki=Form-based_code
+    - Transit-oriented development (TOD) | Compact, walkable, mixed-use density clustered within a five- to ten-minute walk of high-capacity rail or bus rapid transit stations. | wiki=Transit-oriented_development
+    - Smart growth | Planning approach favoring compact, mixed-use, walkable development. | wiki=Smart_growth
+    - New Urbanism | Urban design movement promoting walkable neighborhoods, mixed uses and traditional street patterns. | wiki=New_Urbanism
+    - Traditional neighborhood development | A neighborhood planned with mixed uses, walkable streets and a range of housing types. | wiki=Traditional_Neighborhood_Development
+    - Mixed-use development | Integration of residential, retail, workplace, and civic uses within a single building or compact block to shorten trips and keep streets active day and night. | wiki=Mixed-use_development
+    - Planned unit development | A development planned as a whole, often with flexible standards and shared open space. | wiki=Zoning
+    - Gentle density | Modest increases in housing density through forms such as duplexes, townhouses and accessory units. | wiki=Gentle_density
+    - Missing middle housing | Walkable multi-unit residential types (duplexes, fourplexes, courtyard apartments, townhomes) bridging the gap between detached houses and high-rise towers. | wiki=Missing_middle_housing
+  - Sustainability, certifications and carbon | Practitioner concepts, systems, and assemblies for sustainability, certifications and carbon.
+    - BREEAM | UK-originated environmental assessment method rating building sustainability across energy, ecology, materials, management, and lifecycle impacts. | wiki=BREEAM
+    - Living Building Challenge | Stringent performance-based certification requiring verified net-positive energy and water operation over twelve consecutive months plus Red List-free materials. | wiki=Living_Building_Challenge
+    - WELL Building Standard | Human-health-centered building rating system focused on indoor air quality, water, circadian lighting, acoustics, nourishment, and occupant wellbeing. | wiki=WELL_Building_Standard
+    - Net-zero energy building (NZEB) | High-efficiency building whose annual on-site renewable energy generation equals or exceeds its total annual operational energy consumption. | wiki=Zero-energy_building
+    - Environmental Product Declaration (EPD) | Third-party verified lifecycle inventory disclosing a building material's cradle-to-gate embodied carbon and environmental impacts for whole-building LCA comparisons. | wiki=Environmental_Product_Declaration
+    - Energy Use Intensity (EUI) | Normalized annual energy consumption per unit of gross floor area (kBtu/sq ft/yr or kWh/m2/yr), used to benchmark building efficiency against peer typologies. | wiki=Efficient_energy_use
+    - Cradle-to-cradle design | Circular material strategy designing building components for disassembly and continuous biological or technical reuse rather than landfill demolition. | wiki=Cradle-to-cradle_design
+    - Building commissioning (Cx) | Systematic third-party functional testing and verification that HVAC, lighting, envelope, and control systems perform according to the owner's project requirements. | wiki=Project_commissioning
+    - Thermography (building diagnostics) | Infrared thermal imaging of facades and roofs used to pinpoint missing insulation, air leakage paths, thermal bridges, and concealed roof moisture. | wiki=Thermography
+- Professional practice, documents and BIM | Project delivery phases, owner-architect contracts, construction drawings and specifications, BIM workflows, prefabrication, and cost management.
+  - Professional practice and project delivery | How architects organize services, contracts, delivery methods, fees and construction-phase duties across a project.
+    - Design phases and scope of services | The staged sequence of architectural services from programming through construction, each with its own deliverables and level of detail.
+      - Programming (architectural programming) | The pre-design phase that defines the owner's goals, space needs, adjacencies, budget and schedule before design begins. | wiki=Architect
+      - Schematic design (SD) | The phase that establishes the design concept, parti, massing, site relationships and approximate area and cost. | wiki=Design–bid–build
+      - Design development (DD) | The phase that refines the approved schematic design, fixing systems, materials, dimensions and coordination between disciplines. | wiki=Project_management
+      - Construction documents (CD) | The phase producing the drawings and specifications that describe the work in enough detail to permit, bid and build. | wiki=Shop_drawing
+      - Bidding and negotiation phase | The phase in which contractors price the construction documents and the owner selects a contractor. | wiki=Construction_bidding
+      - Construction administration (CA) | The architect's services during construction: reviewing submittals, answering RFIs, observing the work and certifying payment applications. | wiki=Architect
+      - Basic services vs additional services | The standard scope in an owner-architect agreement versus services added by agreement, such as measured drawings, furniture selection or post-occupancy evaluation. | wiki=Architect
+      - Deliverable | A defined document, model or report that a party must produce at a milestone. | wiki=Project_management
+    - Contracts, agreements and legal duties | The agreements and legal standards that allocate responsibility among owner, architect, contractor and consultants.
+      - Standard of care | The level of skill and care that a reasonably prudent architect would exercise under similar circumstances, used to judge professional negligence. | wiki=Architect
+      - AIA contract documents | Standard agreements and forms published by the American Institute of Architects for owner-architect, owner-contractor and related relationships. | wiki=American_Institute_of_Architects
+      - General conditions of the contract | The standard terms governing the owner-contractor relationship, covering administration, changes, payment, time, protection and termination. | wiki=Construction_law
+      - Construction law | The body of law covering building contracts, liens, defects, delay and disputes in construction. | wiki=Construction_law
+      - Mechanic's lien | A legal claim against real property by a contractor, subcontractor or supplier who was not paid for labor or materials. | wiki=Mechanic's_lien
+      - Surety bond | A three-party guarantee in which a surety backs a contractor's obligations to the owner. | wiki=Surety
+      - Performance bond | A surety bond guaranteeing that the contractor will complete the work according to the contract. | wiki=Performance_bond
+      - Payment bond | A surety bond guaranteeing payment to subcontractors and suppliers on a project. | wiki=Surety
+      - Bid bond | A surety bond submitted with a bid guaranteeing that the bidder will enter the contract if selected. | wiki=Surety
+      - Retainage | A percentage of each progress payment withheld by the owner until completion to secure performance and correction of defective work. | wiki=Retainage
+      - Liquidated damages | A contractually agreed daily sum payable by the contractor for late completion, set as a reasonable estimate of the owner's loss. | wiki=Liquidated_damages
+      - Latent defect | A defect not discoverable by reasonable inspection at completion, which may surface later. | wiki=Latent_defect
+      - Decennial liability | A legal regime, used in France and elsewhere, holding builders liable for serious defects for ten years after completion. | wiki=Decennial_liability
+      - New Engineering Contract (NEC) | A family of collaborative construction contracts originating in the UK that emphasize early warning and program management. | wiki=New_Engineering_Contract
+      - Project Labor Agreement | A pre-hire collective bargaining agreement setting employment terms for all contractors on a project. | wiki=Project_Labor_Agreement
+      - Indemnification | A contractual obligation by one party to cover certain losses or claims incurred by another. | wiki=Construction_law
+      - Construction contract | An agreement between owner and contractor setting out the work, price, time and responsibilities. | wiki=Construction_law
+      - Arbitration | Resolving disputes by a neutral arbitrator rather than in court. | wiki=Construction_law
+      - Mediation | Assisted negotiation in which a neutral mediator helps parties reach a settlement. | wiki=Construction_law
+      - Professional liability insurance | Insurance covering claims arising from errors or omissions in professional services. | wiki=Architect
+    - Delivery methods and procurement | How design and construction responsibilities and contracts are structured among owner, designer and builder.
+      - Project delivery method | The contractual arrangement that defines relationships, sequencing and risk allocation among owner, designer and constructor. | wiki=Project_delivery_method
+      - Design–bid–build (DBB) | Sequential delivery in which design is completed, then bid, then built under separate design and construction contracts. | wiki=Design–bid–build
+      - Design–build (DB) | Delivery in which one entity holds a single contract with the owner for both design and construction. | wiki=Design–build
+      - Construction manager at risk (CMAR) | Delivery in which a construction manager advises during design and then takes on construction with a guaranteed maximum price. | wiki=Construction_management
+      - Integrated project delivery (IPD) | Delivery that contractually aligns owner, designer and builder early, often sharing risk and reward. | wiki=Integrated_project_delivery
+      - Fast-track construction | Overlapping design and construction so work starts on early packages before the full design is complete. | wiki=Fast-track_construction
+      - Pre-construction services | Contractor or construction manager services during design, such as estimating, scheduling, constructability review and procurement planning. | wiki=Construction_management
+      - Early contractor involvement | Engaging the contractor during design to advise on cost, buildability and sequencing. | wiki=Design–build
+      - Virtual design and construction (VDC) | Using coordinated digital models and processes to plan design and construction. | wiki=Building_information_modeling
+      - Construction bidding | The process of soliciting, submitting and evaluating contractor prices for the work. | wiki=Construction_bidding
+      - Bid leveling | Comparing bids line by line to normalize scope, exclusions and allowances before award. | wiki=Construction_bidding
+      - Guaranteed maximum price (GMP) | A contract price ceiling agreed with a construction manager or design-builder, with savings sometimes shared. | wiki=Construction_management
+      - General contractor | The contractor responsible for constructing the project and coordinating subcontractors. | wiki=General_contractor
+      - Subcontractor | A contractor hired by the general contractor to perform a portion of the work, such as mechanical or electrical. | wiki=Subcontractor
+      - Owner's representative | A person or firm engaged by the owner to manage the project on the owner's behalf. | wiki=Construction_management
+    - Construction administration, RFIs and closeout | The documents and procedures used to manage information, changes and completion during construction.
+      - Request for information (RFI) | A formal question from the contractor to the design team seeking clarification of the documents. | wiki=Request_for_information
+      - Submittal | Shop drawings, product data or samples sent by the contractor for the architect's review for conformance with the design intent. | wiki=Submittals_(construction)
+      - Shop drawing | A drawing prepared by a contractor, subcontractor or fabricator showing how a portion of the work will be fabricated and installed. | wiki=Shop_drawing
+      - Product data | Manufacturer information such as catalog cuts and performance data submitted to show compliance with specifications. | wiki=Submittals_(construction)
+      - Change order | A written agreement modifying the contract scope, price or time. | wiki=Change_order
+      - Punch list | A list of incomplete or deficient items identified near completion that must be corrected. | wiki=Punch_list
+      - Snagging | The UK term for identifying and listing minor defects to be fixed before or after handover. | wiki=Snagging
+      - Substantial completion | The stage when the work is sufficiently complete for the owner to occupy or use it for its intended purpose. | wiki=Punch_list
+      - Closeout | The final phase of construction covering punch list completion, record documents, warranties, training and final payment. | wiki=Punch_list
+      - Progress payment | A periodic payment to the contractor for work completed during a payment period. | wiki=Construction_management
+      - Field report | A written record of observations made during a site visit. | wiki=Construction_management
+      - Defects liability period | A period after completion during which the contractor must remedy defects that appear. | wiki=Construction
+      - As-built drawing | A drawing revised to show the work as actually constructed. | wiki=Architectural_drawing
+      - Record drawing | Drawings compiled from the contractor's marked-up documents showing changes made during construction. | wiki=Architectural_drawing
+      - Commissioning (Cx) | A quality process verifying that building systems are designed, installed and operated as intended. | wiki=Commissioning_(construction)
+      - Construction delay | A delay to the project schedule, which may be excusable, compensable or neither depending on cause. | wiki=Construction
+      - Architect's supplemental instructions (ASI) | A written instruction from the architect making minor changes in the work that do not affect contract sum or time. | wiki=Construction_management
+      - Application for payment | A contractor's request for payment for work performed during a period. | wiki=Construction_management
+      - Schedule of values | A statement allocating the contract sum to portions of the work, used as a basis for payment applications. | wiki=Construction_management
+      - Warranty | A guarantee of the quality or performance of work or products for a stated period. | wiki=Construction
+    - Fees, compensation and project management | How architects are paid and how project scope, time and responsibilities are planned.
+      - Lump sum fee | A fixed fee for a defined scope of services. | wiki=Lump_sum
+      - Percentage-of-construction fee | A fee calculated as a percentage of construction cost. | wiki=Architect
+      - Work breakdown structure (WBS) | A hierarchical decomposition of project scope into manageable work packages. | wiki=Work_breakdown_structure
+      - Gantt chart | A bar chart showing tasks against a timeline. | wiki=Gantt_chart
+      - Critical path method (CPM) | Project scheduling algorithm identifying the longest chain of dependent construction tasks that directly dictates minimum total project duration. | wiki=Critical_path_method
+      - Project Management Body of Knowledge (PMBOK) | PMI's standard reference describing project management processes and knowledge areas. | wiki=Project_Management_Body_of_Knowledge
+      - Resource leveling | Adjusting a schedule to resolve resource over-allocation, often by delaying tasks. | wiki=Project_management
+  - Documents, drawings and specifications | The drawings, specifications and conventions that communicate design intent to bidders, builders and reviewers.
+    - Specification practice and classification | Written requirements for products, materials and workmanship, organized by standard classification systems.
+      - MasterFormat | CSI's standard for organizing construction specifications and cost data into numbered divisions and sections. | wiki=MasterFormat
+      - UniFormat | A classification of building elements and systems, such as substructure, shell and interiors, used for early estimates and performance specs. | wiki=Uniformat
+      - OmniClass | A multi-table classification system for the built environment covering elements, products, spaces and phases. | wiki=Construction_Specifications_Institute
+      - SectionFormat | CSI's standard three-part organization of a specification section into General, Products and Execution. | wiki=Construction_Specifications_Institute
+      - PageFormat | CSI's recommended layout for specification pages. | wiki=Construction_Specifications_Institute
+      - Construction Specifications Institute (CSI) | The US organization that publishes MasterFormat, SectionFormat and related specification standards. | wiki=Construction_Specifications_Institute
+      - Specification (technical standard) | A document stating requirements for materials, products, workmanship or performance. | wiki=Specification_(technical_standard)
+      - Performance specification | A specification that states required results and leaves means and methods to the contractor. | wiki=Specification_(technical_standard)
+      - Prescriptive specification | A specification that states the materials, products and methods to be used. | wiki=Specification_(technical_standard)
+      - Three-part specification | A specification section organized as General, Products and Execution. | wiki=Construction_Specifications_Institute
+      - Project manual | The bound volume containing bidding requirements, contract forms, conditions and specifications. | wiki=Construction_Specifications_Institute
+      - MasterFormat divisions | The numbered divisions of MasterFormat that group specification sections by trade or work result. | wiki=MasterFormat
+      - Division 01 General Requirements | The MasterFormat division covering administrative and procedural requirements for the project. | wiki=MasterFormat
+      - Proprietary specification | A specification that names specific manufacturers or products. | wiki=Specification_(technical_standard)
+      - Reference standard specification | A specification that requires compliance with a published standard. | wiki=Specification_(technical_standard)
+    - Sheet organization and drawing conventions | How drawing sets are organized, named, referenced and annotated.
+      - Architectural drawing | A technical drawing of a building used to communicate design and construction information. | wiki=Architectural_drawing
+      - Architectural reprography | Reproduction of architectural drawings, historically as blueprints and now digitally. | wiki=Architectural_drawing
+      - Blueprint | A reproduction of a drawing, historically white lines on blue; now used loosely for any construction drawing. | wiki=Blueprint
+      - Roof plan | A drawing showing the roof from above, including slopes, drains and rooftop equipment. | wiki=Floor_plan
+      - Detail drawing | A large-scale drawing showing how components meet and are assembled. | wiki=Architectural_drawing
+      - Axonometric projection | A parallel projection showing three dimensions, including isometric and oblique views. | wiki=Architectural_drawing
+      - Drawing scale | The ratio between drawing dimensions and real dimensions. | wiki=Architectural_drawing
+      - Construction documents set | The coordinated drawings and specifications used for permit, bidding and construction. | wiki=Shop_drawing
+      - Title block | The panel on a drawing sheet containing project name, sheet number, scale, revisions and other identification. | wiki=Architectural_drawing
+      - Drawing index | A list of the sheets in a drawing set. | wiki=Architectural_drawing
+      - Keynote | A numbered note on a drawing keyed to a legend describing materials or instructions. | wiki=Architectural_drawing
+      - Detail reference | A symbol linking a location on a plan or section to a detail drawn at larger scale. | wiki=Architectural_drawing
+      - Door schedule | A table listing doors with sizes, types, materials, hardware and ratings. | wiki=Architectural_drawing
+      - Window schedule | A table listing windows with sizes, types and details. | wiki=Architectural_drawing
+      - Finish schedule | A table listing finish materials for floors, walls, ceilings and bases by room. | wiki=Architectural_drawing
+      - National CAD Standard (NCS) | A US standard for organizing and presenting CAD and BIM construction documents. | wiki=Architectural_drawing
+      - Grid line | A reference line on drawings locating structural elements and dimensions. | wiki=Architectural_drawing
+      - Revision cloud | A line marking an area of a drawing that has been revised. | wiki=Architectural_drawing
+      - Legend | A key explaining symbols and abbreviations used on drawings. | wiki=Architectural_drawing
+    - Detailing, tolerances and constructability | How components are joined and how allowable variation and ease of construction are managed.
+      - Expansion joint | A joint allowing movement from thermal expansion, shrinkage or settlement. | wiki=Expansion_joint
+      - Movement joint | A joint designed to accommodate movement between building elements. | wiki=Expansion_joint
+      - Constructability | The ease and efficiency with which a design can be built. | wiki=Constructability
+      - Tolerance (construction) | The permitted deviation from a specified dimension or position. | wiki=Engineering_tolerance
+      - Blocking (construction) | Short pieces of framing added to support fixtures, cabinets or finishes. | wiki=Blocking_(construction)
+  - BIM, computation and digital delivery | Digital models, data standards and computational methods used to design, coordinate and operate buildings.
+    - Building information modeling and data standards | Shared digital building models and the standards that govern their content and exchange.
+      - Building information modeling (BIM) | Creating and managing a digital representation of a building's physical and functional characteristics. | wiki=Building_information_modeling
+      - Industry Foundation Classes (IFC) | An open, vendor-neutral data model for exchanging building information. | wiki=Industry_Foundation_Classes
+      - buildingSMART | The international organization developing open BIM standards such as IFC. | wiki=BuildingSMART
+      - ISO 19650 | The international standard for managing information over the life cycle of a built asset using BIM. | wiki=ISO_19650
+      - COBie | Construction Operations Building information exchange, a data format for handing asset information to operations. | wiki=COBie
+      - BIM Collaboration Format (BCF) | An open format for exchanging model issues and viewpoints between BIM applications. | wiki=BIM_Collaboration_Format
+      - Clash detection | Checking a coordinated model for physical conflicts between elements of different disciplines. | wiki=Shop_drawing
+      - Common data environment (CDE) | A shared digital repository used to collect, manage and share project information. | wiki=ISO_19650
+      - Macro BIM | BIM applied at larger scales such as sites and infrastructure. | wiki=Macro_BIM
+      - Digital Building Logbook | A record of building information maintained across its life cycle. | wiki=Digital_Building_Logbook
+      - buildingSMART Data Dictionary | A dictionary of standardized terms and properties for building data. | wiki=BuildingSMART_Data_Dictionary
+      - Level of development (LOD) | A scale describing how complete and reliable a model element's geometry and information are, commonly LOD 100 through LOD 500. | wiki=Building_information_modeling
+      - LOD 100 | Conceptual representation of an element, typically as a symbol or generic mass. | wiki=Building_information_modeling
+      - LOD 200 | Generic representation of an element with approximate size, shape and location. | wiki=Building_information_modeling
+      - LOD 300 | Specific representation of an element with accurate size, shape and location. | wiki=Building_information_modeling
+      - LOD 350 | Representation including interfaces with other building systems. | wiki=Building_information_modeling
+      - LOD 400 | Representation with detail sufficient for fabrication and installation. | wiki=Building_information_modeling
+      - LOD 500 | Field-verified representation of an element as installed. | wiki=Building_information_modeling
+      - BIM execution plan | A plan defining how BIM will be used, exchanged and managed on a project. | wiki=Building_information_modeling
+      - Federated model | A combined model made of linked discipline models used for coordination. | wiki=Building_information_modeling
+      - 4D BIM | Linking model elements to schedule information to simulate construction sequencing. | wiki=Building_information_modeling
+      - 5D BIM | Linking model elements to cost information for estimating. | wiki=Building_information_modeling
+      - Digital twin (built environment) | Live operational 3D model linked to building IoT sensors and maintenance logs to track real-time energy, occupancy, and asset lifecycle performance. | wiki=Building_information_modeling
+      - Scan-to-BIM | Creating a building information model from laser scan point clouds of existing conditions. | wiki=3D_scanning
+    - Parametric, generative and computational design | Methods that use parameters, algorithms and optimization to generate and evaluate designs.
+      - GenerativeComponents | Bentley Systems' parametric modeling software. | wiki=GenerativeComponents
+      - Computer-aided design (CAD) | Using computers to create, modify and document designs. | wiki=Computer-aided_design
+      - Building performance simulation | Computational modeling of energy, daylight, airflow and comfort in buildings. | wiki=Building_performance_simulation
+      - Topology optimization | Optimizing material layout within a design space for given loads and constraints. | wiki=Topology_optimization
+      - Digital modeling and fabrication | Linking digital models directly to fabrication processes. | wiki=Digital_modeling_and_fabrication
+    - Reality capture and digital fabrication | Capturing existing conditions digitally and producing building components by digitally controlled processes.
+      - 3D printing | Additive fabrication building objects layer by layer from a digital model. | wiki=3D_printing
+      - Construction 3D printing | Using additive manufacturing to build building elements or whole structures. | wiki=Construction_3D_printing
+      - Rapid prototyping | Quickly fabricating scale models or parts from digital designs. | wiki=Rapid_prototyping
+      - Aerial survey | Surveying from aircraft or drones, often producing imagery and point clouds. | wiki=Aerial_survey
+      - Laser scanning (LiDAR reality capture) | High-density 3D optical survey capturing millions of millimeter-accurate points of existing buildings to produce reliable as-built BIM models for renovations. | wiki=3D_scanning
+    - Reality capture, digital fabrication and twins | Core concepts and practitioner terminology spanning Point cloud, Photogrammetry, LiDAR, CNC fabrication.
+      - Point cloud | A set of points in space representing the surface of a scanned object or site. | wiki=3D_scanning
+      - Photogrammetry | Measuring and reconstructing geometry from photographs. | wiki=3D_scanning
+      - LiDAR | Light detection and ranging, a laser-based method of measuring distances to create 3D data. | wiki=3D_scanning
+      - CNC fabrication | Computer-numerically-controlled machining of building components from digital models. | wiki=Digital_modeling_and_fabrication
+  - Prefabrication, modular and industrialized construction | Practitioner concepts, systems, and assemblies for prefabrication, modular and industrialized construction.
+    - Off-site construction | Fabricating structural, facade, or volumetric building modules in controlled factories to tighten tolerances, cut site waste, and compress field schedules. | wiki=Off-site_construction
+    - Modular building | Structure assembled on site from factory-finished three-dimensional volumetric boxes complete with MEP rough-ins and interior finishes. | wiki=Modular_building
+    - Kit-of-parts | Standardized library of pre-engineered, repeatable structural and enclosure components that can be recombined rapidly across sites and programs. | wiki=Kit-of-parts
+    - Pre-engineered building (PEB) | Factory-optimized tapered steel frame and cladding system engineered as an integrated catalog package for rapid, low-cost wide-span industrial buildings. | wiki=Prefabricated_building
+  - Cost estimating and construction management | Practitioner concepts, systems, and assemblies for cost estimating and construction management.
+    - Value engineering (VE) | Systematic lifecycle review of building systems and materials to achieve required performance at lower total cost rather than mere scope cutting. | wiki=Value_engineering
+    - Quantity takeoff | Detailed measurement of material volumes, surface areas, and fixture counts directly from drawings or BIM models to build accurate construction cost estimates. | wiki=Takeoff_(construction)
+    - Contingency (construction) | Dedicated budget reserve held by owner or contractor to absorb unforeseen site conditions, code changes, or market escalation without halting work.
+    - Mock-up (architectural) | Full-scale physical prototype of a critical facade bay or interior detail built prior to procurement to test water penetration, craft tolerances, and visual finish. | wiki=Mockup
+- Styles, periods and vernacular traditions | Historical architectural movements, classical traditions, modern paradigms, and climate-adapted regional vernaculars.
+  - Romanesque | Medieval style with round arches and massive walls. | wiki=Romanesque_architecture
+  - Gothic | Medieval style with pointed arches, ribbed vaults and flying buttresses. | wiki=Gothic_architecture
+  - Renaissance architecture | Revival of classical symmetry and proportion. | wiki=Renaissance_architecture
+  - Baroque architecture | Seventeenth-century dramatic style uniting sweeping curved facades, theatrical chiaroscuro daylighting, and integrated urban plazas. | wiki=Baroque_architecture
+  - Neoclassical architecture | Eighteenth- and nineteenth-century return to austere Greek and Roman clarity, monumental colonnades, and rational geometric volumes. | wiki=Neoclassical_architecture
+  - Victorian architecture | Styles of the Victorian era. | wiki=Victorian_architecture
+  - Art Nouveau architecture (Gaudí, Horta, Guimard) | Turn-of-the-century movement uniting sinuous botanical ironwork, glass, and masonry into seamless total works of art (Gesamtkunstwerk). | wiki=Art_Nouveau
+  - Modern architecture | 20th century architecture embracing new materials and function. | wiki=Modern_architecture
+  - International Style (architecture) | Early twentieth-century modernist idiom defined by rectilinear volumes, structural skeletons, ribbon windows, white stucco or glass skins, and rejection of applied ornament. | wiki=International_Style
+  - Bauhaus | School influencing modern architecture. | wiki=Bauhaus
+  - Brutalist architecture | Exposed concrete, bold forms. | wiki=Brutalist_architecture
+    - Postmodern architecture | Playful historical quotation, broken pediments, vivid color, and populist symbolism challenging austere modernist glass boxes (Venturi, Stirling, Graves) | wiki=Postmodern_architecture
+    - Deconstructivist architecture | Fragmented, non-rectilinear architecture. | wiki=Deconstructivism
+    - High-tech architecture (structural expressionism) | Late twentieth-century movement celebrating exposed steel exoskeletons, tensile cables, and exterior mechanical risers as primary architectural expression. | wiki=High-tech_architecture
+    - Organic architecture | Architecture in harmony with nature, associated with Frank Lloyd Wright. | wiki=Organic_architecture
+    - Metabolism (architecture) | Postwar Japanese architectural movement envisioning megastructures with permanent structural cores and replaceable prefabricated living capsules. | wiki=Metabolism_(architecture)
+    - Vernacular architecture | Traditional local building. | wiki=Vernacular_architecture
+  - Vernacular and indigenous climate architecture | Adobe thermal-mass pueblos, elevated tropical stilt houses, wind-catching Persian badgirs, and Japanese timber joinery tuned to local climate.
+  - Gothic architecture | Pointed arches, ribbed vaults, soaring verticality, flying buttresses, and dematerialized stained-glass curtain walls. | wiki=Gothic_architecture
+  - Renaissance and Palladianism | Harmonious mathematical villa symmetry, classical temple fronts, and proportional room sequences (Andrea Palladio)
+  - Beaux-Arts Classicism | Grand axial processional plans, monumental masonry facades, sweeping stair halls, and rich sculptural ornament.
+  - Chicago School and early skyscrapers | Riveted steel-frame skeletons, terracotta cladding, and wide "Chicago windows" expressing structural bays honestly (Louis Sullivan)
+  - International Style Modernism | Flat roofs, ribbon windows, pilotis lifting volumes off the ground, white stucco planes, and elimination of applied ornament (Le Corbusier, Mies van der Rohe)
+  - Brutalism (Béton Brut) | Expressive board-formed raw concrete, bold sculptural cantilevered volumes, and unapologetic structural honesty.
+  - Parametric and computational architecture | Using algorithmic scripting (Grasshopper/Rhino) to optimize double-curved shells, solar-responsive facades, and robotic timber or 3D-printed concrete fabrication.
+  - Biophilic and regenerative architecture | Integrating living planted facades, daylight rhythms, natural timber acoustics, net-zero operational energy, and low-embodied-carbon circular materials.
+  - Romanesque architecture | Medieval European masonry style characterized by thick load-bearing walls, semicircular arches, barrel and groin vaults, and deeply recessed portals. | wiki=Romanesque_architecture
+  - Baroque and Rococo architecture | Sweeping oval plans, undulating sculpted facades, dramatic concealed-window light shafts, and theatrical spatial illusion (Bernini, Borromini)
+  - Prairie School (Frank Lloyd Wright) | Early twentieth-century Midwestern American modernism led by Frank Lloyd Wright, defined by low horizontal roof planes, deep eaves, ribbon windows, and flowing open plans. | wiki=Prairie_School
+  - Nordic Modernism (Alvar Aalto, Gunnar Asplund) | Humanizing stark modernist forms with undulating birch ceilings, warm hand-laid brick, and poetic northern daylight.
+  - Japanese Metabolism and Contemporary Minimalism (Tadao Ando, SANAA, Kengo Kuma) | Smooth architectural concrete, ultra-thin dematerialized steel-and-glass pavilions, and warm woven cedar timber screens.
+  - High-Tech / Structural Expressionism (Piano, Rogers, Foster) | Pulling structural diagrids, escalators, and color-coded mechanical risers onto the exterior to open flexible column-free interiors.
+  - New Urbanism and Traditional Neighborhood Design | Reviving walkable human-scaled blocks, front porches, alleys, and mixed-use civic squares over car-dependent cul-de-sac sprawl.
+  - Mass-Timber Contemporary Sustainability | Engineering tall glulam-and-CLT offices and residential towers showcasing warm exposed wood structure and rapid low-carbon assembly.
+  - Islamic Courtyard and Iwan Architecture | Vaulted entry iwans, muqarnas stalactite domes, cooling water channels, and intricate geometric tilework tuned to arid climates.
+  - Traditional Japanese Timber Architecture (Sukiya / Minka) | Modular tatami mat grids, sliding shoji/fusuma screens, deep overhanging engawa verandas, and nail-free interlocking joinery.
+  - Art Deco Skyscrapers (Chrysler, Empire State) | Stepped setback wedding-cake silhouettes dictated by 1916 zoning laws crowned with gleaming stainless-steel spires.
+  - Mid-Century Case Study Houses (Neutra, Eames, Koenig) | Lightweight exposed steel frames, floor-to-ceiling sliding glass, and seamless indoor-outdoor California courtyard living.
+  - Tropical Modernism (Geoffrey Bawa, Balkrishna Doshi) | Deep monsoon verandas, porous breeze-block walls, shaded water courts, and passive cross-ventilation built with local brick and concrete.
+  - Adaptive Reuse Industrial Heritage | Preserving heavy-timber mill columns, brick arches, and sawtooth skylights while inserting crisp modern glass-and-steel interior volumes cleanly.
+  - Ancient and classical traditions | Practitioner concepts, systems, and assemblies for ancient and classical traditions.
+    - Doric order | Earliest and most austere Greek classical order featuring sturdy fluted shafts without bases, simple cushion capitals, and triglyph-metope friezes. | wiki=Doric_order
+    - Ionic order | Slender Greek classical order distinguished by molded column bases, paired spiral volute capitals, and continuous sculpted friezes. | wiki=Ionic_order
+    - Corinthian order | Most ornate classical order crowned by tall bell-shaped capitals carved with acanthus leaves and corner scrolls, favored by Roman civic architecture. | wiki=Corinthian_order
+    - Byzantine architecture | Eastern Roman tradition defined by centralized Greek-cross plans, massive brick domes resting on pendentives, and luminous mosaic interiors. | wiki=Byzantine_architecture
+  - Gothic, Renaissance and Baroque | Practitioner concepts, systems, and assemblies for gothic, renaissance and baroque.
+    - Rayonnant Gothic | High thirteenth-century French Gothic phase pushing skeletal stone tracery to extremes so walls dissolve into vast rose and lancet stained-glass screens. | wiki=Rayonnant
+    - Flamboyant Gothic | Late Gothic style marked by sinuous flame-like double-curved ogee tracery and ornate stone lacework. | wiki=Flamboyant
+    - Perpendicular Gothic | Late English Gothic style emphasizing crisp rectilinear vertical mullions, vast grid-like east windows, and sculptural fan vaults. | wiki=Perpendicular_Gothic
+    - Palladian architecture | Harmonic symmetrical classicism codified by Andrea Palladio's Quattro Libri, pairing temple-front porticos with mathematical room proportions. | wiki=Palladian_architecture
+    - Mannerism (architecture) | Sixteenth-century transitional style that deliberately bent classical rules through tension, unexpected scale shifts, and playful tectonic ambiguity. | wiki=Mannerism
+  - 19th-century and Revival movements | Practitioner concepts, systems, and assemblies for 19th-century and revival movements.
+    - Beaux-Arts architecture | Academic French classicism pairing grand axial plan organization (marche) with sculptural masonry facades, iron-and-glass halls, and civic hierarchy. | wiki=Beaux-Arts_architecture
+    - Gothic Revival architecture | Nineteenth-century movement reviving pointed arches, polychrome masonry, and structural honesty in civic, collegiate, and ecclesiastical buildings. | wiki=Gothic_Revival_architecture
+    - Arts and Crafts movement | Late nineteenth-century reform movement championing honest handcraft, local materials, exposed joinery, and integrated domestic architecture over factory imitation. | wiki=Arts_and_Crafts_movement
+  - Modern and contemporary movements | Practitioner concepts, systems, and assemblies for modern and contemporary movements.
+    - Bauhaus architecture | German modernist synthesis of industrial mass production, functional clarity, steel-and-glass curtain walls, and geometric discipline. | wiki=Bauhaus
+    - De Stijl | Dutch neoplastic movement translating abstract primary-colored planes and floating orthogonal walls directly into open, non-boxlike architectural space. | wiki=De_Stijl
+    - Constructivist architecture | Early Soviet avant-garde movement combining industrial steel-and-glass engineering, dynamic diagonal massing, and bold social-condenser programs. | wiki=Constructivist_architecture
+    - Deconstructivism | Late twentieth-century approach fracturing orthogonal grids into colliding volumes, skewed planes, and dynamic sculptural envelopes. | wiki=Deconstructivism
+    - Parametricism | Contemporary computational design paradigm using algorithmic constraints and digital fabrication to generate fluid, performance-responsive building geometries. | wiki=Parametric_architecture
+  - Asian, Islamic and vernacular traditions | Practitioner concepts, systems, and assemblies for asian, islamic and vernacular traditions.
+    - Islamic architecture | Rich regional building traditions united by courtyard microclimates, geometric muqarnas vaulting, pointed arches, mashrabiya screens, and calligraphic tilework. | wiki=Islamic_architecture
+    - Muqarnas | Three-dimensional tiered honeycomb vaulting in Islamic architecture that transitions smoothly from square bays to spherical domes while diffusing light. | wiki=Muqarnas
+    - Mashrabiya | Carved wooden or stone lattice window screen that filters harsh desert sun, accelerates cooling breezes via Venturi airflow, and preserves interior privacy. | wiki=Mashrabiya
+    - Iwan | Monumental vaulted rectangular hall walled on three sides and opening fully onto a central courtyard to capture shade and prevailing breezes. | wiki=Iwan
+    - Windcatcher (Badgir) | Traditional Persian passive-cooling roof tower that funnels high-altitude breezes down into living rooms and exhausts warm indoor air without mechanical power. | wiki=Windcatcher
+    - Dougong | Interlocking bracket-set timber joinery in traditional Chinese architecture that cantilevers deep eaves while absorbing seismic energy through ductile friction. | wiki=Dougong
+    - Engawa | Covered wooden perimeter veranda in traditional Japanese architecture mediating seamlessly between interior tatami rooms and the surrounding garden. | wiki=Engawa
+    - Shoji | Lightweight sliding timber-lattice screen skinned with translucent washi paper that diffuses daylight softly and reconfigures room boundaries on demand. | wiki=Shoji
+    - Siheyuan | Traditional Chinese courtyard house arranging inward-facing pavilions around a sunny, wind-sheltered central court aligned to cardinal solar axes. | wiki=Siheyuan
+    - Stepwell (Baori / Vav) | Subterranean Indian stone water-harvesting architecture descending via rhythmic shaded flights of steps to reach deep aquifers and create cool microclimates. | wiki=Stepwell
+    - Courtyard house | Climate-responsive residential typology organizing rooms around an open-sky interior court for passive cross-ventilation, secure daylight, and shaded outdoor living. | wiki=Courtyard_house
+    - Dogtrot house | Vernacular southern US timber house flanking an open central breezeway under one continuous roof to induce cooling cross-drafts in humid climates. | wiki=Dogtrot_house
+- Urban design, landscape and building types | Neighborhood morphology, streetscapes, stormwater landscape systems, historic preservation, adaptive reuse, and core building typologies.
+  - Urban form, streets and public space | Practitioner concepts, systems, and assemblies for urban form, streets and public space.
+    - Built environment | Human-made physical fabric of buildings, streets, infrastructure, and civic open spaces that shapes daily mobility, health, and social interaction. | wiki=Built_environment
+    - Urban morphology | Study of how street grids, parcel geometries, building footprints, and open spaces evolve over time to produce distinct neighborhood character. | wiki=Urban_morphology
+    - Complete streets | Street design standard allocating safe, comfortable space to pedestrians, cyclists, transit riders, and motorists rather than optimizing solely for vehicle throughput. | wiki=Complete_streets
+    - Woonerf (living street) | Curbless shared-surface neighborhood street using trees, paving texture, and chicanes to slow cars to walking speed so pedestrians and children have priority. | wiki=Woonerf
+    - Eyes on the street | Jane Jacobs's urban design principle that active ground-floor windows, stoops, and mixed-hour uses generate natural informal surveillance and safer sidewalks. | wiki=Natural_surveillance
+    - Public realm | Network of publicly accessible streets, plazas, parks, arcades, and building forecourts that host civic life and stitch private developments together. | wiki=Public_space
+    - Superblock | Large urban parcel bounded by arterial roads whose interior streets are calmed or pedestrianized to reclaim public space and cut cut-through traffic. | wiki=City_block
+    - 5-over-1 (podium building) | Mid-rise North American housing typology placing four or five stories of economical light-wood framing atop a concrete ground-floor retail or parking podium. | wiki=5-over-1
+    - Tactical urbanism | Low-cost, reversible short-term street interventions (planters, paint, seating) used to test pedestrian plazas and bike lanes before funding permanent reconstruction. | wiki=Tactical_urbanism
+  - Landscape architecture and site design | Practitioner concepts, systems, and assemblies for landscape architecture and site design.
+    - Bioswale | Gently sloped, vegetated drainage channel that slows, filters, and infiltrates urban stormwater runoff rather than overwhelming storm sewers. | wiki=Bioswale
+    - Rain garden | Shallow planted depression receiving roof downspout or pavement runoff to recharge groundwater and strip pollutants naturally. | wiki=Rain_garden
+    - Permeable paving | Porous concrete, asphalt, or open-joint paver system allowing rainwater to percolate straight into stone storage beds below, cutting site runoff and heat island effect. | wiki=Permeable_paving
+    - Green infrastructure | Network of vegetated roofs, bioswales, urban tree canopies, and wetlands managing stormwater and urban heat through ecological systems. | wiki=Green_infrastructure
+    - Retention basin | Permanent stormwater pond holding a wet pool year-round to settle suspended sediments and buffer peak storm discharge rates. | wiki=Retention_basin
+    - Detention basin | Dry graded depression that temporarily holds peak stormwater runoff and releases it slowly through a controlled outlet to prevent downstream flooding. | wiki=Detention_basin
+    - Site grading | Reshaping site topography with cut-and-fill contours to establish positive drainage away from foundations, accessible slopes, and balanced earthwork costs. | wiki=Grading_(earthworks)
+    - Retaining wall | Engineered gravity, cantilever, or mechanically stabilized earth wall resisting lateral soil pressure where site elevation changes abruptly. | wiki=Retaining_wall
+    - Urban heat island | Elevated ambient temperature in dense cities caused by dark impervious roofs and asphalt, mitigated through high-albedo surfaces, tree canopy, and green roofs. | wiki=Urban_heat_island
+    - Xeriscaping | Water-conserving landscape design using drought-adapted native plantings, soil mulching, and zoned drip irrigation to minimize potable water demand. | wiki=Xeriscaping
+  - Historic preservation and adaptive reuse | Practitioner concepts, systems, and assemblies for historic preservation and adaptive reuse.
+    - Adaptive reuse | Converting an obsolete historic structure (such as a warehouse, church, or mill) to a viable new program while retaining its embodied carbon and architectural character. | wiki=Adaptive_reuse
+    - Historic preservation | Disciplined stewardship of culturally significant buildings through conservation, rehabilitation, restoration, or reconstruction under recognized standards. | wiki=Historic_preservation
+    - Secretary of the Interior's Standards | Foundational US federal guidelines governing historic building rehabilitation, emphasizing minimal intervention, reversibility, and compatible contemporary additions.
+    - Facadism | Controversial redevelopment tactic preserving only a historic building's street-facing exterior wall while gutting and replacing the structure behind it. | wiki=Facadism
+    - Anastylosis | Archaeological restoration method reassembling a ruined monument using its original surviving stone fragments, with new infill clearly differentiated and reversible. | wiki=Anastylosis
+  - Building types and typologies | Practitioner concepts, systems, and assemblies for building types and typologies.
+    - Perimeter block | Urban building configuration aligning facades along all four street edges to frame a quiet, shared interior courtyard.
+    - Point-access block (single-stair) | Compact mid-rise apartment typology organized around one central exit stair, unlocking cross-ventilated multi-bedroom corner units on tight urban infill lots.
+    - Double-loaded corridor | Standard floor plan placing rooms or apartments along both sides of a central hallway, maximizing area efficiency while limiting single-aspect units to one facade exposure. | wiki=Hallway
+    - Single-loaded corridor | Plan placing rooms along one side of a hallway or exterior gallery so every unit receives natural cross-ventilation and dual-aspect daylight. | wiki=Hallway
+    - Row house (townhouse) | Narrow, multi-story attached dwelling sharing party walls with neighbors to achieve walkable density with private ground-floor entries. | wiki=Terraced_house
+    - Accessory dwelling unit (ADU) | Secondary independent residential unit built within, attached to, or behind a primary house to add gentle infill housing without altering neighborhood scale. | wiki=Secondary_suite
+    - Core-and-shell | Commercial delivery scope completing a building's structure, facade, lobbies, and central MEP risers while leaving tenant interior fit-outs for later customization.
+    - Cleanroom | Environmentally controlled laboratory or fabrication facility maintaining strict airborne particulate, pressure-cascade, temperature, and humidity limits. | wiki=Cleanroom

@@ -1,0 +1,276 @@
+# performance | Performance software engineering and optimization
+O | Performance engineering makes software faster, cheaper and more predictable. It starts with measurement (profiling, benchmarking, tracing), then the hardware realities that dominate modern speed: memory hierarchy and caches, branch prediction, SIMD and instruction-level parallelism. At scale the vocabulary shifts to concurrency (locks, atomics, lock-free structures, false sharing) and to latency distributions, where p99 and tail latency matter more than averages. Experts optimize based on profiles, not guesses, and reason about bottlenecks with tools like roofline analysis and Amdahl's and Little's laws.
+R | Brendan Gregg, Systems Performance | https://www.brendangregg.com/systems-performance-2nd-edition-book.html
+R | Brendan Gregg's site (flame graphs, perf) | https://www.brendangregg.com/
+R | Ulrich Drepper, What Every Programmer Should Know About Memory | https://people.freebsd.org/~lstewart/articles/cpumemory.pdf
+R | Martin Thompson, Mechanical Sympathy | https://mechanical-sympathy.blogspot.com/
+R | Wikipedia: Program optimization | https://en.wikipedia.org/wiki/Program_optimization
+R | Linux perf wiki | https://perfwiki.github.io/main/
+
+- Measurement | Core concepts and practitioner terminology spanning Performance, Latency, Throughput, Benchmark.
+  - Performance | How fast and efficiently a system does work. | wiki=Computer_performance
+  - Latency | Time to complete one operation. | wiki=Latency_(engineering)
+  - Throughput | Operations completed per unit time. | wiki=Network_throughput
+  - Benchmark | Standardized test measuring performance. | wiki=Benchmark_(computing)
+    - Rigorous microbenchmarking and hardware noise control | Eliminating compiler dead-code elimination, turbo-boost thermal throttling, and ASLR code-alignment variance before comparing two implementations.
+      - Stabilizer / code-alignment sensitivity (Mytkowicz et al.) | Small unrelated environment or link-order changes shifting hot loops across 32-byte uop-cache boundaries and flipping benchmark winners by measurable margins.
+        - Roofline model (arithmetic intensity vs memory bandwidth) | Plotting achieved FLOP/s against operational intensity (FLOPs per byte transferred) to prove whether a kernel is memory-bandwidth bound or compute bound before writing SIMD or CUDA assembly. | wiki=Roofline_model | prompt=Plot the kernel on a roofline to see if it is compute-bound or memory-bound.
+          - Hardware counter validation of SIMD vectorization | Checking compiled assembly and PMU fp_arith_inst_retired counters to confirm the compiler actually emitted packed vector instructions rather than scalar fallback loops.
+    - Hardware-Aware FP4 FlashAttention-4 | Co-designing asynchronous Blackwell Tensor Core pipelines and block-scaled FP4 quantization for memory-efficient attention kernels. | src=https://arxiv.org/abs/2609.04105 | frontier=2026
+    - Quartet Native FP4 LLM Training | Demonstrating unbiased stochastic rounding and microscaling schemes that make native 4-bit floating-point pretraining Pareto-optimal on Blackwell hardware. | src=https://arxiv.org/abs/2505.14669 | frontier=2025
+    - Flash-GDN2 on Blackwell GPUs | Fusing spectrally bounded Gated DeltaNet-2 linear-attention recurrences into warp-specialized Blackwell kernels. | src=https://arxiv.org/abs/2612.14177 | frontier=2026
+    - Analytical Performance Model for Warp Specialization Kernels | Modeling producer-consumer warp-group balance, shared-memory barrier stalls, and TMA overlap on modern GPU architectures. | src=https://arxiv.org/abs/2506.11209 | frontier=2025
+    - MpFA QK4V8 Mixed-Precision FlashAttention on Blackwell | Packing 4-bit Q/K projections with 8-bit Value tiles inside train-free Blackwell attention kernels to double throughput without accuracy collapse. | src=https://arxiv.org/abs/2609.33135 | frontier=2026
+  - Profiling | Measuring where a program spends time or resources. | wiki=Profiling_(computer_programming)
+  - Profiler | Tool that profiles programs. | wiki=Profiling_(computer_programming)
+  - Bottleneck | Resource limiting overall performance. | wiki=Bottleneck_(software)
+  - Hot spot | Part of code consuming most resources.
+  - Microbenchmark | Benchmark of a small piece of code. | wiki=Benchmark_(computing)
+  - Wall-clock time | Actual real-world elapsed time from task start to completion, including I/O waits and thread contention. | wiki=Elapsed_real_time
+  - CPU time | Time the processor spent executing. | wiki=CPU_time
+  - Optimization | Improving performance without changing behavior. | wiki=Program_optimization
+  - Premature optimization | Optimizing before knowing what matters. | wiki=Program_optimization | prompt=Profile first; avoid premature optimization.
+  - Benchmarking discipline and noise control | Designing repeatable micro- and macro-benchmarks whose deltas reflect real code gains rather than OS jitter or thermal drift.
+    - Warmup, JIT steady state and dead-code elimination | Running warmup iterations before timing and routing results into opaque black-box sinks so optimizing compilers do not erase the benchmarked loop.
+    - Frequency scaling and thermal throttling control | Pinning CPU governors, disabling turbo boost during microbenchmarks, and checking core temperatures so earlier runs do not look artificially faster.
+    - Wall-clock vs CPU time vs monotonic clocks | Using steady monotonic clocks (CLOCK_MONOTONIC / performance.now) for elapsed latency and separating user CPU, kernel sys CPU, and off-CPU wait time.
+    - Statistical rigor (median, p95/p99, confidence intervals, Mann-Whitney) | Comparing full latency distributions across multiple interleaved A/B runs rather than trusting single mean numbers skewed by GC or OS pauses.
+    - Coordinated omission in load generators | Avoiding closed-loop benchmark clients that pause sending new requests while waiting on a stalled server, hiding catastrophic tail latency spikes.
+  - Hardware performance counters (PMU) | Reading silicon-level event counters directly via Linux perf to replace guesswork with exact bottleneck evidence. | wiki=Hardware_performance_counter
+    - Instructions Per Cycle (IPC) and CPI | Measuring retirement efficiency per clock tick to tell whether a loop is compute-bound or stalled on memory/branches.
+    - Top-Down Microarchitecture Analysis (TMAM / Intel Topdown) | Classifying pipeline slots via hardware PMU counters into Retiring, Bad Speculation, Frontend Bound, and Backend Bound (Memory vs Core) to avoid optimizing the wrong subsystem.
+      - False sharing across cache lines (MESI invalidation storm) | Two threads writing independent variables that share the same 64-byte cache line causing continuous L1/L2 coherency ping-pong across cores, diagnosed via perf c2c (HITM counters) and fixed with alignas(64) padding. | fail=A microbenchmark on one core hides false sharing completely until multi-threaded throughput collapses linearly with core count
+    - Cache-miss and TLB-miss rates | Counting L1d, L2, LLC misses and dTLB/iTLB page-walk stalls per thousand instructions (MPKI)
+      - Hardware memory hierarchy and data-oriented layout | Structuring memory access patterns so spatial and temporal locality match L1/L2/L3 cache-line granularity and hardware stride prefetchers. | wiki=CPU_cache
+        - Structure of Arrays (SoA) vs Array of Structures (AoS) | Packing hot fields contiguously so SIMD vector loads (AVX2/AVX-512/NEON) and 64-byte cache lines carry only active operands rather than cold metadata.
+          - TLB shootdowns and huge-page (THP / hugetlbfs) mitigation | Eliminating page-table walk misses (dTLB load misses) on multi-gigabyte working sets by backing arenas with 2 MiB or 1 GiB pages. | wiki=Translation_lookaside_buffer
+            - NUMA cross-socket interconnect penalty | Remote memory allocation forcing loads across UPI/Infinity Fabric links with higher latency and lower bandwidth, diagnosed via numastat and mitigated with first-touch allocation and thread pinning.
+              - Mechanical sympathy for branch prediction (branchless CMOV / sorting) | Replacing unpredictable data-dependent branches that flush deep out-of-order pipelines with branchless conditional moves or radix-partitioned passes. | fail=Replacing a highly predictable branch with branchless code can regress latency by creating a longer data dependency chain
+    - Branch misprediction rate | Measuring speculatively flushed pipeline cycles caused by data-dependent unpredictable branches.
+  - Microbenchmark pitfalls (constant folding, loop unrolling, cold caches) | Guarding against synthetic loops that stay 100% resident in L1 cache while production traffic thrashes LLC and DRAM.
+  - Randomized heap-layout testing (Stabilizer / Coz) | Randomizing function, stack, and heap placement across runs to prove a 3% speedup is genuine algorithmic gain rather than accidental cache-set alignment luck.
+  - Causal profiling (Coz) | Inserting virtual speedups (slowing sibling threads proportionally) to measure exactly how much optimizing a given line actually improves end-to-end throughput.
+  - HDR Histogram recording | Storing high-dynamic-range latency histograms with exact sub-millisecond precision across nanoseconds to minutes without memory blowup.
+  - Percentile aggregation bug | Never averaging p99 latencies across servers or time buckets; always merge raw histograms or t-digests before computing global tail percentiles.
+  - Synthetic vs production replay benchmarking | Replaying anonymized real traffic distributions (with realistic key skew and payload sizes) instead of uniform random synthetic keys.
+  - Benchmark harness isolation (CPU pinning, isolated cores, tmpfs) | Eliminating background cron jitter, network interrupts, and disk wear variance when measuring sub-microsecond regressions.
+  - Variance decomposition (ANOVA / bootstrap CI) | Quantifying run-to-run variance across fresh process invocations rather than merely repeating loops inside one lucky address-space layout.
+  - Energy and performance-per-watt profiling (RAPL / powermetrics) | Measuring joules per request alongside wall-clock latency because thermal power envelopes cap sustained datacenter and mobile throughput.
+- Profiling and analysis | Core concepts and practitioner terminology spanning Sampling profiler, Instrumentation, Flame graph, perf.
+  - Sampling profiler | Profiler periodically recording stack traces. | wiki=Profiling_(computer_programming)
+  - Instrumentation | Adding code to measure execution. | wiki=Instrumentation
+  - Flame graph | Visualization of sampled stack traces showing where time is spent. | wiki=Flame_graph | prompt=Generate a flame graph from perf samples to find the hot path.
+    - Differential and off-CPU execution profiling | Visualizing aggregated call-stack residence time horizontally so hot paths, lock contention, and scheduler stalls jump out immediately. | wiki=Flame_graph
+      - Frame-pointer vs DWARF/ORC stack unwinding | Trading the small register cost of -fno-omit-frame-pointer for fast low-overhead kernel perf sampling against slower DWARF CFI unwinding that truncates deep C++/Rust stacks.
+        - On-CPU vs off-CPU flame graphs (eBPF sched_switch tracing) | Capturing blocked thread sleep durations (mutex waits, epoll stalls, page faults, disk I/O) that standard CPU-cycle sampling profiles completely miss.
+          - Tail-latency outlier isolation via HDR histograms | Recording latency distributions without coordinated omission (Gil Tene's HdrHistogram) so GC pauses or kernel stalls are not hidden by fixed-rate open-loop load generators. | fail=Closed-loop benchmark harnesses slow down when the server stalls, systematically hiding worst-case p99.9 latency spikes
+  - perf | Linux profiling tool using hardware counters. | wiki=Perf_(Linux)
+  - Performance counter | Hardware register counting events like cycles or cache misses. | wiki=Hardware_performance_counter
+  - Tracing | Recording events over time. | wiki=Tracing_(software)
+  - eBPF | Kernel technology for safe programmable tracing and observability. | wiki=EBPF
+  - Distributed tracing | Tracking requests across services. | wiki=Tracing_(software)
+  - Continuous profiling | Always-on profiling in production.
+  - Arithmetic intensity | Operations per byte of memory traffic. | wiki=Roofline_model
+  - Compute-bound | Limited by computation speed. | wiki=CPU-bound
+  - Memory-bound | Limited by memory bandwidth.
+  - I/O-bound | Limited by input/output speed. | wiki=I/O_bound
+    - Off-CPU analysis | Analyzing time threads spend blocked rather than running.
+    - Coordinated omission | Measurement error when a load generator waits during stalls, understating latency. | prompt=Use a load generator that corrects for coordinated omission.
+    - Warm-up | Running code before measuring so JIT and caches stabilize. | wiki=Just-in-time_compilation
+  - Sampling vs instrumentation profilers | Trading ultra-low-overhead statistical stack sampling (perf, Instruments, async-profiler) against exact call-count instrumentation that can distort tiny functions.
+    - On-CPU flamegraphs (Brendan Gregg) | Visualizing aggregated stack-trace samples where horizontal width equals total CPU share so wide plateaus pinpoint true hot functions immediately.
+    - Off-CPU flamegraphs and wake-up chains | Tracing blocked threads sleeping on mutex locks, disk I/O, network sockets, or futexes where ordinary CPU profilers show zero activity.
+    - Differential flamegraphs | Coloring before-vs-after profile diffs red (regressions) and blue (speedups) to verify optimization commits objectively.
+    - Safepoint bias in managed runtimes | Using async signal-based profilers rather than JVM safepoint-only samplers so hot tight loops without safepoint polls are not invisible.
+  - Memory, allocation and heap profiling | Tracking allocation rate, live retained graphs, and allocator fragmentation.
+    - Allocation flamegraphs (bytes and object count) | Identifying short-lived garbage churn inside hot loops that inflates GC pause time even when peak live heap looks tiny.
+    - RSS vs VSS vs PSS and page-cache accounting | Separating real private resident physical memory from shared libraries, virtual address reservations, and reclaimable OS file cache.
+    - Heap fragmentation and allocator tuning (jemalloc, mimalloc, tcmalloc) | Replacing slow global-lock allocators with thread-caching slab allocators and arena arenas for multi-threaded services.
+  - System-level tracing and kernel visibility | Inspecting cross-process scheduling, syscalls, and I/O latency end-to-end.
+    - eBPF and bpftrace dynamic tracing | Attaching safe zero-restart probes to kernel functions, TCP retransmits, page faults, and user-space uprobes in live production.
+    - Distributed tracing critical-path analysis | Identifying which sequential RPCs, serialization steps, or lock waits actually lie on the end-to-end critical path.
+    - USE Method (Utilization, Saturation, Errors) | Systematic checklist auditing CPU, memory, disk, and network interfaces for saturation queues before diving into micro-optimizations.
+    - Roofline performance model | Plotting operational intensity (FLOPs per byte moved from DRAM) against peak compute and memory-bandwidth ceilings to know immediately whether to optimize math or memory layout.
+  - Hardware-assisted instruction tracing (Intel PT / ARM CoreSight) | Capturing exact nanosecond-resolution branch-by-branch execution history to debug rare microsecond tail spikes.
+  - Precision Event-Based Sampling (PEBS) | Avoiding skid where ordinary PMU interrupts blame the instruction *after* the actual cache-missing load.
+  - Lock-contention profiling (perf lock / mutrace) | Measuring exact wait duration and acquisition count per mutex address rather than guessing which lock is hot.
+  - Disk and NVMe I/O profiling (blktrace, iostat, fio) | Separating queue depth, IOPS, sequential bandwidth, and read-vs-write tail latency across direct I/O and buffered page cache.
+  - Network stack profiling (ss, tcpretrans, dropwatch) | Spotting TCP receive-window throttling, socket-buffer drops, Nagle + delayed-ACK stalls, and softirq CPU saturation.
+  - Continuous production profiling (Pyroscope, Parca, Google-Wide Profiling) | Running low-overhead always-on sampling across entire fleets so rare production regressions have historical baselines immediately.
+  - Memory-bandwidth counter profiling (IMC / uncore PMU) | Reading memory-controller read/write GB/s counters directly to confirm whether multi-core workloads have hit DRAM channel saturation.
+  - Frame-time and hitch profiling (Tracy, Perfetto, Superluminal) | Inspecting microsecond-resolution timeline spans across render, physics, audio, and worker threads to hunt down single-frame stutters.
+  - Syscall and context-switch auditing (strace -c, perf sched) | Catching hidden stat(), clock_gettime(), or small unbuffered write() storms burning kernel CPU invisibly.
+- CPU and memory hierarchy | Core concepts and practitioner terminology spanning Cache, Cache architecture and spatial/temporal locality, Virtual memory, paging and TLB, Out-of-order superscalar execution.
+  - Cache | Small fast memory storing frequently used data. | wiki=CPU_cache
+    - Cache line | Unit of data transferred into cache, often 64 bytes. | wiki=CPU_cache
+    - Cache hit / miss | Whether requested data is in cache. | wiki=CPU_cache
+    - L1, L2, L3 cache | Cache levels from fastest and smallest to slower and larger. | wiki=CPU_cache
+    - Locality of reference | Tendency to access nearby or recently used data. | wiki=Locality_of_reference
+    - Spatial locality | Accessing nearby memory locations. | wiki=Locality_of_reference
+    - Temporal locality | Reusing recently accessed data. | wiki=Locality_of_reference
+    - Prefetching (hardware stream vs software __builtin_prefetch) | Letting hardware stride prefetchers handle sequential arrays while reserving manual software prefetching strictly for pointer-chasing trees and hash probes. | wiki=Cache_prefetching
+    - TLB | Translation lookaside buffer caching virtual-to-physical address translations. | wiki=Translation_lookaside_buffer
+    - Page fault | Trap when accessing a page not in memory. | wiki=Page_fault
+    - Memory bandwidth | Rate of data transfer to and from memory. | wiki=Memory_bandwidth
+    - NUMA | Non-uniform memory access, where memory latency depends on which CPU accesses it. | wiki=Non-uniform_memory_access
+      - Branch prediction | Predicting branch outcomes to keep pipelines full. | wiki=Branch_predictor
+      - Branch misprediction | Wrong prediction causing pipeline flush. | wiki=Branch_predictor
+      - Instruction pipeline | Overlapping execution of instructions. | wiki=Instruction_pipelining
+      - Instruction-level parallelism | Executing multiple instructions simultaneously. | wiki=Instruction-level_parallelism
+      - Out-of-order execution | Executing instructions in an order different from program order. | wiki=Out-of-order_execution
+      - Speculative execution | Executing instructions before knowing they are needed. | wiki=Speculative_execution
+      - Cache-oblivious algorithm | Algorithm efficient across cache sizes without tuning. | wiki=Cache-oblivious_algorithm
+      - Data-oriented design | Organizing data for cache-friendly processing. | wiki=Data-oriented_design
+      - Struct of arrays | Layout storing each field in its own array for better cache and SIMD use. | wiki=AoS_and_SoA | prompt=Convert the particle array-of-structs to struct-of-arrays.
+  - Cache architecture and spatial/temporal locality | Designing data layouts around fixed cache-line transfers rather than pointer-chasing object graphs.
+    - Cache-line size and spatial prefetching | Packing sequentially accessed fields into contiguous arrays so hardware stream prefetchers load upcoming lines ahead of demand.
+    - Struct padding and field reordering | Ordering struct members from largest alignment to smallest to eliminate wasted compiler padding bytes and pack more elements per cache line.
+    - Cache-set associativity and conflict misses | Recognizing that power-of-two array strides can map repeatedly onto the exact same cache sets and thrash L1 even when total data is small.
+    - Cache-oblivious and tiled (blocked) algorithms | Partitioning matrix multiplies and stencils into L1/L2-sized blocks so each loaded byte is reused many times before eviction.
+  - Virtual memory, paging and TLB | Minimizing expensive multi-level hardware page-table walks on large working sets.
+    - Huge pages (2MB / 1GB Transparent Huge Pages vs hugetlbfs) | Expanding TLB coverage dramatically for large databases, KV caches, and ML tensors while watching THP defrag latency spikes.
+    - NUMA (Non-Uniform Memory Access) locality | Pinning worker threads and allocating memory on the same CPU socket (first-touch policy) to avoid slow cross-socket interconnect hops.
+    - Memory-mapped I/O (mmap) vs explicit buffered reads | Understanding page-fault stalls, TLB shootdowns on munmap, and OS page-cache eviction behavior in storage engines.
+  - Out-of-order superscalar execution | Writing code that feeds deep modern CPU reorder buffers cleanly.
+    - Instruction-Level Parallelism (ILP) and dependency chains | Breaking serial loop-carried data dependencies (e.g. using four parallel sum accumulators) so multiple ALU execution ports stay saturated simultaneously.
+    - Branchless programming (cmov, bitmasks, lookup tables) | Replacing unpredictable 50/50 data-dependent branches with conditional moves or arithmetic masks to eliminate pipeline flushes.
+    - Profile-Guided Optimization (PGO) and BOLT | Feeding real production branch and call-frequency profiles back into the compiler and binary linker to pack hot basic blocks contiguously in instruction cache (i-cache)
+  - Write-combining buffers and non-temporal stores (movnt) | Bypassing cache pollution when streaming huge write-only buffers directly to DRAM.
+  - Cache-coloring and page-aligned buffers | Aligning critical hot structures to 64-byte cache-line boundaries and avoiding split loads straddling two lines.
+  - Memory bandwidth vs memory latency bound | Recognizing when single-core pointer chasing hits DRAM latency limits (fix with batching/prefetching) versus multi-core streaming hitting DDR channel bandwidth (fix with compression/fusing passes)
+  - Loop fusion and pass consolidation | Merging three consecutive array scans into one single pass so elements stay hot in CPU registers instead of streaming from DRAM three times.
+  - Bit-packing, dictionary coding and SIMD decompression | Storing columnar analytics tables in compressed bit-widths so DRAM bandwidth effectively multiplies several-fold.
+  - Branch-predictor anatomy (TAGE) | Understanding how modern CPUs track global branch history patterns and why sorting or partitioning data before branching can eliminate mispredictions.
+  - Instruction-cache and uop-cache alignment | Keeping hot inner loops compact and aligned so decoded micro-ops stream straight from the L0 DSB uop cache without front-end decoding bottlenecks.
+  - Store-to-load forwarding stalls | Writing narrow bytes and immediately reading back a wider overlapping word forces expensive CPU pipeline replays instead of fast store-buffer forwarding.
+  - Cache-line split loads and unaligned traps | Keeping hot structs aligned to natural boundaries so atomic ops and vector loads never straddle two cache lines.
+  - Data-oriented Entity Component Systems (ECS) | Storing game and simulation entities in contiguous archetype component arrays so update loops stream through L1/L2 cache with zero pointer chasing.
+- SIMD, vectorization and compilers | Core concepts and practitioner terminology spanning SIMD, Vectorization, AVX, NEON.
+  - SIMD | Single instruction, multiple data: one instruction operating on vectors. | wiki=Single_instruction,_multiple_data
+  - Vectorization | Transforming scalar loops into SIMD operations. | wiki=Automatic_vectorization
+  - AVX | Advanced Vector Extensions, x86 SIMD instruction sets. | wiki=Advanced_Vector_Extensions
+  - NEON | ARM SIMD instruction set. | wiki=ARM_architecture_family
+  - Intrinsics | Functions mapping directly to SIMD instructions. | wiki=Intrinsic_function
+  - Auto-vectorization | Compiler automatically generating SIMD code. | wiki=Automatic_vectorization
+  - Loop unrolling | Duplicating loop bodies to reduce overhead. | wiki=Loop_unrolling
+  - Loop tiling (blocking) | Restructuring loops to work on blocks fitting in cache. | wiki=Loop_nest_optimization | prompt=Tile the matrix multiply into blocks sized for L1 cache.
+    - Inlining | Replacing a call with the function body. | wiki=Inline_expansion
+    - Dead code elimination | Removing code whose results are unused. | wiki=Dead-code_elimination
+    - Link-time optimization | Optimization across compilation units at link time. | wiki=Interprocedural_optimization
+    - Profile-guided optimization | Using runtime profiles to guide compiler optimization. | wiki=Profile-guided_optimization
+    - JIT compilation | Just-in-time compilation translating hot bytecode into native machine code at runtime using live profile data. | wiki=Just-in-time_compilation
+  - Data-level parallelism (SIMD) | Processing 4, 8, or 16 lanes of floats or integers in a single CPU instruction (SSE, AVX2, AVX-512, ARM NEON/SVE) | wiki=Data_parallelism
+    - Auto-vectorization barriers | Eliminating pointer aliasing (restrict), early loop exits, non-unit strides, and floating-point reduction ordering traps that stop compilers from emitting SIMD.
+    - Explicit SIMD intrinsics and portable libraries (Highway, std::simd) | Hand-writing vectorized parsing (simdjson), bit-packing, and dot products when auto-vectorizers miss key horizontal shuffles or gather patterns.
+    - AVX-512 frequency downclocking awareness | Verifying on target Intel/AMD silicon whether heavy 512-bit vector instructions trigger core clock throttling on mixed workloads.
+  - Compiler optimization literacy | Reading generated assembly (Godbolt / objdump) to confirm what the optimizer actually emitted.
+    - Inlining, devirtualization and link-time optimization (LTO) | Enabling cross-translation-unit constant propagation, dead-branch elimination, and removal of indirect virtual-table calls.
+    - Escape analysis and stack allocation | Keeping short-lived structs off the heap so zero allocator or GC overhead occurs in tight loops.
+    - Alias analysis and strict aliasing | Helping compilers keep values in registers instead of reloading from memory on every iteration.
+    - Zero-cost abstractions and monomorphization | Balancing compile-time specialization speed against binary code-bloat that can pressure L1 instruction cache.
+  - Custom memory management and data-oriented design | Avoiding general-purpose heap overhead on hot paths.
+    - Arena (bump-pointer) and region allocators | Allocating thousands of request-scoped objects with a single pointer increment and freeing the entire arena in O(1) at request end.
+    - Object pools, slab allocators and freelist reuse | Recycling fixed-size nodes cleanly with predictable O(1) latency and zero fragmentation.
+    - Flat hash maps (open addressing / SwissTable) | Replacing pointer-heavy chained hash tables with SIMD-probed contiguous control-byte arrays for dramatic cache-miss reductions.
+    - Compact encodings (bitsets, roaring bitmaps, varints, string interning) | Shrinking working sets so entire indexes fit inside L2/L3 cache rather than spilling to DRAM.
+  - Gather/scatter costs vs contiguous loads | Avoiding expensive non-contiguous SIMD gather instructions when data can be transposed once into SoA layout.
+  - Horizontal reduction avoidance | Keeping partial sums in vertical SIMD lanes throughout a loop and performing one single horizontal sum strictly after the loop finishes.
+  - SWAR (SIMD Within A Register) | Using standard 64-bit integer bit-twiddling tricks to scan 8 bytes at once for delimiters, UTF-8 boundaries, or null terminators without vector registers.
+  - Strength reduction and magic-number division | Replacing slow integer division/modulo by constants with shift-and-multiply reciprocals (libdivide)
+  - Pointer provenance and restrict annotations | Giving compilers strict non-aliasing guarantees so vectorized loops do not emit redundant runtime overlap checks.
+  - ThinLTO and unity builds | Capturing cross-file inlining wins without suffering full monolithic LTO link times.
+  - JIT tiering, deoptimization and inline caches | Writing monomorphic hot loops in JavaScript, JVM, and Python/PyPy so polymorphic call sites do not fall off fast inline-cache paths.
+  - Binary size and cold-path splitting | Marking error-logging and panic paths cold/unlikely so compilers place them out-of-line away from hot L1 instruction cache lines.
+  - Masked SIMD tail loops | Handling final partial loop iterations cleanly with predicate masks (AVX-512 / SVE / ARM NEON) rather than falling back to slow scalar cleanup loops.
+  - Lookup-table (pshufb / vqtbl1q) SIMD shuffles | Using 16-byte in-register byte-shuffle instructions to perform vectorized base64 decoding, UTF-8 validation, and nibble classification at memory speed.
+  - Bounds-check elimination (BCE) | Structuring slice indexing loops with iterators or leading length assertions so Rust/Go/JVM compilers prove safety statically and strip inner-loop bounds checks.
+- Concurrency and lock-free | Core concepts and practitioner terminology spanning Concurrency, Parallelism, Thread, Mutex.
+  - Concurrency | Managing multiple tasks in overlapping periods. | wiki=Concurrent_computing
+  - Parallelism | Executing multiple tasks simultaneously. | wiki=Parallel_computing
+  - Thread | Smallest unit of execution scheduled by the OS. | wiki=Thread_(computing)
+  - Mutex | Lock ensuring mutual exclusion. | wiki=Lock_(computer_science)
+  - Race condition | Bug depending on timing of concurrent operations. | wiki=Race_condition
+  - Contention | Threads competing for the same resource. | wiki=Resource_contention
+  - Atomic operation | Operation that completes indivisibly. | wiki=Linearizability
+  - Compare-and-swap (CAS) | Atomic operation updating a value only if it matches expected. | wiki=Compare-and-swap
+  - Memory ordering | Rules for visibility and ordering of memory operations across threads. | wiki=Memory_ordering
+  - Memory barrier | Instruction enforcing ordering of memory operations. | wiki=Memory_barrier
+    - Lock-free | Guarantee that some thread makes progress. | wiki=Non-blocking_algorithm
+    - Wait-free | Guarantee that every thread makes progress in bounded steps. | wiki=Non-blocking_algorithm
+    - ABA problem | Bug where a value changes away and back, fooling CAS. | wiki=ABA_problem
+    - False sharing | Two unrelated variables written by different cores sitting on the same 64-byte cache line, triggering continuous coherence invalidation storms; fixed via alignas(64) padding. | wiki=False_sharing | prompt=Pad the per-thread counters to 64 bytes to avoid false sharing.
+    - MESI protocol | Cache coherence protocol. | wiki=MESI_protocol
+    - Cache coherence | Consistency of shared data across caches. | wiki=Cache_coherence
+    - Spinlock | Low-overhead synchronization lock where waiting threads busy-loop on an atomic flag rather than sleeping. | wiki=Spinlock
+    - Work stealing | Scheduling where idle threads take work from busy ones. | wiki=Work_stealing
+    - Disruptor | High-performance ring buffer pattern for inter-thread messaging.
+  - Synchronization primitives and contention costs | Understanding how locks degrade sharply once multiple cores fight over the same cache line.
+    - Mutex vs spinlock vs reader-writer lock trade-offs | Avoiding user-space spinlocks under OS preemption (lock-holder preemption) and avoiding RW-locks under frequent short reads where shared reader-count writes ping-pong cache lines.
+    - Lock granularity, sharding and striping | Splitting one global map lock into independent per-shard locks or thread-local buffers merged periodically.
+    - Lock-free and wait-free algorithms (CAS, LL/SC) | Coordinating progress with atomic compare-and-swap while handling ABA hazards via tagged pointers, hazard pointers, or epoch-based reclamation (EBR)
+    - Read-Copy-Update (RCU) and seqlocks | Achieving zero-atomic-write, near-zero-overhead concurrent reads for read-mostly routing tables and config snapshots.
+  - Memory ordering and hardware coherence | Reasoning accurately about MESI cache coherence and weak CPU memory models (ARM/POWER vs x86 TSO)
+    - Acquire-release vs relaxed vs sequentially consistent atomics | Choosing the weakest correct memory ordering (memory_order_acquire/release) to avoid full hardware memory fences on ARM servers.
+  - Threading models and async I/O | Saturating modern many-core servers and NVMe SSDs without thread-switching thrash.
+    - Work-stealing thread pools (Tokio, Rayon, ForkJoin) | Keeping per-core local deques hot while idle cores steal half-batches from busy peers to balance dynamic load.
+    - Thread-per-core shared-nothing architecture (Seastar, ScyllaDB, Glommio) | Pinning one event loop and memory shard per physical core with lock-free SPSC message queues to eliminate cross-core contention completely.
+    - io_uring asynchronous Linux I/O | Submitting and reaping batched disk and network operations through shared ring buffers to slash syscall and context-switch overhead.
+    - Zero-copy networking and I/O (sendfile, splice, DPDK, XDP) | Bypassing redundant kernel-to-user buffer copies on high-throughput proxies, media servers, and packet filters.
+  - SPSC, MPSC and MPMC bounded ring buffers | Using power-of-two circular queues with cached local head/tail indices so producer and consumer rarely cross-invalidate cache lines.
+  - Flat combining and batching locks | Letting the thread currently holding a contended lock execute queued operations from waiting peers in one cache-hot batch.
+  - Backoff strategies for spin/CAS loops | Inserting CPU pause/yield instructions (x86 PAUSE / ARM YIELD) and exponential backoff inside retry loops to cut interconnect power and pipeline starvation.
+  - Thread affinity and core isolation (isolcpus / taskset) | Pinning latency-critical trading, audio, or packet-processing threads onto dedicated physical cores away from OS housekeeping interrupts.
+  - Cooperative async multitasking pitfalls | Blocking an async worker thread with synchronous file I/O, DNS lookups, or heavy CPU loops stalls every other task multiplexed on that executor.
+  - Structured concurrency and bounded queues | Enforcing strict queue capacities everywhere so slow consumers exert backpressure instead of exhausting RAM silently.
+  - Wait-free snapshot and double-buffering | Publishing immutable config or index swaps atomically via a single pointer exchange so readers never block writers.
+  - Hazard pointers vs Epoch-Based Reclamation (EBR) | Safely freeing lock-free linked nodes without ABA corruption while bounding memory reclamation lag under stalled threads.
+  - Ticket locks and MCS queued spinlocks | Giving each waiting core its own local cache line to spin on so lock handoffs scale cleanly across many-core NUMA machines without bus storms.
+- Latency distributions and scaling | Core concepts and practitioner terminology spanning Percentile latency, Tail latency, Jitter, SLI / SLO.
+  - Percentile latency | Latency below which a given percentage of requests fall, e.g. p99. | wiki=Percentile | prompt=Report p50, p95 and p99 latency, not just the mean.
+  - Tail latency | Latency of the slowest requests, such as p99 or p99.9. | wiki=Latency_(engineering)
+  - Jitter | Unpredictable variance in response latency or frame timing that degrades real-time interactive feel. | wiki=Jitter
+  - SLI / SLO | Service level indicator and objective. | wiki=Service-level_objective
+  - Backpressure | Signaling upstream to slow down when overwhelmed. | wiki=Back_pressure
+  - Load shedding | Dropping requests to protect a system under overload. | wiki=Load_shedding
+  - Queueing | Waiting in line for service. | wiki=Queueing_theory
+    - Little's law | L = lambda W: average items equals arrival rate times time in system. | wiki=Little's_law
+    - Amdahl's law | Limit on speedup from the serial fraction. | wiki=Amdahl's_law
+    - Gustafson's law | Speedup scaling with problem size. | wiki=Gustafson's_law
+    - Universal Scalability Law (USL, Neil Gunther) | Modeling both serial contention (alpha) and cross-core coherence/crosstalk overhead (beta) that causes throughput to actually decline (retrograde scaling) past peak concurrency.
+    - Hedged requests | Sending duplicate requests to reduce tail latency. | wiki=Latency_(engineering)
+    - Garbage collection pause | Stop-the-world pause affecting latency. | wiki=Garbage_collection_(computer_science)
+      - io_uring | Linux asynchronous I/O interface. | wiki=Io_uring
+      - Kernel bypass | Networking that avoids kernel overhead, e.g. DPDK.
+      - GPU kernel optimization | Tuning GPU code for occupancy, memory coalescing and tiling. | wiki=General-purpose_computing_on_graphics_processing_units
+  - Little's Law and queuing theory (M/M/1, M/G/1) | Explaining why average latency explodes hyperbolically as utilization approaches 100%, and why high service-time variance worsens queues even at moderate load.
+  - Amdahl's Law vs Gustafson's Law | Bounding fixed-problem speedup by the serial fraction while scaling problem size with core count.
+  - Tail latency hygiene (p99 / p99.9 / p99.99) | Hunting down rare GC stop-the-world pauses, log-flush fsync stalls, lock convoys, and noisy-neighbor OS preemptions that ruin tail SLAs.
+  - Batching vs latency trade-off | Grouping small writes or RPCs into bounded micro-batches (Nagle-style or group commit) to amortize syscall and fsync costs without blowing tail budgets.
+  - Queue-depth and Little's Law capacity planning | Keeping steady-state utilization safely below the knee of the M/G/1 latency curve to absorb traffic bursts cleanly.
+  - Load-shedding and admission control at the edge | Rejecting excess traffic cheaply at the load balancer before overloaded workers spend CPU parsing requests that will time out anyway.
+  - GC pause engineering (ZGC, Shenandoah, Go GOGC/GOMEMLIMIT) | Tuning concurrent low-pause collectors and reducing allocation rate so tail latencies stay flat under heavy throughput.
+  - Connection pooling, HTTP/2 multiplexing and keep-alive tuning | Eliminating repeated TCP 3-way and TLS handshakes while avoiding head-of-line blocking on single congested connections.
+  - Database query-plan and index-locality tuning | Replacing random-I/O heap lookups with covering indexes, keyset pagination, and batched prepared statements.
+  - Hedged reads and backup-request budgets | Sending redundant tail-latency probes strictly within a tight retry budget to trim p99.9 without overloading storage tiers.
+  - Pre-warming caches, JIT tiers and connection pools | Running realistic synthetic warmups before shifting production traffic onto freshly booted autoscaled instances.
+- Hardware-level failure chains and microarchitectural bottlenecks | Real production CPU performance traps beyond big-O complexity.
+  - False sharing across cores | Independent threads writing to distinct variables that happen to sit inside the same 64-byte L1 cache line. | wiki=False_sharing | fail=Thread A writes counter[0], Thread B writes counter[1] -> MESI protocol bounces cache line between cores -> throughput drops 5x–20x under contention.
+    - Cache-line padding (alignas(64)) | Padding per-thread structs to 64-byte (or 128-byte with spatial prefetcher) boundaries to isolate coherence traffic. | prompt=Pad per-core atomic counters to 64-byte cache-line alignment and verify L1D cache-miss drops in perf stat.
+  - Memory-bound loops and TLB thrashing | Pointer-chasing data structures stalling out-of-order CPUs waiting hundreds of cycles for DRAM.
+    - Pointer chasing in linked structures | Random heap allocations defeat hardware stride prefetchers and cause L3 misses + TLB page walks. | fail=Hash map with chaining or linked list -> ~100 ns DRAM latency per hop -> IPC drops below 0.5.
+      - Flat open-addressed SwissTable + Struct-of-Arrays + Huge Pages | Contiguous SIMD-probed flat arrays backed by 2 MiB transparent huge pages to slash TLB misses. | cost=Memory bandwidth and DRAM latency dominate server fleet cost far more than raw ALU flops.
+  - False-sharing cache-line ping-pong | Putting per-thread counters in an unpadded adjacent array causes multi-core throughput to drop worse than single-threaded execution due to continuous MESI RFO storms.
+  - Instruction-cache (i-cache) thrashing from aggressive inlining | Over-inlining large cold error-handling paths bloats hot loops past L1i capacity, causing frontend fetch stalls that erase saved call overhead.
+  - TLB shootdown storms on multi-core servers | Frequent mprotect, munmap, or arena unmapping forces inter-processor interrupts (IPIs) halting every peer core to flush stale page-table entries.
+  - Denormal (subnormal) floating-point slowdowns | Tiny near-zero floats inside audio filters or decaying ML activations triggering microcode assist traps unless flushed to zero (FTZ/DAZ)
+  - NUMA remote-memory cliff | Allocating a giant in-memory index on Socket 0 during startup and querying it from Socket 1 threads silently doubles memory latency and saturates inter-socket links.
+  - Lock-convoy collapse | A thread holding a hot mutex gets preempted by the OS scheduler, causing dozens of incoming workers to pile up on the futex wait queue and stall throughput long after the lock releases.
+  - Memory-bandwidth wall in pointer-heavy data structures | Chasing linked-list or binary-tree pointers defeats hardware prefetching and leaves modern 6-wide superscalar cores stalled idle waiting on DRAM round trips.
+  - Serialization and copy amplification | Repeatedly parsing JSON, allocating temporary strings, and copying byte buffers across service layers burns more CPU than the core business logic itself.
+  - Allocator lock-contention cliff | Default libc malloc arenas saturating under high-core-count small-object churn until swapped to thread-local jemalloc or mimalloc.
+  - Context-switch cache-pollution tax | Spawning thousands of active OS threads on a 32-core server constantly evicts L1/L2 caches and wastes significant CPU in kernel scheduling.
+  - Unbounded regex backtracking (ReDoS) | Catastrophic exponential NFA backtracking on adversarial input strings freezing worker threads; eliminated by linear-time DFA engines (RE2 / Rust regex)
+  - Logging and metrics hot-path overhead | Formatting unguarded debug strings or acquiring global metric mutexes on every packet turns observability itself into the primary CPU bottleneck.
+  - Page-fault storm on fresh virtual allocations | Touching gigabytes of newly mmap'd memory during a request triggers synchronous kernel zero-page faults and TLB misses unless pre-faulted at startup.
+  - Synchronous fsync latency spikes on shared disks | Mixing sequential WAL writes with background compaction I/O on the same SSD queue causes periodic p99.9 write stalls.
+  - Hidden O(n^2) string concatenation or linear scans | Innocent per-item array lookups or repeated buffer copies passing small unit tests quietly explode latency once production inputs scale tenfold.

@@ -1,0 +1,281 @@
+# product-design | Product design (software, websites, social networks)
+O | Product design for software spans discovery (who the user is and what problem matters), interaction (flows, information architecture, states), interface (components, design systems, accessibility) and growth (onboarding, activation, retention, network effects). For social networks the product vocabulary includes feeds, graphs, moderation and liquidity of content. Veteran product designers speak in outcomes and jobs to be done, not screens, and they specify states, edge cases and metrics alongside the happy path.
+R | Don Norman, The Design of Everyday Things | https://en.wikipedia.org/wiki/The_Design_of_Everyday_Things
+R | Steve Krug, Don't Make Me Think | https://en.wikipedia.org/wiki/Steve_Krug
+R | Nir Eyal, Hooked | https://www.nirandfar.com/hooked/
+R | Nielsen Norman Group articles | https://www.nngroup.com/articles/
+R | Laws of UX | https://lawsofux.com/
+R | Material Design guidelines | https://m3.material.io/
+R | Apple Human Interface Guidelines | https://developer.apple.com/design/human-interface-guidelines
+R | Refactoring UI | https://www.refactoringui.com/
+
+- Foundations | Core concepts and practitioner terminology spanning User interface (UI), User experience (UX), Usability, Wireframe.
+  - User interface (UI) | The screens, controls and visuals a person interacts with. | wiki=User_interface
+  - User experience (UX) | The overall experience of using a product, including usability and emotion. | wiki=User_experience
+  - Usability | How easily users can achieve goals with effectiveness, efficiency and satisfaction. | wiki=Usability
+    - Empirical usability testing and task-completion telemetry | Measuring real user behavior on representative tasks rather than relying on stakeholder opinion or self-reported preference.
+      - Think-aloud protocol and facilitator neutrality | Observing five to eight representative users complete realistic unguided tasks while capturing hesitation, backtracking, and misclick friction points.
+        - Funnel drop-off vs rage-click / dead-click diagnostics | Combining quantitative step conversion funnels with session-replay rage-click heatmaps to pinpoint broken signifiers and confusing validation errors.
+    - Counterfactual Replay and Hybrid Wizard-of-Oz Prototyping for Real-Time Agents | Evaluating multimodal interactive AI prototypes via counterfactual timeline replays before committing to full production engineering. | src=https://arxiv.org/abs/2510.06872 | frontier=2025
+    - Biomechanical RL Prototyping for HCI Tasks (MyoInteract) | Simulating musculoskeletal human ergonomics via reinforcement learning to predict physical fatigue and reachability during hardware/spatial UI prototyping. | src=https://arxiv.org/abs/2602.15245 | frontier=2026
+  - Wireframe | Low-fidelity layout showing structure without visual design. | wiki=Website_wireframe
+  - Mockup | Static high-fidelity visual of a screen. | wiki=Mockup
+  - Prototype | Interactive model used to test flows before building. | wiki=Software_prototyping
+  - Persona | Fictional profile representing a user type. | wiki=Persona_(user_experience)
+  - User flow | Path a user takes through a product to complete a task. | prompt=Map the signup user flow, including error and drop-off states.
+  - User journey | Broader sequence of touchpoints and emotions across an experience. | wiki=Customer_experience
+  - Call to action (CTA) | Element prompting the user to take a key action. | wiki=Call_to_action_(marketing)
+  - Navigation | System for moving between parts of a product. | wiki=Navigation
+  - Information architecture (IA) | Structure and labeling of content so people can find it. | wiki=Information_architecture | prompt=Rework the information architecture with card sorting results before touching visuals.
+  - Layout | Arrangement of elements on a screen. | wiki=Page_layout
+  - Responsive design | Layout that adapts to different screen sizes. | wiki=Responsive_web_design
+  - Breakpoint | Screen width where a responsive layout changes. | wiki=Responsive_web_design
+  - Above the fold | Content visible without scrolling. | wiki=Above_the_fold
+  - Problem framing and opportunity sizing | Defining the exact user pain, job-to-be-done, and business leverage before jumping to interface solutions.
+    - Jobs-to-be-Done (JTBD) | Modeling what functional, emotional, and social progress a user hires a product to accomplish. | prompt=Frame the feature around the job to be done, not the demographic.
+    - Opportunity Solution Tree (Teresa Torres) | Linking a measurable business outcome to user opportunities, candidate solutions, and assumption tests.
+    - Problem-solution fit vs product-market fit | Distinguishing whether a prototype solves a real pain for early testers versus sustaining organic market pull.
+    - Switching-cost forces diagram | Weighing push of current pain and pull of new value against habit inertia and migration anxiety.
+  - User research synthesis | Turning raw interviews, session replays, and support tickets into prioritized product decisions.
+    - Generative vs evaluative research | Exploring unmet workflows early versus testing specific prototypes for usability errors later.
+    - Behavioral vs attitudinal evidence | Prioritizing what users actually do under real constraints over what they claim they would pay for in hypothetical surveys.
+    - Diary studies and longitudinal logs | Capturing recurring habits and context shifts across days or weeks rather than a single lab snapshot.
+    - Usability heuristic evaluation | Auditing flows systematically against visibility of system status, error prevention, consistency, and user control.
+    - Task completion and time-on-task testing | Observing unassisted users executing core workflows to uncover hidden friction and terminology mismatches.
+  - Prototyping fidelity spectrum | Matching prototype investment to the exact riskiest assumption being tested.
+    - Paper and wireframe flows | Validating information architecture and step ordering rapidly before visual polish biases feedback.
+    - Interactive clickable prototypes | Testing navigation clarity, microcopy, and multi-screen transitions with realistic data.
+    - Coded spike prototypes | Building thin functional slices when interaction feel, latency, or real data edge cases determine viability.
+    - Wizard-of-Oz testing | Simulating complex automation behind the scenes with human operators to validate user demand before building infrastructure.
+  - Value proposition and positioning | Articulating why a product wins for a specific audience compared to status-quo alternatives.
+    - Core loop vs feature sprawl | Keeping the primary value-generating loop effortless instead of burying it beneath edge-case settings.
+    - Feature creep and subtraction | Auditing rarely used features for removal so cognitive load and maintenance cost stay bounded.
+    - Progressive value delivery | Delivering immediate utility on first use before asking users for configuration, team invites, or billing details.
+  - Assumption mapping and riskiest-first testing | Ranking desirability, viability, feasibility, and usability risks so teams test fatal unknowns before polishing details.
+  - Competitive teardown and category conventions | Auditing adjacent products to separate helpful user expectations from unexamined legacy clutter.
+  - Product discovery cadence | Pairing continuous weekly user conversations with small rapid experiments instead of isolated quarterly research phases.
+  - Personas vs behavioral archetypes | Replacing fictional demographic biographies with actionable workflow roles grounded in real goals and constraints.
+  - Storyboarding and scenario walkthroughs | Sketching end-to-end context (triggers, interruptions, environment) before designing individual UI screens.
+  - Scope slicing (vertical thin slices) | Shipping one complete end-to-end user value path first rather than half-finished horizontal infrastructure layers.
+  - Design critique and review hygiene | Separating discovery alignment, interaction structure, and final visual polish into distinct review stages.
+  - Outcome-oriented roadmaps | Framing quarterly bets around measurable user behavior changes rather than fixed feature-delivery checklists.
+  - Service recovery paradox | Turning a gracefully handled failure with proactive communication and instant remediation into stronger user trust. | wiki=Service_recovery_paradox
+  - First-principles workflow teardown | Questioning inherited paper-era forms and legacy approval steps before digitizing them verbatim.
+- Interaction and interface | Core concepts and practitioner terminology spanning Affordance, Feedback, Microcopy, Empty state.
+  - Affordance | Property that suggests how something can be used. | wiki=Affordance
+    - Signifiers, feedback loops, and mental-model alignment | Coupling perceptible visual cues (Norman signifiers) with immediate state confirmation so users act accurately without reading manuals. | wiki=Affordance
+      - Discoverability vs minimalism tension (flat-design signifier collapse) | Stripping elevation, borders, and underlines from interactive controls makes clickable actions indistinguishable from static labels.
+        - Gulf of Execution and Gulf of Evaluation (Norman) | Diagnosing usability breakdowns by separating whether the user could not figure out how to act (execution) from whether the system failed to show what happened (evaluation)
+          - Doherty Threshold and optimistic UI state reconciliation | Updating client state immediately on user click while reconciling server response asynchronously, with graceful rollback and inline retry on failure. | fail=Optimistic updates without idempotent mutation keys or clear conflict rollback leave ghost items or silently lose user edits on flaky mobile connections
+            - Undoable destructive actions vs modal confirmation fatigue | Replacing reflexive "Are you sure?" dialogs (which users dismiss automatically via muscle memory) with instant soft-delete + timed undo toast notifications.
+              - Progressive disclosure of complex settings | Exposing high-frequency controls at the top level while tucking expert parameters behind contextual disclosures so novice flows stay clean without crippling power users.
+  - Feedback | System response that tells the user an action was received. | wiki=Feedback
+  - Microcopy | Small bits of interface text such as labels, hints and errors.
+  - Empty state | Screen shown when there is no content yet. | prompt=Design empty states for a new user's feed with a clear next action.
+  - Error state | UI shown when something fails, ideally with recovery.
+  - Loading state | UI shown while content is being fetched.
+  - Skeleton screen | Placeholder shapes shown while content loads.
+  - Optimistic UI | Showing the result of an action before the server confirms it. | prompt=Use optimistic UI for likes, rolling back if the request fails.
+  - Progressive disclosure | Revealing advanced options only when needed. | wiki=Progressive_disclosure
+  - Modal | Dialog that blocks interaction with the rest of the page. | wiki=Modal_window
+  - Drawer | Panel that slides in from an edge.
+  - Toast | Brief, non-blocking notification.
+  - Onboarding | Process of guiding new users to first value.
+  - Accessibility | Making products usable by people with disabilities. | wiki=Accessibility
+  - ARIA | Attributes that add accessibility semantics to HTML. | wiki=WAI-ARIA
+  - Focus state | Visual indicator of the keyboard-focused element. | wiki=Focus_(computing)
+  - Touch target | Tappable area; guidelines recommend minimum sizes. | prompt=Keep touch targets at least 44 by 44 points.
+  - Dark pattern | Interface designed to trick users into unintended actions. | wiki=Dark_pattern
+  - Fitts's law | Time to reach a target depends on its distance and size. | wiki=Fitts's_law
+  - Hick's law | Decision time grows with the number of choices. | wiki=Hick's_law
+  - Jakob's law | Users expect your product to work like others they know.
+  - Cognitive load | Mental effort required to use an interface. | wiki=Cognitive_load
+  - Information architecture and navigation | Organizing content hierarchies, search, and wayfinding so users always know where they are and where they can go.
+    - Flat vs deep navigation trade-off | Balancing broad top-level visibility against clean grouping when product surface area grows.
+    - Breadcrumbs and spatial orientation | Showing ancestor path context in deep workspaces so users can jump back without losing mental bearings.
+    - Faceted search and filter ergonomics | Combining free-text search with multi-select filters, live result counts, and one-click clear-all controls.
+    - Persistent vs transient navigation | Keeping primary workspace switches pinned while tucking secondary settings into drawers or command palettes.
+  - Onboarding and activation flows | Guiding new users cleanly from signup to their first meaningful outcome.
+    - Empty-state coaching | Turning zero-data views into actionable launchpads with templates, sample projects, or one-click imports.
+    - Contextual just-in-time tooltips | Introducing advanced shortcuts only at the moment a user encounters the relevant workflow rather than via upfront tour modals.
+    - Friction auditing in signup | Removing non-essential form fields and deferring account creation until after the user experiences core value.
+    - Progressive profiling | Collecting user preferences incrementally over multiple sessions instead of blocking entry with a long survey.
+  - Forms, validation and error recovery | Structuring data entry so mistakes are prevented early and recovered cleanly.
+    - Inline field formatting and masks | Auto-formatting phone numbers, dates, and card inputs while preserving pasted strings cleanly.
+    - Actionable error microcopy | Stating exactly what failed and how to fix it beside the offending field instead of generic top-banner alerts.
+    - Forgiving input parsing | Accepting natural date, currency, and whitespace variations without rejecting valid user intent.
+    - Draft autosave and unsaved-change protection | Persisting form progress automatically so accidental tab closes or session timeouts never erase work.
+    - Undo over confirmation modals | Replacing reflexive "Are you sure?" popups on reversible actions with immediate execution and a prominent Undo toast.
+    - Destructive-action friction | Reserving explicit confirmation dialogs and typed confirmations for truly irreversible deletions or billing changes.
+  - Multi-device and responsive ergonomics | Adapting workflows thoughtfully across desktop, tablet, and mobile contexts.
+    - Thumb-zone reachability | Placing primary mobile actions within comfortable lower-screen reach while keeping rare destructive actions higher up.
+    - Responsive layout vs adaptive workflow | Rethinking dense desktop tables into scannable cards or focused mobile tasks rather than merely shrinking columns.
+    - Offline-tolerant mobile states | Caching recent views and queuing edits gracefully when cellular connectivity drops.
+  - Microcopy and UX writing | Writing concise, plain-language labels, buttons, and status messages that remove ambiguity.
+    - Verb-first button labels | Naming actions specifically ("Save draft", "Archive thread") instead of vague "OK" or "Submit" buttons.
+    - Honest status and latency copy | Communicating exact system progress rather than vague spinners when operations take noticeable time.
+    - Terminology consistency | Using one single noun for each domain object across UI labels, docs, emails, and APIs.
+  - Workspace layout and density ergonomics | Balancing high-throughput power-user density with calm scannability for occasional visitors.
+    - Split-view and inspector sidebars | Keeping list context visible while editing details in a synchronized right-hand panel.
+    - Resizable and collapsible panes | Letting users reclaim canvas width on smaller laptops while remembering preferred proportions across sessions.
+    - Sticky headers and action bars | Pinning table column headers and primary save/filter controls cleanly during long vertical scrolls.
+  - Data tables and bulk-action workflows | Designing high-volume operational lists without overwhelming users.
+    - Multi-row selection and shift-click ranges | Supporting checkboxes, keyboard range selection, and a clear contextual bulk-action toolbar.
+    - Inline cell editing vs detail drawer | Allowing rapid single-field tweaks directly in table cells while reserving complex multi-field edits for drawers.
+    - Saved views and shareable filter URLs | Encoding active sort, filter, and search parameters in the URL so teammates open identical views.
+    - Column visibility and horizontal scroll cues | Letting users pin key identifier columns and toggle secondary fields without losing orientation.
+  - Search, filtering and zero-result recovery | Helping users recover cleanly when queries return too many or zero matches.
+    - Typo tolerance and synonym expansion | Matching common misspellings and domain aliases without forcing exact database strings.
+    - Recent searches and quick-jump history | Offering fast one-click recall of recent items and queries right inside the search popover.
+    - Actionable zero-results state | Explaining which active filters narrowed the view to zero and offering one-click filter relaxation.
+  - Notifications, inbox and attention hygiene | Delivering timely updates without training users to ignore alerts.
+    - Notification severity tiers | Routing critical security or failure alerts loudly while batching routine activity into quiet digests.
+    - Read, unread and snooze triage | Supporting fast keyboard triage so notification centers clear cleanly instead of becoming graveyards.
+    - Per-channel preference controls | Letting users configure email, push, and in-app delivery independently by event category.
+  - Multi-step wizards and complex flows | Guiding users through infrequent high-stakes tasks without losing context.
+    - Step progress and non-linear review | Showing clear stage indicators and allowing users to jump back and edit earlier steps without wiping later inputs.
+    - Summary review screen before commit | Presenting a clean consolidated recap of choices, costs, and side effects prior to final submission.
+  - Collaborative multiplayer UX | Designing shared documents and workspaces where multiple people view and edit simultaneously.
+    - Live cursors and selection presence | Showing collaborator avatars and active field locks unobtrusively so teammates avoid overwriting each other.
+    - Comment threads and anchored annotations | Tying discussions directly to specific paragraphs, cells, or canvas coordinates with clean resolve states.
+    - Version history and named checkpoints | Letting teams inspect prior snapshots, compare diffs, and restore earlier states without fear.
+  - Command-bar discoverability | Pairing a prominent clickable search/command trigger with a clear keyboard shortcut badge so mouse users discover power workflows naturally.
+  - Contextual empty-filter chips | Letting users remove individual active filters with one click on compact pill badges directly above results.
+  - Optimistic inline creation | Appending a newly created item into the active list immediately while persisting asynchronously in the background.
+- Design systems | Core concepts and practitioner terminology spanning Design system, Design token, Component, Atomic design.
+  - Design system | Reusable components, tokens and guidelines for consistent products. | wiki=Design_system
+  - Design token | Named, reusable design value such as a color, spacing or font size. | prompt=Define semantic design tokens like color-surface-raised instead of raw hex values.
+    - Multi-tier semantic token architecture | Decoupling raw palette/dimension primitives from semantic intent tokens (surface.raised, text.muted, border.focus) and component overrides. | wiki=Design_system
+      - Reference -> semantic -> component token aliasing | Ensuring theme switches (light, dark, high-contrast, compact) remap only the semantic layer without touching component CSS or raw color ramps.
+        - Token drift and hardcoded magic-value rot | Engineers bypassing token scales with one-off hex colors or pixel tweaks until dark-mode contrast and spacing rhythm fracture across screens. | fail=Enforcing lint rules (stylelint/ESLint) that ban raw hex values outside primitive token files stops visual drift at PR review time
+          - W3C Design Tokens Community Group (DTCG) JSON interchange | Storing platform-agnostic token definitions in standardized JSON compiled via Style Dictionary to CSS custom properties, SwiftUI, and Jetpack Compose simultaneously.
+            - Component API surface minimalism and slot composition | Favoring composable headless primitives (Radix / React Aria) and children slots over monolithic prop-explosion components with dozens of boolean flags.
+  - Component | Reusable, self-contained UI building block with defined states, props, and accessibility behavior. | wiki=Component-based_software_engineering
+  - Atomic design | Method building interfaces from atoms, molecules, organisms, templates and pages.
+  - Variant | Version of a component for a state or style.
+  - Style guide | Document of visual rules for a brand or product. | wiki=Style_guide
+  - Spacing scale | Fixed set of spacing values used consistently.
+  - Grid system | Columns and gutters used to align layout. | wiki=Grid_(graphic_design)
+  - Component library | Implemented set of UI components in code.
+  - System governance and adoption | Operating a shared UI library as an internal product serving feature teams.
+    - Federated vs centralized contribution | Balancing core-team quality review against enabling product designers and engineers to contribute new patterns.
+    - Deprecation and migration paths | Providing codemods, clear replacement guides, and transition windows when retiring outdated components.
+    - Adoption telemetry | Measuring what share of production views use system primitives versus one-off custom CSS.
+    - Escape-hatch policy | Allowing intentional local overrides for novel product experiments while reviewing successful patterns for promotion.
+  - Component API and composition | Designing primitives that stay flexible without turning into fragile mega-components.
+    - Primitive vs composite layers | Separating low-level accessible building blocks (Dialog, Popover, Menu) from opinionated domain templates.
+    - Controlled vs uncontrolled state | Supporting both internal default state and external state binding cleanly on interactive inputs.
+    - Density modes (compact, comfortable, spacious) | Scaling padding and line-height coherently across power-user tables and consumer reading views.
+    - Responsive container queries | Letting components adapt to their parent container width rather than relying solely on global viewport breakpoints.
+  - Accessibility as a system invariant | Baking keyboard navigation, focus management, ARIA roles, and contrast checks directly into shared primitives.
+    - Roving tabindex in composite widgets | Letting arrow keys traverse toolbars, tabs, and menus while keeping a single Tab stop for the widget.
+    - Screen-reader announcement hygiene | Using polite live regions for asynchronous status updates and assertive regions only for urgent errors.
+    - Zoom and text-reflow resilience | Verifying layouts remain functional and avoid horizontal scrolling when users enlarge text size.
+  - Documentation and living specs | Pairing interactive component playgrounds with do/don't usage rationale and edge-case notes.
+    - Design-to-code parity | Keeping Figma variables and production CSS tokens synchronized from a single source of truth.
+    - Visual regression testing | Capturing automated component screenshots across themes and states in CI to catch unintended pixel drift.
+  - Token architecture and theming | Structuring color, spacing, radius, elevation, and typography variables for multi-brand and multi-mode scale.
+    - Primitive, semantic and component token tiers | Keeping raw palette values separate from role tokens and targeted component overrides.
+    - High-contrast and forced-colors mode | Ensuring borders, focus outlines, and icons remain legible under OS forced-colors accessibility settings.
+    - Right-to-left (RTL) logical properties | Using CSS logical margin, padding, and inset properties (inline-start/end) so Arabic and Hebrew layouts mirror automatically.
+  - Cross-platform parity vs native feel | Deciding which brand elements stay identical across web, iOS, and Android versus respecting platform navigation and gestures.
+  - Iconography and illustration systems | Maintaining consistent visual weight, optical alignment, and metaphor clarity across hundreds of product icons.
+  - Design-engineering handoff and QA | Pairing interactive prototypes, edge-case state matrices (loading, empty, error, overflow, long strings), and redline bug bashes before launch.
+  - Component deprecation telemetry | Tracking legacy component imports in CI to guide clean incremental migration without breaking feature teams.
+  - Accessible target-size spacing | Ensuring touch and pointer controls maintain comfortable hit areas and separation so adjacent actions are not mis-tapped.
+  - Print and export stylesheet hygiene | Formatting invoices, reports, and documentation cleanly when users print or save pages to PDF.
+- Product strategy and metrics | Core concepts and practitioner terminology spanning Product-market fit, Minimum viable product (MVP), North star metric, Activation.
+  - Product-market fit | Degree to which a product satisfies strong market demand. | wiki=Product–market_fit
+  - Minimum viable product (MVP) | Smallest version that tests a core hypothesis. | wiki=Minimum_viable_product
+  - North star metric | Key metric that reflects value delivered to users.
+  - Activation | Moment a new user first experiences core value.
+  - Retention | Share of users who keep coming back over time. | wiki=Customer_retention
+  - Churn | Rate at which users stop using a product. | wiki=Customer_attrition
+  - Funnel | Sequence of steps users pass through toward a goal. | wiki=Purchase_funnel
+  - Cohort analysis | Comparing groups of users who started at the same time. | wiki=Cohort_(statistics)
+  - A/B test | Experiment comparing two variants. | wiki=A/B_testing
+  - Conversion rate | Share of users who complete a desired action. | wiki=Conversion_marketing
+  - Daily active users (DAU) | Count of unique users active in a day. | wiki=Active_users
+  - Engagement | Degree of user involvement with a product.
+    - Product-led growth | Growth driven primarily by the product experience itself.
+    - Growth loop | Self-reinforcing cycle where outputs feed new inputs.
+    - Hook model | Cycle of trigger, action, variable reward and investment.
+    - Pirate metrics (AARRR) | Acquisition, activation, retention, referral, revenue.
+  - North Star metric and input trees | Aligning teams around one measure of durable user value decomposed into actionable product levers.
+    - Leading vs lagging indicators | Pairing fast-moving activation and engagement signals with slower revenue and retention outcomes.
+    - Counter-metrics (guardrail metrics) | Monitoring churn, support volume, latency, and satisfaction alongside growth metrics so local optimizations do not harm trust.
+    - Vanity metrics trap | Distinguishing cumulative signups or raw pageviews from active retained value delivery.
+  - Retention, cohorts and lifecycle | Measuring whether users keep returning organically after initial novelty fades.
+    - Cohort retention curves | Plotting return rates by signup week to verify whether the curve flattens into a durable retained core.
+    - Power-user curve (L7 / L28 histogram) | Inspecting how many days per week or month active users engage to gauge habit depth.
+    - Resurrection and win-back flows | Understanding why lapsed users return and removing stale clutter when they reopen the product.
+    - Time-to-value (TTV) compression | Shortening the path between first visit and experiencing the product's core payoff.
+  - Acquisition, monetization and pricing UX | Designing transparent upgrade paths that align price with delivered value.
+    - Product-led growth (PLG) loops | Building natural sharing, collaboration, or public-artifact loops where usage attracts new users organically.
+    - Paywall timing and preview clarity | Showing locked capabilities clearly in context with honest pricing rather than surprise checkout walls.
+    - Self-serve trial-to-paid transition | Sending clear trial-end reminders and making plan downgrades or cancellations straightforward.
+    - Seat-based vs usage-based pricing ergonomics | Giving teams live usage visibility and spend alerts so variable billing never feels unpredictable.
+  - Experimentation and shipping discipline | Testing product hypotheses rigorously without slowing down small craft improvements.
+    - A/B test statistical power | Estimating sample size and minimum detectable effect beforehand so underpowered tests do not drive false conclusions.
+    - Novelty effect vs durable lift | Running experiments long enough for initial curiosity spikes to settle before declaring a winner.
+    - Painted-door and fake-door caution | Using lightweight demand tests sparingly and honestly so disappointed users do not lose trust.
+    - Staged rollouts and feature flags | Releasing major redesigns gradually with fast rollback switches and live feedback channels.
+  - Prioritization and roadmap trade-offs | Allocating finite engineering and design capacity across core polish, growth bets, and platform debt.
+    - RICE and impact-effort framing | Weighing reach, impact, confidence, and effort as a conversation starter rather than mechanical math.
+    - Quality bar vs ship velocity | Protecting core interaction craft and reliability while cutting non-essential scope to ship early.
+    - Technical and design debt paydown | Budgeting explicit cycles for simplifying accumulated UX inconsistencies before they compound.
+  - Funnel diagnostics and drop-off analysis | Pinpointing exact conversion cliffs across acquisition, signup, activation, and upgrade steps.
+  - Qualitative-quantitative triangulation | Combining analytics drop-off points with session recordings and exit interviews to diagnose why users leave.
+  - Pricing page and packaging clarity | Presenting clear tier differences, honest billing-cycle toggles, and transparent enterprise contact paths.
+  - Churn taxonomy (voluntary vs involuntary) | Separating deliberate cancellations from failed-card billing drops and tailoring recovery flows accordingly.
+  - Customer feedback triage and loop closure | Tagging recurring requests systematically and notifying requesting customers when their workflow fix ships.
+  - Platform vs point-solution evolution | Expanding into adjacent workflows only after the core loop achieves strong organic retention.
+  - Internationalization and localization readiness | Planning early for text expansion, date/number formats, currency symbols, and local compliance rules.
+  - Feature adoption depth vs breadth | Distinguishing how many accounts tried a capability once from how many rely on it weekly inside core workflows.
+  - Support-ticket taxonomy as UX telemetry | Categorizing inbound help requests by workflow friction point to prioritize high-leverage design fixes.
+- Social networks | Core concepts and practitioner terminology spanning Social graph, Feed, Timeline, News feed algorithm.
+  - Social graph | Network of relationships between users. | wiki=Social_graph
+  - Feed | Stream of content shown to a user.
+  - Timeline | Chronological or ranked list of posts.
+  - News feed algorithm | Ranking system that orders feed content by predicted relevance. | prompt=Rank the feed with a scoring model over predicted engagement, recency decay and author affinity.
+  - Follower model | Asymmetric follow relationships, as on X.
+  - Friend model | Symmetric mutual connections, as on classic Facebook.
+  - Network effect | Product value grows as more people use it. | wiki=Network_effect
+  - Virality | Tendency of content or a product to spread between users. | wiki=Viral_marketing
+  - Viral coefficient | Average number of new users each user brings. | wiki=Viral_marketing
+  - Cold start problem | Difficulty giving good experience when there is no data or content yet. | wiki=Cold_start_(recommender_systems)
+  - Content moderation | Reviewing and enforcing rules on user content. | wiki=Content_moderation
+  - Trust and safety | Function protecting users from abuse, fraud and harm. | wiki=Trust_and_safety
+    - Engagement bait | Content designed to provoke reactions for reach. | wiki=Clickbait
+    - Recommendation system | Algorithm suggesting content or people. | wiki=Recommender_system
+    - Collaborative filtering | Recommending based on similar users' behavior. | wiki=Collaborative_filtering
+    - Filter bubble | Personalized content isolating users from differing views. | wiki=Filter_bubble
+    - Echo chamber | Environment where beliefs are reinforced by repetition. | wiki=Echo_chamber_(media)
+    - Parasocial relationship | One-sided relationship a user feels with a creator. | wiki=Parasocial_interaction
+    - Creator economy | Ecosystem where individuals earn from content and audiences. | wiki=Creator_economy
+    - Federation | Interoperable servers sharing content across a network. | wiki=Fediverse
+    - ActivityPub | Protocol for decentralized social networking. | wiki=ActivityPub
+      - Bluesky AT Protocol | Protocol for decentralized social apps with portable identity and custom feeds. | wiki=AT_Protocol
+      - Community Notes | Crowd-sourced contextual notes on posts, using bridging-based ranking. | wiki=Community_Notes
+  - Identity, profiles and presence | Designing how people represent themselves and sense others in shared spaces.
+    - Real-name vs pseudonymous norms | Weighing accountability and offline trust against creative freedom and safety for vulnerable users.
+    - Bio, pinned artifacts and social signaling | Letting profiles showcase taste, craft, and recent contributions cleanly.
+    - Presence and availability indicators | Balancing live online/typing cues for responsiveness against social pressure and notification fatigue.
+  - Creation and participation loops | Lowering barriers from passive lurking to lightweight reactions and original creation.
+    - Lightweight reaction ladder | Offering low-friction likes, bookmarks, and polls as stepping stones toward replies and posts.
+    - Remix, quote and reply affordances | Enabling creative building on others' posts while giving authors control over who can quote or reply.
+    - Drafts, scheduling and creator analytics | Giving regular contributors reliable composition tools and honest reach feedback.
+  - Community norms and moderation UX | Designing tools that help healthy communities self-govern at scale.
+    - Friction for civility | Prompting authors to review potentially abusive replies before posting and letting hosts set clear room rules.
+    - Granular mute, block and word filters | Empowering users to curate their own quiet boundaries without relying solely on central moderators.
+    - Transparent enforcement and appeals | Explaining clearly which rule a removed post violated and providing an accessible appeal path.
+  - Discovery, curation and small-group spaces | Balancing broad public feeds with intimate group rooms and curated lists.
+    - Starter packs and curated lists | Helping newcomers follow vetted topic experts cleanly without algorithmic guesswork.
+    - Group-chat scaling limits | Recognizing when a cozy room outgrows single-thread chat and needs channels, threads, or moderation roles.
+    - Cross-posting and syndication hygiene | Preserving attribution and native formatting when content travels across platforms.
+  - Algorithmic vs chronological feed transparency | Letting users understand why a post appeared and switch cleanly to chronological following views.
+  - Creator sustainability and attribution | Preserving original authorship cleanly across reposts, quotes, and embeds so creators capture credit for their work.
+  - Anti-harassment rate limits and reply controls | Giving authors per-post controls (everyone, followers, mentioned only) to defuse pile-ons before they escalate.
+  - Trust and verification signaling | Distinguishing verified identity, domain ownership, and paid subscriptions clearly so badges never mislead readers.
+  - Onboarding social-graph cold start | Blending interest selection, contact import opt-ins, and curated community starter packs so day-one feeds feel alive.
+  - Ephemeral vs permanent content norms | Matching content lifespan (stories, live chat, permanent archives) to how candidly participants want to share.

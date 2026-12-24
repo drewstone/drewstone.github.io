@@ -1,0 +1,275 @@
+# distributed-systems | Distributed systems and social network systems design
+O | Suggested because building a social network is as much systems design as product design. Distributed systems vocabulary covers consistency, replication, partitioning, consensus and failure. Social network systems add the feed problem (fan-out on write versus read), graph storage, ranking, caching and real-time delivery. Experts reason about trade-offs using the CAP theorem, consistency models and tail latency, and they size systems with back-of-the-envelope estimates. Naming the consistency model or fan-out strategy makes a design request unambiguous.
+R | Martin Kleppmann, Designing Data-Intensive Applications | https://dataintensive.net/
+R | MIT 6.824 Distributed Systems course | https://pdos.csail.mit.edu/6.824/
+R | Google SRE books (free online) | https://sre.google/books/
+R | The System Design Primer | https://github.com/donnemartin/system-design-primer
+R | Wikipedia: Distributed computing | https://en.wikipedia.org/wiki/Distributed_computing
+R | Jepsen analyses of distributed systems | https://jepsen.io/analyses
+R | Wikipedia: Log-structured file systems and logs in data systems | https://en.wikipedia.org/wiki/Log-structured_file_system
+
+- Foundations | Core concepts and practitioner terminology spanning Distributed system, Node, Client-server, Peer-to-peer.
+  - Distributed system | System whose components on networked computers coordinate by passing messages. | wiki=Distributed_computing
+  - Node | Single machine or process in a distributed system. | wiki=Node_(computer_networking)
+  - Client-server | Architecture where clients request services from servers. | wiki=Client–server_model
+  - Peer-to-peer | Architecture where peers share resources directly. | wiki=Peer-to-peer
+  - Scalability | Ability to handle growing load. | wiki=Scalability
+  - Vertical scaling | Adding resources to a single machine. | wiki=Scalability
+  - Horizontal scaling | Increasing system capacity by adding more commodity nodes in parallel rather than upgrading a single machine. | wiki=Scalability
+  - Availability | Proportion of time a system is operational. | wiki=High_availability
+  - Reliability | Ability to perform correctly over time. | wiki=Reliability_engineering
+  - Fault tolerance | Continuing to operate despite failures. | wiki=Fault_tolerance
+  - Latency | Time for a request to complete. | wiki=Latency_(engineering)
+  - Throughput | Requests handled per unit time. | wiki=Network_throughput
+  - Load balancer | Distributes requests across servers. | wiki=Load_balancing_(computing)
+  - Cache | Fast storage for frequently accessed data. | wiki=Cache_(computing)
+  - Database | Organized collection of data. | wiki=Database
+  - API | Interface for software communication. | wiki=API
+  - Asynchronous network physics and fallacies | Reasoning rigorously under unbounded packet delays, message reordering, duplication, asymmetric partitions, and independent process crashes.
+    - FLP impossibility result (Fischer, Lynch, Paterson) | Proving no deterministic consensus protocol can guarantee both safety and liveness in a purely asynchronous network even with a single unannounced crash failure.
+    - Partial synchrony (Dwork, Lynch, Stockmeyer) | Practical system model assuming the network behaves asynchronously until an unknown Global Stabilization Time (GST), after which bounded delays hold: enabling Paxos and Raft.
+    - Failure models (crash-stop, crash-recovery, omission, Byzantine) | Designing for ordinary fail-stop server crashes versus arbitrary malicious or silent-corruption Byzantine faults.
+    - Fallacies of distributed computing | Never assuming zero latency, infinite bandwidth, reliable links, uniform topology, or synchronized wall clocks across nodes. | wiki=Fallacies_of_distributed_computing
+  - Time, clocks and causal ordering | Establishing event order without trusting drifting quartz oscillators.
+    - Physical clock drift and NTP / PTP synchronization | Recognizing that NTP jumps backward or smears leap seconds, making raw wall-clock timestamps unsafe for ordering concurrent writes.
+    - TrueTime and uncertainty intervals (Google Spanner) | Exposing explicit bounded clock uncertainty [earliest, latest] backed by GPS and atomic clocks, waiting out commit-wait epsilon to achieve external consistency.
+    - Lamport logical clocks | Scalar counters guaranteeing that if event A causally precedes B (A -> B), then L(A) < L(B), though equal or ordered timestamps alone cannot prove causality.
+    - Vector clocks and version vectors | Per-node logical arrays detecting exact causal ancestry versus true concurrent write conflicts (siblings) in leaderless stores.
+    - Hybrid Logical Clocks (HLC) | Combining physical wall-clock proximity with logical monotonicity for compact, NTP-tolerant causal timestamps in CockroachDB and YugabyteDB.
+    - Happens-before relation and consistent global snapshots (Chandy-Lamport) | Capturing causally coherent cluster-wide state checkpoints via marker messages without halting live traffic.
+  - Failure detectors and cluster membership | Tracking which peers are alive cleanly without false-positive flapping cascades.
+    - Phi-accrual failure detector | Outputting a continuous suspicion score from empirical heartbeat arrival distributions rather than a brittle fixed binary timeout.
+    - Gossip / epidemic protocols (SWIM) | Disseminating membership state in O(log N) rounds with indirect ping-req probes to distinguish local link glitches from dead nodes.
+  - Formal specification and model checking (TLA+ / Jepsen) | Catching subtle multi-node race conditions, split-brain elections, and crash-recovery bugs formally in TLA+ and empirically under Jepsen fault injection.
+    - Linearizability checking (Knossos / Porcupine) | Recording concurrent client invocation/response histories under network partitions and verifying whether a valid sequential linearization exists.
+    - Deterministic simulation testing (FoundationDB / TigerBeetle) | Running an entire multi-node cluster inside a single deterministic seeded event loop with simulated packet drops, clock skew, and disk faults so every rare bug reproduces 100% deterministically.
+  - Network transport and RPC engineering | Building fast, resilient service-to-service communication over unreliable links.
+    - gRPC, Protobuf and schema evolution | Maintaining backward and forward wire compatibility via numbered fields, optional defaults, and never reusing retired field tags.
+    - Head-of-line blocking (HTTP/1.1 vs HTTP/2 vs QUIC/HTTP/3) | Eliminating TCP-level packet-loss stalls across multiplexed streams via UDP-based QUIC independent stream recovery.
+    - Service discovery, DNS TTL traps and client-side load balancing | Avoiding stale JVM/OS DNS caches and shifting traffic smoothly across dynamic Kubernetes pods via Power-of-Two-Choices (P2C) or EWMA latency-aware routing.
+    - Mutual TLS (mTLS) and SPIFFE/SPIRE identity | Issuing short-lived cryptographic workload certificates automatically so zero-trust internal RPCs stay encrypted and authenticated without static secrets.
+  - Idempotency, fencing and lease mechanics | Guaranteeing safety when networks duplicate packets or pause processes mid-flight.
+    - Lease expiry vs GC pause hazards | Recognizing that a leader paused by a long stop-the-world GC can wake up believing its lease is still valid; storage nodes enforce monotonic fencing tokens to reject stale writes.
+    - At-most-once RPC execution tables | Caching deterministic client request IDs with bounded TTLs on servers so retried mutations return the original result without double-charging.
+  - Split-brain prevention and quorum math | Requiring strict majority intersection (> N/2) across odd-sized replica sets (3, 5, 7) so at most one partition can ever elect a leader.
+  - Gray failures and partial network degradation | Handling slow disks, asymmetric packet loss, or half-dead NICs where health checks still pass while user requests time out.
+  - Clock-skew bounds and monotonic timers | Measuring all internal lease durations, RPC timeouts, and retry delays strictly on monotonic clocks (CLOCK_MONOTONIC) rather than wall-clock time.
+  - Backpressure across distributed pipelines | Propagating consumer saturation signals upstream through bounded queues, TCP flow control, and explicit credit grants rather than dropping work silently.
+  - Cell-based architecture and blast-radius containment | Partitioning global infrastructure into independent, self-contained regional cells with zero shared control plane so a bad config push affects only one cell.
+  - Chaos engineering and fault-injection drills | Injecting controlled packet loss, AZ blackholes, and clock skew in staging and canary cells to verify failover automation continuously.
+  - Graceful shutdown and connection draining | Stopping new traffic admission, waiting for in-flight RPCs to finish cleanly, and deregistering from load balancers before terminating processes.
+- Replication, partitioning and consistency | Core concepts and practitioner terminology spanning Replication, Leader-follower replication, Multi-leader (active-active) replication, Leaderless replication.
+  - Replication | Keeping copies of data on multiple nodes. | wiki=Replication_(computing)
+    - Consistency models, anomalies, and conflict resolution | Characterizing exact visibility guarantees from strict serializability down to causal and eventual consistency across geo-distributed replicas.
+      - Write skew and phantom reads under Snapshot Isolation (SI) | Two concurrent transactions reading overlapping snapshots and updating disjoint rows so both commit cleanly despite violating an application-level multi-row invariant. | wiki=Snapshot_isolation
+        - Serializable Snapshot Isolation (SSI / rw-antidependency cycles) | Tracking read-write conflict edges (SIREAD locks in PostgreSQL) and aborting only transactions forming a dangerous two-edge cycle, achieving full serializability without blocking readers.
+          - Hybrid Logical Clocks (HLC) and TrueTime uncertainty intervals | Bounding physical-clock skew alongside Lamport logical counters so distributed databases (CockroachDB, Spanner) order cross-shard transactions causally and enforce external consistency via commit-wait. | fail=Unsynchronized NTP step jumps backwards corrupt naive last-write-wins (LWW) timestamps and silently drop newer updates
+            - Operation-based vs state-based CRDTs (CmRDT vs CvRDT) | Designing commutative or join-semilattice data types (LWW-Element-Set, RGA, YATA/Automerge) that converge deterministically without coordination, while managing tombstone metadata growth via causal-context version vectors.
+    - DeferKV One-Shot KV Cache Compression Eviction Timing | Deferring token-eviction decisions until cross-layer attention patterns stabilize so distributed inference nodes maximize cache reuse without accuracy loss. | src=https://arxiv.org/abs/2610.06286 | frontier=2026
+  - Leader-follower replication | One node accepts writes and replicates to followers.
+  - Multi-leader (active-active) replication | Accepting writes across multiple geographic regions locally while requiring deterministic conflict resolution (LWW, CRDTs, custom merge)
+  - Leaderless replication | Any replica can accept writes, e.g. Dynamo-style.
+  - Sharding (partitioning) | Splitting data across nodes. | wiki=Shard_(database_architecture)
+    - Dynamic data placement and hotspot mitigation | Distributing storage and compute evenly across nodes while keeping cross-shard transactions and rebalancing overhead bounded.
+      - Consistent hashing with virtual nodes (vnodes) | Mapping each physical server to many ring tokens so adding or removing a node moves only a 1/N fraction of keys and smooths variance across heterogeneous hardware.
+        - Hot-key skew and scatter-gather tail amplification | Celebrity or monotonic-timestamp keys overloading a single shard despite balanced byte counts, fixed via salted composite keys, read replicas, or adaptive range splitting.
+  - Consistent hashing | Hashing scheme minimizing remapping when nodes change. | wiki=Consistent_hashing | prompt=Use consistent hashing with virtual nodes for the cache cluster.
+  - Partition key | Key determining which partition stores a record.
+  - Hot spot | Partition receiving disproportionate traffic.
+  - Consistency model | Rules for visibility of writes across nodes. | wiki=Consistency_model
+  - Strong consistency | Reads see the latest write. | wiki=Strong_consistency
+  - Eventual consistency | Replicas converge if no new updates occur. | wiki=Eventual_consistency
+  - Read-your-writes consistency | A user always sees their own writes.
+  - Causal consistency | Preserving happens-before order across all nodes while permitting truly independent concurrent operations to appear in different orders: strongest model achievable under partitions. | wiki=Causal_consistency
+  - Linearizability (strong / atomic consistency) | Every operation appears to take effect atomically at a single point between its invocation and response, matching a single-copy illusion. | wiki=Linearizability
+  - CAP theorem | A distributed system cannot guarantee consistency and availability during a partition. | wiki=CAP_theorem
+  - PACELC | Extension of CAP describing latency-consistency trade-offs even without partitions. | wiki=PACELC_design_principle
+  - Quorum | Minimum replicas required for reads or writes. | wiki=Quorum_(distributed_computing)
+    - Vector clock | Mechanism tracking causal ordering. | wiki=Vector_clock
+    - Lamport timestamp | Logical clock ordering events. | wiki=Lamport_timestamp
+    - Conflict-free replicated data type (CRDT) | Data structure that merges concurrent updates without conflicts. | wiki=Conflict-free_replicated_data_type
+    - Gossip protocol | Protocol spreading information by periodic peer exchange. | wiki=Gossip_protocol
+    - Hinted handoff | Temporarily storing writes for unavailable replicas.
+    - Anti-entropy | Background synchronization of replicas.
+    - Merkle tree | Hash tree used to compare replicas efficiently. | wiki=Merkle_tree
+  - Replication architectures | Trading write latency, read scalability, and failover simplicity.
+    - Single-leader (primary-replica) replication | Routing all writes through one primary that ships a WAL/binlog stream synchronously (zero RPO, higher latency) or asynchronously (fast writes, failover data-loss window) to followers.
+    - Leaderless Dynamo-style replication | Clients writing to W replicas and reading from R replicas in parallel with sloppy quorums, hinted handoff, read repair, and Merkle-tree anti-entropy.
+    - Chain replication (van Renesse & Schneider) | Pipelining writes strictly from head to tail and serving strong linearizable reads directly off the tail node with clean throughput scaling.
+  - Partitioning (sharding) and rebalancing | Distributing data and load evenly across hundreds of nodes without hot-spot meltdowns.
+    - Range partitioning vs hash partitioning | Supporting fast sorted range scans cleanly (risking monotonic timestamp hot keys) versus uniform hash key scattering (losing range locality)
+    - Consistent hashing and virtual nodes (vnodes) | Mapping keys and servers onto a hash ring with multiple virtual tokens per host so adding or removing a node moves only 1/N of keys.
+    - Split-merge dynamic range sharding (Bigtable, TiKV, CockroachDB) | Splitting overloaded key ranges automatically into balanced Raft groups and migrating replicas smoothly across racks.
+    - Scatter-gather vs local secondary indexes | Trading single-partition local index updates (expensive cross-shard queries) against globally partitioned secondary indexes (fast reads, distributed write coordination)
+  - Consistency models hierarchy | Defining exact visibility contracts between concurrent readers and writers.
+    - Sequential consistency | All nodes observe operations in one shared global order respecting each client's program order, without requiring real-time wall-clock recency. | wiki=Sequential_consistency
+    - Read-your-writes, monotonic reads and monotonic writes | Essential session-level guarantees preventing jarring user-facing anomalies like disappearing comments or time-traveling refreshes.
+    - Eventual consistency and Strong Eventual Consistency (CRDTs) | Guaranteeing replicas converge automatically once updates propagate; state-based (CvRDT) and operation-based (CmRDT) data types merge deterministically without coordination.
+    - CAP theorem and PACELC refinement | Under a network partition (P), choose consistency (C) or availability (A); even when healthy (E), trade lower latency (L) against stronger consistency (C)
+  - Geo-distributed multi-region architectures | Balancing global user latency, regional data sovereignty (GDPR), and cross-ocean WAN RTT limits.
+    - Follower reads (stale / bounded-staleness reads) | Serving read-heavy queries locally from nearby regional replicas at a safe historical timestamp (closed timestamp) without cross-continent leader round trips.
+    - Leaseholder placement and row-level geo-partitioning | Pinning each user's home Raft leader inside their local geographic region so everyday writes stay fast while global tables remain unified.
+    - Active-passive failover vs active-active cells | Testing full regional evacuation drills regularly so standby regions do not fail on cold caches, missing IAM roles, or under-provisioned quotas during real disasters.
+  - Rebalancing and hot-key mitigation | Keeping clusters healthy under skewed real-world Zipfian traffic.
+    - Hot-key splitting and salted sharding | Appending bounded random shard suffixes (0..k-1) to viral keys to spread write load across partitions at the cost of scatter-gather reads.
+    - Auto-sharding and load-based migration | Moving hot partitions gently between storage nodes with throttled snapshot streaming so rebalancing itself does not trigger an overload cascade.
+    - Read-after-write consistency with async replicas | Routing a user's own reads briefly to the primary or passing a causal LSN/watermark token so replicas wait until they catch up to the user's latest write.
+  - CRDT engineering in practice | Building offline-first collaborative apps and globally replicated state without consensus pauses.
+    - G-Counter, PN-Counter, LWW-Register and OR-Set | Foundational conflict-free counters and observed-remove sets supporting concurrent adds and deletes cleanly.
+    - Rich-text CRDTs (Yjs, Automerge, RGA, LSEQ) | Resolving concurrent character insertions, formatting marks, and offline merges cleanly without server-side operational-transform bottlenecks.
+    - Tombstone garbage collection | Compacting deleted CRDT metadata safely once all peers advance past a causal stability horizon so document memory does not grow forever.
+  - Read-repair and anti-entropy Merkle trees | Comparing hierarchical hash trees between Dynamo/Cassandra replicas in the background to locate and stream only diverged key ranges.
+  - Sloppy quorums and hinted handoff trade-offs | Preserving write availability during temporary node outages by buffering writes on healthy neighbors, at the cost of temporarily relaxing strict quorum reads.
+  - Partition-key cardinality and skew detection | Auditing real-time key-frequency heavy hitters (Count-Min Sketch) so hot tenants or viral items are isolated before saturating a single shard.
+  - Online schema migrations in distributed SQL | Rolling out column additions, index backfills, and drops across multi-stage backward-compatible phases (Google F1 / online DDL) without halting live writes.
+  - Cross-region write latency physics | Recognizing speed-of-light fiber RTT floors across oceans and designing local-first UX, regional leaseholders, or async multi-region replication accordingly.
+  - Causal broadcast and vector-clock pruning | Bounding metadata growth in vector clocks and dotted version vectors cleanly when client IDs churn over years of operation.
+  - Consistent-hash bounded loads | Capping maximum load per ring node (Mirrokni et al.) so even skewed key distributions spill gracefully to the next healthy server without cascading overload.
+- Consensus and transactions | Core concepts and practitioner terminology spanning Consensus, Paxos, Raft, Leader election.
+  - Consensus | Agreement among nodes on a value. | wiki=Consensus_(computer_science)
+    - Replicated state machines under partial synchrony | Ordering client commands deterministically across crash-fault-tolerant replicas despite unbounded asynchronous message delays and packet reordering. | wiki=Consensus_(computer_science)
+      - Raft leader election, term numbers, and log-matching invariant | Guaranteeing safety by electing only candidates whose log is at least as up-to-date as a majority quorum and committing entries from prior terms only indirectly once a current-term entry replicates. | wiki=Raft_(algorithm)
+        - Pre-Vote extension against partitioned-node term inflation | Requiring a disconnected node to confirm it can reach a quorum before incrementing its term number, preventing a healing network partition from disrupting a healthy leader and triggering unnecessary re-elections.
+          - Leader lease reads vs ReadIndex quorum confirmation | Serving linearizable reads without a full Raft log append by confirming leadership via a heartbeat round (ReadIndex) or bounded clock-drift lease. | fail=Clock-rate skew or stop-the-world JVM/Go GC pauses violating lease bounds allow a deposed leader to serve stale linearizable reads during a split-brain window
+            - Joint consensus vs single-server membership reconfiguration | Preventing dual disjoint majorities when changing cluster membership by either transitioning through an overlapping C_old,new joint quorum or adding/removing one voting member per committed configuration.
+              - Jepsen fault-injection and Elle transactional consistency verification | Injecting asymmetric network partitions, process pauses (SIGSTOP), and clock jumps while verifying recorded histories against linearizability (Knossos/Porcupine) and serializability/snapshot-isolation dependency graphs (Elle)
+  - Paxos | Classic consensus algorithm. | wiki=Paxos_(computer_science)
+  - Raft | Consensus algorithm designed for understandability. | wiki=Raft_(algorithm)
+  - Leader election | Choosing a coordinator node. | wiki=Leader_election
+  - Two-phase commit | Protocol for atomic distributed transactions. | wiki=Two-phase_commit_protocol
+  - ACID | Atomicity, consistency, isolation, durability. | wiki=ACID
+  - BASE | Basically available, soft state, eventual consistency. | wiki=Eventual_consistency
+  - Isolation level | Degree of separation between concurrent transactions. | wiki=Isolation_(database_systems)
+    - Snapshot isolation | Transactions see a consistent snapshot. | wiki=Snapshot_isolation
+    - Serializable | Strongest isolation, equivalent to serial execution. | wiki=Database_transaction_schedule
+    - Saga | Sequence of local transactions with compensations.
+    - Idempotency | Operation producing the same result if repeated. | wiki=Idempotence | prompt=Make the publish endpoint idempotent with a client-generated request ID.
+    - Exactly-once delivery | Guarantee that messages are processed once.
+    - At-least-once delivery | Messages may be delivered multiple times.
+    - Byzantine fault | Failure where nodes behave arbitrarily or maliciously. | wiki=Byzantine_fault
+    - Split brain | Cluster partitions acting independently. | wiki=Split-brain_(computing)
+  - Fault-tolerant consensus protocols | Agreeing on an ordered replicated log across 2f + 1 nodes surviving up to f crash failures.
+    - Paxos and Multi-Paxos | Two-phase Prepare/Promise and Accept/Accepted ballot quorum protocol proving safety under arbitrary delays, with Multi-Paxos amortizing Phase 1 across a stable leader.
+    - Raft consensus | Understandability-focused leader-elected log replication enforcing strict log-completeness rules, term numbers, and safe joint-consensus membership changes.
+    - Viewstamped Replication (VR) and Zab | Early primary-backup state-machine replication and ZooKeeper's atomic broadcast protocol powering coordination locks and service discovery.
+    - Leaderless and flexible-quorum consensus (EPaxos, Flexible Paxos) | Avoiding single-leader wide-area round-trip bottlenecks or shrinking write quorums while enlarging leader-election quorums (Q1 + Q2 > N)
+    - Byzantine Fault Tolerance (PBFT, HotStuff, Tendermint) | Tolerating f arbitrary malicious nodes across 3f + 1 replicas via signed threshold quorum certificates and chained view changes.
+  - Distributed transactions and concurrency control | Maintaining ACID invariants cleanly across multiple shards and services.
+    - Two-Phase Commit (2PC) and blocking hazard | Atomic Prepare/Vote followed by Commit/Abort across shards; classic coordinator crash after Prepare leaves participants holding locks until recovery.
+    - Raft/Paxos-replicated 2PC coordinators (Spanner / CockroachDB) | Eliminating 2PC coordinator single-point-of-failure blocking by persisting coordinator commit records inside a fault-tolerant consensus group.
+    - Multi-Version Concurrency Control (MVCC) and Snapshot Isolation | Serving non-blocking consistent historical reads while guarding against write-skew anomalies.
+    - Serializable Snapshot Isolation (SSI) and Strict Serializability | Detecting dangerous read-write dependency cycles automatically or combining serializability with linearizable real-time commit ordering.
+    - Calvin and deterministic databases | Ordering transactions globally via a consensus sequencer first so every replica executes them deterministically without interactive 2PC lock round-trips.
+    - Saga pattern and compensating transactions | Coordinating long-running cross-microservice workflows via local commits plus idempotent compensating rollback actions rather than holding distributed DB locks.
+  - Raft production optimizations | Hardening textbook Raft for real high-throughput storage clusters.
+    - Pre-Vote extension | Preventing a partitioned node from incrementing its term endlessly and disrupting a healthy leader when the partition heals.
+    - ReadIndex and Leader Leases | Serving linearizable reads directly from the leader without appending a costly dummy entry to the replicated disk log on every read.
+    - Pipeline and batch AppendEntries | Streaming multiple Raft log batches in flight over TCP and grouping concurrent client writes via group-commit fsync.
+    - Witness / tie-breaker replicas | Placing a lightweight voting-only non-data arbiter in a third availability zone to break split-brain ties cheaply across two primary zones.
+  - Multi-Raft (thousands of consensus groups per cluster) | Running thousands of small independent Raft groups per node (CockroachDB, TiKV, Yugabyte) while coalescing heartbeats so idle ranges do not burn CPU.
+  - Distributed locking pitfalls (Redlock critique) | Recognizing why unsynchronized multi-node Redis locks without monotonic fencing tokens cannot guarantee mutual exclusion for correctness-critical storage writes (Martin Kleppmann)
+  - Lock-free and optimistic concurrency control (OCC) | Validating read-set version numbers at commit time to avoid holding long distributed locks on low-contention workloads.
+  - Distributed deadlock detection vs wait-die / wound-wait | Resolving cross-shard cyclic lock waits deterministically via timestamp-ordered aborts or bounded lock timeouts.
+  - Log compaction and snapshotting in Raft/Paxos | Periodically writing compact state-machine snapshots to disk and truncating old WAL prefixes so restarted followers catch up rapidly.
+  - Joint consensus vs single-server membership changes | Adding or removing consensus voters one node at a time (or via overlapping C_old,new quorums) so two disjoint majorities can never form during reconfiguration.
+  - Non-voting learner replicas | Streaming Raft log entries to new nodes as non-voting learners until fully caught up before promoting them to voting members.
+  - Distributed transaction timestamp ordering (MVTO / HLC) | Assigning conflict-free read/write timestamps to serialize multi-shard transactions cleanly without deadlocks.
+  - Percolator and write-intent resolution | Recording lock-like write intents alongside uncommitted rows (used in TiDB / CockroachDB) so concurrent readers resolve or push conflicting transactions cleanly.
+  - Read-only transaction fast paths | Serving multi-shard read-only queries at a safe historical timestamp without acquiring locks or running 2PC commit writes.
+  - Outbox and Change Data Capture (CDC) reliability | Tailing committed database WAL segments (Debezium) into Kafka so downstream search indexes, analytics, and microservices stay strictly consistent with source transactions.
+- Messaging and storage | Core concepts and practitioner terminology spanning Message queue, Publish-subscribe, Event-driven architecture, Log.
+  - Message queue | Buffer holding messages between producers and consumers. | wiki=Message_queue
+  - Publish-subscribe | Messaging pattern where subscribers receive messages on topics.
+  - Event-driven architecture | System reacting to events. | wiki=Event-driven_architecture
+  - Log | Append-only sequence of records.
+  - Apache Kafka | Distributed event streaming platform. | wiki=Apache_Kafka
+  - Stream processing | Processing data continuously as it arrives. | wiki=Stream_processing
+  - Change data capture | Capturing database changes as events. | wiki=Change_data_capture
+  - Event sourcing | Storing state changes as a sequence of events.
+  - CQRS | Separating read and write models. | wiki=Command_Query_Responsibility_Segregation
+  - LSM tree | Log-structured merge tree storage structure optimized for writes. | wiki=Log-structured_merge-tree
+  - B-tree | Balanced tree index widely used in databases. | wiki=B-tree
+  - Write-ahead log | Log written before changes are applied. | wiki=Write-ahead_logging
+    - Graph database | Database storing nodes and edges. | wiki=Graph_database
+    - Wide-column store | Database storing data in column families. | wiki=Column_family
+    - Key-value store | Database mapping keys to values.
+    - Time series database | Database optimized for timestamped data. | wiki=Time_series_database
+    - Object storage | Storage for unstructured objects, e.g. S3. | wiki=Object_storage
+    - CDN | Content delivery network caching content near users. | wiki=Content_delivery_network
+  - Event streaming and durable messaging | Decoupling producers and consumers cleanly at massive throughput.
+    - Append-only partitioned commit logs (Kafka, Redpanda, Pulsar) | Achieving sequential disk bandwidth, replayable consumer offsets, and parallel consumer-group partition ownership.
+    - Delivery semantics (at-most-once, at-least-once, effectively-once) | Recognizing that true end-to-end exactly-once requires combining at-least-once transport with idempotent receivers or atomic transactional outboxes.
+    - Compaction, retention and dead-letter queues (DLQ) | Retaining latest state per key in compacted topics and isolating poison-pill messages cleanly so one malformed event never blocks an entire partition.
+  - Distributed storage engines | Scaling durable bytes from single SSDs to exabyte multi-region object stores.
+    - LSM-trees vs B-trees under distributed compaction | Trading fast sequential append writes (LSM / RocksDB) and compaction I/O spikes against predictable in-place read/write B-tree pages.
+    - Distributed filesystems and object stores (GFS, Colossus, S3) | Separating compact metadata master clusters from massive chunk/extent servers with Reed-Solomon erasure coding for high durability at low storage overhead.
+    - Separation of compute and storage (Aurora, Neon, Snowflake) | Decoupling stateless SQL query executors cleanly from shared multi-AZ log-structured storage pages so replicas scale and fail over rapidly.
+    - Consensus-backed metadata and coordination stores (etcd, ZooKeeper, Chubby) | Providing linearizable leader leases, watch streams, and configuration registries for Kubernetes and cluster schedulers.
+  - Stream processing fundamentals (Flink, Kafka Streams) | Computing stateful aggregations over unbounded out-of-order event streams reliably.
+    - Event time vs processing time | Windowing metrics by when events actually occurred rather than when delayed mobile packets arrived at the broker.
+    - Watermarks and late-data handling | Tracking completeness progress across event time to close tumbling, sliding, or session windows cleanly while routing stragglers to side outputs.
+    - Chandy-Lamport distributed stream checkpointing | Injecting barrier markers through Flink operators to snapshot exact operator state + Kafka offsets atomically for failure recovery.
+  - Distributed caching architectures | Scaling sub-millisecond reads safely in front of databases.
+    - Cache-aside vs write-through vs write-behind | Trading simple lazy population and race-condition care against synchronous write consistency or batched async durability.
+    - Lease-based cache consistency (Facebook Memcache) | Issuing short tokens on cache miss so a stale delayed DB read never overwrites a fresher write in the cache.
+    - Regional cache invalidation pipelines | Tailing database binlogs (CDC / Debezium) to purge or update global edge caches deterministically within milliseconds of commit.
+  - Object storage and cloud-native log storage | Building high-durability databases directly atop S3/GCS with local NVMe read caches and conditional put-if-absent atomic metadata swaps.
+  - Quorum-based distributed metadata and watch streams | Avoiding thundering-herd polling against etcd/ZooKeeper by using long-lived revision-indexed watch streams and cached informers.
+  - Erasure coding vs 3x replication | Trading 3x raw storage overhead (fast small random writes and simple rebuilds) against Reed-Solomon (k+m) erasure coding (1.3x–1.5x overhead, higher CPU and rebuild network traffic)
+  - Consumer-group rebalancing protocols (incremental cooperative) | Reassigning Kafka partitions smoothly across scaling worker pods without stopping the entire consumer group during every deploy.
+  - Log-structured merge-tree write vs read vs space amplification | Balancing level-based versus size-tiered compaction schedules to avoid SSD write-wear exhaustion and tail read latency spikes.
+  - Distributed object-store strong consistency | Leveraging modern atomic conditional writes (If-None-Match / ETag) on S3/GCS to implement lightweight leader election and Iceberg/Delta Lake table commits.
+  - Content-addressed storage and Merkle DAGs | Identifying immutable blocks purely by cryptographic hash (Git, IPFS, Nix, Bazel remote cache) for effortless deduplication and tamper-evident replication.
+  - Write-ahead log (WAL) group commit | Batching concurrent client fsync requests into one sequential NVMe flush to multiply durable transaction throughput without sacrificing durability.
+  - Tiered storage (NVMe hot + S3 cold) | Offloading older Kafka log segments and cold database SSTables transparently to cheap object storage while keeping recent working sets on local flash.
+  - Distributed metadata caching and invalidation | Bounding staleness cleanly via short lease TTLs, monotonic epoch checks, and push-based invalidation streams.
+- Social network systems | Core concepts and practitioner terminology spanning Feed generation, Fan-out on write, Fan-out on read, Hybrid fan-out.
+  - Feed generation | Building the list of posts shown to a user.
+  - Fan-out on write | Pushing a new post to followers' feeds when posted. | prompt=Use fan-out on write for normal users and fan-out on read for celebrity accounts.
+  - Fan-out on read | Assembling a feed when the user requests it.
+  - Hybrid fan-out | Combining push and pull strategies.
+  - Timeline cache | Cached precomputed feed per user.
+  - Celebrity problem | High fan-out of accounts with many followers.
+  - Ranking model | Model scoring content for ordering.
+  - Candidate generation | Selecting a subset of items to rank. | wiki=Recommender_system
+  - Two-tower model | Retrieval model embedding users and items separately.
+  - Engagement prediction | Predicting likes, replies or dwell time.
+  - Social graph service | Service storing and querying relationships. | wiki=Social_graph
+  - Graph traversal | Exploring nodes and edges. | wiki=Graph_traversal
+  - Follower count | Number of subscriber edges pointing to a user node, driving fan-out-on-write versus fan-out-on-read architecture splits.
+    - Real-time updates | Delivering new content as it happens. | wiki=Real-time_computing
+    - WebSocket | Protocol for persistent bidirectional connections. | wiki=WebSocket
+    - Server-sent events | Unidirectional HTTP streaming protocol (SSE) allowing servers to push live event updates to browser clients. | wiki=Server-sent_events
+    - Pub/sub fanout | Distributing events to many subscribers.
+    - Notification system | System delivering alerts to users. | wiki=Notification_system
+    - Rate limiting | Traffic-shaping control capping request volume per client or key to protect backend services from overload and abuse. | wiki=Rate_limiting
+    - Token bucket | Traffic-shaping rate-limiting algorithm that allows controlled short bursts while enforcing a steady average request rate. | wiki=Token_bucket
+    - Circuit breaker | Pattern stopping calls to failing services. | wiki=Circuit_breaker_design_pattern
+    - Backpressure | Slowing producers when consumers are overwhelmed. | wiki=Back_pressure
+    - Bloom filter | Probabilistic set membership structure. | wiki=Bloom_filter | prompt=Use a Bloom filter to skip posts the user has already seen.
+      - Edge computing | Running computation near users. | wiki=Edge_computing
+      - Multi-region deployment | Serving from multiple geographic regions.
+      - Chaos engineering | Testing resilience by injecting failures. | wiki=Chaos_engineering
+      - Observability | Understanding system state from outputs like logs, metrics and traces. | wiki=Observability
+  - Fan-out on write vs fan-out on read (hybrid celebrity model) | Pushing normal users' posts eagerly into followers' cached Redis timeline lists while merging high-follower celebrity posts dynamically on read to avoid million-write storms.
+  - Graph storage at scale (TAO / distributed adjacency caches) | Serving billions of low-latency friend, follow, like, and block edge queries via write-through two-tier follower/leader object-and-association caches.
+  - Distributed rate limiting and abuse protection | Enforcing token-bucket and sliding-window counters across edge PoPs using Redis Lua scripts or approximate gossip counters without adding cross-region latency.
+  - Global feed ranking and multi-stage serving | Splitting candidate retrieval (ANN vector + graph index), lightweight first-pass filtering, heavy neural scoring, and diversity re-ranking across bounded fan-out latency budgets.
+  - Multi-region active-active presence and messaging | Routing real-time chat, typing indicators, and read receipts over stateful edge WebSocket gateways backed by sticky regional session routers.
+  - Media ingestion and global CDN pipelines | Transcoding uploaded video into adaptive HLS/DASH bitrates asynchronously while serving hot thumbnails and chunks from edge PoP caches with origin shielding.
+  - Distributed counter scaling (likes, views, impressions) | Sharding hot viral-post counters across buffered in-memory accumulators and approximate sketches (HyperLogLog) before flushing periodically to durable storage.
+  - Timeline cache hydration and cold-user fallback | Rebuilding evicted Redis home timelines seamlessly from durable post indexes when inactive users return after months away.
+  - Real-time notification fan-out and aggregation | Collapsing bursts of likes and replies ("Alex and 42 others liked your post") inside stateful stream aggregators before triggering mobile push gateways.
+  - Distributed search and real-time indexing | Streaming new posts into inverted and vector indexes with near-real-time segment refreshes so breaking news is searchable within seconds.
+  - Multi-tenant isolation and noisy-neighbor cells | Partitioning large social platforms into independent shuffle-sharded cells so one viral event or bot attack stays contained inside a bounded blast radius.
+  - Global media deduplication and perceptual hashing | Detecting identical or slightly cropped re-uploaded images and videos across billions of posts via distributed PDQ/PhotoDNA hash indexes.
+  - Consistent cross-device read state | Syncing unread DM counts and mute/block lists across phone, web, and desktop clients via causal sync cursors without stale badge resurrection.
+  - Privacy and deletion propagation (tombstone fan-out) | Ensuring user deletes, account blocks, and GDPR erasures purge cleanly across primary DBs, search indexes, timeline caches, CDN edges, and ML feature stores.
+  - Edge-cached public profiles and static timelines | Serving unauthenticated and high-traffic public profiles directly from global CDN edges with surrogate-key instant purge on edit.
+  - Graph-fanout backpressure during viral surges | Throttling non-essential fan-out notifications and switching suddenly viral accounts dynamically onto pull-on-read timelines.
+  - Abuse and spam velocity pipelines | Running stateful streaming window counters over IP subnets, device fingerprints, and newly created accounts to throttle botnets before spam hits user feeds.
+  - Multi-region DM encryption and key distribution | Replicating end-to-end encrypted device identity bundles and pre-keys reliably across regions without exposing plaintext keys to servers.
+  - Live-stream and real-time comment sharding | Splitting massive live-event chat rooms into sampled parallel fan-out buckets so viewers see steady readable comment streams without melting mobile clients.
+  - Distributed experiment assignment (hashing salt) | Computing deterministic stateless A/B bucket assignments directly from user_id + experiment_salt across microservices with zero central lookup latency.
+  - Cross-service trace propagation (W3C Trace Context) | Carrying traceparent headers cleanly across gateways, async Kafka topics, and ranking microservices so tail-latency bottlenecks across 40 hops stay debuggable.
+  - Graceful feature degradation under regional brownout | Automatically falling back from ML-ranked feeds to cached chronological timelines or disabling expensive real-time counts when downstream services saturate.

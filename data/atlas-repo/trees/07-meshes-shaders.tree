@@ -1,0 +1,809 @@
+# meshes-shaders | 3D meshes, rendering, shaders and GPU performance
+O | This domain starts from zero and goes down to GPU silicon. A 3D object is a mesh (vertices and triangles) moved through six coordinate spaces by matrix math, rasterized into 2x2 pixel quads, and colored by shaders (small massively parallel programs on the GPU). If you know basic vectors and linear algebra, vertex shaders are matrix multiplications and fragment shaders are dot products and texture lookups. At depth 5–8, shader engineering becomes hardware-aware: early-Z rejection, quad overdraw, VGPR register pressure, warp/wavefront occupancy, branch divergence and G-buffer bandwidth.
+R | The Book of Shaders | https://thebookofshaders.com/
+R | WebGL Fundamentals | https://webglfundamentals.org/
+R | Inigo Quilez articles (SDFs, raymarching) | https://iquilezles.org/articles/
+R | Physically Based Rendering: From Theory to Implementation (free online) | https://www.pbr-book.org/
+R | NVIDIA CUDA C++ Best Practices Guide | https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html
+R | Khronos glTF overview | https://www.khronos.org/gltf/
+R | Three.js documentation | https://threejs.org/docs/
+R | Wikipedia: Graphics pipeline | https://en.wikipedia.org/wiki/Graphics_pipeline
+R | Wikipedia: CUDA (warps and SIMT) | https://en.wikipedia.org/wiki/CUDA
+R | AMD GPUOpen: Occupancy Explained | https://gpuopen.com/learn/occupancy-explained/
+
+- Start from zero: what a shader and GPU pipeline actually are | Plain-English entry point assuming only basic vectors and matrices.
+  - What a GPU does | A processor with thousands of small cores running the exact same tiny program simultaneously on millions of vertices or pixels. | wiki=Graphics_processing_unit
+  - What a shader is | A small function (in GLSL, HLSL or WGSL) you hand the GPU so it knows where each vertex goes and what color each pixel gets. | wiki=Shader
+    - Vertex shader | Runs once per mesh corner (vertex); its main job is multiplying the vertex position by matrices to place it on screen. | wiki=Shader
+    - Rasterization | Fixed-function GPU step that figures out which screen pixels fall inside each triangle and smoothly interpolates vertex data across them. | wiki=Rasterisation
+    - Fragment shader (pixel shader) | Runs once per covered pixel candidate (fragment) to compute the final RGBA color from light directions, surface normals and textures.
+    - Compute shader | General-purpose GPU shader outside the triangle pipeline, used for particles, physics, culling and post-processing. | wiki=Shader
+  - Shader math idioms (GLSL/HLSL/WGSL) | Built-in vector operations that make shader code compact and fast.
+    - Swizzling | Reordering or repeating vector components inline (e.g. v.xy, color.bgr, pos.xz) at zero hardware cost. | wiki=Swizzling_(computer_graphics)
+    - step, smoothstep, mix and fract | Branchless math primitives for hard cutoffs, S-curve blends, linear interpolation and repeating tilings. | wiki=Smoothstep
+  - Visual shader debugging techniques | Inspecting invisible math directly on screen when RenderDoc isn't even open yet.
+    - False-color normal/UV/mip/overdraw debug views | Outputting N*0.5+0.5, frac(uv*10), mip-level heatmaps, or additive 0.05-green overdraw overlays to spot problems in one second.
+    - NaN/Inf magenta detector pass | Flagging any pixel where isnan(c) || isinf(c) in flashing neon magenta during QA builds so broken math never ships.
+    - Checkerboard UV distortion test | Applying a numbered colored UV checker to detect stretching, flipped islands, and inverted winding immediately.
+  - Physically based camera and exposure pipeline | Matching real DSLR lenses and film exposure instead of arbitrary light multipliers.
+    - EV100 (Exposure Value) and Sunny-16 metering | Defining sun intensity in lux (~100,000 lux), bulbs in lumens/candela, and camera exposure from aperture (f-stop), shutter speed, and ISO.
+    - Auto-exposure (compute luminance histogram) | Binning log-luminance pixels into a 256-bucket compute histogram, trimming dark/bright outlier percentiles, and temporally smoothing eye adaptation.
+    - Lens flare and physical ghosting | Starburst aperture diffraction + multi-element coated glass internal reflections driven by thresholded bright highlights.
+    - Anamorphic bokeh and optical vignetting (cat's-eye) | Elliptical out-of-focus bokeh discs clipped into cat's-eye shapes near frame corners due to physical lens barrel occlusion.
+  - Half-edge mesh data structure | Directed edge pointers enabling O(1) neighbor-face and one-ring vertex traversal in CAD/DCC tools.
+  - Winged-edge vs indexed triangle soup | Compact GPU triangle list vs topological editing structures.
+  - Cotangent Laplacian smoothing | Curvature-aware mesh fairing that removes scan noise without shrinking volume like naive uniform Laplacian.
+  - Taubin smoothing (lambda-mu) | Alternating positive and negative Laplacian steps to smooth meshes with zero shrinkage.
+  - Marching Cubes vs Dual Contouring | Extracting triangle meshes from 3D SDFs; Dual Contouring places vertices via QEF to preserve sharp 90-degree corners.
+  - Surface Nets | Lightweight dual-grid isosurface extractor producing clean quads from voxel/SDF volumes.
+  - Delaunay triangulation and Voronoi dual | Maximizing minimum triangle angle to avoid skinny slivers in terrain and 2D navmeshes.
+  - Ear-clipping polygon triangulation | Simple O(n^2) triangulation of arbitrary concave 2D polygons with holes for UI and text glyphs.
+  - UV unwrapping (LSCM / ABF++ / xatlas) | Angle-preserving conformal flattening minimizing texture stretch across organic 3D shells.
+  - Seam-aware normal baking (averaged cage) | Ensuring every hard-edge split has matching UV seam + padding so baked normal transitions stay invisible.
+  - Blendshape delta compression | Storing only non-zero displaced vertices per facial expression in sparse compute buffers.
+  - Pose-space corrective blendshapes (PSD) | Firing artist-sculpted shoulder/elbow corrective shapes driven by joint quaternion angles to fix skinning pinch.
+  - Verlet / XPBD GPU cloth & hair constraints | Distance and bending constraints solved iteratively in compute shaders for real-time capes and ponytails.
+  - Signed-volume / bounding-sphere Ritter & Welzl | Computing tight per-meshlet culling spheres so GPU frustum tests reject maximum geometry.
+  - Spatial hashing vs BVH vs Octree vs K-d tree | Choosing uniform hash grids for equal-size fluid particles vs SAH-BVH for arbitrary triangle scenes.
+  - Triangle strip vs indexed list | Modern GPUs prefer Forsyth-optimized indexed triangle lists over legacy strips for better vertex-cache reuse.
+  - Degenerate triangle culling | Hardware/compute discarding zero-area and sub-pixel triangles whose bounding box misses every pixel sample center.
+  - Sub-pixel triangle rasterization threshold | Switching tiny <1-pixel clusters from hardware rasterizer to compute atomic-64bit software rasterizer (Nanite model)
+  - Micro-polygon displacement (tessellation vs meshlet) | Hardware hull/domain tessellation suffers severe 2x2 quad overdraw -> modern engines prefer pre-baked meshlet DAGs.
+  - Meshlet normal-cone backface culling | Rejecting an entire 64-triangle cluster in 1 dot product when its bounding normal cone points completely away from the camera.
+  - Hi-Z pyramid mip generation (SPD single-pass downsample) | AMD Single-Pass Downsampler computing all 12 depth-buffer mip levels in one compute dispatch using LDS and global atomics.
+  - Temporal reprojection disocclusion mask | Comparing reprojected previous-frame depth and normal against current frame to reset history cleanly on newly uncovered pixels.
+  - Motion-vector dilation (3x3 closest depth) | Sampling velocity from the closest depth pixel in a 3x3 neighborhood so TAA/motion-blur edges stay crisp.
+  - Checkerboard rendering | Rendering half the pixels per frame on a 2x2 MSAA rotated grid and reconstructing missing pixels temporally. | wiki=Checkerboard_rendering
+  - Frame pacing and shader-warmup cache | Shipping pre-compiled PSO pipeline caches so players never hit short-interval mid-combat compilation stutters.
+  - GPU crash breadcrumbs (NV Aftermath / DRED) | Writing incremental marker IDs into a host-visible ring buffer so a TDR crash pinpoints the exact offending draw call.
+  - Shader hot-reloading and live-edit loop | Watching HLSL/GLSL/WGSL files and recompiling PSOs in-place so artists iterate lighting in low-latency.
+  - Color-pipeline unit test (Macbeth ColorChecker) | Rendering a calibrated 24-patch ColorChecker under neutral white light to validate albedo, IBL, exposure, and tone-mapper parity.
+  - White-furnace test | Placing a pure-white (albedo=1) sphere inside a uniform 1.0 white environment to verify BRDF energy conservation (should vanish seamlessly into the background) | prompt=Run a white-furnace test across roughness 0.0 to 1.0 to confirm our GGX multi-scattering BRDF neither gains nor loses energy
+  - Command buffer multi-threaded recording | Splitting scene draw submission across worker CPU threads into secondary command buffers / command lists.
+  - Root-constant / push-constant inline upload | Avoiding staging-buffer allocation for tiny 64-byte per-draw transforms.
+  - Staging buffer / Upload heap ring allocator | Linearly sub-allocating per-frame dynamic GPU memory and resetting the write cursor when the frame fence clears.
+  - Pipeline cache serialization (VkPipelineCache / ID3D12PipelineLibrary) | Saving compiled GPU ISA binaries to disk after first boot so subsequent launches have zero PSO stutter.
+  - Shader reflection (SPIRV-Reflect / ID3D12ShaderReflection) | Automatically inspecting shader resource bindings, struct offsets, and push constants to validate C++/Rust binding code at build time.
+  - RenderDoc API in-app trigger | Programmatically triggering frame captures around rare 1-frame glitches directly from QA debug hotkeys.
+  - GPU timestamp queries (BeginQuery / EndQuery) | Measuring exact microsecond pass durations on the GPU clock across a rolling 60-frame moving average.
+  - Pipeline statistics queries | Reading hardware IA vertices, clipper invocations, and pixel-shader invocations to spot silent culling regressions.
+  - Draw-call batching (static vs dynamic vs SRP batcher) | Grouping identical-material meshes into merged vertex buffers or persistent per-material constant buffers.
+  - GPU frustum + occlusion compute culler | Testing every instance AABB against 6 frustum planes + Hi-Z pyramid and appending survivors to an IndirectArgs buffer.
+  - Meshlet cone-culling degenerate fallback | Skipping normal-cone test when a meshlet spans >180 deg of directions (cone cutoff >= 1.0)
+  - Wave-level early-out in deferred lighting | Checking WaveActiveAllTrue(roughness > 0.9) to skip expensive SSR ray marching across an entire matte-wall wavefront.
+  - Material-ID sorting tile classifier | Binning screen tiles by shading model (standard PBR, skin, hair, clearcoat, sky) and dispatching tight specialized compute shaders per tile class. | why=Eliminates ubershader VGPR bloat and branch divergence in deferred/VisBuffer engines
+  - Hardware MSAA resolve custom tone-map pass | Tone-mapping each MSAA subsample before averaging (Karis resolve) so bright HDR edges stay smooth instead of jagged.
+  - Subpixel Morphological AA (SMAA) | Post-process edge-pattern detector with area/search LUTs smoothing edges cleanly when TAA motion vectors are unavailable.
+  - Contrast Adaptive Sharpening (AMD CAS) | Edge-aware sharpening restoring crisp texture detail softened by TAA or FSR without ringing halos.
+  - Variable-rate shading (VRS) velocity/variance image | Feeding motion-vector magnitude and luminance variance into a 16x16 VRS rate texture to drop shading rate on fast-blurred pixels.
+  - Asynchronous shader compilation fallback | Rendering a fast placeholder matte material for 2 frames while a new PSO compiles on a background thread instead of freezing gameplay.
+  - Memory defragmentation (VMA / D3D12MA) | Preventing VRAM fragmentation OOM crashes during long open-world streaming sessions via slab/TLSF allocators.
+  - Residency management (MakeResident / Evict) | Keeping active streaming textures resident in fast local VRAM while evicting distant unused mips to system RAM.
+  - Shared-resource cross-API interop | Zero-copy sharing of GPU textures between CUDA/PyTorch/video-decode and Vulkan/DX12 render targets via external memory handles.
+  - Readback latency (a few frames delay) | Polling GPU-to-CPU readback buffers (auto-exposure, picking, VT feedback) asynchronously a few frames later so the CPU never stalls waiting for the GPU.
+  - Hardware ray-tracing inline vs shader-table trade-off | Inline RayQuery avoids SBT divergence for simple shadows/AO; full RayGen/Hit pipelines excel at heterogeneous multi-material path tracing.
+  - Opacity Micro-Maps (OMM) | Pre-baking 2-bit per-micro-triangle alpha masks inside BLAS so hardware RT cores skip AnyHit shaders on leaf cards completely.
+  - Displaced Micro-Meshes (DMM) | Hardware-compressed barycentric micro-triangle displacement grids giving millions of ray-traced triangles in tiny BVH memory.
+  - Work Graphs (DX12 / Vulkan) | GPU-native producer-consumer node graphs where shaders dynamically launch downstream shader nodes without CPU round-trips.
+  - Cooperative vectors / neural shader blocks | Invoking small fused matrix-multiply MLPs directly inside fragment/ray shaders on Tensor/Matrix hardware.
+  - Screen-space derivative NaN guard | Clamping dot products and normal lengths before acos/rsqrt inside custom derivative blocks.
+  - Blue-noise Owen-scrambled Sobol sequence | Combining Sobol low-discrepancy convergence with blue-noise spatial distribution across neighboring pixels.
+  - Importance-sampled environment map (2D CDF) | Precomputing marginal and conditional luminance CDF tables so path-traced rays sample the sun and bright windows instead of dark sky.
+  - Spectral rendering (hero wavelength sampling) | Tracing continuous nanometer wavelengths instead of RGB triplets for accurate thin-film, fluorescence, and metamerism. | wiki=Spectral_rendering
+  - Participating media null-scattering (delta tracking / Woodcock) | Unbiased free-flight distance sampling through heterogeneous volumetric clouds without step-size bias.
+  - Photon mapping and progressive photon mapping (PPM) | Tracing light-path photons into a spatial hash to resolve hard SDS (specular-diffuse-specular) underwater and glass caustics.
+  - Bidirectional Path Tracing (BDPT) | Connecting eye subpaths and light subpaths with MIS to solve tough indoor indirect-caustic scenes.
+  - Metropolis Light Transport (MLT / PSSMLT) | Markov-chain mutating rare high-contribution light paths (like light sneaking through a tiny cracked door)
+  - Geometry-buffer world-position reconstruction | Reconstructing world XYZ directly from hardware depth buffer + inverse ViewProjection matrix instead of wasting 96 bits/pixel storing position in the G-Buffer.
+  - Half-res volumetric/AO bilateral upsampling | Rendering expensive SSAO/fog at half resolution and upsampling with depth+normal edge-stopping weights to preserve sharp silhouettes.
+  - Checkerboard depth min-max downsample | Storing both min and max depth in Hi-Z mips so both occlusion culling and volumetric ray-marching stay conservative.
+  - Vertex-color baked ambient occlusion and curvature | Pre-baking static cavity AO into cheap 8-bit vertex channels for stylized low-poly and mobile games.
+  - Decal normal blending (Whiteout / UDN / RNM) | Blending tangent-space detail normals cleanly without z-flattening or broken specular highlights.
+  - Procedural skybox cubemap convolution | Filtering an analytic atmosphere into a 6-face specular GGX mip chain in low-latency on GPU when time-of-day changes.
+  - Signed-distance-field font atlas hinting | Balancing SDF spread pixel radius against glyph size so sharp serif tips never round off at small HUD scales.
+  - World-space triplanar normal blending (Ben Golus) | Swizzling and blending 3 orthogonal normal-map projections in world space using RNM/UDN so vertical cliff faces light accurately.
+  - Vertex-shader billboard expansion | Expanding 1-vertex point sprites into camera-aligned quads in vertex shader using SV_VertexID % 4 to avoid slow geometry shaders.
+  - Geometry-shader avoidance rule | Avoiding legacy Geometry Shaders (GS) on modern GPUs because variable-output GS stages kill hardware parallelism -> use Compute or Mesh Shaders instead.
+  - Tessellation factor screen-space adaptive LOD | Computing edge tessellation factors from screen-space edge length in pixels so distant terrain never wastes triangles.
+  - Parallax Occlusion Mapping (POM) + silhouette clipping | Ray-marching a heightmap in tangent space for deep brick/cobblestone relief without adding a single vertex.
+  - Relief mapping with binary refinement | Following linear heightmap march with 5 binary-search steps to eliminate staircase layering artifacts at grazing angles.
+  - Self-shadowing POM | Tracing a short second ray toward the light direction inside the heightmap so deep mortar grooves cast crisp micro-shadows.
+  - Virtual shadow-map page caching | Marking only shadow tiles overlapped by moving dynamic objects dirty each frame, keeping 95%+ of static world shadows cached.
+  - Light-shaft radial screen-space blur | Fast post-process radial occlusion blur from projected sun screen coordinate for stylized god-rays.
+  - Depth-peeling exact transparency | Multi-pass rendering peeling one sorted depth layer per pass for exact CAD/medical cutaway translucency.
+  - Screen-space curvature cavity highlight | Computing ddx(N) and ddy(N) divergence in view space to accentuate sculpted ZBrush/CAD crevices and ridges automatically.
+  - Procedural wear-mask baking (AO + Curvature + World-Up) | Combining baked cavity AO, convex edge curvature, and world-up dust mask for instant realistic procedural materials.
+  - Shader permutation stripping at build time | Pruning dead feature-flag combinations (e.g. shadow-cascade=0 when shadows disabled) to cut build times and package size 10x.
+  - GPU timing determinism (stable clock lock) | Locking GPU boost clocks via Nsight/RGP stable-power-state mode before A/B benchmarking shader optimizations so thermal throttling never fakes speedups.
+- Coordinate space transformations | The six-step matrix pipeline moving a 3D point from an artist's model file onto your monitor.
+  - Local (object) space | Coordinates relative to the mesh's own origin (e.g. character's feet at 0,0,0).
+    - World space | Shared scene coordinates after multiplying by the Model matrix (translation, rotation, scale). | wiki=Transformation_matrix
+      - View (camera) space | Coordinates relative to the camera at the origin looking down its forward axis, via the View matrix.
+        - Clip space | Homogeneous 4D coordinates (x, y, z, w) after the Projection matrix; triangles outside [-w, w] are clipped. | wiki=3D_projection
+          - Normalized Device Coordinates (NDC) | Result of perspective divide (dividing x, y, z by w), mapping the visible frustum into a standard cube ([-1,1] in OpenGL).
+            - Screen space | Final integer pixel coordinates (x, y) and depth buffer value (z) after the viewport transform. | wiki=Image_plane
+  - TBN matrix (Tangent-Bitangent-Normal) | Orthonormal 3x3 basis matrix per vertex transforming tangent-space normal maps into world or view space. | wiki=Normal_mapping | fail=Mismatched handedness or non-orthogonalized TBN -> inverted normal-map lighting along UV mirror seams. | prompt=Compute Gram-Schmidt orthogonalized TBN matrices in the vertex shader and pass tangent-space light vectors to the fragment shader.
+  - Full-screen triangle (3 vertices, no quad seam) | Drawing one oversized triangle covering [-1,3] NDC instead of two quad triangles -> eliminates diagonal helper-lane inefficiency along the center split.
+  - Dual Kawase blur | Alternating down/up 4-tap diagonal bilinear filters achieving smooth wide bokeh/bloom/frosted-glass blur at a fraction of Gaussian cost.
+  - Separable Gaussian blur + linear-tap trick | Splitting a 2D NxN blur into two 1D N-tap passes, and offsetting sample coordinates between texels to leverage hardware bilinear filtering for 2x fewer fetches.
+  - Depth of Field (CoC, near/far field separation) | Computing Circle of Confusion from lens aperture and focus distance, bleeding blurred foreground cleanly over sharp backgrounds without haloing.
+  - Motion blur (per-object velocity buffer + tile max) | Encoding screen-space motion vectors, computing per-tile max velocity, and gathering directional samples weighted by depth comparison.
+  - Chromatic aberration, vignette and film grain | Subtle optical lens-imperfection shaders applied in final display-referred space (keep restrained to avoid eye fatigue)
+  - Color grading 3D LUT (32x32x32 tetrahedral) | Applying full filmic color-grade curves in one trilinear or tetrahedral 3D texture fetch in log-encoded space.
+  - Reversed-Z depth buffer | Mapping near plane to 1.0 and far plane to 0.0 in a floating-point depth buffer to distribute precision evenly across long view distances.
+  - Normal matrix (inverse-transpose) | Transforming surface normals by the inverse-transpose of the upper-left model matrix so non-uniform scaling preserves perpendicularity. | wiki=Normal_matrix
+  - Clip-space homogeneous divide | Perspective projection dividing xyz by w to map frustum coordinates into normalized device coordinates.
+- Lighting, PBR, BRDFs and global illumination | Physically grounded surface shading and indirect light approximation.
+  - Albedo vs diffuse | Albedo is the intrinsic unlit base reflectance of a surface; diffuse is the resulting scattered light after multiplying by incoming illumination and Lambert's cosine term. | wiki=Albedo
+  - BRDF (Bidirectional Reflectance Distribution Function) | Function describing how much light arriving from direction L reflects toward view direction V. | wiki=Bidirectional_reflectance_distribution_function
+    - Microfacet Cook-Torrance BRDF | Standard real-time PBR specular model combining GGX normal distribution (D), Smith geometric shadowing-masking (G) and Schlick Fresnel (F). | wiki=Specular_highlight | prompt=Implement Cook-Torrance PBR with GGX NDF, height-correlated Smith visibility and Schlick Fresnel in linear color space.
+      - Energy conservation | Constraint that diffuse + specular reflected energy never exceeds incoming light; metals have zero diffuse albedo. | wiki=Energy_conservation
+      - GGX / Trowbridge-Reitz Normal Distribution Function (D) | Heavy-tailed microfacet slope distribution giving realistic broad specular halos on metals and rough plastics.
+      - Schlick Fresnel approximation (F) | F0 + (1 - F0) * (1 - VdotH)^5 modeling how every surface becomes mirror-like at grazing angles.
+        - Dielectric F0 baseline (~0.04) vs metallic tinted F0 | Non-metals reflect roughly 4% at normal incidence with white specular; metals have zero diffuse and color their F0 reflection by base albedo.
+      - Smith height-correlated Geometry masking-shadowing (G2 / Vis) | Accounts for microfacets blocking incoming light and outgoing view rays while ensuring energy conservation.
+      - Multi-scattering energy compensation (Kulla-Conty) | Restoring lost energy on rough metals where single-scatter microfacet BRDFs look unnaturally dark.
+      - Anisotropic GGX BRDF | Stretching microfacet roughness along tangent vs bitangent to render brushed stainless steel, vinyl records, and silk hair.
+      - Clearcoat dual-lobe BRDF | Layering a smooth dielectric lacquer lobe over a rough metallic or carbon-fiber base lobe (car paint, varnished wood)
+      - Sheen lobe (Charlie / LTC) | Grazing-angle retro-reflective micro-fiber lobe for velvet, denim, and woven cloth.
+  - Subsurface scattering (SSS) | Light penetrating a translucent surface (skin, wax, jade), scattering internally and exiting nearby with warm color shift. | wiki=Subsurface_scattering
+    - Separable Screen-Space SSS (SSSSS) | Two-pass bilateral Gaussian blur in screen space weighted by skin diffusion profile and depth discontinuity. | why=Real-time character skin without ray tracing
+    - Pre-integrated skin shading (LUT) | Baking curved-sphere subsurface diffusion into a 2D lookup texture indexed by NdotL and surface curvature. | cost=Super fast for mobile/VR characters
+    - Burley normalized diffusion and random-walk SSS | Physically accurate thin-ear and nostril transmission used in path tracers and high-end film.
+    - Thickness map and backlit transmission | Inverted ambient-occlusion bake approximating thin-wall translucency for foliage leaves, wax candles, and ears.
+  - Ambient occlusion (AO) and bent normals | AO darkens crevices blocked from sky light; bent normals store the average unoccluded direction so indirect light samples avoid self-intersection. | wiki=Ambient_occlusion | fail=Using raw geometric normal with AO -> specular light leaks through occluded cavities.
+    - SSAO / HBAO+ / GTAO (Ground-Truth AO) | Screen-space depth-buffer horizon marching estimating local hemisphere occlusion. | fail=Screen-space halos around foreground characters where background depth is missing behind them
+    - Bent normal direction | Average direction of unoccluded rays in the hemisphere, used to steer diffuse IBL lookup out of dark creases. | why=Eliminates light leaking and shifts crevice color toward the actual open sky
+    - Specular occlusion | Attenuating indirect specular reflections in deep cavities (Lagarde formula combining AO and roughness) so recessed metallic corners do not glow unrealistically.
+  - Image-based lighting (IBL) and spherical harmonics (SH) | Lighting scenes from HDR environment cubemaps; low-frequency diffuse irradiance is compressed into 9 spherical harmonic coefficients (L2 SH) for tiny memory and fast lookup. | wiki=Image-based_lighting
+    - Split-sum approximation (Epic / Karis) | Factoring the specular IBL integral into a pre-filtered roughness mip-chain cubemap times a 2D BRDF integration LUT (NdotV, roughness) | why=Turns hundreds of Monte Carlo environment samples into two texture fetches per pixel
+    - Spherical Harmonics (L2 SH, 9 coefficients per RGB) | Compact low-frequency directional basis storing diffuse irradiance in 27 floats. | fail=Ringing (negative lobes) around ultra-bright sun spikes -> mitigated with windowing or L1/ambient-dice probes
+    - Irradiance volumes and DDGI (Dynamic Diffuse GI) | 3D grids of octahedral probes updated by ray tracing with Chebyshev visibility to stop light leaking through thin walls.
+    - Parallax-corrected cubemaps | Re-projecting reflection rays against a room's bounding box so local indoor reflections stay anchored to walls and floors.
+  - Cascaded Shadow Maps (CSM) and texel snapping | Splitting directional sun shadows into depth cascades and snapping shadow-frustum projection to texel increments to stop shimmering edge crawl.
+  - Shadow acne vs Peter-Panning (normal-offset bias) | Offsetting shadow lookup along the surface normal scaled by sin(angle) fixes self-shadowing acne without detaching objects from their shadows.
+  - Percentage-Closer Soft Shadows (PCSS) | Blocker search estimating shadow caster distance to scale PCF filter kernel size for crisp contact shadows and soft distant penumbrae.
+  - Virtual Shadow Maps (VSM) | High-res paged clipmap shadow tiles allocated on demand only for pixels actually visible on screen.
+  - Bloom firefly suppression (Karis average) | Weighting initial 13-tap downsample mip by inverse luminance (1 / (1 + luma)) so single sub-pixel specular spikes never flash into giant flickering bloom blobs.
+  - Screen-Space Reflections (SSR) hierarchical-Z ray march | Marching reflection rays through the Hi-Z depth pyramid in log-time steps and falling back gracefully to IBL probes at screen edges.
+  - High-to-low poly baking mechanics | Transferring millions of sculpted polygons onto lightweight game meshes.
+    - Baking cage (averaged projection envelope) | Inflated smooth-normal copy of the low-poly mesh casting continuous rays inward without splitting at hard edges. | fail=Ray-casting along split hard normals misses corners completely, leaving black/empty gaps in the baked normal map
+    - Skewed normal bake details | Off-axis cage ray angles bending bolted rivets diagonally on flat panels -> fix by adding temporary support loops or painting a skew mask in Marmoset Toolbag.
+    - Texel density (px/cm) and UV packing | Keeping consistent pixels-per-meter across all props so nearby assets never look mismatched in sharpness.
+    - UV gutter padding and edge dilation | Dilating island border colors outward by 8-16+ pixels so coarse mipmaps never bleed black background pixels across UV seams.
+    - UDIM multi-tile textures (1001, 1002.) | Splitting hero characters and film assets across numbered UV tiles for ultra-high resolution without giant single textures.
+  - High-Dynamic-Range (HDR) display output | Mastering games and interactive apps for OLED 1000-nit+ HDR10 and Dolby Vision displays.
+    - Rec.709 vs Display P3 vs Rec.2020 gamut | Wide-color-gamut working spaces allowing saturated lasers, foliage, and neon that sRGB clips flat.
+    - PQ (Perceptual Quantizer / ST.2084) transfer function | Absolute-luminance 10-bit EOTF mapping [0,1] directly to 0-10,000 nits for HDR10 TVs and monitors.
+    - Paper-white nit calibration for UI overlays | Scaling HUD/UI brightness to user-comfortable ~150-250 nits so white subtitles do not sear retinas on a 1000-nit HDR OLED.
+    - AgX vs ACES hue-preserving gamut compression | Rotating intense primaries gently toward white instead of ACES's infamous electric-blue/pink clipping skew on bright LEDs.
+  - Draco and meshopt (EXT_meshopt_compression) glTF codecs | Bit-packed delta/prediction encoding for vertex attributes and triangle strips slashing web 3D download sizes 5x-10x.
+  - Basis Universal / KTX2 supercompression (ETC1S / UASTC) | Shipping one compact web texture file that transcodes on the fly into native desktop BC7, mobile ASTC, or ETC2 GPU blocks.
+  - Vertex-animation textures (VAT) | Baking complex Houdini cloth, fluid, or destruction simulations into 2D position/normal lookup textures played back in a tiny vertex shader.
+  - GPU skinning bone-palette matrix compaction | Packing rigid bone transforms as 3x4 dual-row matrices (or dual quaternions) and limiting vertex weights to 4 per vertex for fast unrolled dot products.
+  - Blend-tree pose compression (ACL / Animation Compression Library) | Variable-bitrate quaternion and curve quantization shrinking thousands of skeletal clips by 10x with sub-millimeter joint error.
+  - Profiling discipline and causal-chain bottleneck triage | How principal graphics engineers systematically cut frame time in half.
+    - GPU-bound vs CPU-bound vs Present-bound triage | Checking if lowering resolution by 50% cuts frame time (pixel-bound), lowering geometry cuts it (vertex-bound), or neither moves it (CPU submission / sync bound)
+    - Roofline analysis (Arithmetic Intensity = FLOPs / Byte) | Plotting shader FLOPs-per-byte against GPU peak compute and memory-bandwidth ceilings to know whether ALU optimization even matters.
+    - Micro-triangle bottleneck diagnosis | Inspecting RenderDoc/RGP quad-efficiency counters: if helper-lane ratio exceeds 50%, fix LODs or move to compute software rasterization.
+    - Barrier-bubble elimination | Reading RGP/PIX GPU timeline gaps where all CUs sit completely empty waiting on a full-pipeline flush -> split barriers or reorder independent passes between producer and consumer.
+    - Shadow-map cache invalidation | Caching static directional/point shadow maps and re-rendering only when dynamic objects move inside the frustum.
+    - Resolution scaling and checkerboarding | Dynamically scaling internal render resolution to hold locked 60/120 FPS through heavy boss-fight particle spikes.
+  - Contact shadows (screen-space micro-raymarch) | Short 8-16 step depth-buffer raymarch filling tiny 2cm shadow gaps that coarse shadow maps miss.
+  - Exponential Shadow Maps (ESM) and Variance Shadow Maps (VSM) | Filterable shadow moments allowing Gaussian blur soft shadows. | fail=Light bleeding when multiple occluders overlap in depth
+  - Moment Shadow Maps (MSM) | 4-moment Hamburger problem solver eliminating most VSM light-bleeding artifacts.
+  - Dual-paraboloid vs Cubemap omnidirectional shadows | Two hemisphere maps vs 6 cube faces for point lights; cubemaps avoid paraboloid vertex tessellation distortion.
+  - Shadow-map pancake (depth clamping) | Clamping shadow casters behind the directional light near plane onto Z=0 so tall distant towers still cast shadows.
+  - Spot-light angular falloff (smooth inner/outer cone) | Computing smoothstep(cosOuter, cosInner, dot(-L, spotDir)) squared for physically pleasing beam edges.
+  - Inverse-square windowing function (Karis) | Smoothly tapering point-light 1/d^2 attenuation to zero at finite radius R so deferred light spheres have no hard cutoff edge.
+  - Capsule and tube light attenuation | Closest-point-on-segment distance for fluorescent tubes and lightsaber glow.
+  - Horizon-based specular occlusion | Clipping specular reflection cone against surface normal hemisphere to kill leaking highlights at grazing angles.
+  - Dual-lobe roughness for skin/lacquer | Combining narrow sharp oil-sheen lobe with wider soft skin-pore lobe.
+  - Thin-film iridescence (Airy summation) | Wavelength interference shift across soap bubbles, oil slicks, and anodized titanium based on film thickness and IOR.
+  - Dispersion (Cauchy equation) | Splitting refractive RGB rays by slightly different IOR per wavelength for prisms, diamonds, and crystal glass.
+  - Volumetric shadow map (Deep Shadow Map / Extinction) | Storing optical-depth transmittance curves so thick clouds and hair cast soft colored shadows onto themselves.
+  - Cloud silver-lining phase peak | Sharp forward Mie peak (g ~ 0.85) lighting cloud edges brightly when looking toward the sun.
+  - Surface Area Heuristic (SAH) BVH build | Splitting triangle clusters to minimize expected ray-box intersection cost.
+  - LBVH (Linear BVH) via Morton codes | Ultra-fast GPU parallel BVH build sorting primitives along a 3D Z-order curve for dynamic skinned meshes.
+  - BLAS compaction and refit vs rebuild | Refitting moving skinned vertices in place fast vs full rebuild when deformation stretches AABBs.
+  - AnyHit shader transparency cost | Invoking AnyHit on alpha-tested foliage breaks fixed-function RT traversal pipelining -> mark opaque geometry FORCE_OPAQUE.
+  - Self-intersection ray-origin offset (Wachter & Binder) | Offsetting secondary ray origins along integer-mantissa normal shifts so rays never re-hit the triangle they just left.
+  - Ray cones / Ray differentials (Igehy) | Propagating beam spread angle along ray bounces to pick proper texture mip levels in ray-traced reflections.
+  - Blue-noise spatiotemporal error diffusion | Rotating per-pixel blue-noise masks across frames by the golden ratio so TAA averages noise away faster.
+  - ReSTIR GI (indirect bounce reuse) | Sharing multi-bounce path reservoirs spatially and temporally to converge diffuse+glossy GI in 1-2 spp.
+  - World-space temporal hash grid | Caching radiance in camera-distance-scaled 3D spatial hash cells for fast dynamic multi-bounce probes.
+  - Russian Roulette albedo clamping | Capping survival probability at 0.95 so pure white mirror bounces never loop indefinitely.
+  - Homogeneous coordinates (point w=1 vs vector w=0) | Distinguishing translatable points from translation-invariant direction vectors in 4x4 matrices.
+  - Rodrigues rotation formula | Rotating a vector around an arbitrary unit axis without building a full 3x3 matrix. | wiki=Rodrigues'_rotation_formula
+  - Householder reflection matrix | Reflecting a ray or camera across an arbitrary mirror plane cleanly for planar water/mirror reflections.
+  - Oblique near-plane clipping (Lengyel) | Tilting the projection matrix near plane onto a water/mirror plane so underwater geometry clips without wasting a user clip plane.
+  - Plucker coordinates | 6-component line representation for fast watertight ray-triangle and ray-edge tests. | wiki=Plücker_coordinates
+  - Moller-Trumbore ray-triangle intersection | Branchless barycentric ray-triangle solver requiring no precomputed plane equation.
+  - Barycentric coordinate clamping and edge functions | Top-left rasterization fill rule guaranteeing shared triangle edges never double-shade or leave hairline cracks.
+  - Perspective-correct screen-space derivative chain rule | Understanding why 1/w interpolation must happen before computing screen-space gradients.
+  - Spherical coordinates and solid angle (steradians) | Converting (theta, phi) to unit directions with sin(theta) Jacobian weighting for uniform hemisphere sampling.
+  - Cosine-weighted hemisphere sampling (Malley's method) | Mapping uniform 2D disc samples straight up to a hemisphere so pdf = cos(theta)/pi cancels the Lambertian cosine term.
+  - Fibonacci sphere / Golden spiral sampling | Quasi-uniform N-point distribution on a unit sphere for SSAO kernels, probe placement, and shadow sampling.
+  - Concentric disc mapping (Shirley-Chiu) | Area-preserving square-to-disc warp avoiding polar clumping of naive (r, theta) mapping.
+  - Shadow-map receiver plane depth bias | Computing analytical depth slope across the shadow receiver triangle to kill acne on grazing slopes.
+  - Contact-hardening shadow blocker search radius | Scaling search kernel by light angular size so distant tree shadows soften while trunk base stays crisp.
+  - Light-leaking behind thin walls in GI probes | Biasing probe sample position slightly along surface normal + view direction (DDGI normal/view bias)
+  - Specular-to-diffuse firefly clamping | Clamping indirect glossy lobe radiance more aggressively than direct lights to stabilize denoiser history.
+  - Energy-preserving sheen and retroreflection | Scaling underlying diffuse albedo by (1 - E_sheen) so velvet never glows brighter than incoming light.
+  - Clearcoat roughness darkening (internal reflection) | Accounting for total internal reflection inside glossy lacquer which deepens apparent base saturation (wet-look effect)
+  - Dual-specular lobe for human skin | Pairing narrow sharp specular (~0.25 roughness) with broad soft specular (~0.55 roughness) for realistic pores.
+  - Micro-normal detail map energy preservation | Normalizing blended detail normals before passing into GGX so distant mip fade does not shift roughness.
+  - Screen-space reflection thickness heuristic | Rejecting SSR hits whose depth exceeds ray depth by more than a thickness threshold so thin poles do not stretch ugly reflections.
+  - Planar reflection clip-margin | Expanding oblique reflection frustum slightly to hide screen-edge distortion ripples on wavy water.
+  - Volumetric god-ray temporal ghosting | Clamping froxel history blend weight dynamically when camera pans fast or flashlights sweep across fog.
+  - Exponential height fog analytic integral | Integrating exp(-b*y) closed-form along the view ray so valley mist renders in 5 ALU instructions with zero ray marching.
+  - Aerial perspective LUT | Storing pre-integrated atmospheric in-scattering + transmittance in a camera-centered 3D frustum LUT for distant mountains.
+  - Cloud shadow map projection | Projecting low-res volumetric cloud optical-depth map onto terrain and fog for grounded moving cloud shadows.
+  - GPU hardware counter checklist | Key Nsight/RGP counters veteran engineers read first.
+    - SM/CU Warp Execution Efficiency | Percentage of active threads inside issued warps (low = branch divergence or tiny dispatch)
+    - L1/L2 Texture Cache Hit Rate | Drops sharply when UV derivatives spike or incoherent ray-tracing misses hit random textures.
+    - DRAM Bandwidth Saturation (%) | Above elevated confirms you are memory-bandwidth bound; optimize formats/compression before touching ALU math.
+    - ALU / VALU Utilization (%) | High VALU with low memory traffic means you are compute-bound; apply fp16 packing and polynomial math approximations.
+    - Issue Stall: Long Scoreboard | Warp sitting idle waiting on a VRAM/L2 texture or buffer load to return.
+    - Issue Stall: Short Scoreboard | Warp waiting on fast LDS/shared-memory or SFU transcendental result.
+    - Issue Stall: Math Pipe Throttle | Warp waiting because FP32/SFU execution pipe is already full.
+    - Issue Stall: Barrier / Wait | Wave idling at GroupMemoryBarrier because sibling waves in the same threadgroup diverged in execution time.
+    - Wavefront Occupancy vs Theoretical Max | Gap between theoretical and achieved occupancy signals dynamic imbalance, tiny draw calls, or barrier bubbles.
+    - Primitive Clipping & Culling Efficiency | Ratio of input triangles surviving frustum, backface, and sub-pixel culling into rasterization.
+    - Pixel Quad Efficiency (Useful vs Helper Lanes) | Percentage of shaded pixel-shader invocations that actually wrote to the framebuffer.
+    - ROP / Color-Blend Bottleneck | Framebuffer write saturation during heavy fullscreen additive particle overdraw or 4K MSAA resolve.
+    - Async Compute Overlap Ratio | Fraction of compute pass time successfully hidden behind concurrent graphics-queue work.
+    - Shader Spill Bytes (Local Memory) | Any non-zero VGPR spill to local memory demands immediate register live-range reduction.
+    - Early-Z Rejection Rate | Percentage of fragments killed by Hi-Z before pixel shader launch.
+  - Energy-conserving multi-scattering BRDF | Compensating for missing energy in rough microfacet surfaces so high-roughness metals do not darken unnaturally.
+  - Split-sum IBL approximation | Pre-integrating environment specular radiance and a 2D BRDF lookup table separately to evaluate image-based lighting in real time.
+  - Clearcoat dual-lobe specular | Layering a dielectric specular lobe over a metallic or diffuse base material to model automotive paint and lacquered finishes.
+  - Shadow-map texel snapping | Aligning directional shadow-camera frustum steps to shadow-map texel increments so shadows do not shimmer when the camera translates.
+  - Contact-hardening shadows (PCSS) | Estimating blocker distance before filtering shadow maps so shadows stay sharp near contact points and soften with distance.
+- Sampling, aliasing, filtering and quantization | Signal-processing artifacts that ruin crisp rendering and how GPUs eliminate them.
+  - Aliasing and the Nyquist limit | High-frequency geometry or texture detail sampled below twice its frequency folds into jagged edges and shimmering moiré.
+    - Mipmapping | Pre-filtered pyramid of half-resolution textures selected automatically from screen-space UV derivatives (dFdx/dFdy) to prevent distant texture shimmer. | wiki=Mipmap | fail=Skipping mipmaps -> severe texture shimmering and L1 texture-cache thrashing at distance.
+      - Anisotropic filtering | Taking multiple elongated taps along the projected footprint of a texture viewed at steep grazing angles (floors, roads) instead of blurry isotropic mipmaps. | wiki=Anisotropic_filtering
+  - Banding and dithering | Smooth gradients quantized to 8-bit sRGB show visible staircase bands (especially in dark skies or fog); adding tiny blue-noise dithering breaks up bands perceptually. | wiki=Dither | prompt=Add triangular-distribution blue-noise dithering before 8-bit output quantization to eliminate sky banding.
+  - Texture arrays (Texture2DArray) vs texture atlases | Arrays give clean native mipmaps and wrap modes without atlas-edge UV bleeding.
+  - Atlas half-texel inset | Clamping UVs inward by 0.5/width to stop bilinear filtering from sampling neighbor sprites.
+  - Gather4 (Texture.Gather) | Returning 4 un-filtered neighbor texels of one channel in one instruction for custom PCF shadow filters and bilateral upsampling.
+  - Comparison sampler (SampleCmpLevelZero) | Hardware 2x2 bilinear percentage-closer shadow comparison in a single texture unit cycle.
+  - Sparse / Tiled resources (PRT) | Allocating virtual texture addresses and mapping 64 KB physical VRAM pages dynamically on demand.
+  - Negative mip LOD bias | Sharpening textures slightly (e.g. -0.5 bias) during DLSS/FSR/TAA upscaling to recover crisp detail.
+  - Cube-map seamless filtering | Hardware blending texels across cube-face borders so skybox and IBL edges never show hard seams.
+  - Equirectangular vs Octahedral vs Cubemap IBL | Equirectangular wastes pixels at poles; octahedral 2D maps pack smoothly for probe arrays.
+  - 3D volume texture (Texture3D) trilinear cost | Samples 8 neighbor voxels per fetch -> keep froxel and SDF 3D textures compact.
+  - Virtual texture feedback pass | Rendering low-res mip/page IDs into a tiny target read back asynchronously to stream needed tiles.
+  - Procedural anti-aliased checkerboard (box-filtered integral) | Integrating periodic step function analytically over the fwidth(uv) filter footprint.
+  - Anisotropic mip-chain pre-filtering | Filtering directional brushed metal or fabric normals carefully so grazing mips keep directional sheen.
+  - Anisotropic texture filtering | Sampling an elongated footprint along the projected screen-space derivative so oblique floor and road textures stay crisp.
+  - Blue-noise screen-space dithering | Modulating quantization and stochastic ray offsets with high-frequency blue noise so residual error hides better than white noise.
+  - Temporal anti-aliasing (TAA) neighborhood clamping | Clamping reprojected history colors to the current frame's local min-max neighborhood to suppress ghosting on moving edges.
+- Procedural geometry, SDFs and stylized NPR / VFX tricks | Math-driven surfaces and artist-directed non-photorealistic shaders.
+  - Signed distance fields (SDF) and raymarching | Representing shapes by a function returning exact distance to the nearest surface, rendered via sphere tracing (stepping along rays by the SDF value). | wiki=Signed_distance_function
+    - Domain warping (f(p + f(p))) | Feeding noise outputs back into the coordinate inputs of another noise or SDF function to create organic marble, clouds and fluid distortion. | prompt=Apply two-stage fBm domain warping with curl-noise advection so the procedural lava flows without static stretching
+    - Smooth-minimum (smin) SDF blending | Polynomial or exponential smooth union blending two implicit shapes with organic fillets.
+  - Stylized NPR (non-photorealistic rendering) and VFX shaders | Breaking physical realism deliberately for artistic style and game effects. | wiki=Non-photorealistic_rendering
+    - Cel shading and ramp textures | Quantizing N·L lighting via a 1D lookup ramp texture for crisp toon bands and stylized shadow hue shifts. | wiki=Cel_shading
+      - 1D Ramp LUT lookup | Indexing a hand-painted 1D texture with NdotL (often half-Lambert: NdotL * 0.5 + 0.5) so artists control warm/cool shadow hue shifts directly.
+      - Derivative-antialiased cel step | Replacing hard step(threshold, NdotL) with smoothstep using fwidth(NdotL) so toon shadow edges never alias into jagged stairs.
+      - Custom face-normal transfer (anime lighting) | Transferring simplified sphere/egg normals onto anime character faces (or painting SDF shadow masks) so noses never cast ugly harsh shadows.
+      - Outline techniques (inverted hull vs screen-space Sobel) | Extruding back-facing meshes along smoothed vertex normals (inverted hull) vs post-process depth+normal Sobel edge detection. | fail=Hard split vertex normals split the inverted hull apart at sharp corners -> bake averaged smooth normals into vertex color
+    - MatCap (material capture) | Baking lighting and material into a single sphere texture indexed by view-space normal; ultra-cheap stylized look.
+    - UV scrolling, panning and polar coordinates | Animating texture UVs over time or converting to polar (radius, angle) coordinates for vortexes, portals and radial shockwaves.
+    - Vertex displacement and World Position Offset (WPO) | Moving vertices inside the vertex shader for wind-blown foliage, ocean waves and hit-react wobble without CPU skinning.
+      - Gerstner and FFT ocean waves | Displacing ocean vertices both vertically and horizontally to form sharp trochoideal wave crests with analytical normals.
+      - Pivot-painter / hierarchical wind sway | Baking branch pivot positions and hierarchy depth into UV channels/textures so trees sway realistically in vertex shaders with zero skeletal bones.
+      - Vertex normal recalculation after WPO | Computing displaced analytical derivatives or finite-difference neighbor offsets so lighting matches the moving silhouette. | fail=Forgetting to update normals after WPO leaves static lighting painted onto a moving surface
+      - WPO bounding-box culling bug | Moving vertices far outside the static mesh AABB causes the engine to frustum-cull the object while it is still visible on screen -> pad mesh bounds.
+    - Fresnel rim and alpha clipping | Grazing-angle rim glow (1 - N·V)^p for character readability, and hard alpha-cutoff discard for foliage cards.
+  - SDF beveling, onioning (shelling) and elongation | Subtracting radius r rounds any SDF; abs(d) - thickness hollows it into a thin shell; clamping domain coordinates stretches primitives cleanly without distorting corners.
+  - Polar angular repetition (radial symmetry) | Folding atan2 into N sectors to model gears, flowers, and turbine blades in constant SDF evaluation time.
+  - Ray-AABB slab test (branchless Kay-Kajiya) | Computing min/max intersection t-intervals across X, Y, Z slabs in 6 instructions to bound ray marches tightly.
+  - Analytic antialiasing of procedural grids (Pristine Grid / Ben Golus) | Integrating box-filtered procedural grid lines analytically using fwidth(uv) so infinite floor grids stay crisp with zero Moire shimmer at the horizon.
+  - MSDF (Multi-channel Signed Distance Field) text rendering | Encoding sharp glyph corners across RGB distance channels and taking median(r, g, b) so crisp scalable vector text and icons render at any zoom with zero blur.
+  - Distance-field UI shaders (rounded rects, squircles, soft shadows) | Evaluating analytical box/squircle SDFs and analytic Gaussian-blurred box shadows directly in a single quad pixel shader.
+  - Reaction-diffusion (Gray-Scott) and fluid (Navier-Stokes) ping-pong shaders | Running 2D PDE simulations (advection, Jacobi pressure projection, divergence removal) at 120 FPS in compute/fragment ping-pong textures.
+  - Jump Flood Algorithm (JFA) | Computing an exact full-screen Voronoi diagram or 2D Signed Distance Field in O(log N) ping-pong passes for glowing outlines, 2D GI, and SDF morphing.
+  - SDF smooth subtraction and intersection | -smin(-a, b, k) carving organic bevelled cutouts into implicit solids.
+  - 2D SDF box, circle, capsule, and rounded-polygon | Exact analytical 2D distances driving resolution-independent HUD meters, squircles, and map borders.
+  - Anti-aliased SDF stroke | smoothstep(w + aa, w - aa, abs(d)) drawing crisp scalable borders at any DPI.
+  - Analytical drop-shadow SDF | Evaluating erf()-based Gaussian integral of a rounded box directly in fragment shader with zero blur passes.
+  - Chromatic dispersion glass UI (frosted refraction) | Dual-Kawase blurred backdrop + subtle edge normal refraction + specular Fresnel border.
+  - Dissolve edge gradient LUT | Remapping thin dissolve threshold band through a 1D fire/plasma color ramp.
+  - Vertex-color channel packing | Packing wind phase (R), stiffness (G), AO (B), and emissive mask (A) into vertex colors for zero-texture foliage.
+  - ORM / RMA channel-packed PBR textures | Packing Occlusion (R), Roughness (G), Metallic (B) into one linear RGB texture to cut texture fetches 3x.
+  - Detail-map fading by camera distance | Fading high-frequency micro-normals out past 5 meters so distant walls never shimmer.
+  - Decal angle-fade and normal-blend | Blending wet puddle smoothness over brick while preserving brick macro-normal relief.
+  - Depth-only cloak / refraction heat shimmer | Perturbing grab-pass UVs with scrolling dual-normal noise masked by Fresnel.
+  - Pixel-art upscaling (sharp bilinear / sub-texel AA) | Snapping UV interpolation across texel centers using fwidth() so retro pixel art scales crisp at non-integer ratios.
+  - Halftone / Ben-Day dot screen shader | Rotating screen-space UV grid by 45 deg and thresholding dot radius against luminance.
+  - Hatching tonal art maps (TAMs) | Blending 6 progressive hand-drawn ink-hatch mip textures driven by shadow darkness for pen-and-ink NPR.
+  - Gooch warm-to-cool technical shading | Interpolating cool blue shadow to warm yellow highlight based on (1 + NdotL)/2 for readable CAD/technical views.
+  - Curvature-driven edge wear shader | Measuring baked concavity/convexity map to reveal bare metallic scratches on exposed edges and dirt in crevices.
+  - Vertex-snapped retro PS1 jitter shader | Quantizing clip-space XY positions to low-res integer grid for authentic retro horror aesthetics.
+  - Dithered screen-door transparency | Discarding pixels against a 4x4 Bayer matrix threshold so fading obstacles stay in the opaque deferred pass without sorting.
+  - Bayer ordered dithering matrix (4x4 / 8x8) | Deterministic threshold pattern creating crisp retro stipple and banding-free shadows.
+  - Procedural starfield / hash-grid parallax | Layered 2D cell-jittered point hashes scrolling at exponential depth scales for infinite space backdrops.
+  - Voronoi edge distance (F2 - F1) | Subtracting nearest from second-nearest cell distance to draw crisp glowing stone cracks, hex shields, and dried mud.
+  - Simplex curl-advected smoke | Advecting UV coordinates along divergence-free 2D curl noise for billowing ink and implicit trails.
+  - Palette cycling (IQ cosine palette) | a + b * cos(2*pi*(c*t + d)) generating smooth rich procedural color gradients in 4 vec3 constants.
+  - Screen-space outline jump-flood glow | Seeding object silhouette mask and running 5-7 JFA passes to render thick smooth selection halos at constant O(log N) cost.
+- GPU execution, bottlenecks and shader performance | Where real-time frames actually die: state changes, overdraw, early-Z breaks, register pressure and warp stalls.
+  - Draw calls and pipeline state changes | CPU-to-GPU commands; switching shaders, render targets or blend states stalls pipeline queues. | cost=Thousands of unbatched small draw calls make the frame CPU-bound long before the GPU is saturated.
+    - Instancing and GPU-driven indirect drawing | Drawing thousands of meshes with one draw call or letting a compute shader cull and populate indirect draw buffers. | wiki=Geometry_instancing
+  - Overdraw and quad overdraw | Shading the same screen pixel multiple times (transparent layers, unsorted opaque meshes), plus wasted helper lanes inside 2x2 pixel quads.
+    - 2x2 pixel quads and quad overdraw | GPUs always execute fragment shaders in 2x2 pixel blocks so finite-difference derivatives (dFdx/dFdy for mipmaps) work; tiny sub-pixel triangles activate all 4 lanes while throwing away 3 results. | fail=Dense high-poly mesh at distance without LODs -> 75% of fragment shader ALU wasted on inactive quad helper lanes. | prompt=Profile quad overdraw in RenderDoc and enforce LOD transitions before triangles shrink below ~8 pixels.
+  - Early-Z vs discard (alpha test) | Hardware depth test before running the fragment shader skips occluded pixels; calling discard/clip or writing custom depth disables Early-Z optimization. | fail=Using discard in a heavy foliage shader -> GPU must execute the full fragment shader on occluded pixels -> severe fill-rate drop.
+    - Depth pre-pass (Z-prepass) | Cheap geometry-only pass filling the depth buffer first so the main shading pass runs zero wasted opaque fragment shaders.
+  - SIMT execution, warps/wavefronts and occupancy | How GPU streaming multiprocessors hide memory latency by swapping between groups of threads. | wiki=Single_instruction,_multiple_threads
+    - Warp (NVIDIA: 32 threads) / Wavefront (AMD: 32 or 64 threads) | Lockstep group of GPU threads executing the same instruction simultaneously. | wiki=CUDA
+      - Branch divergence | When threads in the same warp take different sides of an if/else, the hardware serializes both paths and masks off idle threads. | fail=Divergent per-pixel raymarch loop counts inside one warp -> whole warp waits for the slowest single pixel.
+      - VGPR pressure and occupancy | Vector General Purpose Registers hold per-thread variables; a fixed register file per SM/CU means high VGPR count per shader directly caps how many warps can reside simultaneously (occupancy). | fail=Heavy shader uses too many VGPRs -> low occupancy -> SM cannot hide texture/VRAM latency -> warp stalls -> frame time spikes. | cost=If VGPRs exceed hardware limit, compiler spills registers to slow local memory (VRAM/L1), crashing throughput. | prompt=Inspect VGPR count and occupancy in Nsight or RGP; pack temporary floats to fp16 to recover an extra wave per CU.
+        - Warp / wavefront stalling | Active warps paused waiting on texture fetches, memory barriers or scoreboard dependencies when occupancy is too low to hide latency.
+  - Rendering architectures: forward vs deferred | How scenes couple geometry passes with lighting evaluation.
+    - Forward rendering | Computes all lights directly while rasterizing each mesh; handles transparency and MSAA cleanly, but cost scales as meshes x lights unless tiled/clustered.
+    - Deferred rendering and G-buffer | Renders surface attributes (albedo, world normal, roughness/metallic, depth) into multiple render targets (the G-buffer), then evaluates lights in screen space. | wiki=Deferred_shading | fail=Fat G-buffer (many render targets) -> memory-bandwidth bottleneck; cannot natively shade transparent objects or use hardware MSAA. | cost=G-buffer bandwidth scales with screen resolution and pixel format; packing normals (octahedral encoding) cuts bandwidth sharply.
+  - Frame capture and shader profiling tools | Never guess a GPU bottleneck: measure it in hardware counters.
+    - RenderDoc | Open-source frame debugger inspecting every draw call, mesh input/output, texture mip, pixel history, and step-by-step shader variable debugger. | wiki=RenderDoc | prompt=Capture the broken frame in RenderDoc, inspect Pixel History on the artifact pixel, and check the TBN vectors and depth state
+    - NVIDIA Nsight Graphics | Hardware GPU Trace showing exact SM warp stalls, memory throughput rooflines, shader register counts, and real-time instruction hotspots.
+    - AMD Radeon GPU Profiler (RGP) and Radeon GPU Analyzer (RGA) | Visualizing wavefront occupancy timelines, async compute overlap, barrier bubbles, and offline ISA VGPR/SGPR disassembly.
+    - Microsoft PIX (DirectX 12) | Timing captures, resource barrier transition validation, and HLSL shader debugging on Windows/Xbox.
+    - Apple Metal System Trace / Xcode GPU Debugger | Tile-based deferred rendering (TBDR) memoryless attachment checks and shader counter profiling for iOS/macOS.
+  - Tile-Based Deferred Rendering (TBDR) mobile GPU craft | PowerVR/Apple/Adreno/Mali architectures that bin triangles into on-chip tile SRAM before shading.
+    - Load/Store action hygiene (DontCare / Memoryless) | Clearing or discarding transient depth/G-buffer attachments on tile end so they never flush to slow external DRAM. | fail=Unnecessary depth-buffer Store drains battery and halves mobile frame rate
+    - Subpasses / Programmable Blending | Reading previous G-buffer tile pixel directly from on-chip tile memory in the lighting pass with zero external memory traffic.
+  - Post-transform vertex cache optimization (Forsyth / meshoptimizer) | Reordering index buffers so consecutive triangles reuse recently shaded vertices in the GPU's FIFO cache.
+  - Overdraw and vertex-fetch reordering | Sorting triangle clusters by view direction and packing vertex buffers sequentially to maximize memory prefetching.
+  - Half-precision quantized vertex attributes | Packing normals (10_10_10_2 or octahedral SNORM16), UVs (float16), and positions (UNORM16 inside AABB) to slash vertex bandwidth.
+  - Linear Blend Skinning (LBS) vs Dual Quaternion Skinning (DQS) | LBS suffers candy-wrapper volume collapse when wrists or shoulders twist 180 deg; DQS preserves volume cleanly at slightly higher shader cost.
+  - Morph targets (blendshapes) in compute/vertex buffers | Adding sparse delta-position/normal buffers for facial animation without ballooning per-frame vertex memory.
+  - Topology, subdivision and curvature | Mesh structure rules that prevent shading pinch and animation collapse.
+    - Poles (N-gons, 3-poles, 5-poles) | Vertices where 3 or 5+ edges meet; keep poles off high-curvature deforming zones so Catmull-Clark subdivision stays smooth.
+    - Supporting edge loops (holding edges) vs crease weights | Tightening bevel loops around hard edges vs OpenSubdiv semi-sharp crease tags.
+    - Weighted face normals (face-area / angle-weighted) | Weighting vertex normals by adjacent polygon area so single-bevel hard-surface panels shade dead-flat without normal maps. | why=Massive memory saver for sci-fi corridors and automotive interiors
+    - Smoothing groups / hard edges and UV splits | Every hard normal edge must be a UV seam when baking tangent-space normal maps. | fail=Hard edge inside a continuous UV island produces a glowing bright seam line across the bake
+  - Level of Detail (LOD), culling and streaming | Keeping millions of scene objects inside 8.short-interval (120Hz) or 16.short-interval (60Hz) budgets.
+    - Quadric Error Metric (QEM) mesh decimation | Garland-Heckbert edge-collapse simplification preserving silhouette curvature and UV seams automatically.
+    - Hierarchical LOD (HLOD) | Merging clusters of distant buildings/props into one combined mesh and atlas texture to slash draw calls.
+    - Screen-size LOD hysteresis / dithered cross-fade | Blending outgoing and incoming LOD meshes via screen-door blue-noise stipple so LOD transitions never visibly pop.
+    - Virtual Texturing (SVT / MegaTexture / Sparse Bindless) | Streaming only the exact 128x128 texture tiles visible on screen via GPU feedback buffer, enabling huge unique world textures in fixed VRAM.
+    - Geometry streaming and DirectStorage / GPU decompression | Loading LZ4/GDeflate-compressed mesh and texture chunks directly from NVMe into VRAM and decompressing in compute shaders to bypass CPU bottlenecks.
+  - Ping-pong structured buffers (alive/dead list) | Managing particle spawn, update, and death on GPU using atomic append/consume counters and DrawIndirect.
+  - Depth-buffer collision particles | Re-projecting particle world positions into the scene depth buffer to bounce sparks off walls and floors with zero CPU physics cost.
+  - Ribbon / trail mesh generation in compute | Generating camera-facing quad strips along spline histories for sword slashes, jet contrails, and lightning bolts.
+  - Signed-distance-field / vector-field GPU advection | Guiding smoke and sparks smoothly around characters using 3D fluid velocity textures.
+  - Vertex and index buffer micro-patterns | Low-level geometry feeding patterns.
+    - SoA vs AoS vertex streams | Splitting position-only stream for Z-prepass/shadows from attributes (normal/UV) for base pass. | why=Cuts Z-prepass memory bandwidth in half
+    - Position-only Z-prepass stream | Reading 12-byte XYZ only during depth pass instead of 48-byte interleaved vertex structs.
+    - Primitive restart index (0xFFFF / 0xFFFFFFFF) | Special index value separating triangle strips in one draw call.
+    - 16-bit vs 32-bit index buffers | Using uint16 indices for sub-65k meshlets halves index fetch bandwidth.
+    - Vertex pulling (programmable vertex fetch) | Fetching vertex attributes from a ByteAddressBuffer using SV_VertexID instead of fixed-function input assembler.
+    - Instanced ID packing | Packing instance transform index and material ID into SV_InstanceID or a compacted per-instance indirect buffer.
+    - Draw-ID indirect indexing (SV_DrawID) | Reading per-draw metadata inside MultiDrawIndirect shaders without rebinding constants.
+    - Winding-order culling (CW vs CCW) | Back-face culling rejecting a high share of closed-mesh triangles before pixel shading.
+    - Clip-plane / scissor-rect tight bounding | Setting hardware scissor rectangles around point-light screen bounds to skip empty pixels.
+    - Depth bounds test (DBT) | Hardware rejecting pixels outside [minZ, maxZ] range before launching deferred light shaders.
+    - Stencil-masked light volumes | Marking pixels inside a point-light sphere with stencil back-face pass to avoid shading out-of-range geometry.
+    - Conservative depth output (SV_DepthGreaterEqual / LessEqual) | Allowing pixel shaders to push depth further away while preserving hardware Early-Z rejection.
+  - Occupancy calculator (registers x threads vs SIMD file) | Checking exact VGPR allocation granularity (e.g. blocks of 4 or 8 VGPRs) so saving 2 registers can jump occupancy by 25%.
+  - Register live-range splitting | Recomputing a cheap dot product instead of keeping a vec3 alive across a long texture fetch to cut peak VGPRs.
+  - Loop unrolling ([unroll] vs [loop]) | Unrolling tiny fixed loops eliminates branch overhead; unrolling huge loops explodes instruction cache and VGPR pressure.
+  - Instruction-cache (I$) thrashing | Massive monolithic ubershaders spill out of L0 instruction cache and stall fetch -> split divergent material classes into separate passes.
+  - Denormal / NaN-safe clamp (saturate) | Using saturate(x) to bound intermediate BRDF terms cleanly.
+  - Shared-memory padding (+1 stride) | Declaring groupshared float tile[32][33] so column reads hit distinct 32-bank slots with zero bank-conflict stalls.
+  - Persistent threads / work-stealing compute | Launching fixed wave count pulling tasks from a global atomic queue for unbalanced BVH or fluid workloads.
+  - Subgroup ballot compaction | Computing active-lane destination offsets with WavePrefixCountBits() before writing compacted draw commands.
+  - Async copy / DMA engine overlap | Streaming texture uploads over copy queues concurrently with main graphics rendering.
+  - Fence vs Semaphore vs Barrier distinction | Barriers sync GPU-to-GPU inside a queue; Semaphores sync across queues; Fences sync GPU-to-CPU.
+  - Swapchain present modes (FIFO / Mailbox / Immediate) | FIFO = strict VSync; Mailbox = tear-free triple buffering; Immediate = tearing low-latency (paired with VRR/G-Sync/FreeSync)
+  - Reflex / Anti-Lag frame-queue pacing | Preventing CPU from running a few frames ahead of GPU so input-to-photon latency stays minimal.
+  - Register spilling to scratch memory | When live variables exceed hardware VGPR limits, the compiler spills registers to slow VRAM/L2 -> catastrophic frame-time cliff.
+  - Subgroup / Wave intrinsics (Shader Model 6.0+) | Using lane-to-lane shuffle and ballot instructions within a wavefront to perform parallel reductions without shared-memory barriers.
+    - WaveActiveSum / WavePrefixSum | Summing or scanning values across 32/64 threads in a handful of cycles directly in registers.
+    - WaveActiveBallot | Packing a per-lane boolean condition into a 64-bit bitmask to count active lanes or find the first active lane.
+    - WaveReadLaneFirst / WaveReadLaneAt | Broadcasting one lane's scalar value across the wave to enable scalarization of divergent resource indices.
+    - QuadReadAcrossX / QuadReadAcrossY / QuadReadAcrossDiagonal | Reading neighbor lanes inside a 2x2 pixel quad for custom derivatives and checkerboard reconstruction.
+    - Wave-size portability bug | Hardcoding 32-lane assumptions breaks on 64-lane AMD wavefronts (and vice versa) -> query WaveGetLaneCount()
+  - Bindless descriptor indexing | Indexing textures and buffers through a large GPU descriptor array so draw calls avoid frequent descriptor-set rebinding.
+  - Indirect draw-call compaction | Running a GPU compute culling pass that writes surviving mesh instances directly into an indirect draw buffer.
+  - Async compute queue overlap | Scheduling independent post-processing or shadow-culling compute dispatches alongside graphics passes to fill idle ALU slots.
+- Start from zero: what rendering is | Foundational concepts covering Rendering, 3D mesh, Vertex, Triangle.
+  - Rendering | Generating an image from a description of a 3D scene. | wiki=Rendering_(computer_graphics)
+  - 3D mesh | Set of vertices, edges and faces describing a 3D object's surface. | wiki=Polygon_mesh
+  - Vertex | Point in 3D space with attributes like position, normal and UV. | wiki=Polygon_mesh
+  - Triangle | Basic primitive GPUs rasterize. | wiki=Triangle_mesh
+  - GPU | Graphics processing unit, designed for massively parallel computation. | wiki=Graphics_processing_unit
+  - Shader | Small program running on the GPU that computes vertex positions or pixel colors. | wiki=Shader
+  - Graphics pipeline | Sequence of stages turning vertices into pixels. | wiki=Graphics_pipeline
+  - Pixel | Smallest element of an image. | wiki=Pixel
+  - Framebuffer | Memory holding the image being drawn. | wiki=Framebuffer
+  - Vector | Quantity with magnitude and direction; positions and directions in 3D. | wiki=Euclidean_vector
+  - Matrix | Rectangular array of numbers used to transform vectors. | wiki=Matrix_(mathematics)
+  - Coordinate system | Frame of reference for positions. | wiki=Coordinate_system
+  - Scene graph | Hierarchy of objects and transforms in a scene. | wiki=Scene_graph
+  - Camera | Viewpoint and projection defining what is rendered. | wiki=Virtual_camera_system
+  - Real-time rendering | Rendering fast enough for interactive frame rates. | wiki=Real-time_computer_graphics
+  - Offline rendering | Rendering without real-time constraints, as in film. | wiki=Rendering_(computer_graphics)
+- Transforms and spaces | Foundational concepts covering Model matrix, View matrix, Projection matrix, MVP matrix.
+  - Model matrix | Transform placing an object into world space. | wiki=Transformation_matrix
+  - View matrix | Transform moving the world into camera space.
+  - Projection matrix | Transform mapping camera space into clip space, perspective or orthographic. | wiki=3D_projection
+  - MVP matrix | Combined model, view and projection matrix.
+  - Object space (local space) | Coordinates relative to the object.
+  - Perspective divide | Dividing by w to convert clip space to NDC. | wiki=Transformation_matrix
+  - Perspective projection | Projection where distant objects appear smaller. | wiki=Perspective_(graphical)
+  - Orthographic projection | Projection without perspective foreshortening. | wiki=Orthographic_projection
+  - Field of view | Angular extent visible to the camera. | wiki=Field_of_view
+  - Quaternion | Four-component representation of 3D rotation avoiding gimbal lock. | wiki=Quaternion | prompt=Use quaternions for camera rotation to avoid gimbal lock.
+- The GPU pipeline and shader types | Foundational concepts covering Primitive assembly, Clipping, Fragment, Interpolation.
+  - Primitive assembly | Grouping vertices into triangles or lines. | wiki=Graphics_pipeline
+  - Clipping | Removing geometry outside the view volume. | wiki=Clipping_(computer_graphics)
+  - Fragment | Candidate pixel produced by rasterization with interpolated attributes.
+  - Interpolation | Computing attribute values across a triangle from its vertices. | wiki=Interpolation
+  - Depth buffer (z-buffer) | Buffer storing depth to resolve which surface is in front. | wiki=Z-buffering
+  - Depth test | Comparing fragment depth against the depth buffer. | wiki=Z-buffering
+  - Stencil buffer | Per-pixel integer buffer used to mask regions of the screen for portals, shadow volumes, and outline effects. | wiki=Stencil_buffer
+  - Blending | Combining fragment color with existing framebuffer color. | wiki=Alpha_compositing
+  - Back-face culling | Skipping triangles facing away from the camera. | wiki=Back-face_culling
+  - Draw call | Command issuing geometry to be rendered.
+  - Vertex buffer (VBO) | GPU buffer storing vertex data. | wiki=Vertex_buffer_object
+  - Index buffer | Buffer of indices reusing vertices across triangles.
+  - Uniform | Shader variable constant across a draw call.
+  - Attribute | Per-vertex input to the vertex shader.
+  - Varying | Value passed from vertex to fragment shader, interpolated.
+  - Geometry shader | Shader operating on whole primitives, able to emit new geometry. | wiki=Shader
+  - Tessellation shader | Shader subdividing patches into more geometry. | wiki=Shader
+  - Mesh shader | Modern shader stage replacing vertex input with flexible meshlets. | wiki=Shader
+  - GPGPU | General-purpose computing on GPUs. | wiki=General-purpose_computing_on_graphics_processing_units
+  - CUDA | NVIDIA platform for GPU computing. | wiki=CUDA
+  - Workgroup | Group of compute shader threads executing together.
+- Shader languages and basics | Foundational concepts covering GLSL, HLSL, WGSL, Shadertoy.
+  - GLSL | OpenGL Shading Language, the C-like shader language used across OpenGL and Vulkan graphics pipelines. | wiki=OpenGL_Shading_Language
+  - HLSL | High-Level Shading Language for DirectX. | wiki=High-Level_Shader_Language
+  - WGSL | WebGPU Shading Language, the modern memory-safe shader language designed for WebGPU. | wiki=WebGPU
+  - Shadertoy | Site for writing and sharing fragment shaders. | wiki=Shadertoy
+  - Fragment coordinate (fragCoord) | Pixel position available in a fragment shader.
+  - UV coordinates | Normalized 2D coordinates across a surface or screen. | wiki=UV_mapping
+  - swizzle | Accessing vector components in any order, like .xy or .zyx. | wiki=Swizzling_(computer_graphics)
+  - step and smoothstep | Functions for hard and smooth thresholds. | wiki=Smoothstep
+  - mix | Linear interpolation function.
+  - fract | Fractional part function, used for repeating patterns.
+  - Procedural shading | Computing appearance algorithmically rather than from textures. | wiki=Procedural_texture
+- Meshes and geometry processing | Foundational concepts covering Vertex normal, Face normal, Flat shading, Gouraud shading.
+  - Vertex normal | Normal per vertex for smooth shading. | wiki=Vertex_normal
+  - Face normal | Unit vector perpendicular to a polygon face, governing flat lighting and back-face culling.
+  - Flat shading | Shading model that assigns a single uniform color across each polygon face based on its face normal. | wiki=Shading
+  - Gouraud shading | Lighting computed per vertex and interpolated. | wiki=Gouraud_shading
+  - Phong shading | Normals interpolated per pixel before lighting. | wiki=Phong_shading
+  - Texture coordinate | UV coordinate mapping texture to surface. | wiki=UV_mapping
+  - Tangent and bitangent | Vectors defining the tangent space for normal mapping.
+  - Winding order | Order of vertices determining front face.
+  - Indexed mesh | Mesh storing shared vertices with index list.
+  - Instancing | Drawing many copies of a mesh in one draw call. | wiki=Geometry_instancing
+  - Meshlets (64-vertex / 64-126-triangle clusters) | Pre-partitioned small spatial clusters carrying bounding spheres and normal cones for per-meshlet frustum, occlusion, and backface cone culling on the GPU.
+  - Half-edge data structure | Mesh structure enabling efficient traversal. | wiki=Doubly_connected_edge_list
+  - Geometry processing | Algorithms for analyzing and modifying meshes. | wiki=Geometry_processing
+  - Laplacian smoothing | Smoothing mesh by moving vertices toward neighbor averages. | wiki=Laplacian_smoothing
+  - Remeshing | Changing mesh connectivity to improve quality.
+  - Point cloud | Set of points representing geometry. | wiki=Point_cloud
+  - Voxel | Volumetric pixel representing a value on a regular 3D grid, used for signed distance fields, destructible terrain, and global illumination. | wiki=Voxel
+  - Implicit surface | Surface defined as a level set of a function. | wiki=Implicit_surface
+  - Signed distance function (SDF) | Function returning distance to a surface, negative inside. | wiki=Signed_distance_function
+- Lighting and physically based shading | Foundational concepts covering Lambert diffuse, Phong reflection model, Blinn-Phong, Specular highlight.
+  - Lambert diffuse | Diffuse shading proportional to the cosine of the angle between normal and light. | wiki=Lambertian_reflectance
+  - Phong reflection model | Empirical model with ambient, diffuse and specular terms. | wiki=Phong_reflection_model
+  - Blinn-Phong | Variant using a halfway vector for specular.
+  - Specular highlight | Bright spot from mirror-like reflection. | wiki=Specular_highlight
+  - Ambient light | Constant approximation of indirect light.
+  - Attenuation | Decrease of light intensity with distance.
+  - Point light | Light emitting from a point.
+  - Directional light | Light with parallel rays, like the sun.
+  - Spot light | Directional cone-shaped light source with inner and outer falloff angles simulating theatrical or flash lighting.
+  - Shadow mapping | Rendering depth from the light to compute shadows. | wiki=Shadow_mapping
+  - PBR | Physically based rendering based on physical light transport. | wiki=Physically_based_rendering
+  - Microfacet theory | Modeling surfaces as many tiny mirrors with a roughness distribution.
+  - Cook-Torrance BRDF | Microfacet BRDF widely used in PBR. | wiki=Specular_highlight | prompt=Implement a Cook-Torrance BRDF with GGX normal distribution, Smith geometry and Schlick Fresnel.
+  - GGX distribution | Normal distribution function for microfacets.
+  - Fresnel | Angle-dependent reflectance. | wiki=Fresnel_equations
+  - Metallic-roughness workflow | PBR workflow using base color, metallic and roughness maps.
+  - Image-based lighting (IBL) | Lighting from environment maps. | wiki=Image-based_lighting
+  - Environment map | Texture storing surrounding light. | wiki=Reflection_mapping
+  - HDR | High dynamic range color representation storing luminance values beyond standard 0-to-1 display limits for physically accurate lighting and tone mapping. | wiki=High-dynamic-range_rendering
+  - Tone mapping | Mapping HDR values to display range. | wiki=Tone_mapping
+  - Gamma correction | Adjusting for nonlinear display response. | wiki=Gamma_correction
+  - Linear color space | Color space where values are proportional to light intensity. | prompt=Do lighting calculations in linear space and convert to sRGB at output.
+  - Normal mapping | Using a texture to perturb normals for detail. | wiki=Normal_mapping
+  - Parallax occlusion mapping | Technique simulating depth in textures by ray marching height maps. | wiki=Parallax_mapping
+- Global illumination, ray tracing and advanced techniques | Foundational concepts covering Ray tracing, Ray casting, Path tracing, Monte Carlo integration.
+  - Ray tracing | Rendering by tracing rays from camera into the scene. | wiki=Ray_tracing_(graphics)
+  - Ray casting | Finding intersections of rays with geometry. | wiki=Ray_casting
+  - Path tracing | Monte Carlo ray tracing simulating light paths. | wiki=Path_tracing
+  - Monte Carlo integration | Estimating integrals by random sampling. | wiki=Monte_Carlo_integration
+  - Global illumination | Simulating direct and indirect lighting. | wiki=Global_illumination
+  - Radiosity | Method computing diffuse interreflections. | wiki=Radiosity_(computer_graphics)
+  - Ambient occlusion | Darkening where ambient light is blocked. | wiki=Ambient_occlusion
+  - Screen space ambient occlusion (SSAO) | AO computed from depth buffer. | wiki=Screen_space_ambient_occlusion
+  - Deferred shading | Rendering geometry attributes to buffers, then lighting. | wiki=Deferred_shading
+  - Render target | Off-screen texture buffer that a GPU pass renders into for post-processing, shadow maps, or deferred G-buffers.
+  - Post-processing | Effects applied to the rendered image.
+  - Bloom | Post-processing optical glow bleeding outward from intense HDR highlights to simulate lens scattering. | wiki=Bloom_(shader_effect)
+  - Anti-aliasing | Signal-processing techniques that smooth jagged stair-step aliasing artifacts along high-contrast geometric edges. | wiki=Spatial_anti-aliasing
+  - MSAA | Multisample anti-aliasing, a hardware technique evaluating edge coverage at multiple sub-pixel samples while shading each pixel once. | wiki=Multisample_anti-aliasing
+  - BVH | Bounding volume hierarchy accelerating ray intersection. | wiki=Bounding_volume_hierarchy
+  - Raymarching | Stepping along rays, often using SDFs to find surfaces. | wiki=Ray_marching | prompt=Raymarch the SDF scene with sphere tracing and estimate normals from the SDF gradient.
+  - Sphere tracing (ray marching) | Advancing along a ray by the safe distance returned by the SDF until hitting surface epsilon. | wiki=Ray_marching
+    - Surface epsilon and distance-scaled termination | Growing hit threshold proportionally to ray distance t so distant thin surfaces do not burn hundreds of grazing steps.
+    - Over-relaxation (enhanced sphere tracing) | Stepping slightly past the conservative SDF radius (e.g. 1.2x-1.6x) and backing up if spheres fail to overlap. | why=Cuts step count substantially on smooth fields
+    - Finite-difference tetrahedral normal | Estimating SDF surface normal with only 4 evaluations at tetrahedron corners instead of 6 central-difference samples.
+    - Grazing-angle iteration explosion (halo cost) | Rays skimming just outside an SDF silhouette take dozens of tiny steps before missing -> biggest performance bottleneck in sphere tracing.
+    - SDF soft shadows (penumbra estimation) | Tracking minimum k*d/t ratio along a shadow ray to get smooth contact-hardening penumbrae in one single ray march.
+    - SDF ambient occlusion (multi-step probe) | Sampling the SDF at a handful of exponentially spaced distances along the normal to approximate cavity occlusion cheaply.
+  - SDF operations | Combining SDFs with union, subtraction, intersection and smooth blends. | wiki=Signed_distance_function
+  - Volumetric rendering | Rendering participating media like fog and clouds. | wiki=Volume_rendering
+  - Neural radiance field (NeRF) | Neural representation of a scene's radiance and density. | wiki=Neural_radiance_field
+  - Gaussian splatting | Representing scenes as many 3D Gaussians rendered by splatting. | wiki=Gaussian_splatting
+    - Virtual Memory Paging for 3D Gaussian Splatting | Streaming massive multi-million-splat scenes dynamically across GPU memory pages using tile-level visibility demand paging. | src=https://arxiv.org/abs/2506.19415 | frontier=2025
+    - ImprovedGS+ High-Performance CUDA 3DGS Rasterizer | Re-engineering radix-sort, tile binning, and backward-pass atomics in C++/CUDA to reduce memory traffic and speed up 3D Gaussian Splatting. | src=https://arxiv.org/abs/2603.08661 | frontier=2026
+    - Radiometrically Consistent Gaussian Surfels for Inverse Rendering | Aligning Gaussian surfel BRDF decomposition with physical energy conservation for accurate relighting and material extraction. | src=https://arxiv.org/abs/2603.01491 | frontier=2026
+    - Inter-Reflective Gaussian Splatting | Modeling multi-bounce indirect reflections inside 3D Gaussian representations for physically consistent inverse rendering. | src=https://arxiv.org/abs/2607.22780 | frontier=2026
+    - HairGS Strand-Level 3D Gaussian Hair Reconstruction | Representing anisotropic hair strands with elongated oriented Gaussians for real-time relightable hair rendering. | src=https://arxiv.org/abs/2509.07774 | frontier=2025
+  - Real-time ray tracing (RTX) | Hardware-accelerated ray tracing. | wiki=Ray_tracing_(graphics)
+  - DLSS | Deep learning super sampling, AI upscaling. | wiki=Deep_Learning_Super_Sampling
+- Space transformations and coordinate pipelines | Every matrix jump turning raw mesh vertex positions into lit screen pixels.
+  - Object (local) space to World space | Applying the Model matrix (Scale -> Rotate -> Translate) to place a mesh into the scene. | wiki=Transformation_matrix
+    - Non-uniform scale normal corruption | Transforming surface normals with a non-uniformly scaled Model matrix tilts normals off perpendicular. | rule=Always transform normals by the inverse-transpose of the upper 3x3 Model matrix (normal matrix) | fail=Squashed sphere gets dark inverted lighting bands
+    - Right-handed vs left-handed coordinate conventions | OpenGL/glTF/Blender (+Y or +Z up, RH) vs Direct3D/Unity (+Y up, LH) vs Unreal (+Z up, LH) | fail=Swapped handedness flips winding order and turns meshes inside-out
+    - Precision jitter at large world coordinates | IEEE 754 float32 loses sub-millimeter precision kilometers from the origin -> vertices snap and shimmer. | why=Solved by camera-relative rendering (subtracting camera world position in float64 on CPU before sending to GPU)
+  - World space to View (camera/eye) space | Multiplying by the inverse camera transform so the camera sits at the origin looking down -Z (or +Z)
+    - View-space Z linearization | Recovering linear eye-space depth from non-linear hardware depth-buffer values for SSAO, fog, and soft particles.
+  - View space to Clip space and NDC | Applying the perspective or orthographic projection matrix and dividing by W (perspective divide)
+    - Reverse-Z floating-point depth buffer | Mapping near plane to 1.0 and far plane (or infinity) to 0.0 in a float32 depth buffer. | why=Exponential float32 precision near 0 cancels hyperbolic 1/z compression, virtually eliminating distant Z-fighting | prompt=Switch the projection matrix and depth comparison to Reverse-Z (near=1, far=0, GREATER_EQUAL) to fix distant Z-fighting
+    - Infinite far plane projection | Placing the far plane at infinity with Reverse-Z so distant mountains and planets never clip.
+    - Homogeneous clip volume (-W.+W vs 0.+W) | OpenGL maps NDC Z to [-1, 1] while Direct3D/Vulkan/Metal map NDC Z to [0, 1]. | fail=Wrong depth range clips half the frustum or ruins shadow-map bias
+    - Frustum culling plane extraction | Pulling the 6 frustum planes directly from rows of the View-Projection matrix (Gribb-Hartmann method)
+  - NDC to Screen (viewport) space and rasterization | Mapping [-1, 1] XY to pixel coordinates and snapping triangle edges to sub-pixel sample grids.
+    - Pixel center convention (0.5, 0.5) | Sampling textures and screen positions at half-pixel centers to avoid half-texel blur shifts.
+    - Perspective-correct barycentric interpolation | Interpolating vertex attributes divided by W, then multiplying by interpolated 1/W per pixel. | fail=Affine (non-perspective) UV interpolation causes PS1-style warping on angled walls
+    - Screen-space partial derivatives (ddx / ddy / fwidth) | Computing finite differences across hardware 2x2 pixel quads to drive mip selection, procedural antialiasing, and flat normals.
+  - Tangent space and the TBN matrix | Local surface frame (Tangent, Bitangent, Normal) orienting tangent-space normal maps across curved meshes.
+    - MikkTSpace standard | Industry-standard tangent-basis generator shared by Blender, Substance, Unreal, and Unity. | fail=Baking a normal map in one tangent basis and rendering in another causes dark gradient seams across UV islands
+    - Gram-Schmidt re-orthogonalization | Re-orthogonalizing interpolated vertex tangent against vertex normal in the shader: T = normalize(T - dot(T, N) * N)
+    - Bitangent handedness (mirrored UVs) | Storing +1 or -1 in Tangent.w so mirrored character halves flip their bitangent cleanly instead of inverting lighting.
+    - OpenGL (+Y green) vs DirectX (-Y green) normal maps | Opposite green-channel conventions for upward surface slope. | fail=Wrong green channel makes embossed rivets look recessed and breaks specular highlights
+    - Derivative-based cotangent frame (no vertex tangents) | Computing TBN on the fly in the pixel shader using ddx/ddy of world position and UV. | why=Saves vertex buffer bandwidth when vertex tangents are unavailable
+- Signed Distance Fields (SDF), ray marching and procedural math | Implicit geometry and vector-math primitives behind shadertoy effects, volumetric clouds, and modern GI.
+  - Signed Distance Field (SDF) primitives and operations | Continuous function returning exact Euclidean distance to the nearest surface (negative inside, positive outside) | wiki=Signed_distance_function
+    - Exact vs bound (Lipschitz <= 1) SDF | Exact SDFs maintain |grad(f)| = 1 everywhere; non-uniform scaling breaks Lipschitz continuity and causes ray-marching overshoot.
+    - CSG boolean ops (union, intersection, subtraction) | min(a,b), max(a,b), and max(a,-b) combining implicit shapes with zero mesh topology surgery.
+    - Smooth minimum (smin / polynomial smooth union) | Blending two SDFs organically with a controllable fillet radius k (IQ's polynomial smin)
+    - Domain repetition (mod / round folding) | Folding world coordinates into a repeating cell to render infinite pillars or lattices in O(1) memory. | fail=Asymmetric shapes across cell boundaries cause ray-marching artifacts unless neighboring cells are checked
+    - Distance-field bounding volumes (BVH / 3D texture SDF) | Pre-baking mesh SDFs into 3D textures (like Unreal Mesh Distance Fields) for fast soft shadows and Lumen GI.
+  - Vector swizzling and shader math tricks | Zero-cost register-lane reordering and branchless arithmetic idioms.
+    - Component swizzling (v.xzy, c.rrra) | Free GPU lane remapping on vector registers; avoids temporary copies and keeps HLSL/GLSL concise.
+    - Branchless step / smoothstep / mix idioms | Replacing divergent if/else with step(), smoothstep(), clamp(), and mad/fma instructions. | why=Eliminates warp execution mask divergence on simple per-pixel math
+    - Fast reciprocal sqrt and rcp | Hardware special-function unit (SFU) approximations used inside normalize() and inverse-square falloff.
+  - Procedural noise and domain warping | Building organic clouds, marble, water, and terrain entirely from math.
+    - Value noise vs Perlin gradient noise vs Simplex noise | Lattice-interpolated random gradients; Simplex reduces grid-aligned directional artifacts and scales better to 3D/4D.
+    - Worley (Voronoi / cellular) noise | Distance to nearest jittered feature points for caustics, cracked mud, scales, and bubbly foam.
+    - Fractal Brownian Motion (fBm) | Summing octaves of noise with lacunarity (frequency multiplier, often ~2.0) and gain/persistence (amplitude multiplier, often ~0.5)
+    - Curl noise (divergence-free flow) | Taking the curl of a 3D potential noise field to drive turbulent particle advection without clumping or sinks.
+    - Blue noise vs white noise | High-frequency spatially uniform random patterns whose error vanishes under human eye low-pass filtering. | why=Essential for stochastic dithering, ray-march jitter, and TAA-resolved soft shadows
+- Physically Based Rendering (PBR), BRDFs and subsurface transport | Energy-conserving light-surface interaction models powering modern real-time and offline engines.
+  - Albedo vs diffuse vs base color | Separating true physical surface reflectance from baked lighting or specular tint.
+    - Metallic-Roughness vs Specular-Glossiness workflows | glTF/Unreal standard (BaseColor + Metallic + Roughness) vs legacy Spec/Gloss; never paint shadows into albedo.
+    - Calibrated albedo luminance range | Real-world charcoal rarely drops below ~30-50 sRGB and fresh snow rarely exceeds ~240 sRGB. | fail=Pure black (0) or pure white (255) albedo breaks GI bounce energy and clips tone mappers
+    - Lambertian vs Oren-Nayar / Burley (Disney) diffuse | Lambert ignores surface roughness; Burley adds grazing retro-reflection matching dusty clay, plaster, and rough cloth.
+- Aliasing, filtering, color encoding and quantization | Why shaders shimmer, crawl, blur, or show ugly gradient stripes, and how veterans eliminate every artifact.
+  - Nyquist limit and spatial/temporal aliasing | Sampling frequencies above half the pixel rate fold down into shimmering Moire patterns and crawling jaggies. | wiki=Nyquist_frequency
+    - Geometric edge aliasing vs shader/specular aliasing | MSAA solves triangle-edge jaggies but does nothing for sub-pixel normal-map specular sparkles.
+    - Toksvig / LEAN / Kaplanyan specular antialiasing | Widening surface roughness automatically in shader mip chains where normal-map variance is high. | prompt=Add screen-space normal-derivative roughness filtering (Kaplanyan) to stop distant anodized edges from sparkling
+    - Temporal Anti-Aliasing (TAA) and sub-pixel jitter | Halton-sequence camera jitter accumulating history across frames with motion vectors and neighborhood color clamping. | fail=Ghosting behind fast moving objects and softened textures without CAS sharpening
+    - Upscalers (DLSS / FSR / XeSS / TSR) | Temporal + ML reconstruction rendering at lower internal resolution and reconstructing crisp native edges.
+  - Mipmapping and anisotropic filtering | Pre-filtered power-of-two texture pyramids preventing texture swimming. | wiki=Mipmap
+    - 1.33x mipmap memory overhead | A full 2D mip chain adds 1/3 (33.3%) extra VRAM while slashing texture cache misses and shimmering.
+    - Bilinear vs Trilinear vs Anisotropic (2x-16x) filtering | Trilinear blends adjacent mips isotropically (blurring oblique floors); anisotropic samples an elliptical footprint along the screen-space major derivative axis.
+    - Explicit LOD and gradient sampling (SampleLevel / SampleGrad) | Passing analytical derivatives inside divergent branches or procedural UV seams so GPU quad derivatives do not spike to the coarsest 1x1 mip. | fail=UV seam jump causes a 1-pixel dark line from wrong ddx/ddy mip selection
+    - Texture compression (BC1-BC7 / ASTC) | Block-compressed GPU formats unpacked on the fly by texture units: BC5 for 2-channel normal maps (reconstruct Z), BC6H for HDR cubemaps, BC7 for high-quality RGBA.
+  - Banding, dithering and color-space hygiene | Eliminating 8-bit quantization steps and broken gamma math.
+    - Linear lighting vs sRGB storage | All lighting math must run in linear space; sRGB albedo textures decode on fetch and final output encodes to sRGB (or PQ/ST.2084 for HDR10) | fail=Adding lights in sRGB gamma space causes muddy dark midtones and clipped harsh highlights
+    - Interleaved Gradient Noise (IGN) and triangular-PDF blue-noise dithering | Adding sub-LSB triangular-distributed noise before 8-bit quantization to erase sky and fog banding completely.
+    - Filmic tone mapping (ACES / AgX / Khronos PBR Neutral) | Compressing high-dynamic-range scene luminance into [0,1] display range while desaturating intense highlights cleanly. | fail=Naive Reinhard or clamp clips bright orange fire into ugly neon yellow (hue skew)
+- Stylized NPR (Non-Photorealistic Rendering) and real-time VFX tricks | Artist-driven shading techniques used in anime, indie games, UI shaders, and spell VFX.
+  - Matcap (Material Capture) shading | Indexing a 2D pre-lit sphere texture directly using view-space normal XY (N_view.xy * 0.5 + 0.5) | why=Gives ZBrush-style clay, chrome, or iridescent styling in one texture fetch and zero light loops
+  - UV manipulation, scrolling and polar coordinates | Animating fire, portals, shockwaves, and waterfalls with pure UV math.
+    - UV panning and dual-layer flow scrolling | Scrolling two noise textures at prime-ratio speeds and scales to hide obvious tiling loops.
+    - Polar coordinate mapping (atan2, length) | Converting Cartesian UV to (angle, radius) to author radial energy beams, vortex portals, and shockwave rings. | fail=atan2 discontinuity seam at +/-pi spikes hardware ddx/ddy and triggers a 1-pixel coarse mip line -> fix with explicit SampleGrad or frac(angle)
+    - Flow maps (vector-field UV advection) | Storing 2D velocity vectors in RG channels and blending two half-cycle-offset phase samples to make water flow continuously around rocks without stretching.
+    - Flipbook (sprite-sheet) blending and motion vectors | Cross-fading adjacent explosion frames using baked optical-flow motion vectors so low-FPS flipbooks play silky smooth at 120 Hz.
+    - Triplanar projection | Blending XY, XZ, and YZ world-space texture projections weighted by abs(worldNormal)^k so cliffs and procedural terrain never stretch UVs.
+  - Fresnel rim lighting, alpha clipping and dissolve VFX | Edge-driven highlights and crisp silhouette cutouts.
+    - View-dependent Fresnel rim | pow(1.0 - saturate(dot(N, V)), power) highlighting character silhouettes, force fields, and velvet edges.
+    - Alpha clip (alpha test / discard) vs alpha blend | Binary pixel cutout using clip(alpha - cutoff) vs sorted translucent blending; alpha-to-coverage (A2C) converts MSAA subsamples into smooth foliage edges without sorting.
+    - Noise-threshold dissolve with emissive burn edge | Driving clip(noise - progress) while adding a bright glowing band where (noise - progress) < edgeWidth.
+    - Depth-fade soft particles | Comparing particle depth against opaque scene depth buffer and fading alpha smoothly where billboards intersect walls or ground. | why=Eliminates harsh straight intersection lines on smoke and fog cards
+    - Refraction / screen-space distortion | Perturbing opaque scene-color UVs with a normal map to render heat haze, glass bottles, and shockwaves.
+- GPU execution architecture, bottlenecks and hardware counters | How NVIDIA warps and AMD wavefronts actually run your shader code on silicon.
+  - Draw calls, state changes and CPU submission overhead | Minimizing pipeline bubbles between CPU command recording and GPU execution.
+    - Pipeline State Object (PSO) switching cost | Changing shaders, blend state, or depth state stalls GPU front-end; sort draws by PSO, then material, then front-to-back depth.
+    - GPU instancing and DrawIndirect / MultiDrawIndirect (MDI) | Drawing thousands of rocks, foliage, or props in a single GPU-driven draw call culled by compute shaders.
+    - Bindless resources (descriptor indexing) | Accessing all scene textures and buffers via integer indices inside shaders, eliminating per-draw descriptor rebinding.
+    - Shader permutation explosion and PSO hitching | Combinatorial #ifdef flags spawning tens of thousands of shader variants -> causes gameplay shader-compilation stutters unless pre-warmed or replaced with ubershaders.
+  - Overdraw, quad overdraw and Early-Z rejection | Wasted pixel-shader work on hidden or tiny triangles.
+    - Opaque front-to-back Z-prepass (Early-Z / Hi-Z) | Rendering depth first (or sorting opaque front-to-back) so hardware Hierarchical-Z rejects occluded fragments before the pixel shader even launches.
+    - How discard / clip() / SV_Depth kills Early-Z | Writing custom depth or calling discard forces hardware to disable Early-Z write-ahead, making foliage and cutout decals unexpectedly expensive. | why=Keep discard out of opaque base shaders; split alpha-tested geometry into its own pass
+    - 2x2 pixel quad rasterization and helper lanes | GPUs always shade pixels in 2x2 quads so ddx/ddy work; tiny sub-pixel triangles waste up to 75% of ALU lanes as discarded helper pixels. | fail=Dense un-LOD'd high-poly meshes at distance explode quad overdraw even when triangle count looks modest
+    - Transparent overdraw stack | Layered smoke/cloud particles cannot use Early-Z and multiply fragment bandwidth linearly with layer count -> fix with tight cutout sprite meshes and quarter-res offscreen particle buffers.
+  - Register pressure (VGPR / SGPR) and GPU occupancy | How compiler register allocation caps hardware latency hiding.
+    - Warp (NVIDIA, 32 threads) vs Wavefront (AMD, 32 or 64 threads) | Lockstep SIMT execution group sharing one instruction pointer across lanes.
+    - VGPR (Vector General-Purpose Register) pressure | Per-thread register count allocated at compile time for worst-case live variables across the entire shader. | rule=AMD GPUOpen notes occupancy is assigned wavefronts divided by max SIMD slots (e.g., 16 on RDNA2+); heavy VGPR spikes cut active waves and hurt memory-latency hiding
+    - SGPR (Scalar Register) promotion | Uniform values identical across all threads in a wave live in cheap scalar registers and scalar ALU units.
+    - Latency hiding vs cache thrashing | Higher occupancy hides texture/memory latency in latency-bound shaders, but can hurt memory-bound shaders by thrashing L1/L2 caches. | rule=AMD GPUOpen emphasizes occupancy is not a silver bullet: profile in RGP/Nsight first
+    - Half-precision (fp16 / min16float) packing | Packing two 16-bit floats into one 32-bit VGPR doubles ALU throughput and halves register footprint on modern GPUs.
+  - Branch divergence and wavefront stalling | Why SIMT GPUs hate incoherent if/else and uncoalesced memory reads.
+    - Execution mask serialization (branch divergence) | When threads in the same 32/64-thread warp take different branches of an if/else, hardware executes both paths serially with masked-off lanes. | why=Uniform/coherent branches (same across whole warp) are nearly free; noisy per-pixel divergent branches double cost
+    - Wavefront stall reasons (VALU, VMEM, LDS, barrier) | Classifying why a wave sits idle: waiting on texture/buffer fetch (VMEM), math pipe saturation (VALU), shared-memory bank conflict (LDS), or sync barrier.
+    - Memory coalescing and texture cache locality | Adjacent threads in a warp reading contiguous addresses merge into one cache line transaction; random pointer chasing wastes 90%+ of memory bus bandwidth.
+    - LDS / Shared Memory bank conflicts | Compute shader threads in the same wave accessing different addresses on the same shared-memory bank serialize into multi-cycle stalls -> fix with +1 padding stride.
+- Rendering architectures: Forward, Deferred, Clustered and Visibility Buffers | Choosing the frame-graph pipeline that matches your light count, transparency, and hardware budget.
+  - Forward vs Forward+ (Tiled / Clustered Forward) | Shading meshes directly in one geometry pass, optionally culling thousands of lights into 3D frustum clusters via compute shaders.
+    - Clustered light culling (3D froxels) | Dividing the view frustum into X-Y tiles and exponential Z slices so each pixel loops only over lights overlapping its tiny 3D cluster. | why=Eliminates depth-discontinuity light bloat that hurts 2D tiled culling while preserving MSAA and arbitrary per-material BRDFs
+    - Light-loop scalarization (WaveActiveBitOr / ballot) | Merging divergent cluster light indices across a warp so all lanes read the same light struct in SGPRs.
+  - Deferred shading and G-Buffer layout | Splitting geometry rasterization (writing attributes to Multiple Render Targets) from full-screen lighting passes. | wiki=Deferred_shading
+    - G-Buffer fat-bandwidth bottleneck | Storing albedo, octahedral-encoded world normal, roughness, metallic, AO, and shading-model ID across tightly bit-packed MRTs. | cost=G-buffer write + read bandwidth dominates 4K frame budgets; pack normals to 16-bit octahedral RG instead of 64-bit RGBA16F
+    - Deferred limitations (MSAA, transparency, custom BRDFs) | Deferred breaks native hardware MSAA, cannot shade overlapping transparent surfaces (requires separate forward pass), and forces every material into a fixed G-buffer schema.
+  - Visibility Buffer (VisBuffer) rendering | Writing only a tiny 32/64-bit (InstanceID + PrimitiveID) per pixel during rasterization, then shading materials in full-screen compute passes. | why=Tiny memory footprint, zero pixel-shader quad overdraw on micro-triangles (core to Unreal Nanite and modern engines)
+    - Analytic barycentric reconstruction in VisBuffer | Recomputing triangle vertex positions, UVs, and screen-space ddx/ddy derivatives inside the compute material shader from the stored PrimitiveID.
+  - Mesh Shaders and GPU-driven pipelines | Replacing fixed-function input assembler + vertex/tessellation/geometry shaders with compute-like Task (Amplification) and Mesh shaders.
+    - Hi-Z two-phase occlusion culling | Culling meshlets against last frame's Hierarchical-Z pyramid, rendering visible ones, rebuilding Hi-Z, and re-testing disoccluded meshlets so zero popping occurs.
+    - Virtualized geometry (Nanite-style DAG LODs) | Hierarchical cluster DAG seamlessly swapping triangle density per screen-pixel error threshold with hardware + compute software rasterization for sub-pixel triangles.
+  - Hardware ray tracing (DXR / Vulkan Ray Tracing) | BVH acceleration structures (BLAS/TLAS) enabling hybrid shadows, reflections, and path-traced GI.
+    - BLAS (Bottom-Level) vs TLAS (Top-Level) Acceleration Structure | Per-mesh local triangle BVH (BLAS) instanced cheaply into a world-space scene BVH (TLAS) rebuilt every frame.
+    - Inline ray queries (RayQuery) vs RayGen/ClosestHit pipelines | Calling ray-traversal directly inside compute/pixel shaders without full shader-binding-table (SBT) dispatch overhead.
+    - ReSTIR (Reservoir-based Spatiotemporal Importance Resampling) | Reusing candidate light samples across neighboring pixels and previous frames to resolve millions of emissive area lights in real time with minimal noise. | wiki=Spatiotemporal_reservoir_resampling
+    - Spatiotemporal denoising (SVGF / NRD / ReBLUR) | Variance-guided bilateral filtering + temporal accumulation turning 1 ray-per-pixel noisy signals into clean reflections and GI.
+- Compute shaders, wave intrinsics and GPU synchronization | General-purpose GPU programming patterns powering modern clustering, culling, physics, and post-processing.
+  - Threadgroup / Workgroup execution model | 3D grid of Dispatch(X,Y,Z) launching threadgroups of numthreads(x,y,z) sharing fast on-chip LDS/Shared Memory.
+    - Threadgroup size multiples of wave size | Sizing workgroups to multiples of 32 (NVIDIA/RDNA) or 64 (GCN/CDNA) so trailing lanes never sit dark.
+    - Threadgroup memory barriers (GroupMemoryBarrierWithGroupSync) | Stalling all threads in a group until LDS writes become visible across the entire workgroup. | fail=Putting a barrier inside a divergent if-branch deadlocks the GPU (TDR crash)
+    - Atomic contention and privatization | Reducing global InterlockedAdd bottlenecks by accumulating into fast LDS or wave-level sums first, then doing one global atomic per wave/group.
+    - Parallel prefix sum (Blelloch / Kogge-Stone scan) | Building stream-compaction output offsets in O(log N) steps for GPU-driven culling and radix sort.
+    - GPU radix sort | Sorting millions of transparent particles or BVH Morton codes on the GPU using multi-pass 4-bit/8-bit histogram + prefix scan.
+    - Indirect dispatch (DispatchIndirect) | Letting one compute pass write the exact (X,Y,Z) threadgroup counts for the next pass without a CPU readback stall.
+  - Low-level graphics API synchronization (Vulkan / DX12 / Metal) | Explicit memory barriers, queues, and frame graphs replacing driver guesswork.
+    - Resource state transitions and pipeline barriers | Flushing L2/color/depth caches and waiting on stage masks between UAV write and SRV read. | fail=Missing UAV barrier causes intermittent flickering race conditions that vanish on another GPU vendor
+    - Split barriers (Begin / End) | Starting a cache flush early while independent GPU work overlaps, reducing pipeline bubble stalls.
+    - Async Compute queues | Overlapping compute passes (SSAO, light culling, particle sim, skinning) with graphics-pipe shadow or Z-prepass to fill idle SIMD units.
+    - Render Graph / Frame Graph (Frostbite model) | Declarative DAG of passes and transient resources that auto-inserts optimal barriers, culls unused passes, and aliases overlapping render-target VRAM.
+    - Transient memory aliasing | Reusing the same physical VRAM heap pages for non-overlapping render targets within one frame (cutting VRAM footprint by a substantial fraction)
+    - Descriptor heap / root signature / push constants | Putting tiny per-draw constants (matrix index, material ID) into fast inline root/push constants instead of allocating constant buffers.
+    - CPU-GPU ring buffer and frame-in-flight fencing | Double- or triple-buffering dynamic upload heaps gated by timeline semaphores so CPU never overwrites memory the GPU is still reading.
+    - GPU Hang / TDR (Timeout Detection and Recovery) | OS resetting the graphics driver when a shader infinite-loops or a single dispatch exceeds ~2 seconds -> debug with Aftermath / DRED breadcrumbs.
+- Shader compilers, IRs and math craft | What actually happens between HLSL/GLSL/WGSL source and silicon ISA.
+  - Compilation toolchain and intermediate representations | Modern cross-platform shader compilation pipelines.
+    - DXC (DirectX Shader Compiler) -> DXIL / SPIR-V | LLVM-based compiler turning HLSL into DX12 DXIL or Vulkan SPIR-V.
+    - Slang shader language | Modern modular shader language with generics, interfaces, and automatic differentiation (autodiff) compiling to HLSL, GLSL, SPIR-V, WGSL, Metal, CUDA.
+    - SPIRV-Cross and Tint / Naga | Cross-compiling SPIR-V to MSL (Metal), WGSL (WebGPU), or GLSL while preserving binding layouts.
+    - Offline ISA inspection (RGA / Nsight) | Reading actual GCN/RDNA/SASS assembly to verify FMA fusion, VGPR count, scalarization, and unexpected spills.
+    - Precisely controlling fast-math vs IEEE NaN propagation | Unchecked 0/0, sqrt(negative), or normalize(vec3(0)) produces NaN pixels that explode into giant black/white squares under bloom and TAA. | prompt=Guard every normalize, rsqrt, and pow(max(x, 0), p) against zero/negative inputs to prevent TAA/bloom NaN explosions
+  - Essential shader math and spatial representations | Compact encodings and transforms used across every AAA engine.
+    - Quaternions vs Euler angles vs Rotation matrices | Unit quaternions avoid gimbal lock, interpolate smoothly via slerp/nlerp, and pack into 4 floats (or 3 smallest-three)
+    - Dual quaternions | 8-float representation encoding rigid rotation + translation cleanly for volume-preserving skinning. | wiki=Dual_quaternion
+    - Octahedral normal encoding | Mapping 3D unit normals onto a 2D square [-1,1]^2 with near-uniform precision -> packs cleanly into two 8-bit or 16-bit channels.
+    - Orthonormal basis construction (Duff / Frisvad) | Building a branchless tangent frame from a single unit normal without polar singularities.
+    - Morton codes (Z-order curve) | Interleaving 2D/3D integer coordinate bits to map spatial proximity into 1D memory locality for BVH builds and tiled textures.
+    - Van der Corput / Halton / Sobol low-discrepancy sequences | Quasi-Monte Carlo sample patterns covering integration domains far more evenly than white pseudo-random numbers.
+    - R2 / Golden-ratio additive recurrence | Ultra-fast low-discrepancy 2D jitter sequence with zero lookup tables.
+    - Hash functions without sin() (PCG / Wang / xxHash / IQ integer hash) | Platform-deterministic integer bit-mixing hashes replacing sin(dot(.)) which varies wildly across GPU vendors and breaks at large UVs.
+    - Analytic derivatives for procedural shapes | Computing exact mathematical gradients of SDFs, waves, and noise instead of expensive finite-difference calls.
+    - Matrix-free plane/sphere/AABB/frustum tests | Fast branchless intersection helpers for compute culling and ray queries.
+- Volumetrics, atmosphere, water and specialized materials | Dedicated real-time shaders for nature, media, and complex surfaces.
+  - Volumetric fog and participating media | Simulating light scattering and absorption through air, mist, and god-rays.
+    - Froxel volumetric fog (3D frustum grid) | Injecting participating-media density and lighting into an exponential-depth 3D texture, temporally reprojecting, then ray-marching front-to-back in one compute pass.
+    - Beer-Lambert transmittance (exp(-sigma_t * d)) | Exponential light attenuation along a ray through homogeneous or heterogeneous media.
+    - Henyey-Greenstein phase function | Controlling forward vs backward scattering anisotropy g (clouds and dust scatter strongly forward toward the sun)
+    - Multi-scattering approximation (powder effect / dual-lobe) | Combining forward + backward phase lobes and octaves of attenuated optical depth so thick cumulus clouds look bright and fluffy instead of dark gray.
+    - Temporal reprojection + blue-noise ray-start jitter | Jittering each pixel's volumetric march offset per frame with blue noise and resolving smoothly via TAA/froxel history.
+  - Physically based sky and atmosphere (Hillaire / Bruneton) | Real-time Rayleigh + Mie atmospheric scattering across ground-to-orbit altitudes.
+    - Rayleigh scattering (1/lambda^4) | Wavelength-dependent air-molecule scattering producing blue daytime skies and red-orange sunsets. | wiki=Rayleigh_scattering
+    - Mie scattering (aerosols/haze) | Forward-peaked particulate scattering creating the glowing solar halo and horizon haze. | wiki=Mie_scattering
+    - Transmittance, Multi-scattering and Sky-View LUTs | Precomputing compact 2D lookup tables per frame so dynamic time-of-day atmospheric sky renders in sub-millisecond budget.
+  - Real-time water and ocean rendering | Combining surface optics, wave kinematics, and depth-aware transparency.
+    - Tessendorf FFT ocean spectrum (JONSWAP / Phillips) | Running inverse 2D FFT compute shaders to synthesize realistic wind-driven multi-scale ocean height, chop displacement, and Jacobian foam masks.
+    - Beer-Lambert underwater depth absorption | Attenuating red light fastest, then green, then blue based on refracted water column depth behind the surface.
+    - Caustics (chromatic dispersion / projected wave normals) | Focusing refracted light rays onto shallow sandbeds with slight RGB wavelength offset.
+    - Dual-normal shore foam and wetness darkening | Darkening porous wet sand/rock albedo and dropping roughness near the waterline via meniscus masks.
+  - Hair, fur, cloth, eyes and foliage shaders | Domain-specific shading models where standard metallic-roughness PBR fails.
+    - Marschner / Kajiya-Kay hair shading | Modeling cylindrical hair fibers with R (primary shifted specular), TT (transmitted backlit glow), and TRT (secondary colored specular) lobes.
+    - Hair cards vs strand-based grooming | Alpha-tested/A2C hair cards for performance vs individual GPU-tessellated Bezier strands with deep opacity maps / visibility-buffer hair rasterization.
+    - Cloth / Fabric BRDF (Estevez-Kulla sheen + micro-cylinder) | Rendering grazing velvet fuzz, silk anisotropic weave highlights, and translucent subsurface weave.
+    - Realistic eye shader | Refracting the iris through a curved glossy cornea dome, caustic iris focus, wet tear-line meniscus mesh, and sclera subsurface scattering.
+    - Foliage two-sided shading and wind LOD | Flipping normals on backfaces, adding backlit subsurface transmission, and fading leaf cards smoothly into impostor billboards at distance.
+    - Octahedral impostors | Baking an entire 3D tree from 64-256 hemisphere angles into a single atlas and smoothly blending nearest views on a 2-triangle quad for huge forests.
+- Path tracing, Monte Carlo integration and global illumination | Offline-to-realtime light-transport theory every senior graphics engineer needs fluent command of.
+  - The Rendering Equation (Kajiya 1986) | L_o = L_e + integral(f_r * L_i * cos(theta) dw) governing all physically based light transport. | wiki=Rendering_equation
+    - Monte Carlo estimator (1/N * sum(f(x)/p(x))) | Unbiased numerical integration using random samples; variance shrinks as 1/sqrt(N) (so 4x samples halves noise)
+    - Importance sampling (GGX VNDF) | Drawing sample directions proportional to the visible normal distribution (Heitz VNDF) to slash specular fireflies dramatically. | wiki=Importance_sampling
+    - Next Event Estimation (NEE) | Explicitly sampling direct light sources at every path bounce instead of hoping random rays accidentally hit tiny bulbs.
+    - Multiple Importance Sampling (MIS / Veach balance heuristic) | Combining BRDF sampling and light sampling with variance-optimal weights so both small bright lights and large glossy mirrors converge cleanly.
+    - Russian Roulette path termination | Probabilistically killing low-throughput deep bounce paths and boosting survivors by 1/p to keep the estimator unbiased while bounding path length.
+    - Firefly clamping vs unbiasedness | Capping indirect bounce radiance (e.g. max luma 10) trades tiny energy bias for clean noise-free frames.
+    - Path guiding | Learning spatial-directional radiance distributions online to steer indirect rays toward tiny bright doorway openings.
+  - Real-time Global Illumination architectures | Practical GI solutions shipping in modern game engines.
+    - Lightmaps and directional lightmaps (RNM / SH) | Offline-baked static GI stored in non-overlapping UV1 charts with texel-density control and seam padding. | fail=Overlapping UV1 islands or missing chart gutter padding cause dark black bleed seams on walls
+    - Light probes and tetrahedral interpolation | Placing sparse 3D SH probes across levels so dynamic characters receive smooth bounced lighting.
+    - Screen-Space GI (SSGI) | Short-range depth-buffer ray marching adding contact color bleed, paired with world-space fallback for off-screen walls.
+    - Voxel Cone Tracing (VXGI) | Voxelizing scene radiance into a 3D mipmapped clipmap and tracing wide cones for approximate diffuse/specular bounces.
+    - Radiance Cascades | Multi-resolution angular/spatial probe hierarchy exploiting the penumbra theorem (near probes need spatial resolution, far probes need angular resolution) for ringing-free 2D/3D GI.
+    - Surfel GI and World-Space Radiance Cache | Spawning persistent surface-element discs (surfels) updated asynchronously with ray tracing and queried cleanly across moving scenes.
+    - Unreal Lumen architecture | Hybrid software SDF ray tracing + hardware ray tracing + screen traces + surface cache cards delivering fully dynamic diffuse and specular GI.
+- Silicon-level GPU microarchitecture and memory hierarchy | Deep hardware leaves explaining why identical HLSL runs 5x faster after one layout change.
+  - GPU execution units and scheduling | Inside an NVIDIA SM or AMD Compute Unit (CU / WGP)
+    - Dual-issue / FP32+INT32 concurrent pipes | Overlapping address arithmetic (INT32) with shading math (FP32) inside the same clock cycle.
+      - MAD / FMA (Fused Multiply-Add) instruction packing | Writing a * b + c instead of separate multiplies and adds so the compiler emits one single-cycle FMA.
+        - Modifier-free saturate() and abs()/neg() | Free input/output instruction modifiers on GPU ALUs: saturate(x), abs(x), and -x cost zero extra cycles on most desktop GPUs.
+          - Special Function Unit (SFU) bottleneck | sin, cos, exp2, log2, rcp, rsqrt share a narrower pipe (typically 1/4 throughput of FP32 FMA)
+            - Fast polynomial approximation (minimax) | Replacing expensive acos() or pow(x, 2.2) in tight inner loops with low-degree polynomials or x*x.
+              - pow(x, 5) Schlick optimization | Computing float x2 = x*x; return x2*x2*x; (3 multiplies) instead of transcendental exp2(5 * log2(x))
+                - Compiler intrinsics vs manual algebra | Verifying in RGA/Nsight SASS whether DXC already lowered pow(x, 5) or left an SFU stall in the hot loop.
+    - Tensor Cores / Matrix Cores (WMMA / Cooperative Matrices) | Hardware 4x4/16x16 matrix-multiply-accumulate units accelerating neural shaders, DLSS, and neural texture compression.
+    - RT Cores (ray-box and ray-triangle traversal) | Dedicated fixed-function BVH intersection silicon offloading traversal from shader ALUs.
+      - Shader Execution Reordering (SER) | Dynamically sorting incoherent ray-tracing bounce threads by material/hit location to restore warp coherence.
+  - GPU memory hierarchy and bandwidth physics | Why almost all real-time shaders are memory-bound rather than ALU-bound.
+    - L0/L1 texture cache, L2 unified cache, and VRAM/HBM | Moving data from VRAM costs hundreds of cycles vs ~30 cycles from L1 -> keep working sets tile-resident.
+    - Delta Color Compression (DCC) and Hi-Z metadata | Hardware lossless framebuffer compression slashing render-target bandwidth by 2x-4x unless broken by raw UAV random writes.
+    - Swizzled / Tiled (Z-order) texture memory layout | GPUs store 2D textures in Morton-tiled blocks so both X and Y neighbor fetches stay inside one cache line.
+    - Constant buffer vs StructuredBuffer vs ByteAddressBuffer vs Texture | Uniform per-draw structs belong in constant/scalar cache; large indexed arrays in ByteAddressBuffer (raw 4-byte loads) for clean coalescing.
+    - Buffer Device Address (BDA) / GPU pointers | Passing 64-bit GPU virtual addresses directly in push constants for pointer-chasing scene graphs without binding tables.
+    - Texture fetch filtering cost tiers | Point/nearest = 1x, bilinear = 1x (hardware), trilinear = 2x, 16x anisotropic = up to 8x texture-unit cycles on oblique angles.
+    - 16-bit vs 32-bit vs 64-bit render target formats | Choosing R11G11B10F (32-bit HDR, no alpha) over RGBA16F (64-bit) halves HDR lighting and post-process bandwidth immediately. | fail=R11G11B10F has 1 less bit on Blue (10-bit) -> subtle green/magenta quantization shift if misused for dark gradients
+    - sRGB hardware decode vs manual pow(c, 2.2) | Always bind albedo textures as _SRGB format so the TMU decodes to linear for free before bilinear filtering (manual decode after bilinear filtering blurs in wrong gamma space)
+- Real-time area lights, decals, terrain and transparency | Specialized production rendering subsystems every AAA graphics team builds.
+  - Analytic area lights (Linearly Transformed Cosines / LTC) | Shading polygonal quads, discs, and tubes with physically accurate GGX specular reflections in closed form (Heitz et al.)
+    - LTC 2D lookup tables (M^-1 and Fresnel magnitude) | Two tiny 64x64 textures mapping (roughness, NdotV) to the inverse cosine warp matrix for exact polygon integration.
+    - Representative point approximation (Karis) | Cheaper sphere/tube specular trick finding the closest point on the light to the reflection ray.
+    - IES photometric light profiles | Real-world lighting-manufacturer angular intensity curves (1D/2D LUTs) giving architectural sconces authentic scalloped wall patterns.
+  - Deferred decals (DBuffer vs G-Buffer) | Projecting bullet holes, puddles, moss, and grime onto arbitrary world geometry using box volumes.
+    - DBuffer decals | Rendering decals into a dedicated pre-pass decal buffer before base-pass shading so decals correctly affect baked lightmaps, AO, and IBL.
+    - Decal normal-angle fade | Attenuating decal alpha smoothly when surface normal deviates from projector axis to prevent ugly stretched projection streaks on side walls.
+  - Large-world terrain rendering | Streaming and shading tens of square kilometers seamlessly.
+    - Geometry Clipmaps / CDLOD (Continuous Distance-Dependent LOD) | Nested concentric heightmap rings centered on the camera with vertex morphing so terrain LODs never crack or pop.
+    - Height-based texture splatting (blend modulation) | Blending mud, rock, and snow using heightmaps (e.g. mud fills cracks between cobblestones first) instead of blurry linear alpha weights.
+    - Virtual Heightfield Mesh / Runtime Virtual Texture (RVT) | Caching blended multi-layer terrain materials and decals into virtual texture tiles so complex 12-layer terrain costs one texture sample per pixel.
+    - Detail normal and macro-variation blending | Combining far macro albedo noise (killing repetition tiling) with near micro-normal detail maps via Reoriented Normal Mapping (RNM)
+      - Reoriented Normal Mapping (RNM) | Exact quaternion-like rotation blending a detail normal map cleanly onto a curved base normal map without flattening detail.
+  - Order-Independent Transparency (OIT) | Rendering overlapping glass, hair, and holograms without broken per-object painter's-algorithm sorting.
+    - Weighted Blended OIT (McGuire & Bavoil) | Single-pass depth-weighted accumulation + revealage target approximating multi-layer translucency fast on all GPUs.
+    - Per-pixel linked lists (A-buffer) | Storing exact fragment lists in a UAV buffer and sorting top-K fragments per pixel in a resolve pass.
+    - Moment-Based OIT (MBOIT) | Compact trigonometric/power transmittance moments approximating deep translucent optical depth in fixed memory.
+    - Dual-source blending | Outputting two RGB colors from one pixel shader to render physically accurate colored tinted glass (absorptive transmittance + additive specular reflection) in one draw call.
+- Neural rendering, Gaussian Splatting and modern real-time frontiers | Next-generation scene representations merging graphics pipelines with differentiable optimization.
+  - 3D Gaussian Splatting (3DGS) | Representing real-world scenes as millions of anisotropic 3D ellipsoids with opacity and Spherical Harmonics view-dependent color. | wiki=Gaussian_splatting
+    - EWA (Elliptical Weighted Average) splat projection | Projecting 3D covariance matrices via local affine Jacobian approximation into 2D screen-space ellipses.
+    - Tile-based 16x16 radix-sorted alpha blending | Duplicating splat keys per overlapped screen tile, GPU radix-sorting by depth, and front-to-back alpha-compositing in compute shaders.
+    - Popping artifacts in 3DGS | Global per-splat center-depth sorting swaps overlapping elongated splats abruptly during camera roll -> mitigated by StopThePop per-tile view-ray sorting.
+    - 2D Gaussian Splatting (2DGS) | Flattening ellipsoids into oriented surfels for cleaner depth maps and watertight mesh extraction.
+  - Differentiable rendering and inverse graphics | Computing gradients of rendered pixels with respect to mesh vertices, PBR textures, and camera pose.
+    - Nvdiffrast / Mitsuba 3 / Slang autodiff | Differentiable rasterizers and path tracers optimizing materials and geometry directly against real photographs.
+    - Neural Radiance Fields (NeRF) and Instant-NGP | Multiresolution hash-grid encodings queried by tiny MLPs along ray-marched volumetric paths.
+    - Neural Texture Compression (NTC) | Compressing high-res multi-channel PBR material stacks into tiny latent feature grids decoded on the fly by lightweight per-pixel MLPs in Tensor/Matrix Cores. | wiki=Texture_compression
+    - Neural Radiance Cache (NRC) | Small online-trained MLP predicting indirect multi-bounce GI radiance at path-traced secondary hits, terminating paths early with low bias.
+- Cross-API graphics engineering and WebGPU / shader ecosystems | Practical differences and traps across Vulkan, DX12, Metal, OpenGL, and WebGPU.
+  - WebGPU and WGSL engineering | Modern browser and cross-platform GPU API bringing compute shaders and explicit pipelines to the web.
+    - WGSL uniform buffer 16-byte alignment rules | Struct padding rules (vec3 aligns to 16 bytes, not 12) causing silent garbage reads when JS Float32Array offsets drift.
+    - Storage buffers vs uniform buffers | Uniform buffers are small (typically 64 KB) and broadcast-cached; storage buffers hold gigabytes and allow read_write compute access.
+    - Browser canvas alpha compositing (premultiplied vs opaque) | Forgetting premultiplied alpha on transparent WebGPU canvases produces dark gray fringes around glowing UI shaders.
+  - Cross-API coordinate and resource traps | Bugs that only appear when porting shaders from DX12 to Vulkan or Metal.
+    - UV origin (top-left vs bottom-left) | Direct3D/Vulkan/Metal put UV (0,0) at top-left; OpenGL puts (0,0) at bottom-left -> flipped normal maps and render-to-texture upside-down bugs.
+    - Matrix memory layout (row-major vs column-major) | HLSL defaults to column-major packing (mul(M, v)) while CPU math libraries vary -> transpose mismatch scrambles transforms silently.
+    - Push-descriptor / root-constant size budgets | Vulkan guarantees 128 bytes of push constants; DX12 caps Root Signatures at 64 DWORDs (256 bytes)
+    - Descriptor binding sets vs bindless heaps | Grouping frequency-tiered bindings (Set 0 = per-frame, Set 1 = per-pass, Set 2 = per-material, Set 3 = per-draw) to minimize pipeline rebinding.
+  - Z-fighting and near-plane discipline | Pushing camera near plane outward substantially increases depth precision on standard Z-buffers (or switch to Reverse-Z)
+  - Denormalized floats (subnormals) flush-to-zero (FTZ) | GPUs flush tiny subnormal floats to zero by default; relying on exact IEEE subnormals in scientific compute breaks parity.
+  - Half-float (fp16) max value (65504) overflow | Bright sun or emissive intensity > 65504 overflows fp16 to Infinity -> becomes NaN in next blend pass -> always clamp HDR radiance before storing to RGBA16F.
+  - Derivative quad bleed at triangle edges | Screen-space ddx/ddy inside a 2x2 quad crosses triangle silhouettes, picking up undefined helper-lane values if attributes are extrapolated wildly.
+  - Centroid interpolation (noperspective / centroid) | Pulling MSAA attribute interpolation point inside the covered triangle area so thin polygons never extrapolate UVs outside [0,1] and trigger black seam dots.
+  - Conservative rasterization | Marking every pixel touched even partially by a triangle (not just pixel centers) for voxelization, collision, and shadow-map thin-wire preservation.
+  - Variable Rate Shading (VRS) | Shading low-contrast peripheral or motion-blurred 2x2/4x4 pixel blocks once while keeping full-res depth/edge rasterization.
+  - Sampler Feedback | Hardware logging exact mip levels touched by every texture during shading to drive demand-paged Virtual Texture streaming.

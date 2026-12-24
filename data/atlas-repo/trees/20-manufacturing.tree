@@ -1,0 +1,276 @@
+# manufacturing | Manufacturing engineering
+O | Manufacturing engineering turns designs into products at scale, reliably and cheaply. The vocabulary covers processes (casting, forming, machining, joining, additive), production systems (job shop, batch, flow, lean), quality (tolerances, SPC, Six Sigma, capability) and planning (routings, takt time, MRP). Veterans think in terms of process capability, cycle time, yield and cost per part. Naming the process and the quality target tells an agent what constraints matter.
+R | Serope Kalpakjian and Steven Schmid, Manufacturing Engineering and Technology | https://www.pearson.com/
+R | Mikell Groover, Fundamentals of Modern Manufacturing | https://www.pearson.com/
+R | Wikipedia: Manufacturing | https://en.wikipedia.org/wiki/Manufacturing
+R | Wikipedia: Lean manufacturing | https://en.wikipedia.org/wiki/Lean_manufacturing
+R | NIST Manufacturing Extension Partnership | https://www.nist.gov/mep
+R | SME (Society of Manufacturing Engineers) | https://www.sme.org/
+R | MIT OpenCourseWare: manufacturing and design courses | https://ocw.mit.edu/search/?d=Mechanical%20Engineering
+
+- Foundations | Core concepts and practitioner terminology spanning Manufacturing, Raw material, Workpiece, Process.
+  - Manufacturing | Making goods from raw materials using processes and labor. | wiki=Manufacturing
+  - Raw material | Unprocessed input to production. | wiki=Raw_material
+  - Workpiece | Material being worked on.
+  - Process | Sequence of operations transforming inputs into outputs. | wiki=Process
+  - Batch production | Producing goods in groups. | wiki=Batch_production
+  - Mass production | Large-scale production of standardized goods. | wiki=Mass_production
+  - Job shop | Production of small quantities of varied products. | wiki=Job_production
+  - Continuous production | Nonstop production of bulk materials. | wiki=Continuous_production
+  - Assembly line | Production where products move through stations. | wiki=Assembly_line
+  - Cycle time | Time to complete one unit or operation. | wiki=Cycle_time
+  - Lead time | Time from order to delivery. | wiki=Lead_time
+  - Throughput | Rate at which finished units exit a production line per unit time, governing factory capacity and unit cost. | wiki=Network_throughput
+  - Yield | Share of good units produced. | wiki=Yield_(engineering)
+  - Scrap | Defective material that is discarded. | wiki=Scrap
+  - Rework | Corrective manufacturing operations performed on non-conforming units to bring them back within specification.
+  - Tolerance | Allowed variation in a dimension. | wiki=Engineering_tolerance
+  - Design for Manufacturing and Assembly (DFMA) | Minimizing part count, eliminating fastener ambiguity, and matching geometry directly to economical factory processes.
+    - Part-count consolidation | Merging multi-piece subassemblies into single molded, cast, or extruded components when tooling cost and serviceability allow.
+    - Self-locating and poka-yoke features | Adding asymmetric pins, ribs, or chamfers so components can only assemble in one correct orientation.
+    - Unidirectional top-down assembly | Designing enclosures so every subcomponent drops vertically onto one base chassis without flipping the fixture mid-line.
+    - Standard fastener rationalization | Standardizing on one or two screw sizes and drive heads across an entire product to cut feeder swaps and operator errors.
+  - Make-vs-buy and process selection | Choosing between in-house production, contract manufacturing, and process classes based on annual volume, tolerance, and tooling amortization.
+    - Volume-cost crossover analysis | Comparing zero-tooling CNC/3D-printing unit costs against amortized hard-tooling injection molding or stamping curves.
+    - Near-net-shape strategy | Selecting casting, forging, or powder metallurgy to get close to final geometry before finish machining critical datum faces.
+  - Engineering documentation and release control | Communicating unambiguous part intent between engineering, supply chain, and factory floor.
+    - Bill of Materials (EBOM vs MBOM) | Separating engineering functional hierarchy from manufacturing kitting, consumables, and assembly sequence structure.
+    - Engineering Change Order (ECO) discipline | Formalizing revision bumps, cut-in serial numbers, inventory disposition (use-as-is, rework, scrap), and supplier acknowledgment.
+    - Control Plan and FMEA linkage | Connecting Process FMEA failure modes directly to floor inspection stations, sample sizes, and reaction plans.
+  - Tolerance allocation and cost curves | Tightening a machined or molded tolerance exponentially increases inspection, tooling, and scrap cost; open non-critical dimensions generously.
+  - Datum consistency from design to inspection | Matching CAD functional datums directly to CNC workholding stops and CMM inspection fixtures so every stage speaks one coordinate language.
+  - Pilot run and ramp readiness | Stepping deliberately from engineering prototypes through pilot line trials to sustained multi-shift mass production.
+    - Run-at-Rate (R@R) validation | Running full production tooling continuously at target takt time to prove equipment, operators, and suppliers sustain yield under real pace.
+    - Golden sample and boundary limit boards | Signing off physical acceptable and unacceptable cosmetic limit samples jointly with contract manufacturers before mass shipment.
+  - Design for Serviceability and Disassembly (DFSD) | Placing wear items, batteries, seals, and fuses behind accessible panels with standard fasteners so field repair stays fast.
+  - Design for Packaging and Logistics (DFP) | Nesting enclosures and housings cleanly inside pallet footprints to cut freight volume and transit damage.
+  - Pilot-line lessons-learned tracker | Capturing every fixture snag, torque issue, and operator workaround during EVT/DVT builds so PVT tooling fixes them permanently.
+  - Dual-sourcing and tooling replication | Qualifying a second geographic supplier or duplicate cavity steel before volume spikes expose single-source fragility.
+  - Scrap-rate Pareto stratification | Ranking factory defects by financial and unit impact so engineering tackles the top two root causes first.
+- Processes: forming and casting | Core concepts and practitioner terminology spanning Casting, Sand casting (green sand and resin-bonded), Die casting, Investment (lost-wax) casting.
+  - Casting | Pouring molten material into a mold. | wiki=Casting
+  - Sand casting (green sand and resin-bonded) | Packing refractory sand around split patterns for large low-to-medium volume engine blocks, pump housings, and machine bases. | wiki=Sand_casting
+    - Expendable-mold metal solidification | Pouring molten alloy into compacted sand cavities shaped by reusable patterns and sand cores. | wiki=Sand_casting
+      - Gating and risering design (Chvorinov's rule) | Sizing feeders so their volume-to-surface-area modulus exceeds the casting section, ensuring risers solidify last and feed liquid shrinkage. | wiki=Chvorinov's_rule
+        - Directional solidification and chill placement | Inserting copper or graphite chills at thick bosses to accelerate local cooling toward the riser and prevent isolated liquid pockets.
+          - Shrinkage porosity and hot tearing | Internal voids or intergranular cracks formed when isolated molten pockets freeze under tensile restraint from rigid sand cores. | fail=Gas porosity from excessive binder moisture mimics shrinkage voids unless inspected by X-ray CT or metallography
+            - Ultrasonic and radiographic NDT (ASTM E155) | Comparing digital X-ray images of cast aluminum or steel sections against standard reference radiographs to grade porosity and inclusions before machining.
+  - Die casting | Casting metal under pressure into metal molds. | wiki=Die_casting
+  - Investment (lost-wax) casting | Building ceramic shells over wax patterns to cast intricate, near-net-shape stainless, titanium, or superalloy turbine hardware. | wiki=Investment_casting
+  - Injection molding | Injecting molten plastic into a mold. | wiki=Injection_moulding
+    - Cavity fill, pack, and cooling cycle control | Coordinating screw velocity profile, switchover pressure, holding time, and mold coolant flow to produce repeatable thermoplastic parts. | wiki=Injection_moulding
+      - Velocity-to-pressure (V/P) switchover calibration | Transitioning from flow-rate control to holding-pressure control just before complete cavity fill to prevent mold flash and overpacking.
+        - Gate freeze-off study | Weighing molded parts incrementally across increasing hold times until part weight plateaus, proving the gate has solidified and extra pack time adds only cycle cost.
+          - Volumetric shrinkage and warpage anisotropy | Differential cooling contraction between flow-direction and cross-flow-direction polymer chains, especially acute in glass-fiber-filled resins.
+            - Conformal cooling channels (DMLS mold inserts) | Additive-manufactured mold cores with curved coolant passages following complex part contours to eliminate hot spots and reduce differential warpage. | fail=Blocked micro-channels from untreated cooling water cause sudden cycle drift and local sink marks
+              - Scientific molding (decoupled molding) process window | Documenting viscosity curves, cavity-balance fill studies, and pressure-loss profiles so any press can reproduce validated parts independently of machine age.
+  - Blow molding (extrusion, injection, stretch) | Inflating hollow heated parisons inside split molds for bottles, ducts, and fluid reservoirs. | wiki=Blow_molding
+  - Extrusion | Pushing material through a die to form a profile. | wiki=Extrusion
+  - Forging | Shaping metal with compressive force. | wiki=Forging
+  - Rolling | Reducing thickness by passing between rollers. | wiki=Rolling_(metalworking)
+  - Stamping | Pressing sheet metal into shapes. | wiki=Stamping_(metalworking)
+  - Deep drawing | Forming sheet metal into cup shapes. | wiki=Deep_drawing
+  - Bending | Deforming material about an axis. | wiki=Bending_(metalworking)
+  - Powder metallurgy (press-and-sinter) | Compacting metal powders in rigid dies and sintering in controlled-atmosphere furnaces for high-volume gears, bushings, and oil-impregnated bearings. | wiki=Powder_metallurgy
+  - Sintering | Bonding particles by heat without fully melting. | wiki=Sintering
+  - Thermoforming | Heating plastic sheet and forming it over a mold. | wiki=Thermoforming
+  - Sheet-metal stamping and forming | Shaping flat metal coils rapidly via mechanical or hydraulic presses.
+    - Progressive die stamping | Advancing a metal strip sequentially through piercing, blanking, bending, and cutoff stations inside one continuous multi-stage die.
+    - Deep drawing and draw-bead control | Pulling sheet blanks into deep cups or pans while controlling blank-holder pressure to prevent flange wrinkling or wall tearing.
+    - Springback compensation | Over-bending sheet metal past nominal angle or coining the bend radius to offset elastic recovery after punch release. | wiki=Springback_compensation
+    - Minimum bend radius and grain direction | Aligning sharp bends perpendicular to rolling grain direction so high-strength aluminum or steel does not crack along outer fibers.
+    - K-factor and bend allowance | Computing neutral-axis shift inside bent sheet metal so flat laser-cut patterns fold accurately to finished dimensions.
+    - Hydroforming and turret punching | Forming complex tubular sections with pressurized fluid or punching low-volume sheet enclosures without dedicated hard dies.
+  - Metal casting processes | Pouring or injecting molten metal into cavities for complex internal passages and thick structural housings.
+    - High-Pressure Die Casting (HPDC) | Injecting molten aluminum, zinc, or magnesium into reusable steel dies at high velocity for thin-walled high-volume housings.
+    - Vacuum-assisted die casting | Evacuating air from the die cavity prior to shot injection to cut trapped gas porosity and allow subsequent heat treatment or welding.
+    - Gravity permanent-mold and low-pressure casting | Filling reusable metal molds gently from below to reduce turbulence and oxide inclusions in structural aluminum wheels and knuckles.
+    - Solidification shrinkage and riser design | Placing exothermic risers and chills strategically so directional solidification feeds liquid metal into thick hubs without internal voids.
+  - Forging and bulk deformation | Compressing heated or cold metal billets to align grain flow along primary load paths for superior fatigue strength.
+    - Closed-die (impression-die) forging | Shaping heated billets between contoured dies with controlled flash gutters to produce high-strength crankshafts and aerospace brackets.
+    - Cold heading and thread rolling | Forming fasteners at room temperature and rolling threads rather than cutting them so continuous work-hardened grain lines boost shear strength.
+    - Metal extrusion and drawing | Pushing aluminum billets through steel profile dies or pulling wire/tube through reduction dies for constant cross-sections.
+  - Polymer and composite forming | Producing plastic enclosures, lenses, and lightweight carbon-fiber structures.
+    - Thermoforming and vacuum forming | Heating extruded plastic sheets and draping them over single-sided molds for large low-tooling medical housings and trays.
+    - Compression and transfer molding | Curing thermoset rubbers, silicone keypads, and SMC fiberglass charges under heat and hydraulic press pressure.
+    - Autoclave prepreg layup vs Resin Transfer Molding (RTM) | Weighing aerospace-grade carbon-epoxy consolidation against faster closed-mold liquid composite infusion.
+  - Sheet-metal burr direction and edge deburring | Orienting punched burr sides inward away from user touchpoints or tumbling/vibratory-finishing sharp edges cleanly.
+  - Coining, embossing and louvers | Stamping stiffening ribs, ventilation louvers, and local flatness coins directly into thin sheet enclosures to cut weight without losing rigidity.
+  - Die-casting draft, fillets and thermal fatigue | Designing generous internal radii and uniform wall transitions in HPDC housings to prevent hot tearing and die heat-checking cracks.
+  - Semi-solid metal (thixomolding) | Injecting partially solidified magnesium or aluminum slurries to lower turbulence, shrinkage porosity, and thermal shock on dies.
+  - Metal spinning and flow forming | Forming axisymmetric aluminum or steel cones, bells, and pressure cylinders over rotating mandrels with low tooling cost.
+  - Extrusion die swell and hollow-profile porthole dies | Accounting for welded internal seams inside hollow aluminum extrusions and specifying minimum wall thickness for consistent straightness.
+  - Sheet-metal hem and curl edges | Folding exposed sheet borders back 180 degrees (closed or teardrop hem) to stiffen thin panels and eliminate razor edges.
+  - Turret-punch nibbling vs laser cutting | Balancing fast low-cost louver/emboss forming on turret presses against smooth intricate contours on fiber lasers.
+  - Die-casting vacuum vent and chill-block placement | Routing thin corrugated chill vents at the last-to-fill cavity regions so trapped air escapes without molten aluminum flashing out.
+  - Lost-foam casting | Vaporizing expanded-polystyrene patterns inside unbonded sand to cast complex intake manifolds without internal core parting lines. | wiki=Lost-foam_casting
+  - Rotary swaging and tube bending | Using internal mandrels and wiper dies when bending thin-wall aluminum or stainless tubing to prevent outer-wall collapse and inner wrinkling.
+- Processes: machining, joining and additive | Core concepts and practitioner terminology spanning Machining, Turning, Milling, Drilling.
+  - Machining | Removing material with cutting tools. | wiki=Machining
+    - Subtractive chip formation and tool-workpiece dynamics | Removing metal via shear-plane plastic deformation governed by surface speed, feed per tooth, and depth of cut. | wiki=Machining
+      - Regenerative chatter and stability lobe diagrams | Self-excited tool vibration when current flute passes cut across waviness left by the previous pass, mapped as stable spindle-RPM pockets. | wiki=Machining_vibrations
+        - Variable-helix and variable-pitch endmills | Disrupting periodic tooth-passing frequencies geometrically so resonant harmonics cannot reinforce each other during deep slotting.
+          - Trochoidal high-efficiency milling (HEM) | Combining small radial engagement with full axial flute depth to keep chip thinning uniform, cut radial heat, and extend carbide tool life.
+            - Built-up edge (BUE) and thermal-shock chipping | Workpiece material pressure-welding onto the cutting edge at low speeds or carbide micro-fracturing under intermittent flood coolant. | fail=Using flood coolant on interrupted ceramic or dry-rated carbide cuts accelerates thermal fatigue cracks
+              - Probing and geometric tolerance verification (CMM) | Running in-machine spindle touch probes for work-offset alignment followed by coordinate measuring machine inspection against ASME Y14.5 datums.
+    - Agentic Additive Manufacturing Alloy Evaluation | Orchestrating thermodynamic simulation, printability diagnostics, and microstructural property screening via autonomous materials-engineering agents. | src=https://arxiv.org/abs/2510.02567 | frontier=2025
+    - Uncertainty-Aware RL for Extrusion Additive Manufacturing QA | Adapting extrusion parameters online under calibrated uncertainty bounds to suppress layer defects in real-time polymer additive manufacturing. | src=https://arxiv.org/abs/2503.00971 | frontier=2025
+  - Turning | Machining where the workpiece rotates, on a lathe. | wiki=Turning
+  - Milling | Machining with rotating cutters. | wiki=Milling_(machining)
+  - Drilling | Rotary cutting operation using a multi-point twist drill to produce cylindrical holes in solid stock. | wiki=Drilling
+  - Grinding | Abrasive machining for fine finish. | wiki=Grinding_(abrasive_cutting)
+  - CNC | Computer numerical control of machine tools. | wiki=Computer_numerical_control | prompt=Generate CNC toolpaths for 3-axis milling with a 6 mm end mill.
+  - Toolpath | Path a cutting tool follows. | wiki=Computer_numerical_control
+  - EDM | Electrical discharge machining using sparks to erode material. | wiki=Electrical_discharge_machining
+  - Laser cutting | Cutting with a focused laser beam. | wiki=Laser_cutting
+  - Water jet cutting | Cutting with high-pressure water, often with abrasive. | wiki=Water_jet_cutter
+  - Welding | Joining by melting and fusing materials. | wiki=Welding
+  - Brazing | Joining with a filler metal above 450 C without melting base metals. | wiki=Brazing
+  - Soldering | Joining with filler metal below 450 C. | wiki=Soldering
+  - Adhesive bonding | Joining process using structural polymers to bond dissimilar materials while distributing stress across the full joint area. | wiki=Adhesive
+  - Additive manufacturing | Building parts layer by layer. | wiki=3D_printing
+  - FDM (fused deposition modeling) | Extruding thermoplastic filament layer by layer. | wiki=Fused_filament_fabrication
+  - SLA (stereolithography) | Curing resin with a laser. | wiki=Stereolithography
+  - SLS (selective laser sintering) | Sintering powder with a laser. | wiki=Selective_laser_sintering
+  - DMLS | Direct metal laser sintering. | wiki=Selective_laser_sintering
+    - Surface finish | Texture of a surface, often measured as roughness Ra. | wiki=Surface_finish
+    - Heat treatment | Heating and cooling to change material properties. | wiki=Heat_treating
+    - Annealing | Heating and slow cooling to soften and relieve stress. | wiki=Annealing_(materials_science)
+    - Quenching | Rapid cooling of heated metal in water, oil, or air to lock in high-hardness martensitic crystal structure. | wiki=Quenching
+    - Tempering | Reheating quenched steel to reduce brittleness. | wiki=Tempering_(metallurgy)
+  - Subtractive CNC machining | Removing stock precisely with multi-axis milling, turning, and grinding centers.
+    - 3-axis vs 3+2 indexed vs simultaneous 5-axis | Balancing simpler fixtures and lower hourly rates against single-setup access to compound angles and sculpted impellers.
+    - Workholding and datum repeatability | Using soft jaws, zero-point pallet chucks, and vacuum fixtures to hold thin-walled parts without clamping distortion.
+    - Tool deflection and chatter suppression | Tuning stick-out ratio, climb-vs-conventional milling, radial engagement, and spindle RPM stability lobes to avoid surface ripple.
+    - Chip evacuation and coolant strategy | Clearing chips out of deep pockets with through-spindle coolant or air blast so recutting chips does not snap endmills or scar walls.
+    - Electrical Discharge Machining (Wire EDM and Sinker EDM) | Eroding hardened tool steel with controlled spark discharges to cut sharp internal corners and deep narrow ribs impossible with rotary cutters.
+    - Precision grinding, lapping and honing | Achieving sub-micron flatness, cylindricity, and mirror bearing races on hardened shafts and hydraulic bores.
+  - Joining and fastening technologies | Combining structural subassemblies permanently or serviceably.
+    - Arc welding (TIG/GTAW, MIG/GMAW) and distortion control | Managing heat-affected zone softening, weld sequence balance, and fixturing to prevent thin weldments from warping.
+    - Laser welding and electron-beam welding | Delivering deep, narrow low-heat-input welds for hermetic battery cans, medical implants, and aerospace gearboxes.
+    - Friction stir welding and ultrasonic welding | Solid-state joining of aluminum plates or thermoplastic housings without filler metal or melt-pool porosity.
+    - Structural adhesive bonding and surface prep | Controlling plasma/abrasive prep, bond-line gap beads, fixture cure time, and peel-vs-shear joint geometry.
+    - Brazing and soldering | Joining dissimilar metals or dense assemblies via capillary flow of lower-melting filler alloys in vacuum furnaces or reflow ovens.
+    - Self-clinching hardware (PEM) and blind rivets | Installing durable threads and rapid one-sided mechanical joints cleanly into thin sheet-metal chassis.
+  - Industrial additive manufacturing | Building complex internal channels, lattices, and bridge tooling directly from digital slices.
+    - Powder Bed Fusion (SLS, MJF, DMLS/LPBF) | Fusing nylon or metal powder layers selectively for functional brackets, conformal-cooled mold inserts, and patient-specific implants.
+    - Vat photopolymerization (SLA, DLP) and post-cure | Curing smooth high-detail resin parts for master patterns, dental aligners, and microfluidic prototypes.
+    - Support removal, depowdering and anisotropy | Orienting build axes to keep tensile loads along strong XY planes and leaving escape holes for trapped internal powder.
+  - Swiss-type CNC sliding-headstock turning | Machining long slender precision shafts, medical bone screws, and watch pinions with close guide-bushing support to eliminate deflection.
+  - Broaching, hobbing and gear shaping | Cutting internal keyways, splines, and involute gear teeth rapidly at commercial volumes.
+  - Thread-milling vs tapping | Using single-point helical thread mills in tough titanium or blind holes to avoid catastrophic broken-tap scrap on expensive parts.
+  - Surface-finish roughness specs (Ra, Rz) | Specifying arithmetic average roughness (Ra) and peak-to-valley height (Rz) explicitly on sealing faces, O-ring grooves, and bearing journals.
+  - Ultrasonic and vibration plastic welding | Designing triangular energy directors and shear joints in thermoplastics so high-frequency mechanical friction creates hermetic seams without adhesives.
+  - Heat-staking and threaded brass inserts | Melting thermoplastic bosses smoothly around knurled brass inserts or ultrasonic press-in studs for durable serviceable screw joints.
+  - Robotic MIG/laser seam tracking | Using optical laser profile sensors ahead of weld torches to compensate automatically for stamped-part fit-up variance.
+  - Hybrid additive-subtractive machining | Printing near-net-shape metal preforms via directed energy deposition (DED) or LPBF and finish-milling datum faces and bearing bores on a 5-axis CNC.
+  - High-Speed Machining (HSM) trochoidal toolpaths | Maintaining constant light radial chip load along looping arcs to cut deep slots in hardened steel and titanium without thermal shock.
+  - Cryogenic and minimum-quantity lubrication (MQL) | Atomizing micro-doses of lubricant or chilled air directly at the cutting edge to extend tool life while keeping shops cleaner.
+  - Orbital riveting and spin riveting | Forming smooth, low-stress mushroom heads on delicate plastic-to-metal assemblies without cracking brittle housings.
+  - Clinching (Tox-joining) sheet metal | Interlocking two overlapping sheet layers mechanically with a punch-and-die cold upset, requiring zero rivets or weld heat.
+  - Adhesive dispense bead control | Using automated vision-guided dispensing valves to hold uniform bead width, start-stop overlap, and zero air-bubble voids.
+- Production systems and lean | Core concepts and practitioner terminology spanning Lean manufacturing, Toyota Production System, Waste (muda), Just-in-time.
+  - Lean manufacturing | System focused on eliminating waste. | wiki=Lean_manufacturing
+  - Toyota Production System | Origin of lean, with just-in-time and jidoka. | wiki=Toyota_Production_System
+  - Waste (muda) | Activities that consume resources without adding value. | wiki=Muda_(Japanese_term)
+  - Just-in-time | Producing only what is needed, when needed. | wiki=Lean_manufacturing
+  - Kanban | Signaling system for pulling materials. | wiki=Kanban
+  - Kaizen | Disciplined philosophy of continuous, incremental shop-floor improvements to cut waste and boost quality. | wiki=Kaizen
+  - 5S | Workplace organization: sort, set in order, shine, standardize, sustain. | wiki=5S_(methodology)
+  - Poka-yoke | Mistake-proofing mechanism built into fixtures or parts so operators cannot assemble or orient components incorrectly. | wiki=Poka-yoke
+  - Jidoka (autonomation with human touch) | Equipping automated machines with sensors that halt immediately upon detecting a jam, missing screw, or torque fault so defective batches never pile up. | wiki=Autonomation
+  - Value Stream Mapping (VSM) | Charting both material flow and information flow end-to-end to separate true value-added cycle time from queue wait, transport, and rework waste. | wiki=Value-stream_mapping
+  - Takt time | Available production time divided by customer demand. | wiki=Takt_time | prompt=Balance the line to a takt time of 45 seconds.
+  - Bottleneck | Step limiting throughput.
+  - OEE | Overall equipment effectiveness: availability times performance times quality. | wiki=Overall_equipment_effectiveness
+  - SMED (Single-Minute Exchange of Die) | Separating external setup tasks done while presses run from internal tasks done while stopped to slash mold changeover downtime. | wiki=Single-minute_exchange_of_die
+  - Cellular manufacturing | Grouping machines into cells for product families. | wiki=Cellular_manufacturing
+    - Theory of constraints | Management focusing on the limiting constraint. | wiki=Theory_of_constraints
+    - MRP | Material requirements planning. | wiki=Material_requirements_planning
+    - ERP | Enterprise resource planning. | wiki=Enterprise_resource_planning
+    - MES | Manufacturing execution system tracking production on the floor. | wiki=Manufacturing_execution_system
+  - Flow, pull and line balancing | Structuring factory cells so parts move steadily without piling up into hidden work-in-process inventory.
+    - Takt time vs cycle time | Matching station cycle time cleanly to customer demand pace (takt) so lines neither starve nor overproduce.
+    - Bottleneck identification (Theory of Constraints) | Focusing throughput improvements strictly on the single constraint station governing total factory output.
+    - Single-Piece Flow vs batch-and-queue | Passing units one at a time through U-shaped cells to expose defects immediately rather than discovering a whole bad pallet hours later.
+    - Kanban pull replenishment | Triggering upstream material replenishment only when downstream bins empty, capping WIP automatically.
+  - Total Productive Maintenance (TPM) and OEE | Keeping capital equipment reliable and predictable across shifts.
+    - Overall Equipment Effectiveness (OEE) | Multiplying Availability, Performance, and Quality ratios to expose hidden downtime, micro-stops, and scrap losses. | wiki=Overall_equipment_effectiveness
+    - Preventive vs predictive maintenance | Moving from calendar-based part swaps to vibration, thermal, and spindle-current condition monitoring.
+  - Factory floor ergonomics and visual management | Making abnormal states immediately obvious to operators and supervisors.
+    - Andon cord and stop-the-line authority | Empowering any operator to flag a quality or tooling issue immediately so defects never travel downstream.
+    - Shadow boards and 5S workplace organization | Keeping calibrated torque drivers, gauges, and fixtures visually accounted for at point of use.
+    - Standard Work Combination Sheets | Documenting repeatable operator hand motions, machine cycles, and walk paths to stabilize quality across shifts.
+  - Supply chain and inventory resilience | Managing dual sourcing, safety stock, long-lead tooling spares, and incoming lot traceability.
+  - Heijunka (production leveling) | Smoothing mixed-model build schedules into steady repeating sequences so upstream sub-tier suppliers avoid wild bullwhip spikes.
+  - Cellular U-shaped layout | Arranging sequential stations in a compact U-cell so one flexible operator can run multiple steps during low demand or split smoothly during peak volume.
+  - Line-side kitting and point-of-use delivery | Presenting pre-counted component kits in exact assembly order to cut operator walking, searching, and wrong-part grabs.
+  - Milk-run internal logistics | Running scheduled tugger routes around the plant to replenish small-lot line-side bins steadily without forklift congestion.
+  - Bottleneck drum-buffer-rope scheduling | Protecting the factory constraint with a controlled time buffer while pacing raw material release strictly to constraint consumption.
+  - Line-balancing yamazumi chart | Stacking operator work elements per station visually against the takt-time line to redistribute idle seconds evenly.
+  - Chaku-chaku (load-load) automation | Designing machines that eject finished parts automatically so operators simply load the next blank and walk cleanly to the next station.
+  - Supermarket finished-goods decoupling | Holding a small controlled buffer between batch upstream presses and single-piece downstream final assembly.
+  - Quick-response manufacturing (QRM) lead-time reduction | Compressing manufacturing critical-path time across quoting, tooling, machining, and shipping for high-mix custom builds.
+  - Operator cross-training skill matrix | Tracking certified multi-station proficiency per operator so shift absences never stall bottleneck cells.
+- Quality and metrology | Core concepts and practitioner terminology spanning Quality control, Statistical process control (SPC), Control chart, Six Sigma.
+  - Quality control | Inspecting outputs to ensure standards. | wiki=Quality_control
+  - Statistical process control (SPC) | Monitoring real-time process stability via X-bar/R and individuals control charts to catch tool wear drift before parts go out of spec. | wiki=Statistical_process_control
+    - Process Capability (Cp and Cpk) | Measuring both process spread relative to tolerance width (Cp) and centering relative to nominal (Cpk) | wiki=Process_capability_index | prompt=Report Cpk for the critical bore diameter; target at least 1.33.
+    - Common-cause vs special-cause variation | Distinguishing inherent machine noise from sudden assignable shifts (chipped insert, bad resin lot) so operators do not over-adjust stable lines.
+  - Control chart | Chart plotting process data against control limits. | wiki=Control_chart
+  - Six Sigma | Quality method aiming for very low defect rates. | wiki=Six_Sigma
+  - DMAIC | Define, measure, analyze, improve, control. | wiki=DMAIC
+  - FMEA | Failure mode and effects analysis. | wiki=Failure_mode_and_effects_analysis
+  - Root cause analysis | Finding underlying causes of problems. | wiki=Root-cause_analysis
+  - Metrology | Science and engineering practice of precision dimensional measurement, calibration, and uncertainty control. | wiki=Metrology
+  - CMM | Coordinate measuring machine. | wiki=Coordinate-measuring_machine
+    - GD&T | Symbolic language for geometric tolerances. | wiki=Geometric_dimensioning_and_tolerancing
+    - Gage R&R | Study of measurement system repeatability and reproducibility.
+    - ISO 9001 | International quality management standard. | wiki=ISO_9000_family
+      - Industry 4.0 | Integration of cyber-physical systems, IoT and data in manufacturing. | wiki=Fourth_Industrial_Revolution
+      - Digital twin | Virtual model of a production system updated with real data. | wiki=Digital_twin
+      - Lights-out manufacturing | Fully automated production without human presence. | wiki=Lights_out_(manufacturing)
+  - Acceptance sampling and inspection gates | Verifying incoming supplier lots and outgoing shipments systematically.
+    - AQL (Acceptable Quality Limit, ISO 2859) | Selecting statistically defined sample sizes and accept/reject defect counts for lot-by-lot incoming inspection.
+    - First Article Inspection (FAI / AS9102) | Performing full 100% dimensional, material-cert, and process verification on initial production tooling parts before approving mass run.
+    - PPAP (Production Part Approval Process) | Automotive and industrial qualification package proving tooling, gages, control plans, and capability studies are production-ready.
+  - Dimensional metrology systems | Selecting the right inspection instrument for feature tolerance and throughput.
+    - Coordinate Measuring Machine (CMM) | Tactile ruby-probe or laser-scanning bridges measuring true 3D GD&T position, flatness, and profile against CAD models. | wiki=Coordinate-measuring_machine
+    - Optical comparators and vision CMMs | Rapid non-contact 2D silhouette inspection for delicate stamped springs, gaskets, and small plastic gears.
+    - Structured-light 3D scanning and CT metrology | Capturing full-field surface deviation color maps and inspecting sealed internal voids or wall thicknesses non-destructively.
+    - Go / No-Go functional attribute gauges | Fast shop-floor pin, thread, and contour check fixtures verifying assembly fit without slow variable measurement.
+    - Measurement uncertainty and Gage R&R | Ensuring inspection instrument error stays a tiny fraction of part tolerance across operators and shifts.
+  - Root-cause problem solving | Structured engineering discipline preventing repeat field and line failures.
+    - 8D (Eight Disciplines) corrective action | Standard supplier quality workflow covering immediate containment, root-cause proof, permanent fix, and systemic prevention.
+    - Ishikawa (fishbone) and 5-Whys analysis | Mapping man, machine, material, method, measurement, and environment causes systematically rather than guessing.
+  - Torque-angle fastening control | Monitoring both final tightening torque and rotation angle on electric DC nutrunners to catch cross-threaded screws, stripped bosses, or missing washers instantly.
+  - Automated Optical Inspection (AOI) and machine vision | Deploying calibrated camera stations with structured lighting to check missing components, solder fillets, barcode labels, and surface scratches at line speed.
+  - Leak and pressure-decay testing | Pressurizing sealed enclosures, castings, or fluid manifolds and tracking pressure drop or helium mass-spectrometer traces to verify IP67/IP68 or hermetic integrity.
+  - Environmental stress screening (HALT / HASS) | Subjecting hardware to stepped thermal cycling and multi-axis vibration during development (HALT) to surface weak solder joints and fasteners before mass production.
+  - Calibration management and NIST traceability | Tracking expiration stickers, gage blocks, and accredited calibration certificates for every micrometer, torque wrench, and CMM on the floor.
+  - Containment and quarantine (red-bin) discipline | Physically isolating suspect or non-conforming lots inside locked red-tag cages immediately until MRB (Material Review Board) disposition completes.
+  - Incoming Material Certification (CoC / MTR) | Auditing chemical composition and mechanical mill test reports against ASTM/AMS specs on every incoming raw alloy bar or resin lot.
+  - Surface-plate height-gage and dial-indicator checks | Fast shop-floor verification of parallelism, runout, and step heights right beside CNC mills.
+  - Eddy-current and ultrasonic NDT | Scanning welds, forged shafts, and castings rapidly for subsurface cracks, inclusions, and wall-thinning corrosion.
+  - Salt-spray (ASTM B117) and environmental chambers | Verifying anodizing, powder coat, and zinc plating corrosion resistance across production bath changes.
+  - Cleanliness particle-extraction (ISO 16232) | Flushing hydraulic valves and powertrain castings to weigh and count residual machining chips before assembly.
+  - Outgoing Quality Control (OQC) dock audit | Pulling random boxed customer-ready units off the shipping pallet to verify labels, firmware, accessories, and cosmetic perfection.
+- Shop-floor throughput and yield causal chains | How variance, changeover and tooling wear compound into unit-cost blowups.
+  - Changeover bottleneck and SMED | Long mold/die changeovers force huge batch sizes, inflating work-in-process (WIP) inventory and hiding quality defects until thousands of parts are scrap. | wiki=Single-minute_exchange_of_die | fail=4-hour mold swap -> plant runs 20,000-unit batches -> hidden wear defect discovered late -> massive scrap write-off.
+    - Externalizing setup steps (SMED) | Moving pre-heating, tool staging and material drying outside machine downtime so press stops only for quick clamp-and-go swaps.
+      - Process capability (Cpk) drift | Tool wear shifts process mean toward one tolerance limit; monitoring X-bar/R control charts catches drift before Cpk falls below 1.33 and parts go out of spec.
+  - Rolled Throughput Yield (RTY) compounding | Multiplying step yields across a multi-stage line exposes how minor per-station scrap rates collapse overall first-pass output.
+  - Fixture datum drift and stacked error | A worn locating pin on station 1 silently shifts every downstream CNC hole and assembly clip until final enclosure snap-fit fails.
+  - Tool-wear surface-finish decay | Skipping scheduled carbide insert changes increases cutting force, triggers chatter, overheats walls, and pushes parts out of cylindricity.
+  - Uncontrolled moisture in hygroscopic resin | Skipping desiccant drying on nylon or polycarbonate degrades polymer chains during molding, causing brittle snap hooks in the field weeks later.
+  - Micro-stop starvation cascade | Brief unlogged feeder jams on one automated pick-and-place station silently starve downstream reflow ovens and depress OEE without showing up as major downtime.
+  - Hidden rework factory | Routing defective units quietly to offline touch-up benches masks true first-pass yield and consumes skilled technician capacity invisibly.
+  - Lot-traceability break during material mixing | Topping off a resin hopper or fastener bin with a new supplier lot without clearing the old batch destroys recall containment if a defect surfaces.
+  - Thermal drift across shift startup | Running tight-tolerance CNC or CMM checks on a cold morning spindle before thermal warm-up introduces systematic dimensional bias.
+  - Torque-driver calibration drift | An uncalibrated clutch driver gradually under-torquing chassis screws passes visual checks on the line but triggers vibration loosening and warranty returns months later.
+  - Cutting-fluid concentration breakdown | Letting water-soluble CNC coolant drift lean or grow bacteria accelerates tool wear, stains aluminum surfaces, and degrades surface finish across an entire shift.
+  - Stamping die burr growth | Running a progressive die past its sharpening interval builds work-hardened burrs that scratch operator gloves and prevent smooth automated feeder insertion downstream.
+  - Unbalanced line station starvation | Adding an unverified manual inspection step to one station pushes its cycle time past takt, backing up upstream buffers and starving final pack-out.
+  - Packaging and transit vibration damage | Shipping tightly finished parts in loose bulk cartons without dunnage dividers introduces cosmetic scuffing after passing 100% factory QC.
+  - Silent sub-tier material substitution | A sub-supplier swapping an equivalent-looking resin grade or plating bath without ECO notice shifts shrinkage, color match, or salt-spray corrosion life abruptly.
+  - Preventive-maintenance deferral spiral | Postponing planned lubrication and spindle bearing checks to hit short-term shipment targets triggers catastrophic mid-run breakdowns with far longer recovery downtime.
