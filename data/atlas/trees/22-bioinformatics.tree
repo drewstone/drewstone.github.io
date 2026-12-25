@@ -12,6 +12,11 @@ R | Wikipedia: Bioinformatics | https://en.wikipedia.org/wiki/Bioinformatics
 - Foundations | Core concepts and practitioner terminology spanning Bioinformatics, Computational biology, DNA, RNA.
   - Bioinformatics | Using computation to analyze biological data. | wiki=Bioinformatics
   - Computational biology | Developing algorithms and models for biological questions. | wiki=Computational_biology
+    - Systems biology | Quantitative integration of multi-omic datasets with mathematical network models to predict emergent cellular behavior. | wiki=Systems_biology
+      - Bayesian network | Directed acyclic probabilistic graphical model factorizing joint gene-expression distributions into conditional dependencies. | wiki=Bayesian_network
+      - Boolean network | Discrete logical state-transition model simulating qualitative attractor dynamics of gene regulatory circuits. | wiki=Boolean_network
+      - Network motif | Statistically overrepresented small regulatory subgraph such as feed-forward loops performing canonical signal-processing tasks. | wiki=Network_motif
+      - Scale-free network | Heavy-tailed power-law degree distribution characteristic of biological interaction graphs dominated by high-degree hub proteins. | wiki=Scale-free_network
   - DNA | Molecule storing genetic information. | wiki=DNA
   - RNA | Molecule involved in coding, regulation and expression. | wiki=RNA
   - Nucleotide | Building block of DNA and RNA: A, C, G, T or U. | wiki=Nucleotide
@@ -50,6 +55,18 @@ R | Wikipedia: Bioinformatics | https://en.wikipedia.org/wiki/Bioinformatics
   - Graph-based sequence alignment (POA / vg) | Aligning reads directly against partial-order or variation graphs to eliminate linear-reference insertion bias.
   - Ontology and controlled vocabularies (GO, HPO, MONDO, Cell Ontology) | Standardizing gene functions, clinical phenotypes, and cell types across multi-center studies so queries interoperate cleanly.
   - Reproducible computational notebooks and provenance | Pinning random seeds, reference checksums, and container hashes so figures and tables regenerate identically months later.
+  - How Do We Sequence Antibiotics? | Mass-spectrometry peptide sequencing and spectral network algorithms for nonribosomal peptides and proteomics. | wiki=De_novo_peptide_sequencing
+  - Introduction to suffix trees | Exact and indexed string algorithms supporting linear-time substring queries, repeat detection, and read mapping. | wiki=String-searching_algorithm
+    - Enhanced suffix array | Space-efficient index combining suffix array, LCP array, and child tables to simulate every top-down suffix-tree traversal. | wiki=Suffix_array
+    - Maximal exact match | Exact substring match between two genomes that cannot be extended left or right without introducing a mismatch. | wiki=Maximal_unique_match
+    - Maximal unique match | Exact substring occurring once in each of two genomes and unextendable on either side, used as anchors for whole-genome alignment. | wiki=Suffix_tree
+    - MUMmer | Whole-genome alignment system using suffix trees to chain maximal unique matches across large chromosomes. | wiki=MUMmer
+    - Suffix link | Internal pointer connecting a suffix-tree node labeled xa to the node labeled a, enabling amortized linear-time Ukkonen construction. | wiki=Suffix_tree
+  - Sequence databases and their uses | Standardized bioinformatics file specifications and primary archival sequence repositories. | wiki=Bioinformatics
+    - CIGAR string | Compact run-length encoded alignment string in SAM/BAM files summarizing matches, insertions, deletions, and soft-clipped read bases. | wiki=Sequence_alignment
+    - SAMtools | Foundational command-line utility suite for sorting, indexing, merging, pileup generation, and format conversion of SAM/BAM/CRAM files. | wiki=SAMtools
+    - Swiss-Prot | Manually annotated, non-redundant section of UniProt providing expert-reviewed protein function, domain, and modification records. | wiki=UniProt
+    - Tabix | Generic bgzip-block indexing utility enabling millisecond random-access chromosomal region queries on sorted VCF, BED, and GFF files. | wiki=Tabix
 - Sequencing and alignment | Core concepts and practitioner terminology spanning Sanger sequencing, Next-generation sequencing (NGS), Illumina sequencing, Long-read sequencing.
   - Sanger sequencing | Classic chain-termination sequencing. | wiki=Sanger_sequencing
   - Next-generation sequencing (NGS) | High-throughput sequencing of millions of fragments. | wiki=Massively_parallel_sequencing
@@ -73,7 +90,52 @@ R | Wikipedia: Bioinformatics | https://en.wikipedia.org/wiki/Bioinformatics
   - Quality score (Phred) | Log-scaled probability of an incorrect base call. | wiki=Phred_quality_score | prompt=Trim reads below Phred Q20.
   - Adapter trimming | Removing sequencing adapters from reads.
   - Sequence alignment | Arranging sequences to identify similarity. | wiki=Sequence_alignment
+    - Bowtie | Memory-efficient short-read aligner using the Burrows-Wheeler FM-index and bidirectional backward search. | wiki=Bowtie_(sequence_analysis)
+    - Clustal | Classic progressive multiple sequence alignment program family pairing distance-matrix guide trees with sequence weighting. | wiki=Clustal
+    - Damerau-Levenshtein distance | Edit distance metric extending Levenshtein distance by allowing adjacent character transpositions as a single edit. | wiki=Damerau–Levenshtein_distance
+    - Dot plot | Two-dimensional similarity matrix marking matching residue windows between two sequences to visualize repeats and inversions. | wiki=Dot_plot_(bioinformatics)
+    - Hirschberg's algorithm | Divide-and-conquer alignment method computing optimal global sequence alignments in linear memory rather than quadratic space. | wiki=Hirschberg's_algorithm
+    - Levenshtein distance | Minimum count of single-character insertions, deletions, and substitutions required to transform one sequence into another. | wiki=Levenshtein_distance
+    - Longest common subsequence | Longest ordered sequence of characters appearing in two strings without requiring contiguity, solved by dynamic programming. | wiki=Longest_common_subsequence
+    - Spaced seed | Non-contiguous k-mer match pattern with wildcard positions increasing sensitivity to homologous sequences with substitutions. | wiki=Sequence_alignment
+    - Substitution matrix | Symmetric 20x20 or 4x4 table assigning evolutionary log-odds scores to every possible aligned symbol pair. | wiki=Substitution_matrix
+    - T-Coffee | Consistency-driven multiple aligner fusing local and global pairwise libraries before progressive tree construction. | wiki=T-Coffee
   - Pairwise alignment | Computational alignment of two DNA, RNA, or protein sequences to identify conserved regions and mutations. | wiki=Sequence_alignment
+    - Affine gap penalty | Piecewise-linear gap-scoring scheme charging a fixed gap-opening cost plus a smaller per-residue gap-extension penalty to model multi-residue indels accurately. | wiki=Gap_penalty
+    - Banded alignment | Heuristic dynamic programming restricting cell evaluation to a narrow diagonal band around an anchor path to accelerate similar-sequence alignment. | wiki=Sequence_alignment
+    - Bit score | Database-size-independent normalized local alignment score expressed in base-2 logarithmic bits from Karlin-Altschul parameters. | wiki=BLAST_(biotechnology)
+    - Chaining | Sparse dynamic programming selecting a highest-scoring colinear subset of non-overlapping anchor matches across megabase chromosomes. | wiki=Sequence_alignment
+    - Compositional bias | Deviation of query residue frequencies from standard background distributions requiring composition-based matrix rescaling for accurate E-values. | wiki=Substitution_matrix
+    - Dynamic programming matrix | Two-dimensional recurrence table storing optimal prefix alignment scores and traceback pointers between two sequences. | wiki=Sequence_alignment
+    - Edit distance | Minimum number of single-character substitutions, insertions, and deletions required to transform one biological string into another. | wiki=Edit_distance
+    - Expectation value | Karlin-Altschul statistical significance threshold indicating how many alignments of equal or better score occur by chance in a database search. | wiki=Expected_value
+    - Extreme value distribution | Gumbel probability law governing maximum ungapped local alignment scores used by Karlin-Altschul statistics to compute BLAST E-values. | wiki=Generalized_extreme_value_distribution
+    - Gap extension penalty | Per-residue incremental cost added for each additional symbol in an opened indel under an affine gap-scoring model. | wiki=Gap_penalty
+    - Gap opening penalty | Fixed initiation cost charged when starting a new insertion or deletion in an affine gap-scoring alignment model. | wiki=Gap_penalty
+    - Gotoh algorithm | Quadratic-time three-matrix dynamic programming algorithm computing optimal global or local pairwise alignments under affine gap penalties. | wiki=Needleman–Wunsch_algorithm
+    - High-scoring segment pair | Maximal locally optimal ungapped alignment between two sequences whose score cannot be improved by extension or trimming. | wiki=BLAST_(biotechnology)
+    - Karlin-Altschul statistics | Asymptotic extreme-value statistical theory modeling the expected number of random ungapped local alignments exceeding a score threshold. | wiki=BLAST_(biotechnology)
+    - Linear gap penalty | Constant per-residue indel cost proportional solely to gap length without separating gap opening from extension. | wiki=Gap_penalty
+    - Local alignment | Alignment identifying conserved high-scoring domains embedded within otherwise divergent biological sequences. | wiki=Smith–Waterman_algorithm
+    - Log-odds score | Logarithm of the ratio between homologous target pair frequencies and background random frequencies defining substitution matrix entries. | wiki=Logit
+    - Low-complexity region | Compositionally biased or tandem-repeat sequence stretch masked prior to alignment to prevent spurious high-scoring random database hits. | wiki=Low_complexity_regions_in_proteins
+    - Mismatch penalty | Negative substitution cost assigned to aligned non-identical nucleotides in simple DNA alignment scoring schemes. | wiki=Sequence_alignment
+    - Needleman-Wunsch algorithm | Global dynamic programming algorithm computing an optimal end-to-end alignment between two biological sequences under a scoring scheme. | wiki=Needleman–Wunsch_algorithm
+    - Optimal accuracy alignment | Maximum-expected-accuracy alignment maximizing the sum of posterior residue-pair match probabilities derived from a pair HMM. | wiki=Sequence_alignment
+    - Overlap alignment | Free-shift pairwise alignment matching the suffix of one sequencing read against the prefix of another without end-gap penalties. | wiki=Sequence_alignment
+    - PAM matrix | Evolutionary amino acid substitution matrix scaled in units of one accepted point mutation per hundred residues. | wiki=Point_accepted_mutation
+    - Parametric alignment | Decomposition of the gap-penalty parameter space into convex polygons within each of which a single alignment remains optimal. | wiki=Sequence_alignment
+    - Percent identity | Fraction of aligned columns containing identical residues between two homologous sequences. | wiki=Sequence_alignment
+    - Scoring matrix | Symmetric residue-exchange table derived from evolutionary log-odds ratios governing pairwise and multiple biological sequence alignments. | wiki=Position_weight_matrix
+    - Seed-and-extend | Two-stage heuristic alignment strategy locating exact or spaced short-word hits before launching bounded dynamic programming extension. | wiki=BLAST_(biotechnology)
+    - Semiglobal alignment | Free-end-gap dynamic programming alignment omitting penalties for leading or trailing overhangs to detect read overlaps. | wiki=Sequence_alignment
+    - Sequence homology | Shared evolutionary ancestry between biological sequences inferred from statistically significant alignment similarity. | wiki=Sequence_homology
+    - Sequence identity | Percentage of aligned positions containing identical residues across two compared biological sequences. | wiki=Sequence_alignment
+    - Smith-Waterman algorithm | Local dynamic programming algorithm finding the highest-scoring aligned subsequences between two nucleotide or protein strings. | wiki=Smith–Waterman_algorithm
+    - Traceback | Reverse pointer walk through a filled dynamic programming table reconstructing the optimal sequence alignment path. | wiki=Needleman–Wunsch_algorithm
+    - Twilight zone | Pairwise protein sequence identity band roughly between 20 and 35 percent where homology becomes difficult to distinguish from chance. | wiki=Homology_(biology)
+    - Waterman-Eggert algorithm | Iterative local alignment procedure recomputing only affected dynamic programming cells to report k non-overlapping suboptimal local alignments. | wiki=Smith–Waterman_algorithm
+    - X-drop | Heuristic pruning threshold terminating local alignment extension once the running score falls more than X units below the best seen. | wiki=Sequence_alignment
   - Multiple sequence alignment (MSA) | Aligning three or more sequences. | wiki=Multiple_sequence_alignment
   - Global alignment (Needleman-Wunsch) | Aligning sequences end to end.
   - Local alignment (Smith-Waterman) | Finding best matching subsequences. | wiki=Smith–Waterman_algorithm
@@ -87,6 +149,7 @@ R | Wikipedia: Bioinformatics | https://en.wikipedia.org/wiki/Bioinformatics
     - FM-index | Compressed index enabling fast substring search. | wiki=FM-index
     - SAM/BAM | Formats for storing read alignments. | wiki=SAM_(file_format)
     - Profile HMM | HMM built from a multiple alignment to model a family.
+    - Viterbi algorithm | Dynamic programming decoder finding the single highest-probability hidden state path through a Markov model. | wiki=Viterbi_algorithm
   - Sequencing platform physics and error profiles | Matching read length, throughput, and systematic error biases to the biological question.
     - Short-read sequencing by synthesis (Illumina) | High base accuracy with phasing decay toward read ends and GC-content coverage bias.
     - Single-molecule long-read sequencing (PacBio HiFi) | Circular consensus reads combining multi-kilobase length with high base accuracy for resolving repeats and phasing.
@@ -112,12 +175,118 @@ R | Wikipedia: Bioinformatics | https://en.wikipedia.org/wiki/Bioinformatics
   - Direct RNA nanopore basecalling | Reading native RNA strands directly without reverse transcription to preserve poly-A tail lengths and m6A base modifications.
   - Targeted capture uniformity and on-target rate | Measuring fold-80 base penalty and off-target read fraction in exome and clinical gene-panel enrichment assays.
   - Adaptive sampling on nanopore | Rejecting off-target DNA molecules mid-read via real-time voltage reversal to enrich specific chromosomes or rare pathogens software-side.
+  - DNA sequencing | Technologies and computational pipelines for determining nucleotide order in DNA molecules | wiki=DNA_sequencing
+    - Circular consensus sequencing | SMRTbell hairpin strategy reading both strands of a circularized DNA template repeatedly to yield >99.9% HiFi accuracy. | wiki=Single-molecule_real-time_sequencing
+    - Nanopore sequencing | Single-molecule sequencing translating ionic current blockades as DNA or RNA strands ratchet through a protein pore. | wiki=Nanopore_sequencing
+    - Phred base calling | Trace-analysis algorithm assigning base identities and log-scaled error probabilities from sequencing chromatograms. | wiki=Phred_(software)
+    - SMRT sequencing | Single-molecule real-time PacBio sequencing observing fluorescently labeled nucleotide incorporation inside zero-mode waveguides. | wiki=Single-molecule_real-time_sequencing
+    - Unique molecular identifier | Short random oligonucleotide barcode ligated before amplification to collapse PCR duplicates to single source molecules. | wiki=Unique_molecular_identifier
+    - Whole-exome sequencing | Hybridization-capture sequencing enriching the ~1-2% protein-coding exons of a genome for clinical variant discovery. | wiki=Exome_sequencing
+  - Exact Matching: A Deeper Look at Classical Methods | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Keyword tree | Rooted character-labeled trie storing a finite dictionary of query patterns as root-to-leaf paths for simultaneous text scanning. | wiki=Trie
+  - Exact Matching: Classical Comparison-Based Methods | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Bad character rule | Boyer-Moore shift heuristic advancing the pattern past a mismatched text character to align its rightmost occurrence in the pattern. | wiki=Boyer–Moore_string-search_algorithm
+    - Failure function | Prefix-border table recording for each pattern index the length of the longest proper prefix that is also a suffix. | wiki=Knuth–Morris–Pratt_algorithm
+  - Exact string matching | Linear-time single- and multi-pattern exact substring search algorithms and keyword trees for biological sequences | wiki=String-searching_algorithm
+    - Aho-Corasick algorithm | Multi-pattern finite-state matcher locating all occurrences of a dictionary of motifs in a single linear scan. | wiki=Aho–Corasick_algorithm
+    - Bitap algorithm | Bit-parallel exact and approximate string matching algorithm maintaining bitmask states for short patterns. | wiki=Bitap_algorithm
+    - Boyer-Moore string-search algorithm | Right-to-left exact pattern matching algorithm using bad-character and good-suffix shift heuristics for sublinear average performance. | wiki=Boyer–Moore_string-search_algorithm
+    - Boyer-Moore-Horspool algorithm | Simplified Boyer-Moore exact string search relying solely on the bad-character shift table. | wiki=Boyer–Moore–Horspool_algorithm
+    - Knuth-Morris-Pratt algorithm | Linear-time single-pattern exact string matching algorithm using a prefix failure function to avoid re-scanning matched characters. | wiki=Knuth–Morris–Pratt_algorithm
+  - File formats | Standardized text and binary formats for storing biological sequences, alignments, and genomic intervals | wiki=BAM_(file_format)
+    - BAM format | Block-gzipped binary equivalent of SAM supporting random-access genomic interval queries via companion BAI indexes. | wiki=SAM_(file_format)
+    - BED format | Zero-based half-open tab-delimited genomic interval format representing peaks, exons, and annotation tracks. | wiki=BED_(file_format)
+    - CRAM format | Reference-based compressed sequence alignment format storing only base differences from a reference genome. | wiki=CRAM_(file_format)
+    - FASTA format | Plain-text bioinformatics format representing nucleotide or peptide sequences preceded by a single-line '>' header. | wiki=FASTA_format
+    - FASTQ format | Text-based sequencing file format storing nucleotide sequences paired with ASCII-encoded Phred base quality scores. | wiki=FASTQ_format
+    - GenBank format | Annotated flat-file sequence record combining feature tables, taxonomy metadata, literature citations, and DNA sequence. | wiki=GenBank
+  - First applications of suffix trees | Linear-time suffix-tree algorithms solving longest common substring, exact matching, and repeat-finding problems | wiki=Longest_common_substring
+    - Kasai's algorithm | Linear-time O(n) algorithm computing the longest-common-prefix array from a suffix array and its inverse rank array. | wiki=LCP_array
+    - Longest common substring | Maximal contiguous character run shared by two or more strings, solvable in linear time via a generalized suffix tree. | wiki=Longest_common_substring
+    - Matching statistics | Array ms(i) giving at every position i of text T the length of the longest prefix of T[i..] occurring anywhere in pattern P. | wiki=Suffix_tree
+  - Gene prediction | Computational identification of coding regions, open reading frames, and exon-intron boundaries in genomic DNA | wiki=Gene_prediction
+    - Ab initio gene prediction | Intrinsic HMM-based gene finding identifying exons and splice sites solely from genomic sequence signals without transcript evidence. | wiki=Gene_prediction
+  - Genome annotation | Computational identification and structural classification of genes, exons, and pseudogenes in assembled genomes | wiki=Pseudogene
+    - Open reading frame | Continuous codon stretch bounded by a start codon and an in-frame stop codon, serving as a candidate protein-coding region. | wiki=Open_reading_frame
+    - Processed pseudogene | Intronless gene copy integrated back into the genome via reverse transcription of a mature spliced mRNA. | wiki=Pseudogene
+    - Pseudogene | Non-functional genomic copy of a protein-coding gene disabled by frameshifts, premature stops, or lost promoter activity. | wiki=Pseudogene
+  - HMM parameter estimation | Expectation-maximization and forward-backward training algorithms for hidden Markov models | wiki=Hidden_Markov_model
+    - Baum-Welch algorithm | Expectation-maximization training routine iteratively estimating unknown HMM transition and emission parameters. | wiki=Baum–Welch_algorithm
+    - Forward-backward algorithm | Dynamic programming procedure computing exact posterior state probabilities at every position in an HMM. | wiki=Forward–backward_algorithm
+  - How Do We Assemble Genomes? | De Bruijn graph and overlap-layout-consensus algorithms reconstructing contiguous genomes from short and long reads. | wiki=Sequence_assembly
+    - Base calling | Signal-processing step translating raw fluorescence or nanopore ionic current traces into nucleotide sequences and quality scores. | wiki=Base_calling
+    - Bubble popping | Graph simplification collapsing parallel low-divergence alternative paths caused by sequencing errors or diploid heterozygosity. | wiki=Sequence_assembly
+    - Eulerian cycle | Closed graph walk traversing every directed k-mer edge exactly once, corresponding to circular bacterial genome reconstruction. | wiki=Eulerian_path
+    - K-mer spectrum | Histogram of k-mer multiplicity counts across raw reads separating low-frequency sequencing errors from homozygous and heterozygous genome peaks. | wiki=K-mer
+    - Lander-Waterman model | Poisson random-sampling theory predicting expected contig counts and gap lengths as a function of read length and sequencing depth. | wiki=Shotgun_sequencing
+    - Paired-end sequencing | Sequencing both ends of size-selected DNA fragments to provide insert-length constraints that resolve repeats and link contigs. | wiki=Shotgun_sequencing
+    - Phred quality score | Logarithmic base-calling accuracy metric encoding the estimated probability of a sequencing error at each nucleotide. | wiki=Phred_quality_score
+    - Read depth | Average number of sequencing reads covering each base position of a reference or assembled genome. | wiki=Coverage_(genetics)
+    - Read pair | Two short sequencing reads obtained from opposite ends of a single DNA fragment separated by a known approximate insert distance. | wiki=Shotgun_sequencing
+    - Shotgun sequencing | Random DNA fragmentation and parallel read sequencing followed by computational overlap or de Bruijn graph genome reassembly. | wiki=Shotgun_sequencing
+    - Tip clipping | De Bruijn graph pruning removing short dead-end branches produced by base-calling errors near read ends. | wiki=Sequence_assembly
+    - Unitig | Maximal non-branching unambiguous path in an assembly graph guaranteed to be free of repeat-induced misjoins. | wiki=Contig
+  - Markov chains and hidden Markov models | Probabilistic state-space models capturing CpG islands, gene structure, and sequence motifs. | wiki=Hidden_Markov_model
+    - Backward algorithm | Reverse dynamic programming recursion computing suffix likelihoods from each hidden state to enable exact posterior decoding. | wiki=Forward–backward_algorithm
+    - Backward probability | Conditional probability of emitting the remaining sequence suffix after position i given occupancy of hidden state k. | wiki=Forward–backward_algorithm
+    - Emission probability | Conditional probability of observing a specific nucleotide or amino acid symbol given occupancy of a hidden Markov state. | wiki=Hidden_Markov_model
+    - Forward algorithm | Dynamic programming recursion summing probabilities over all hidden state paths to compute the exact marginal likelihood of a sequence. | wiki=Forward_algorithm
+    - Forward probability | Joint probability of observing a sequence prefix up to position i and occupying hidden state k summed over all prior paths. | wiki=Forward_algorithm
+    - Generalized hidden Markov model | Explicit-duration HMM emitting variable-length exon and intron segments to capture non-geometric eukaryotic gene length distributions. | wiki=Hidden_Markov_model
+    - Initial state distribution | Probability vector specifying the likelihood of starting a sequence in each hidden state of a Markov chain or HMM. | wiki=Hidden_Markov_model
+    - Log-odds ratio | Logarithm of the likelihood ratio comparing a foreground Markov model against a background null model to classify genomic segments. | wiki=Odds_ratio
+    - Markov chain | Stochastic sequence model where residue probabilities depend solely on a fixed number of preceding states. | wiki=Markov_chain
+    - Pair hidden Markov model | Probabilistic generative model simultaneously emitting two aligned sequences to compute full alignment likelihoods and posterior match probabilities. | wiki=Hidden_Markov_model
+    - Posterior decoding | Inference strategy selecting at each sequence position the hidden state maximizing marginal posterior probability rather than joint path probability. | wiki=Hidden_Markov_model
+    - Pseudocount | Small prior count added to observed residue frequencies to avoid zero-probability emissions in sparse biological alignments. | wiki=Additive_smoothing
+    - Scaling factor | Per-position normalization constant multiplying Forward and Backward variables to prevent floating-point underflow on long sequences. | wiki=Forward–backward_algorithm
+    - Silent state | Non-emitting routing state in a profile or pair HMM enabling delete transitions and modular model composition without consuming symbols. | wiki=Hidden_Markov_model
+    - Stationary distribution | Equilibrium state-occupancy probability vector invariant under multiplication by an ergodic Markov chain's transition matrix. | wiki=Markov_chain
+    - Transition probability | Conditional probability of moving from one hidden state to another at the next sequence position in a Markov model. | wiki=Markov_chain
+    - Viterbi training | Hard-assignment iterative HMM parameter estimation updating transition and emission counts exclusively along the single best Viterbi path. | wiki=Hidden_Markov_model
+  - More Applications of Suffix Trees | Advanced suffix-tree algorithms including constant-time longest common extensions, k-mismatch matching, and tandem-repeat detection. | wiki=Suffix_tree
+    - Longest common extension | Length of the longest matching prefix starting at two arbitrary string positions, powering k-mismatch and tandem-repeat algorithms. | wiki=Longest_common_substring
+  - Motif finding | Probabilistic and combinatorial algorithms for discovering conserved sequence motifs in DNA or protein sets | wiki=Gibbs_sampling
+    - Expectation-maximization algorithm | Iterative maximum-likelihood optimizer alternating latent motif-site assignment with position weight matrix updates. | wiki=Expectation–maximization_algorithm
+    - Gibbs sampling | Markov chain Monte Carlo strategy iteratively realigning motif start sites to discover unaligned regulatory elements. | wiki=Gibbs_sampling
+    - Position-specific scoring matrix | Column-wise log-odds matrix capturing position-dependent residue conservation across a protein or DNA family. | wiki=Position_weight_matrix
+  - Multiple sequence alignment methods | Simultaneous alignment of three or more homologous sequences to infer conserved domains and evolutionary history. | wiki=Multiple_sequence_alignment
+    - Carrillo-Lipman bound | Branch-and-bound hyperspace pruning inequality restricting exact multidimensional MSA dynamic programming using pairwise scores. | wiki=Multiple_sequence_alignment
+    - ClustalW | Classic progressive multiple sequence alignment program incorporating sequence weighting, position-specific gap penalties, and matrix switching. | wiki=Clustal
+    - Feng-Doolittle algorithm | Original progressive multiple alignment method enforcing the 'once a gap, always a gap' rule along a pairwise distance guide tree. | wiki=Multiple_sequence_alignment
+    - Guide tree | Rapid distance-based clustering tree dictating the hierarchical merge order during progressive multiple sequence alignment. | wiki=Multiple_sequence_alignment
+    - Hidden Markov model profile | Probabilistic match-insert-delete state chain summarizing conserved protein domain families for remote homology detection. | wiki=Profile_hidden_Markov_model
+    - Profile-profile alignment | Dynamic programming alignment of two sequence profiles comparing column-wise residue distributions for remote homology. | wiki=Multiple_sequence_alignment
+    - Progressive alignment | Heuristic MSA strategy iteratively aligning sequences and sub-profiles in bottom-up order along a precomputed guide tree. | wiki=Multiple_sequence_alignment
+    - Sum-of-pairs score | Additive MSA objective function summing pairwise alignment scores across all distinct pairs of sequences induced by a multiple alignment. | wiki=Multiple_sequence_alignment
+  - Profile HMMs for sequence families | Position-specific probabilistic sequence profiles capturing conserved domains, insertions, and deletions across protein families. | wiki=Profile_hidden_Markov_model
+    - Delete state | Silent non-emitting profile HMM state allowing a query sequence to skip a conserved consensus column. | wiki=Profile_hidden_Markov_model
+    - Effective sequence number | Entropy-adjusted count of statistically independent sequences in a multiple alignment governing Dirichlet prior weighting. | wiki=Profile_hidden_Markov_model
+    - Insert state | Self-looping profile HMM state modeling variable-length residue insertions between conserved alignment columns. | wiki=Profile_hidden_Markov_model
+    - Match state | Consensus column state in a profile HMM emitting position-specific residue probabilities for conserved domain positions. | wiki=Profile_hidden_Markov_model
+    - Null model | Single-state random-sequence background model against which profile HMM log-odds scores are calibrated to assess homology significance. | wiki=Profile_hidden_Markov_model
+    - Plan 7 architecture | HMMER profile-HMM topology forbidding direct delete-to-insert and insert-to-delete transitions while supporting multihit local domain alignment. | wiki=Profile_hidden_Markov_model
+    - Sequence weighting | Phylogeny-aware down-weighting of closely related redundant sequences to prevent overrepresented clades from biasing profile models. | wiki=Multiple_sequence_alignment
+  - String indexing | Linear-time suffix trees, suffix arrays, and exact substring-search data structures for biological sequences | wiki=Generalized_suffix_tree
+    - Compressed suffix array | Space-efficient full-text index storing a compressed representation of a suffix array for fast substring search. | wiki=Compressed_suffix_array
+    - Deterministic acyclic finite state automaton | Minimal finite automaton recognizing a finite set of strings in compact space for dictionary and k-mer indexing. | wiki=Deterministic_acyclic_finite_state_automaton
+    - Generalized suffix tree | Suffix tree built over a set of strings with distinct terminal sentinels to find shared substrings across sequences. | wiki=Generalized_suffix_tree
+    - LCP array | Auxiliary integer array storing the longest common prefix length between consecutive entries of a suffix array. | wiki=LCP_array
+    - Suffix array | Lexicographically sorted array of all suffix start indices, providing space-efficient full-text sequence indexing. | wiki=Suffix_array
+    - Suffix automaton | Minimal deterministic finite automaton accepting every suffix of a string in linear space and construction time. | wiki=Suffix_automaton
+    - Suffix tree | Compressed trie of all suffixes of a text enabling linear-time exact substring search and repeat discovery. | wiki=Suffix_tree
+    - Ukkonen's algorithm | Online linear-time suffix tree construction algorithm using suffix links and implicit edge extensions. | wiki=Ukkonen's_algorithm
 - Assembly and variants | Core concepts and practitioner terminology spanning Genome assembly, De novo assembly, Reference genome, Overlap-layout-consensus.
   - Genome assembly | Reconstructing a genome from reads. | wiki=Sequence_assembly
     - Overlap-layout-consensus vs de Bruijn graph assembly | Choosing between string-graph overlap assembly for long reads and k-mer Eulerian path graphs for short reads. | wiki=Sequence_assembly
       - Bubble popping and tip clipping graph simplification | Collapsing heterozygous SNP bubbles and pruning dead-end sequencing-error spurs before extracting unitigs.
         - Chimney and misjoin detection via Hi-C contact maps | Inspecting off-diagonal heat-map inversions and translocations in Juicebox to catch chimeric scaffolds that N50 statistics conceal. | fail=Optimizing purely for high contig N50 rewards aggressive scaffolding that stitches unrelated chromosomes together
           - BUSCO and Merqury k-mer completeness auditing | Measuring single-copy ortholog presence and reference-free k-mer spectrum QV scores to verify both gene completeness and base-level consensus accuracy.
+    - Eulerian path | Graph traversal visiting every edge exactly once, reducing de Bruijn genome assembly to a linear-time path problem. | wiki=Eulerian_path
+    - NG50 statistic | Contig length threshold at which cumulative sorted assembly length reaches half of a known reference genome size. | wiki=N50,_L50,_and_related_statistics
+    - Optical mapping | Single-molecule restriction-site imaging along stretched DNA strands used to order and orient genome scaffolds. | wiki=Optical_mapping
+    - Shortest common superstring | NP-hard combinatorial problem seeking the shortest string containing every sequencing read as a contiguous substring. | wiki=Shortest_common_supersequence
+    - String graph | Transitivelly reduced overlap graph discarding contained reads and redundant edges to represent non-repetitive contigs. | wiki=Sequence_assembly
   - De novo assembly | Assembly without a reference genome. | wiki=De_novo_sequence_assemblers
   - Reference genome | Representative genome used for comparison. | wiki=Reference_genome
   - Overlap-layout-consensus | Assembly strategy for longer reads. | wiki=Sequence_assembly
@@ -161,11 +330,102 @@ R | Wikipedia: Bioinformatics | https://en.wikipedia.org/wiki/Bioinformatics
   - Mosaic and clonal hematopoiesis (CHIP) filtering | Separating somatic blood-cell mutations acquired with age from inherited germline or tumor-derived variants in liquid biopsy cfDNA.
   - Clinical variant interpretation (ACMG/AMP framework) | Weighing population rarity, computational predictors, segregation, functional assays, and de novo status systematically into pathogenic-to-benign tiers.
   - Structural-variant graph merging (Truvari, Jasmine) | Comparing and deduplicating SV calls across callers and cohorts cleanly despite slight breakpoint coordinate shifts.
+  - Amplicon sequencing | Targeted marker-gene sequencing and denoising methods for profiling microbial communities | wiki=Amplicon_sequence_variant
+    - Amplicon sequence variant | Error-denoised exact marker-gene sequence resolving single-nucleotide microbial strain differences without arbitrary clustering cutoffs. | wiki=Amplicon_sequence_variant
+    - Operational taxonomic unit | Sequence-similarity cluster (typically 97% 16S identity) serving as a pragmatic microbial species proxy in amplicon surveys. | wiki=Operational_taxonomic_unit
+  - Are There Fragile Regions in the Human Genome? | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Random breakage model | Nadeau and Taylor's null hypothesis assuming chromosomal rearrangement breakpoints occur uniformly at random along the genome without reuse. | wiki=Chromosomal_rearrangement
+    - Signed permutation | Ordered list of integers carrying +/- strand orientations representing the relative positions and directions of synteny blocks on a chromosome. | wiki=Generalized_permutation_matrix
+  - Cancer genomics | Computational analysis of somatic mutations, copy-number alterations, and tumor genome instability | wiki=The_Cancer_Genome_Atlas
+    - Driver mutation | Somatic alteration conferring a selective clonal growth advantage that causally promotes oncogenesis. | wiki=Oncogene
+    - Loss of heterozygosity | Somatic deletion or copy-neutral conversion eliminating one parental allele across a chromosomal region in tumors. | wiki=Loss_of_heterozygosity
+    - Microsatellite instability | Hypermutator phenotype of widespread tandem-repeat length shifts caused by deficient DNA mismatch repair. | wiki=Microsatellite_instability
+    - Passenger mutation | Selectively neutral somatic mutation hitchhiking passively within an expanding tumor clone without driving malignancy. | wiki=Somatic_evolution_in_cancer
+    - The Cancer Genome Atlas | Landmark multi-omic consortium profiling mutations, copy numbers, methylation, and transcriptomes across 33 tumor types. | wiki=The_Cancer_Genome_Atlas
+  - Genetic variation | Sequence differences among individuals and populations analyzed for coding and regulatory impact | wiki=Mutation
+    - Allele frequency | Relative proportion of a particular variant allele among all chromosome copies at a locus in a population. | wiki=Allele_frequency
+    - Copy number variation | Gain or loss of genomic DNA segments larger than 1 kb altering gene dosage across individuals or tumor clones. | wiki=Copy_number_variation
+    - De novo mutation | Newly arisen germline genetic alteration present in an offspring but absent from both parental somatic genomes. | wiki=Mutation
+    - Expression quantitative trait locus | Genomic variant statistically associated with variation in transcript abundance of a cis or trans target gene. | wiki=Expression_quantitative_trait_loci
+    - Frameshift mutation | Insertion or deletion of a nucleotide count not divisible by three, scrambling the downstream translational reading frame. | wiki=Frameshift_mutation
+    - Manhattan plot | Genome-wide scatter plot displaying -log10(p-value) against chromosomal position to highlight statistically significant genetic association loci. | wiki=Manhattan_plot
+    - Minor allele frequency | Population frequency of the second most common allele at a biallelic locus, used to separate common from rare variants. | wiki=Minor_allele_frequency
+    - Missense mutation | Nonsynonymous single-nucleotide substitution replacing one encoded amino acid with another in the polypeptide chain. | wiki=Missense_mutation
+    - Nonsense mutation | Point mutation converting a sense codon into a premature stop codon, truncating the translated protein. | wiki=Nonsense_mutation
+    - Segmental duplication | Long duplicated genomic block exceeding 1 kb with >90% identity, predisposing loci to non-allelic homologous recombination. | wiki=Low_copy_repeats
+    - Synonymous substitution | Silent nucleotide change preserving the encoded amino acid due to genetic code degeneracy. | wiki=Synonymous_substitution
+    - Transition mutation | Point substitution interchanging two purines (A/G) or two pyrimidines (C/T), occurring more frequently than transversions. | wiki=Transition_(genetics)
+    - Transversion mutation | Point substitution swapping a purine for a pyrimidine or vice versa, altering nucleotide ring geometry. | wiki=Transversion
+  - How Do We Locate Disease-Causing Mutations? | Statistical models calling germline and somatic sequence variants and inferring demographic history from allele frequencies. | wiki=Single-nucleotide_polymorphism
+    - Fine-mapping | Bayesian statistical localization combining GWAS summary statistics with linkage-disequilibrium matrices to pinpoint credible causal variants. | wiki=Fine-mapping
+    - Haplotype phasing | Computational inference assigning heterozygous diploid variants to their maternal or paternal chromosomal copies. | wiki=Haplotype_estimation
+  - Maps, mapping, sequencing, and superstrings | Taxonomic binning, operational taxonomic unit clustering, and functional profiling of environmental DNA communities. | wiki=Metagenomics
+    - 16S ribosomal RNA | Conserved prokaryotic small-subunit rRNA gene flanked by hypervariable regions used as the standard phylogenetic barcode. | wiki=16S_ribosomal_RNA
+    - Beta diversity | Between-sample compositional dissimilarity metric such as Bray-Curtis or UniFrac comparing distinct microbiome communities. | wiki=Beta_diversity
+    - Greedy superstring algorithm | Approximation heuristic repeatedly merging the pair of strings with maximum suffix-prefix overlap, proved within a factor of 3.5 of optimal. | wiki=Shortest_common_supersequence
+    - MinHash | Locality-sensitive k-mer sketching technique estimating Jaccard similarity between genomes or metagenomes in sublinear time. | wiki=MinHash
+    - Physical map | Base-pair-scale ordered layout of cloned genomic landmarks, restriction sites, or sequence-tagged sites along a chromosome. | wiki=Gene_mapping
+    - Rarefaction | Subsampling normalization curve assessing whether sequencing depth suffices to capture underlying microbial species richness. | wiki=Rarefaction_(ecology)
+    - Sequencing by hybridization | Microarray-based oligonucleotide spectrum reconstruction method that motivated Pevzner's Eulerian-path de Bruijn assembly formulation. | wiki=Sequencing_by_hybridization
+    - UniFrac | Phylogenetic beta-diversity distance measuring the fraction of evolutionary tree branch length unique to one microbial community. | wiki=UniFrac
+    - Whole genome sequencing | Unbiased sequencing across coding and non-coding chromosomes capturing SNVs, indels, structural variants, and copy-number changes. | wiki=Whole_genome_sequencing
+  - Population genetics | Mathematical study of allele frequency distributions and evolutionary forces such as selection, drift, mutation, and recombination. | wiki=Population_genetics
+    - 1000 Genomes Project | International catalog of human genetic variation sequencing diverse global populations to build reference imputation panels. | wiki=1000_Genomes_Project
+    - Background selection | Reduction in linked neutral diversity caused by continuous purifying selection removing deleterious alleles. | wiki=Background_selection
+    - Balancing selection | Selective regime maintaining multiple alleles stably in a population via heterozygote advantage or frequency-dependent selection. | wiki=Balancing_selection
+    - Effective population size | Size of an idealized Wright-Fisher population experiencing the same genetic drift rate as a real biological population. | wiki=Effective_population_size
+    - Ewens sampling formula | Exact probability distribution of neutral allele-count partitions in a random sample under the infinite-alleles model. | wiki=Ewens's_sampling_formula
+    - Fixation index | Wright's F_ST statistic measuring genetic differentiation among subpopulations as the variance share of allele frequencies. | wiki=Fixation_index
+    - Founder effect | Loss of genetic diversity and allele-frequency shift occurring when a small subgroup establishes a new isolated population. | wiki=Founder_effect
+    - Four-gamete test | Compatibility check demonstrating historical recombination whenever all four binary allele combinations appear at two SNP loci. | wiki=Four-gamete_test
+    - Genetic hitchhiking | Increase in frequency of neutral variants physically linked to an adjacent positively selected mutation. | wiki=Genetic_hitchhiking
+    - Genomic control | Inflation-factor lambda rescaling of GWAS test statistics to correct for residual population stratification. | wiki=Genomic_control
+    - Genotype imputation | Inferring untyped genetic variants in a study cohort using linkage disequilibrium from a dense reference haplotype panel. | wiki=Imputation_(genetics)
+    - Hardy-Weinberg principle | Baseline genotype-frequency relation p^2, 2pq, q^2 holding under random mating without selection, drift, migration, or mutation. | wiki=Hardy–Weinberg_principle
+    - Heritability | Proportion of total phenotypic variance in a population attributable to additive or total genetic variation. | wiki=Heritability
+    - Identity by descent | Shared chromosomal haplotype segment inherited intact without recombination from a common ancestor. | wiki=Identity_by_descent
+    - Identity by state | Matching allelic state at a marker locus between two individuals regardless of whether they share recent ancestry. | wiki=Identity_by_descent
+    - Infinite-alleles model | Mutation model assuming each mutational event produces a novel allelic state not already present in the population. | wiki=Infinite_alleles_model
+    - Mendelian randomization | Instrumental-variable causal inference using randomly inherited genetic variants as unconfounded proxies for modifiable exposures to test disease causality. | wiki=Mendelian_randomization
+    - Moran model | Continuous-time overlapping-generation birth-death process modeling genetic drift and allele fixation. | wiki=Moran_process
+    - Nucleotide diversity | Average number of pairwise nucleotide differences per site across sampled sequences from a population. | wiki=Nucleotide_diversity
+    - Population stratification | Systematic allele-frequency differences across ancestry subgroups that confound case-control genetic associations. | wiki=Population_structure_(genetics)
+    - Recombination hotspot | Narrow genomic interval exhibiting markedly elevated meiotic crossover rates that bound haplotype blocks. | wiki=Recombination_hotspot
+    - Runs of homozygosity | Extended contiguous stretches of homozygous genotypes signaling recent parental relatedness or historical bottlenecks. | wiki=Runs_of_homozygosity
+    - Site frequency spectrum | Histogram of derived allele counts across a population sample summarizing demographic history and selection. | wiki=Allele_frequency_spectrum
+    - Tajima's D | Neutrality test statistic contrasting pairwise nucleotide diversity against segregating-site counts to detect selection or expansion. | wiki=Tajima's_D
+    - Watterson estimator | Population-scaled mutation rate estimator computed from the count of segregating sites normalized by harmonic sample size. | wiki=Watterson_estimator
+    - Wright-Fisher model | Discrete-generation binomial sampling model of random genetic drift in a finite constant-size population. | wiki=Genetic_drift
+  - Repetitive DNA | Tandem and interspersed sequence repeats analyzed in genome assembly and annotation | wiki=Transposable_element
+    - GC-content | Molar fraction of guanine and cytosine bases in a DNA segment, affecting melting temperature and sequencing coverage. | wiki=GC-content
+    - Palindromic sequence | Double-stranded DNA segment reading identically 5-prime to 3-prime on both strands, typifying restriction enzyme sites. | wiki=Palindromic_sequence
+    - Retrotransposon | Class I mobile element propagating via an RNA intermediate reverse-transcribed back into new genomic loci. | wiki=Retrotransposon
+    - Transposable element | Mobile DNA sequence capable of replicating or relocating across a genome, shaping repeat content and structural variation. | wiki=Transposable_element
+  - Sorting by Reversals | Combinatorial analysis of inversions, translocations, and synteny blocks to measure evolutionary distance between genomes. | wiki=Synteny
+    - Chromosomal inversion | Structural rearrangement reversing the orientation of a chromosomal segment end-to-end between two breakpoints. | wiki=Chromosomal_inversion
+    - Chromosomal translocation | Exchange of chromosomal segments between non-homologous chromosomes altering genome architecture and linkage. | wiki=Chromosomal_translocation
+    - Gene fusion | Chimeric hybrid gene created by chromosomal translocation, inversion, or deletion detected from discordant RNA-seq spanning reads. | wiki=Fusion_gene
+    - Structural variation | Genomic alterations exceeding fifty base pairs including deletions, duplications, inversions, insertions, and translocations. | wiki=Structural_variation
+    - Synteny block | Conserved collinear chromosomal segment maintaining homologous gene order across divergent species despite micro-rearrangements. | wiki=Synteny
+    - Ultraconserved element | Genomic segment of at least 200 bp showing 100 percent sequence identity across human, mouse, and rat, frequently acting as developmental enhancers. | wiki=Ultraconserved_element
+    - Whole genome duplication | Polyploidization event doubling an organism's entire chromosomal complement and fueling paralogous gene family expansion. | wiki=Paleopolyploidy
 - Expression and single-cell | Core concepts and practitioner terminology spanning Transcriptomics, RNA-seq, Differential expression, Normalization.
   - Transcriptomics | Study of all RNA transcripts. | wiki=Transcriptomics_technologies
+    - Exon | Transcribed gene segment retained in mature RNA after splicing, encoding protein domains or untranslated regulatory regions. | wiki=Exon
+    - Intron | Noncoding intervening sequence transcribed into pre-mRNA and excised by the spliceosome before translation. | wiki=Intron
+    - Ribosome profiling | Deep sequencing of ~30-nt mRNA footprints shielded inside translating ribosomes to quantify codon-resolution translation rates. | wiki=Ribosome_profiling
+    - RNA velocity | Dynamic single-cell trajectory inference comparing spliced versus unspliced nascent mRNA ratios to predict each cell's future transcriptional state. | wiki=RNA_velocity
+    - Self-splicing intron | Catalytic Group I or Group II ribozyme intron excising itself from RNA without requiring a protein spliceosome. | wiki=Group_II_intron
+    - Trajectory inference | Pseudotime ordering of single-cell transcriptomes along branching manifolds to reconstruct developmental differentiation paths. | wiki=Trajectory_inference
+    - Transcriptome | Complete quantitative inventory of all coding and noncoding RNA transcripts expressed in a biological sample. | wiki=Transcriptome
   - RNA-seq | Sequencing RNA to measure expression. | wiki=RNA-Seq
   - Differential expression | Finding genes whose expression differs between conditions. | wiki=RNA-Seq | prompt=Run differential expression with DESeq2 and adjust p-values with Benjamini-Hochberg.
+    - Benjamini-Hochberg procedure | Step-up rank p-value adjustment controlling the expected false discovery rate across thousands of tested genes. | wiki=False_discovery_rate
+    - Bonferroni correction | Family-wise error control dividing the significance alpha threshold by the total number of parallel hypothesis tests. | wiki=Bonferroni_correction
+    - MA plot | Diagnostic scatter plot comparing log fold-change (M) against mean log expression (A) to spot intensity-dependent bias. | wiki=MA_plot
+    - Volcano plot | Differential-expression scatter plot displaying statistical significance (-log10 p-value) against log2 fold-change for each tested gene. | wiki=Volcano_plot_(statistics)
   - Normalization | Adjusting data to remove technical variation.
+    - Quantile normalization | Rank-based distribution alignment forcing all microarray or omics samples to share identical empirical quantile distributions. | wiki=Quantile_normalization
   - TPM / FPKM | Normalized expression units. | wiki=RNA-Seq
   - Batch effect | Technical variation from processing samples in different batches. | wiki=Batch_effect | prompt=Check for batch effects with PCA before comparing conditions.
   - Microarray | Chip measuring expression by hybridization. | wiki=DNA_microarray
@@ -183,6 +443,8 @@ R | Wikipedia: Bioinformatics | https://en.wikipedia.org/wiki/Bioinformatics
       - ATAC-seq | Assay measuring chromatin accessibility. | wiki=ATAC-seq
       - ChIP-seq | Sequencing DNA bound by a protein. | wiki=ChIP_sequencing
       - Methylation sequencing | Measuring DNA methylation. | wiki=Bisulfite_sequencing
+    - Flux balance analysis | Linear-programming stoichiometric constraint method predicting steady-state metabolic reaction fluxes across genome-scale networks. | wiki=Flux_balance_analysis
+    - Gene Set Enrichment Analysis | Rank-based enrichment method scoring coordinated expression shifts of predefined pathway gene sets without hard cutoffs. | wiki=Gene_set_enrichment_analysis
   - Bulk RNA-seq quantification and differential expression | Measuring transcriptional shifts reliably across biological replicates.
     - Alignment-free pseudoalignment (kallisto, Salmon) | Quantifying transcript isoforms rapidly via k-mer equivalence classes with GC and positional bias correction.
     - Normalization pitfalls (TPM, FPKM vs DESeq2/edgeR) | Using library-size-factor count models for differential testing rather than raw TPM comparisons skewed by highly expressed genes.
@@ -211,19 +473,110 @@ R | Wikipedia: Bioinformatics | https://en.wikipedia.org/wiki/Bioinformatics
   - TCR and BCR immune repertoire sequencing (VDJ) | Reconstructing clonal T-cell and B-cell receptor diversity, somatic hypermutation, and antigen-driven clonal expansion.
   - Long-read full-length isoform discovery (Iso-Seq, Bambu) | Sequencing complete mRNA molecules end-to-end to resolve novel alternative transcripts and fusion genes unambiguously.
   - Single-nucleus RNA-seq (snRNA-seq) trade-offs | Profiling frozen archived tissues like brain via isolated nuclei while accounting for higher intronic read fractions and missing cytoplasmic transcripts.
+  - Epigenomics | Genome-wide study of chromatin structure, DNA methylation, and histone modifications regulating gene expression. | wiki=Epigenomics
+    - Bisulfite sequencing | Sodium-bisulfite conversion of unmethylated cytosines to uracil to map 5-methylcytosine at single-base resolution. | wiki=Bisulfite_sequencing
+    - Chromatin immunoprecipitation | Crosslinking and antibody pull-down isolating DNA fragments bound in vivo by a target histone mark or factor. | wiki=Chromatin_immunoprecipitation
+    - Chromosome conformation capture | Crosslinking and proximity-ligation family of assays (3C, 4C, 5C, Hi-C) measuring physical contact frequencies between genomic loci. | wiki=Chromosome_conformation_capture
+    - CpG island | GC-rich genomic region with elevated unmethylated cytosine-guanine dinucleotide density near vertebrate gene promoters. | wiki=CpG_site
+    - CUT&RUN sequencing | Antibody-tethered micrococcal nuclease chromatin profiling method mapping protein-DNA binding with low cell input. | wiki=CUT&RUN_sequencing
+    - Differentially methylated region | Contiguous genomic interval exhibiting statistically significant methylation-level shifts across tissues or disease states. | wiki=Differentially_methylated_region
+    - DNA methylation | Enzymatic addition of methyl groups to cytosine C5 positions regulating imprinting, X-inactivation, and promoter silencing. | wiki=DNA_methylation
+    - DNase-Seq | Endonuclease hypersensitivity sequencing assay mapping open, nucleosome-depleted regulatory DNA elements genome-wide. | wiki=DNase-Seq
+    - Epigenetic clock | Elastic-net regression predictor estimating biological age from DNA methylation levels across dozens to hundreds of CpGs. | wiki=Epigenetic_clock
+    - Epigenome | Genome-wide map of heritable chemical chromatin marks including DNA methylation and histone modifications regulating gene expression. | wiki=Epigenome
+    - Genomic imprinting | Parent-of-origin-specific epigenetic silencing causing monoallelic expression of imprinted mammalian genes. | wiki=Genomic_imprinting
+    - Nucleosome positioning | Sequence- and remodeler-governed placement of histone octamers along genomic DNA controlling transcription factor accessibility. | wiki=Nucleosome
+    - Topologically associating domain | Self-interacting megabase-scale 3D chromatin compartment bounded by CTCF insulator sites that constrains enhancer-promoter contact. | wiki=Topologically_associating_domain
+  - Functional genomics | Genome-wide experimental and computational mapping of regulatory elements, chromatin state, and gene function | wiki=ENCODE
+    - ENCODE project | Consortium atlas mapping functional regulatory DNA elements, chromatin accessibility, histone marks, and factor binding. | wiki=ENCODE
+  - Gene regulation | Cis-regulatory elements, transcription factors, and computational models controlling gene expression | wiki=Transcription_factor
+    - Enhancer | Distal cis-regulatory DNA element looping across chromatin to amplify transcription from target promoters. | wiki=Enhancer_(genetics)
+    - Regulon | Set of dispersed genes and operons across a genome controlled collectively by the same transcription factor. | wiki=Regulon
+    - Transcription factor | Sequence-specific DNA-binding protein recruiting or blocking RNA polymerase at promoters and enhancers to control transcription. | wiki=Transcription_factor
+  - How Did Yeast Become a Wine Maker? | Computational quantification, normalization, and differential expression analysis of bulk and single-cell RNA sequencing. | wiki=RNA-Seq
+    - Alternative polyadenylation | Differential cleavage and poly(A) tailing at competing 3-prime UTR sites altering mRNA stability, localization, and microRNA binding. | wiki=Polyadenylation
+    - DESeq2 | Empirical-Bayes negative-binomial generalized linear model software estimating shrunken dispersion and log fold changes in RNA-seq. | wiki=DESeq2
+    - Differential gene expression | Statistical negative-binomial testing identifying transcripts whose normalized read counts change significantly across biological conditions. | wiki=RNA-Seq
+    - Hierarchical agglomerative clustering | Bottom-up expression clustering iteratively merging the closest gene or sample pair according to average, single, or complete linkage. | wiki=Hierarchical_clustering
+    - Hierarchical clustering | Agglomerative tree-building algorithm grouping genes and samples by expression profile similarity for co-expression heatmap visualization. | wiki=Hierarchical_clustering | why=Canon: Munzner, Visualization Analysis and Design, Ch. 13
+    - K-means clustering | Iterative centroid-based partitioning algorithm grouping co-expressed genes or single cells into k distinct transcriptional clusters. | wiki=K-means_clustering
+    - Principal component analysis | Orthogonal linear dimensionality reduction projecting high-dimensional expression matrices onto axes of maximal variance to reveal batch effects and cell states. | wiki=Principal_component_analysis
+    - Uniform Manifold Approximation and Projection | Riemannian manifold dimensionality-reduction algorithm preserving both local clusters and broader lineage topology in single-cell transcriptomics. | wiki=Nonlinear_dimensionality_reduction
+  - RNA structure | Secondary and tertiary base-pairing folds, pseudoknots, and computational RNA folding algorithms | wiki=Pseudoknot
+    - CYK algorithm | Cubic-time dynamic programming parser finding the highest-probability parse tree for an RNA covariance model. | wiki=CYK_algorithm
+    - Inside-outside algorithm | Dynamic programming generalization of forward-backward estimating rule probabilities in stochastic context-free grammars. | wiki=Inside–outside_algorithm
+    - Nussinov algorithm | Cubic-time dynamic programming recurrence maximizing nested base-pair count in a single RNA sequence. | wiki=Nussinov_algorithm
+    - Pseudoknot | Non-nested RNA base-pairing topology where loop nucleotides pair with bases outside the enclosing stem, complicating folding. | wiki=Pseudoknot
+    - RNA structure analysis | Base-paired stem-loop, hairpin, bulge, and pseudoknot folding geometry governing noncoding RNA stability and catalysis. | wiki=Nucleic_acid_secondary_structure
+      - Base stacking | Stabilizing pi-pi and hydrophobic nearest-neighbor interaction between adjacent base pairs providing the primary free-energy driver of RNA helices. | wiki=Stacking_(chemistry)
+      - Bulge loop | Asymmetric single-stranded insertion protruding from one side of an RNA double-helical stem. | wiki=Nucleic_acid_secondary_structure
+      - Centroid structure | Ensemble-representative RNA secondary structure containing exactly all base pairs whose Boltzmann posterior probability exceeds 0.5. | wiki=Nucleic_acid_structure_prediction
+      - Hairpin loop | Unpaired terminal RNA loop closing a base-paired helical stem, carrying an entropic initiation penalty in Turner nearest-neighbor models. | wiki=Stem-loop
+      - Internal loop | Unpaired nucleotides occurring on both opposing strands of an RNA stem between two flanking base-paired helical segments. | wiki=Nucleic_acid_secondary_structure
+      - Minimum free energy | Lowest Gibbs free-energy pseudoknot-free RNA secondary structure predicted by dynamic programming over Turner nearest-neighbor parameters. | wiki=Nucleic_acid_structure_prediction
+      - Multibranch loop | Junction loop where three or more base-paired RNA stems converge, approximated by affine initiation and unpaired-base penalties in Zuker folding. | wiki=Nucleic_acid_secondary_structure
+      - ViennaRNA Package | Core computational suite predicting RNA minimum free-energy structures, partition functions, and base-pairing probabilities. | wiki=ViennaRNA_Package
+      - Zuker algorithm | Nearest-neighbor thermodynamic dynamic programming algorithm computing minimum free-energy RNA secondary structures across loop motifs. | wiki=Nucleic_acid_structure_prediction
+    - Stochastic context-free grammar | Probabilistic grammar capturing nested base-pairing dependencies for RNA secondary structure modeling and homology search. | wiki=Probabilistic_context-free_grammar
+  - Which DNA Patterns Play the Role of Molecular Clocks? | Statistical and combinatorial methods identifying conserved transcription factor binding sites in genomic promoter regions. | wiki=Sequence_motif
+    - ChIP sequencing | Chromatin immunoprecipitation coupled with high-throughput sequencing to map genome-wide protein-DNA interaction peaks. | wiki=ChIP_sequencing
+    - Consensus string | Representative k-mer formed by selecting the single most frequent nucleotide or amino acid at each column of a motif alignment. | wiki=Consensus_sequence
+    - Expectation-maximization motif finding | Iterative likelihood optimization alternating between estimating binding-site probabilities per sequence and updating the motif position weight matrix. | wiki=MEME_suite
+    - Information content | Relative entropy measure quantifying nucleotide conservation above background at each position of a sequence motif. | wiki=Information_content
+    - Phylogenetic footprinting | Comparative identification of functional cis-regulatory motifs by detecting conserved non-coding sequences across orthologous promoters. | wiki=Phylogenetic_footprinting
+    - Position weight matrix | Log-likelihood scoring matrix quantifying the binding affinity contribution of each nucleotide across a regulatory motif. | wiki=Position_weight_matrix
+    - Profile matrix | 4-by-k probability table giving the empirical nucleotide frequency at each position across an aligned set of candidate transcription-factor binding sites. | wiki=Position_weight_matrix
+    - Sequence logo | Information-theoretic graphical display scaling stacked nucleotide or residue heights by Shannon conservation bits at each motif column. | wiki=Sequence_logo | why=Canon: Munzner, Visualization Analysis and Design, Ch. 7
+    - Sequence motif | Short recurring nucleotide or amino acid pattern conserved by selection for regulatory protein binding, catalytic activity, or subcellular targeting. | wiki=Sequence_motif
+    - Transcription factor binding site | Short degenerate DNA sequence recognized by sequence-specific transcription factors to modulate target gene expression. | wiki=DNA_binding_site
 - Proteomics, structure and phylogeny | Core concepts and practitioner terminology spanning Proteomics, Mass spectrometry, Phylogenetics, Phylogenetic tree.
   - Proteomics | Large-scale study of proteins. | wiki=Proteomics
+    - Bottom-up proteomics | Shotgun proteomics workflow digesting proteins with trypsin into peptides prior to LC-MS/MS identification and protein inference. | wiki=Bottom-up_proteomics
+    - Data-independent acquisition | MS/MS strategy systematically co-fragmenting all precursor ions across wide m/z windows for reproducible label-free quantification. | wiki=Data-independent_acquisition
+    - De novo peptide sequencing | Graph-based reconstruction of peptide amino-acid sequences directly from b- and y-ion mass differences without relying on a reference protein database. | wiki=De_novo_peptide_sequencing
+    - Electron-transfer dissociation | Radical-anion peptide fragmentation generating c- and z-ions while preserving labile phosphorylation and glycosylation sites. | wiki=Electron-transfer_dissociation
+    - Electrospray ionization | Soft atmospheric-pressure ionization generating multiply charged peptide ions directly from liquid chromatography effluents. | wiki=Electrospray_ionization
+    - Interactome | Whole-cell network of physical protein-protein, protein-DNA, and genetic interactions governing cellular physiology. | wiki=Interactome
+    - Mascot | Probabilistic database search engine scoring experimental MS/MS fragment spectra against theoretical peptide digests. | wiki=Mascot_(software)
+    - Peptide mass fingerprinting | Protein identification matching experimental MALDI-TOF tryptic peptide masses against theoretical in-silico digests. | wiki=Peptide_mass_fingerprinting
+    - Selected reaction monitoring | Targeted triple-quadrupole MS assay tracking predefined precursor-to-fragment ion transitions for high-sensitivity quantification. | wiki=Selected_reaction_monitoring
+    - Spectral counting | Early semi-quantitative proteomics (counting identified MS/MS spectra per protein) superseded by integrated MS1 extracted-ion-chromatogram peak areas. | wiki=Shotgun_proteomics
+    - Tandem mass spectrometry | Two-stage MS/MS analysis isolating precursor peptide ions before collision-induced fragmentation to deduce amino-acid sequence. | wiki=Tandem_mass_spectrometry
+    - Top-down proteomics | Intact-protein mass spectrometry fragmenting undigested proteoforms directly to resolve combinatorial PTM patterns. | wiki=Top-down_proteomics
   - Mass spectrometry | Measuring mass-to-charge ratios to identify molecules. | wiki=Mass_spectrometry
   - Phylogenetics | Study of evolutionary relationships. | wiki=Phylogenetics
+    - Bayesian phylogenetics | MCMC inference sampling the posterior distribution of tree topologies, branch lengths, and substitution parameters. | wiki=Bayesian_inference_in_phylogeny
+    - Cladogram | Branching diagram displaying only relative evolutionary relationships without scaling branch lengths to time or divergence. | wiki=Cladogram
+    - Incomplete lineage sorting | Retention of ancestral polymorphism across rapid speciation intervals causing gene trees to disagree with the species tree. | wiki=Incomplete_lineage_sorting
+    - Jukes-Cantor model | Simplest continuous-time nucleotide substitution model assuming equal base frequencies and uniform transition rates. | wiki=Models_of_DNA_evolution
+    - Kimura two-parameter model | Nucleotide evolution model distinguishing faster purine-purine/pyrimidine-pyrimidine transitions from transversions. | wiki=Models_of_DNA_evolution
+    - Long branch attraction | Systematic phylogenetic artifact falsely grouping rapidly evolving unrelated lineages together due to convergent mutations. | wiki=Long_branch_attraction
+    - Maximum parsimony | Phylogenetic inference criterion selecting tree topologies that explain observed character states with the fewest mutations. | wiki=Maximum_parsimony
+    - Neighbor joining | Agglomerative distance-matrix clustering algorithm reconstructing unrooted additive phylogenetic trees without a strict clock. | wiki=Neighbor_joining
+    - Newick format | Parenthetical text notation encoding rooted or unrooted phylogenetic tree topologies, leaf names, and branch lengths. | wiki=Newick_format
+    - Outgroup | Reference taxon known to diverge outside the focal clade, used to root an unrooted phylogenetic tree. | wiki=Outgroup_(cladistics)
+    - Perfect phylogeny | Infinite-sites evolutionary tree in which every binary SNP mutation arises at most once with no back-mutations or homoplasy. | wiki=Perfect_phylogeny
+    - Phylogram | Phylogenetic tree whose branch lengths are drawn proportional to inferred evolutionary substitution counts. | wiki=Phylogenetic_tree
+    - Synapomorphy | Shared derived character state uniting members of a monophyletic clade and distinguishing them from outgroups. | wiki=Apomorphy_and_synapomorphy
+    - Xenolog | Homologous gene acquired by horizontal transfer from a distant lineage rather than vertical descent. | wiki=Homology_(biology)
   - Phylogenetic tree | Diagram of evolutionary relationships. | wiki=Phylogenetic_tree
   - Homology | Similarity due to common ancestry. | wiki=Homology_(biology)
+    - Protein family | Group of evolutionarily related proteins sharing significant sequence similarity, conserved domain architecture, and related functions. | wiki=Protein_family
+    - Protein superfamily | Broadest homologous grouping uniting distant protein families sharing conserved 3D folds and catalytic motifs despite low identity. | wiki=Protein_superfamily
   - Ortholog | Homologous genes separated by speciation. | wiki=Sequence_homology
   - Paralog | Homologous genes separated by duplication. | wiki=Sequence_homology
   - Molecular clock | Using mutation rates to date divergences. | wiki=Molecular_clock
     - Protein structure prediction | Predicting 3D structure from sequence. | wiki=Protein_structure_prediction
+      - I-TASSER | Iterative threading assembly refinement server constructing full-length 3D protein models by reassembling threaded structural fragments. | wiki=I-TASSER
+      - Root-mean-square deviation of atomic positions | Quantitative structural-similarity metric measuring average Euclidean distance between optimally superimposed equivalent backbone atoms. | wiki=Root_mean_square_deviation_of_atomic_positions
+      - Secondary structure | Local regular backbone hydrogen-bonded polypeptide conformations-primarily alpha-helices, beta-strands, and beta-turns. | wiki=Protein_secondary_structure
+      - Threading | Fold-recognition technique aligning a target amino acid sequence directly onto known 3D structural templates using statistical potentials. | wiki=Threading_(protein_sequence)
     - AlphaFold | Deep learning system predicting protein structures. | wiki=AlphaFold
     - Protein language model | Model trained on protein sequences learning representations.
     - Metagenomics | Sequencing genetic material from environmental samples. | wiki=Metagenomics
+      - Alpha diversity | Within-sample ecological richness and evenness metrics such as Shannon index or Chao1 characterizing local community diversity. | wiki=Alpha_diversity
+      - Metagenome-assembled genome | Draft microbial genome reconstructed by binning co-abundant, compositionally similar contigs from environmental metagenomes. | wiki=Metagenomics
+      - Virome | Total assemblage of bacteriophages, eukaryotic viruses, and endogenous viral elements residing in a habitat or host. | wiki=Virome
     - Microbiome | Community of microorganisms in an environment. | wiki=Microbiome
     - 16S rRNA sequencing | Marker gene sequencing for microbial profiling. | wiki=16S_ribosomal_RNA
       - Pangenome | Complete set of genes across strains of a species. | wiki=Pan-genome
@@ -253,6 +606,85 @@ R | Wikipedia: Bioinformatics | https://en.wikipedia.org/wiki/Bioinformatics
   - Ancestral sequence reconstruction | Inferring probable ancient protein sequences at internal phylogenetic tree nodes to study thermostability and evolutionary trajectories. | wiki=Ancestral_sequence_reconstruction
   - Gene-tree vs species-tree discordance (incomplete lineage sorting) | Distinguishing deep coalescence across rapid speciation bursts from true gene duplication or introgression.
   - Viral phylodynamics and transmission tracking | Combining real-time pathogen genomes with sampling dates and geography to track outbreak growth rates and variant emergence.
+  - Building phylogenetic trees | Algorithmic and statistical methods inferring evolutionary trees from molecular sequence characters and distance matrices. | wiki=Computational_phylogenetics
+    - Additive tree | Weighted tree whose leaf-to-leaf path lengths exactly match a given pairwise distance matrix satisfying the four-point condition. | wiki=Distance_matrices_in_phylogeny
+    - Bayesian inference in phylogeny | Markov chain Monte Carlo estimation of posterior probability distributions over phylogenetic trees and substitution parameters. | wiki=Bayesian_inference_in_phylogeny
+    - Bipartition | Partition of a taxon set into two disjoint subsets induced by removing a single internal edge of an unrooted phylogenetic tree. | wiki=Split_(phylogenetics)
+    - Branch length | Edge weight on a phylogenetic tree quantifying expected substitutions per site or elapsed evolutionary time between ancestor and descendant nodes. | wiki=Phylogenetic_tree
+    - Chronogram | Time-calibrated phylogenetic tree whose branch lengths represent absolute geological time inferred via molecular clocks and fossil priors. | wiki=Chronogram
+    - Coalescent theory | Backward-in-time stochastic model tracing sampled gene copies to their most recent common ancestor within a population. | wiki=Coalescent_theory
+    - Distance matrix | Symmetric n-by-n table of evolutionary pairwise distances between taxa serving as input to UPGMA and neighbor-joining tree builders. | wiki=Distance_matrices_in_phylogeny
+    - Felsenstein's pruning algorithm | Post-order dynamic programming recursion computing exact site likelihoods over a phylogenetic tree in linear time in the number of taxa. | wiki=Felsenstein's_tree-pruning_algorithm
+    - Fitch-Margoliash method | Weighted least-squares distance-based tree reconstruction minimizing squared relative discrepancy between observed and tree-induced pairwise distances. | wiki=Distance_matrices_in_phylogeny
+    - Four-point condition | Necessary and sufficient quartet inequality characterizing when a pairwise evolutionary distance matrix defines a unique additive tree. | wiki=Distance_matrices_in_phylogeny
+    - Gene tree | Evolutionary history of a single homologous locus shaped by duplication, loss, and coalescent sorting within a species tree. | wiki=Phylogenetic_tree
+    - General time-reversible model | Most general reversible continuous-time Markov nucleotide substitution model with six symmetric exchangeability rates and four base frequencies. | wiki=Models_of_DNA_evolution
+    - Homoplasy | Shared character state arising independently through convergent evolution or reversal rather than common ancestry. | wiki=Homoplasy
+    - Invariant sites | Fraction of alignment columns constrained to zero substitution rate (+I) modeled alongside gamma rate heterogeneity in maximum-likelihood phylogeny. | wiki=Models_of_DNA_evolution
+    - Jackknifing | Resampling validation systematically omitting a fixed fraction of alignment sites without replacement to evaluate phylogenetic branch robustness. | wiki=Jackknifing
+    - Maximum likelihood | Statistical phylogenetic estimation selecting the tree topology and branch lengths maximizing the probability of observed sequence alignments. | wiki=Maximum_likelihood_estimation
+    - Midpoint rooting | Outgroup-free rooting heuristic placing the tree root halfway along the longest patristic path between the two most divergent tips. | wiki=Phylogenetic_tree
+    - Molecular clock hypothesis | Assumption of constant neutral substitution rate across all lineages implying an ultrametric tree with equal root-to-leaf distances. | wiki=Molecular_clock
+    - MrBayes | Widely used Bayesian phylogenetic inference program employing Metropolis-coupled MCMC over molecular substitution models. | wiki=Bayesian_inference_in_phylogeny
+    - Nearest-neighbor interchange | Local phylogenetic topological rearrangement swapping two subtrees across an internal branch during heuristic tree optimization. | wiki=Tree_rearrangement
+    - Outgroup rooting | Standard phylogenetic procedure placing the tree root along the branch leading to an evolutionarily external reference taxon. | wiki=Outgroup_(cladistics)
+    - Parsimony score | Minimum total number of character-state substitutions required along the branches of a phylogenetic tree to explain observed tip sequences. | wiki=Maximum_parsimony
+    - Parsimony-informative site | Alignment column containing at least two distinct character states each represented in at least two taxa so it discriminates among tree topologies. | wiki=Maximum_parsimony
+    - Patristic distance | Total summed evolutionary branch length separating two taxa along the unique path connecting them on a phylogenetic tree. | wiki=Phylogenetic_tree
+    - Phylogenomics | Intersection of genomics and phylogenetics using genome-scale orthologous datasets to reconstruct species trees and gene-family histories. | wiki=Phylogenomics
+    - Polytomy | Internal phylogenetic tree node with more than two immediate descendant branches reflecting unresolved branching order or rapid radiation. | wiki=Polytomy
+    - Rate heterogeneity across sites | Discrete gamma-distribution modeling of variable evolutionary speeds across alignment columns to prevent branch-length underestimation. | wiki=Models_of_DNA_evolution
+    - Relaxed molecular clock | Bayesian divergence-time model allowing evolutionary substitution rates to vary across branches via uncorrelated lognormal or autocorrelated priors. | wiki=Molecular_clock
+    - Robinson-Foulds metric | Symmetric bipartition-difference distance counting clades present in one phylogenetic tree topology but absent from another. | wiki=Robinson–Foulds_metric
+    - Sankoff algorithm | Dynamic programming tree algorithm computing exact weighted parsimony costs under arbitrary asymmetric character-transition cost matrices. | wiki=Maximum_parsimony
+    - Sister taxa | Two lineages or clades sharing an immediate common ancestor node not shared by any other taxon in the tree. | wiki=Sister_group
+    - Substitution model | Probabilistic Markov model describing transition rates among nucleotides, codons, or amino acids over evolutionary time. | wiki=Substitution_model
+    - Subtree pruning and regrafting | Phylogenetic tree-space search operator detaching a clade and reattaching it elsewhere to escape local likelihood or parsimony optima. | wiki=Tree_rearrangement
+    - Supermatrix | Concatenated multi-gene sequence alignment analyzed jointly to resolve deep phylogenetic relationships across phylogenomic datasets. | wiki=Supermatrix
+    - Supertree | Composite phylogenetic tree synthesized by combining multiple overlapping source trees with partially distinct taxon sets. | wiki=Supertree
+    - Terminal node | External leaf vertex of a phylogenetic tree representing an observed extant species, strain, or sequence. | wiki=Phylogenetic_tree
+    - Tree bisection and reconnection | Heuristic phylogenetic branch-swapping move splitting a tree into two subtrees and rejoining them across every possible edge pair. | wiki=Tree_rearrangement
+    - Ultrametric tree | Rooted phylogenetic tree in which every leaf lies at an identical root-to-tip distance, corresponding to a strict molecular clock. | wiki=Ultrametric_space
+    - Unrooted tree | Phylogenetic topology specifying relative evolutionary branching relationships among taxa without designating a directional ancestor root. | wiki=Unrooted_binary_tree
+  - Comparative genomics | Systematic comparison of genome sequences, gene order, and regulatory features across organisms | wiki=Comparative_genomics
+    - Genomic island | Horizontally acquired chromosomal cluster carrying mobility genes and adaptive traits such as virulence or symbiosis. | wiki=Genomic_island
+    - Inparalog | Duplicate gene arising after a given speciation split, forming a lineage-specific co-orthologous expansion. | wiki=Homology_(biology)
+    - Ka/Ks ratio | Ratio of nonsynonymous to synonymous substitution rates per site diagnosing purifying, neutral, or adaptive protein evolution. | wiki=Ka/Ks_ratio
+    - McDonald-Kreitman test | Statistical test comparing within-species polymorphism to between-species divergence to detect adaptive protein evolution. | wiki=McDonald–Kreitman_test
+    - Molecular evolution | Quantitative study of nucleotide and protein sequence change across time under mutation, drift, and selection. | wiki=Molecular_evolution
+    - Neofunctionalization | Evolutionary divergence in which one copy of a duplicated gene acquires a wholly new biochemical or regulatory role. | wiki=Neofunctionalization
+    - Ohnolog | Paralogous gene pair originating specifically from an ancient whole-genome duplication event rather than small-scale duplication. | wiki=Sequence_homology
+    - Selective sweep | Rapid fixation of a beneficial mutation reducing linked neutral polymorphism across flanking chromosomal regions. | wiki=Selective_sweep
+    - Subfunctionalization | Partitioning of ancestral gene functions or expression domains between two paralogous copies after duplication. | wiki=Subfunctionalization
+    - Synteny | Conservation of physical gene order and chromosomal colocalization across related species' genomes. | wiki=Synteny
+    - Ultra-conserved element | Genomic segment of at least 200 bp showing 100% sequence identity across human, mouse, and rat genomes. | wiki=Ultraconserved_element
+  - Molecular dynamics | Computer simulation method analyzing physical movements of atoms and biomolecular conformations over time | wiki=Molecular_dynamics
+    - Force field | Parameterized potential energy function summing bonded, electrostatic, and van der Waals terms in molecular simulations. | wiki=Force_field_(chemistry)
+  - Probabilistic approaches to phylogeny | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Cavender-Farris-Neyman model | Symmetric two-state binary character substitution model used to analyze phylogenetic consistency and the Felsenstein zone. | wiki=Models_of_DNA_evolution
+    - F81 model | Felsenstein's 1981 nucleotide substitution model allowing unequal equilibrium base frequencies while keeping substitution rates proportional to target frequency. | wiki=Models_of_DNA_evolution
+    - F84 model | Felsenstein's 1984 DNA substitution model combining unequal base frequencies with a transition-transversion parameter, used in PHYLIP. | wiki=Models_of_DNA_evolution
+    - HKY85 model | Hasegawa-Kishino-Yano nucleotide substitution model combining unequal equilibrium base frequencies with distinct transition and transversion rates. | wiki=Models_of_DNA_evolution
+    - Pulley principle | Felsenstein's theorem proving that under time-reversible substitution models, tree likelihood is invariant to moving the root anywhere along the tree. | wiki=Felsenstein's_tree-pruning_algorithm
+    - Quartet puzzling | Strimmer-von Haeseler maximum-likelihood heuristic solving all four-taxon subtrees and assembling a consensus full tree via puzzling steps. | wiki=Phylogenetic_tree
+    - Rate matrix | Instantaneous continuous-time Markov generator matrix Q whose matrix exponential P(t) = exp(Qt) yields finite-time substitution probabilities. | wiki=Transition-rate_matrix
+    - Substitution rate | Expected number of fixed nucleotide or amino acid replacements per site per unit evolutionary time along a lineage. | wiki=Rate_of_evolution
+    - Tamura-Nei model | TN93 nucleotide substitution model permitting separate transition rates for purines (A<->G) and pyrimidines (C<->T) plus unequal base frequencies. | wiki=Models_of_DNA_evolution
+  - Protein structure | Three-dimensional spatial arrangement of atoms in an amino acid polypeptide chain | wiki=Protein_structure
+    - Coiled coil | Superhelical structural motif of two or more alpha helices wrapped together via repeating heptad hydrophobic seams. | wiki=Coiled_coil
+    - Contact map | Symmetric binary matrix marking residue pairs whose alpha- or beta-carbons lie within a spatial distance cutoff. | wiki=Protein_contact_map
+    - Folding funnel | Rough free-energy landscape guiding ensembles of unfolded polypeptide chains downhill toward the native minimum-energy state. | wiki=Folding_funnel
+    - Helix-turn-helix | Major-groove DNA-binding structural motif pairing two alpha helices separated by a short rigid turn. | wiki=Helix-turn-helix
+    - Homology modeling | Template-based 3D structure prediction transferring backbone coordinates from an evolutionarily related crystal structure. | wiki=Homology_modeling
+    - Immunoglobulin fold | Two-layer beta-sandwich domain stabilized by an internal disulfide bridge, mediating immune and cell-surface recognition. | wiki=Immunoglobulin_domain
+    - Leucine zipper | Dimeric coiled-coil transcription factor motif pairing heptad-spaced leucine residues to position basic DNA-binding helices. | wiki=Leucine_zipper
+    - Protein domain | Compact, independently folding structural and evolutionary unit often recombined across multidomain proteins. | wiki=Protein_domain
+    - Protein threading | Fold-recognition technique scoring a target sequence against a library of known 3D structural templates when homology is remote. | wiki=Threading_(protein_sequence)
+    - Ramachandran plot | Two-dimensional scatter plot of backbone phi and psi dihedral angles validating sterically allowed protein conformations. | wiki=Ramachandran_plot
+    - Rossmann fold | Conserved alternating beta-alpha-beta supersecondary fold specialized for binding dinucleotide cofactors such as NAD and FAD. | wiki=Rossmann_fold
+    - Solvent-accessible surface area | Surface area of a biomolecule reachable by a rolling water-sized probe sphere, quantifying burial and binding interfaces. | wiki=Accessible_surface_area
+    - Transmembrane helix | Hydrophobic ~20-residue alpha helix spanning a lipid bilayer, predictable from sequence hydropathy profiles. | wiki=Transmembrane_domain
+    - Zinc finger | Compact DNA- or RNA-binding protein domain stabilized by a zinc ion coordinated through cysteine and histidine residues. | wiki=Zinc_finger
 - Genomic pipeline failure modes and statistical traps | Where real-world sequencing analyses produce false discoveries.
   - Confounded batch effects | Technical sequencing lane or library-prep differences correlated with biological condition (e.g. cases sequenced in batch 1, controls in batch 2). | wiki=Batch_effect | fail=Completely confounded experimental design -> no statistical batch correction (ComBat/limma) can separate biology from lane artifact -> false biomarkers.
     - Multiple-testing false discovery explosion | Testing 20,000 genes at raw p < 0.05 yields ~1,000 false positives by pure chance; requires Benjamini-Hochberg FDR control and independent replication.
@@ -277,3 +709,16 @@ R | Wikipedia: Bioinformatics | https://en.wikipedia.org/wiki/Bioinformatics
   - Unmatched ancestry in GWAS/PRS controls | Using population controls with subtly different genetic ancestry than cases produces widespread genomic inflation (high lambda_GC)
   - Hidden sex-chromosome mapping ambiguity | Failing to mask Y-chromosome pseudoautosomal regions (PAR1/PAR2) causes female reads to misalign and drops variant sensitivity on X.
   - Stale reference annotation masking novel fusions | Running rigid known-transcript-only quantifiers misses unannotated tumor neoantigens, cryptic exons, and viral integrations.
+- Biological database | Organized collection of biological sequence, structure, or functional records accessible for computational analysis | wiki=Biological_database
+  - CATH database | Hierarchical structural classification grouping PDB protein domains by Class, Architecture, Topology, and Homologous superfamily. | wiki=CATH_database
+  - ClinVar | Public NCBI archive aggregating submitted assertions linking human genetic variants to clinical pathogenicity and phenotypes. | wiki=ClinVar
+  - Ensembl | EBI genome browser and automated annotation resource integrating vertebrate genomes, gene models, variation, and regulation. | wiki=Ensembl_genome_database_project
+  - GenBank | NIH open-access annotated nucleotide sequence archive synchronized daily with ENA and DDBJ under INSDC. | wiki=GenBank
+  - Gene Expression Omnibus | NCBI public functional-genomics repository archiving microarray, bulk RNA-seq, and single-cell expression datasets. | wiki=Gene_Expression_Omnibus
+  - Pfam | Curated database of protein domain families represented by multiple sequence alignments and profile hidden Markov models. | wiki=Pfam
+  - Protein Data Bank | Global open-access archive storing experimentally determined 3D atomic coordinates of proteins and nucleic acids. | wiki=Protein_Data_Bank
+  - RefSeq | NCBI curated non-redundant reference collection of genomic, transcript, and protein sequences with standardized annotation. | wiki=RefSeq
+  - SCOP database | Curated structural classification of proteins organizing folds by evolutionary and structural relationships. | wiki=Structural_Classification_of_Proteins_database
+  - Sequence Read Archive | Public INSDC repository storing raw high-throughput sequencing reads and alignment files for reproducible reanalysis. | wiki=Sequence_Read_Archive
+  - UCSC Genome Browser | Interactive web portal visualizing reference genomes alongside multi-species conservation, ENCODE, and clinical variant tracks. | wiki=UCSC_Genome_Browser
+  - UniProt | Comprehensive curated repository of protein sequences, functional annotations, and cross-referenced proteomic metadata. | wiki=UniProt

@@ -5,11 +5,24 @@ type DomainMeta = {
   overview: string
   termCount: number
   maxDepth: number
+  family?: string
   x: number
   y: number
   r: number
   hue: number
   roots: { id: string; name: string; kids: number }[]
+}
+
+type FamilyMeta = {
+  id: string
+  name: string
+  hue: number
+  x: number
+  y: number
+  r: number
+  domainCount: number
+  termCount: number
+  domains: string[]
 }
 
 type Manifest = {
@@ -18,6 +31,8 @@ type Manifest = {
   domainCount: number
   termCount: number
   maxDepth: number
+  familyCount?: number
+  families?: FamilyMeta[]
   domains: DomainMeta[]
 }
 
@@ -57,7 +72,7 @@ type DomainFile = {
 }
 
 type Camera = { x: number; y: number; zoom: number }
-type Hit = { id: string; x: number; y: number; r: number; kind: 'domain' | 'term' }
+type Hit = { id: string; x: number; y: number; r: number; kind: 'family' | 'domain' | 'term' }
 type StarField = {
   count: number
   x: Float32Array
@@ -91,7 +106,7 @@ let interacting = false
 const packed = new Map<string, Packed>()
 const trees = new Map<string, DomainFile>()
 const loading = new Map<string, Promise<void>>()
-let searchIndex: [string, string][] | null = null
+const searchShards = new Map<string, [string, string][]>()
 let dust: { x: number; y: number; a: number; s: number; z: number }[] = []
 let domainRanges: { start: number; end: number }[] = []
 const glowCache = new Map<string, HTMLCanvasElement>()
@@ -99,6 +114,9 @@ const labelWidth = new Map<string, number>()
 let draggingNow = false
 let originStars: { x: Float32Array; y: Float32Array } | null = null
 let originDomains: { x: number; y: number }[] = []
+let originFamilies: { x: number; y: number }[] = []
+let starsComplete = false
+let starsLoading = false
 const packedOrigin = new Map<string, Packed>()
 let layer: HTMLCanvasElement | null = null
 let layerZoom = 0
@@ -159,17 +177,24 @@ function applyAspect() {
     manifest.domains[i].x = originDomains[i].x
     manifest.domains[i].y = originDomains[i].y
   }
+  if (manifest.families) {
+    for (let i = 0; i < manifest.families.length; i++) {
+      manifest.families[i].x = originFamilies[i].x
+      manifest.families[i].y = originFamilies[i].y
+    }
+  }
   stars.x.set(originStars.x)
   stars.y.set(originStars.y)
   const width = canvas.clientWidth
   const height = canvas.clientHeight
   if (width < 2 || height < 2) return
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
-  for (const domain of manifest.domains) {
-    minX = Math.min(minX, domain.x - domain.r)
-    minY = Math.min(minY, domain.y - domain.r)
-    maxX = Math.max(maxX, domain.x + domain.r)
-    maxY = Math.max(maxY, domain.y + domain.r)
+  const boxes = (manifest.families?.length ? manifest.families : manifest.domains)
+  for (const box of boxes) {
+    minX = Math.min(minX, box.x - box.r)
+    minY = Math.min(minY, box.y - box.r)
+    maxX = Math.max(maxX, box.x + box.r)
+    maxY = Math.max(maxY, box.y + box.r)
   }
   const spanX = Math.max(1, maxX - minX)
   const spanY = Math.max(1, maxY - minY)
@@ -204,14 +229,32 @@ function applyAspect() {
       }
     }
   }
+  if (manifest.families) {
+    for (let i = 0; i < manifest.families.length; i++) {
+      const family = manifest.families[i]
+      family.x = cx + (originFamilies[i].x - cx) * sx
+      family.y = cy + (originFamilies[i].y - cy) * sy
+    }
+  }
   layer = null
 }
 
+function familyView() {
+  if (!manifest?.families?.length || selected) return false
+  const fit = fitCamera(overviewPoints())
+  return fitted || camera.zoom <= fit.zoom * 1.42
+}
+
 function overviewPoints() {
-  return manifest.domains.flatMap((d) => [
+  const domains = manifest.domains.flatMap((d) => [
     { x: d.x - d.r, y: d.y - d.r },
     { x: d.x + d.r, y: d.y + d.r },
   ])
+  const families = (manifest.families || []).flatMap((family) => [
+    { x: family.x - family.r, y: family.y - family.r },
+    { x: family.x + family.r, y: family.y + family.r },
+  ])
+  return families.length ? families : domains
 }
 
 function stopTravel() {
@@ -243,8 +286,27 @@ function moveCamera(to: Camera, animate: boolean) {
   travel = requestAnimationFrame(step)
 }
 
+async function ensureIds() {
+  if (starIds) return
+  starIds = await fetch('/atlas-data/ids.json').then((r) => r.json())
+}
+
+async function ensureFullStars() {
+  if (starsComplete || starsLoading || !manifest) return
+  starsLoading = true
+  try {
+    await loadStars('/atlas-data/stars.bin')
+    starsComplete = true
+    applyAspect()
+    requestDraw()
+  } finally {
+    starsLoading = false
+  }
+}
+
 function zoomAt(factor: number, sx: number, sy: number, animate = false) {
   fitted = false
+  if (factor > 1) void ensureFullStars()
   const next = Math.max(0.035, Math.min(8, camera.zoom * factor))
   const wx = camera.x + (sx - canvas.clientWidth / 2) / camera.zoom
   const wy = camera.y + (sy - canvas.clientHeight / 2) / camera.zoom
@@ -329,6 +391,29 @@ function renderPanel() {
     crumb.innerHTML = `<a href="/atlas">atlas</a>`
     return
   }
+  if (selected.startsWith('family:')) {
+    const family = manifest.families?.find((item) => item.id === selected.slice(7))
+    if (!family) {
+      panel.hidden = true
+      return
+    }
+    crumb.innerHTML = `<a href="/atlas">atlas</a><span>/</span><span>${escapeHtml(family.name)}</span>`
+    panel.hidden = false
+    panel.innerHTML = `
+      <div class="atlas-panel-top">
+        <p class="atlas-kicker">${family.termCount.toLocaleString()} terms · ${family.domainCount} domains</p>
+        <button type="button" class="atlas-close" data-close aria-label="Close details">Close</button>
+      </div>
+      <h2>${escapeHtml(family.name)}</h2>
+      <p>Neighborhood of related domains. Open a cluster to read its tree.</p>
+      <h3>Domains</h3>
+      <ul class="atlas-children">${family.domains.map((id) => {
+        const domain = manifest.domains.find((item) => item.id === id)
+        return domain ? `<li><button type="button" data-focus="${escapeHtml(domain.id)}">${escapeHtml(domainLabel(domain))}</button></li>` : ''
+      }).join('')}</ul>
+    `
+    return
+  }
   if (!selected.includes('/')) {
     const domain = trees.get(selected)
     const meta = manifest.domains.find((d) => d.id === selected)!
@@ -381,7 +466,29 @@ function renderPanel() {
   `
 }
 
+async function focusFamily(id: string, animate = true) {
+  const family = manifest.families?.find((item) => item.id === id)
+  if (!family) return
+  selected = `family:${id}`
+  setUrl(selected)
+  renderPanel()
+  fitted = false
+  const members = manifest.domains.filter((domain) => domain.family === id)
+  const pts = members.flatMap((domain) => [
+    { x: domain.x - domain.r, y: domain.y - domain.r },
+    { x: domain.x + domain.r, y: domain.y + domain.r },
+  ])
+  const next = fitCamera(pts, canvas.clientWidth < 520 ? 36 : 80)
+  if (canvas.clientWidth >= 520) next.x += 150 / next.zoom
+  if (canvas.clientWidth < 520) next.y += (canvas.clientHeight * 0.12) / next.zoom
+  moveCamera(next, animate)
+}
+
 async function focusId(id: string, animate = true) {
+  if (id.startsWith('family:')) {
+    await focusFamily(id.slice(7), animate)
+    return
+  }
   selected = id
   setUrl(id)
   const domainId = id.includes('/') ? id.split('/')[0] : id
@@ -389,9 +496,14 @@ async function focusId(id: string, animate = true) {
   renderPanel()
   if (!id.includes('/')) {
     const data = packed.get(id)
-    if (data?.ids.length) {
-      fitted = false
-      const pts = data.ids.map((_, i) => ({ x: data.x[i], y: data.y[i] }))
+    fitted = false
+    const meta = manifest.domains.find((item) => item.id === id)
+    const pts = data?.ids.length
+      ? data.ids.map((_, i) => ({ x: data.x[i], y: data.y[i] }))
+      : meta
+        ? [{ x: meta.x - meta.r, y: meta.y - meta.r }, { x: meta.x + meta.r, y: meta.y + meta.r }]
+        : []
+    if (pts.length) {
       const next = fitCamera(pts, canvas.clientWidth < 520 ? 48 : 120)
       next.zoom = Math.min(2.2, next.zoom * 1.02)
       if (canvas.clientWidth >= 520) next.x += 170 / next.zoom
@@ -498,6 +610,16 @@ function drawStars(ctx: CanvasRenderingContext2D, width: number, height: number,
   const originX = width / 2 - camera.x * zoom
   const originY = height / 2 - camera.y * zoom
   ctx.globalCompositeOperation = 'screen'
+  if (familyView() && manifest.families) {
+    for (const family of manifest.families) {
+      const cx = originX + family.x * zoom
+      const cy = originY + family.y * zoom
+      const radius = Math.max(22, family.r * zoom * 0.72)
+      if (cx + radius < -30 || cy + radius < -30 || cx - radius > width + 30 || cy - radius > height + 30) continue
+      const sprite = glowSprite(family.hue, radius)
+      ctx.drawImage(sprite, cx - sprite.width / 2, cy - sprite.height / 2)
+    }
+  }
   for (const domain of manifest.domains) {
     const cx = originX + domain.x * zoom
     const cy = originY + domain.y * zoom
@@ -508,7 +630,7 @@ function drawStars(ctx: CanvasRenderingContext2D, width: number, height: number,
   }
   ctx.globalCompositeOperation = 'source-over'
 
-  const lod = zoom < 0.16 ? 2 : zoom < 0.38 ? 1 : 0
+  const lod = familyView() || zoom < 0.16 ? 2 : zoom < 0.38 ? 1 : 0
   if (!stars) return
   const size = Math.max(1.2, Math.min(3.2, 0.9 + zoom * 1.2))
   for (let d = 0; d < manifest.domains.length; d++) {
@@ -587,13 +709,38 @@ function paintLabels(ctx: CanvasRenderingContext2D, width: number, height: numbe
 
   type LabelJob = { text: string; full: string; x: number; y: number; radius: number; color: string; size: number; priority: number; force: boolean; kind: 'domain' | 'term' }
   const labelJobs: LabelJob[] = []
+  const familiesOnly = familyView()
+  if (familiesOnly && manifest.families) {
+    for (const family of manifest.families) {
+      const cx = originX + family.x * zoom
+      const cy = originY + family.y * zoom
+      const radius = Math.max(28, family.r * zoom)
+      hits.push({ id: `family:${family.id}`, x: cx, y: cy, r: Math.max(28, Math.min(90, radius * 0.42)), kind: 'family' })
+      if (cx >= -40 && cy >= -40 && cx <= width + 40 && cy <= height + 40) {
+        labelJobs.push({
+          text: family.name,
+          full: family.name,
+          x: cx,
+          y: cy,
+          radius: Math.max(18, radius * 0.28),
+          color: hsl(family.hue, true),
+          size: width < 520 ? 12 : 16,
+          priority: 4000 + family.termCount,
+          force: true,
+          kind: 'domain',
+        })
+      }
+    }
+  }
+  const familyFocus = selected?.startsWith('family:') ? selected.slice(7) : null
   for (const domain of manifest.domains) {
     const cx = originX + domain.x * zoom
     const cy = originY + domain.y * zoom
     const radius = Math.max(16, domain.r * zoom)
-    hits.push({ id: domain.id, x: cx, y: cy, r: Math.max(18, Math.min(48, radius * 0.34)), kind: 'domain' })
+    if (!familiesOnly) hits.push({ id: domain.id, x: cx, y: cy, r: Math.max(18, Math.min(48, radius * 0.34)), kind: 'domain' })
     const focusedDomain = hover === domain.id || selected === domain.id
-    if (cx >= -40 && cy >= -40 && cx <= width + 40 && cy <= height + 40) {
+    const inFocusedFamily = !familyFocus || domain.family === familyFocus
+    if (!familiesOnly && inFocusedFamily && cx >= -40 && cy >= -40 && cx <= width + 40 && cy <= height + 40) {
       labelJobs.push({
         text: domainLabel(domain),
         full: domain.name,
@@ -663,7 +810,7 @@ function paintLabels(ctx: CanvasRenderingContext2D, width: number, height: numbe
     for (const [x, y] of spots) {
       const box = { x: x - tw / 2 - 3, y: y - h / 2, w: tw + 6, h }
       if (labelBlocked(box, width, height) || overlaps(box)) continue
-      if (job.kind === 'domain' && cores.some((core) => hitsCluster(box, core.x, core.y, core.r))) continue
+      if (job.kind === 'domain' && !familyView() && cores.some((core) => hitsCluster(box, core.x, core.y, core.r))) continue
       placed.push(box)
       ctx.font = `600 ${job.size}px "Computer Modern Serif", Georgia, serif`
       ctx.strokeStyle = 'rgba(7,6,15,0.88)'
@@ -704,6 +851,9 @@ function showTip(name: string | undefined, x: number, y: number) {
 
 function hoverName(id: string | undefined) {
   if (!id) return undefined
+  if (id.startsWith('family:')) {
+    return manifest.families?.find((item) => item.id === id.slice(7))?.name
+  }
   if (!id.includes('/')) {
     const domain = manifest.domains.find((item) => item.id === id)
     return domain?.name
@@ -735,10 +885,18 @@ function paint() {
     hits = []
     const originX = width / 2 - camera.x * camera.zoom
     const originY = height / 2 - camera.y * camera.zoom
-    for (const domain of manifest.domains) {
-      const cx = originX + domain.x * camera.zoom
-      const cy = originY + domain.y * camera.zoom
-      hits.push({ id: domain.id, x: cx, y: cy, r: Math.max(18, Math.min(48, domain.r * camera.zoom * 0.34)), kind: 'domain' })
+    if (familyView() && manifest.families) {
+      for (const family of manifest.families) {
+        const cx = originX + family.x * camera.zoom
+        const cy = originY + family.y * camera.zoom
+        hits.push({ id: `family:${family.id}`, x: cx, y: cy, r: Math.max(28, Math.min(90, family.r * camera.zoom * 0.42)), kind: 'family' })
+      }
+    } else {
+      for (const domain of manifest.domains) {
+        const cx = originX + domain.x * camera.zoom
+        const cy = originY + domain.y * camera.zoom
+        hits.push({ id: domain.id, x: cx, y: cy, r: Math.max(18, Math.min(48, domain.r * camera.zoom * 0.34)), kind: 'domain' })
+      }
     }
     status.textContent = `${manifest.termCount.toLocaleString()} terms · ${manifest.domainCount} domains`
     return
@@ -779,6 +937,8 @@ function paint() {
     }
   }
 
+  if (!familyView()) void ensureFullStars()
+  if (camera.zoom > 0.55) void ensureIds()
   if (!draggingNow) paintLabels(ctx, width, height)
   refreshLayer(width, height, dpr)
   status.textContent = `${manifest.termCount.toLocaleString()} terms · ${manifest.domainCount} domains`
@@ -789,7 +949,7 @@ function hitAt(x: number, y: number) {
   let dist = Infinity
   for (const hit of hits) {
     const d = Math.hypot(hit.x - x, hit.y - y)
-    const bias = hit.kind === 'term' ? 0 : 4
+    const bias = hit.kind === 'term' ? 0 : hit.kind === 'family' ? 8 : 4
     if (d <= hit.r && d + bias < dist) {
       best = hit
       dist = d + bias
@@ -798,10 +958,29 @@ function hitAt(x: number, y: number) {
   return best
 }
 
-async function ensureSearch() {
-  if (searchIndex) return searchIndex
-  searchIndex = await fetch('/atlas-data/search.json').then((r) => r.json())
-  return searchIndex
+function searchKeys(query: string) {
+  const tokens = query.trim().toLowerCase().match(/[a-z0-9]{1,}/g) || []
+  const keys = tokens.map((token) => (token.length === 1 ? token : token.slice(0, 2)))
+  return keys.length ? [...new Set(keys)] : []
+}
+
+async function ensureSearch(query: string) {
+  const keys = searchKeys(query)
+  const rows: [string, string][] = []
+  const seen = new Set<string>()
+  for (const key of keys) {
+    let shard = searchShards.get(key)
+    if (!shard) {
+      shard = await fetch(`/atlas-data/s/${encodeURIComponent(key)}.json`).then((r) => r.ok ? r.json() : [])
+      searchShards.set(key, shard || [])
+    }
+    for (const row of shard || []) {
+      if (seen.has(row[0])) continue
+      seen.add(row[0])
+      rows.push(row)
+    }
+  }
+  return rows
 }
 
 function rank(query: string, rows: [string, string][]) {
@@ -826,7 +1005,7 @@ async function runSearch(query: string) {
     searchOut.innerHTML = ''
     return
   }
-  const rows = await ensureSearch()
+  const rows = await ensureSearch(query)
   const results = rank(query, rows)
   searchOut.hidden = false
   if (!results.length) {
@@ -946,7 +1125,7 @@ function bind() {
   })
 
   searchInput.addEventListener('input', () => { void runSearch(searchInput.value) })
-  searchInput.addEventListener('focus', () => { void ensureSearch() })
+  searchInput.addEventListener('focus', () => { if (searchInput.value) void ensureSearch(searchInput.value) })
   searchInput.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') {
       const first = searchOut.querySelector<HTMLButtonElement>('button[data-focus]')
@@ -995,8 +1174,8 @@ function bind() {
   }
 }
 
-async function loadStars() {
-  const buf = await fetch('/atlas-data/stars.bin').then((r) => r.arrayBuffer())
+async function loadStars(url: string) {
+  const buf = await fetch(url).then((r) => r.arrayBuffer())
   const view = new DataView(buf)
   const count = view.getUint32(4, true)
   const x = new Float32Array(count)
@@ -1025,10 +1204,11 @@ async function loadStars() {
 async function boot() {
   const [nextManifest] = await Promise.all([
     fetch('/atlas-data/manifest.json').then((r) => r.json()),
-    loadStars(),
+    loadStars('/atlas-data/overview.bin'),
   ])
   manifest = nextManifest
   originDomains = manifest.domains.map((domain) => ({ x: domain.x, y: domain.y }))
+  originFamilies = (manifest.families || []).map((family) => ({ x: family.x, y: family.y }))
   applyAspect()
   camera = fitCamera(overviewPoints())
   if (document.fonts?.load) {
@@ -1042,8 +1222,7 @@ async function boot() {
   paint()
   const id = new URL(location.href).searchParams.get('id')
   const warm = async () => {
-    starIds = await fetch('/atlas-data/ids.json').then((r) => r.json())
-    void ensureSearch()
+    await ensureFullStars()
     if (id) await focusId(id, false)
     requestDraw()
   }

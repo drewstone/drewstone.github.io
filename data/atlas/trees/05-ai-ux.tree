@@ -214,3 +214,125 @@ R | Wikipedia: Human-in-the-loop | https://en.wikipedia.org/wiki/Human-in-the-lo
     - Cost, usage and runaway-loop visibility | Showing clean step budgets, token/usage transparency, and automatic loop-detection ("Tried the same failing command 3 times: pausing for your input")
     - Latency-to-value honesty | Fast deterministic UI controls (filters, toggles, search, undo) must stay instant non-LLM code: never wrap a short-interval deterministic button in a 2-second LLM call.
     - Progressive trust earning | Starting new workflows with transparent preview+confirm, then letting users opt into faster auto-approve rules once the agent proves consistent accuracy.
+- Data Collection + Evaluation | Canonical concepts covered in People + AI Guidebook (Google PAIR) (Ch. 2: Data Collection + Evaluation).
+  - Cognitive walkthrough | A task-based usability inspection evaluating whether a first-time user can discover, invoke, and verify an AI workflow step by step without training. | wiki=Cognitive_walkthrough
+  - Concept drift | Real-world shift in which the relationship between input features and desired user outcomes changes over time, requiring ongoing model retraining. | src=https://pair.withgoogle.com/guidebook/
+  - Data drift | Gradual shift in live production input distributions away from offline training data that degrades model accuracy and user trust over time. | src=https://pair.withgoogle.com/guidebook/
+  - Eye tracking | Observational HCI measurement recording gaze fixations and scanpaths to diagnose visual hierarchy and attention. | wiki=Eye_tracking
+  - Formative usability testing | Iterative qualitative evaluation conducted early during design to uncover and fix interaction flaws quickly. | src=https://www.nngroup.com/books/usability-engineering/
+  - Heuristic evaluation | Having multiple UX specialists independently inspect an interface against established human-AI guidelines to catch trust and control flaws before launch. | wiki=Heuristic_evaluation
+  - Pluralistic walkthrough | Group usability inspection where users, developers, and designers step through paper screens together to debate every interaction. | wiki=Pluralistic_walkthrough
+  - Retrospective think aloud | Usability-testing protocol where participants complete tasks silently first and then narrate their reasoning while watching session playback. | wiki=Retrospective_think_aloud
+  - Summative usability testing | Quantitative benchmark evaluation measuring task success, time on task, and error rates on a mature build. | src=https://www.nngroup.com/books/usability-engineering/
+  - Think aloud protocol | Usability testing technique asking participants to verbalize their thoughts and expectations continuously while completing an interface task. | wiki=Think_aloud_protocol
+  - Usability lab | Instrumented testing environment recording screen activity, think-aloud audio, and task timings during user sessions. | wiki=Usability_lab
+  - Wizard of Oz experiment | Low-cost AI UX prototyping technique where a human operator simulates intelligent system responses behind a live interface to test user reactions. | wiki=Wizard_of_Oz_experiment
+- Design Thinking | Canonical concepts covered in The Design of Everyday Things (Norman) (Ch. 6: Design Thinking).
+  - Between-subjects design | Controlled usability experiment assigning each participant to only one interface variant to prevent learning carryover effects. | wiki=Between-group_design_experiment
+  - Clickstream analysis | Quantitative behavioral telemetry analyzing ordered sequences of page views and clicks to locate drop-offs and friction. | src=https://www.nngroup.com/books/usability-engineering/
+  - Iterative prototyping | Repeatedly constructing low-cost mockups, testing them with users, and refining the design before committing engineering effort. | wiki=The_Design_of_Everyday_Things
+  - Keyboard navigation | Full tab-order, focus-ring, and arrow-key operability allowing users to drive every interactive control without a mouse. | src=https://www.nngroup.com/books/usability-engineering/
+  - Likert scale | Ordinal psychometric rating scale (typically 5 or 7 points) used in UX surveys to quantify perceived ease and trust. | wiki=Likert_scale
+  - Recognition rather than recall | Usability heuristic minimizing user memory load by making available actions, options, and context visible.
+  - SUS questionnaire | Ten-item standardized five-point Likert usability survey yielding a normalized zero-to-one-hundred perceived usability benchmark score across product evaluations. | src=https://www.nngroup.com/books/usability-engineering/
+  - Unmoderated usability testing | Remote asynchronous usability study where participants complete scripted tasks on their own devices with automated recording. | src=https://www.nngroup.com/books/usability-engineering/
+  - User-centered design | Iterative design methodology grounding every interface decision in empirical user research, prototyping, and task validation. | wiki=User-centered_design
+  - Visibility of system status | Usability heuristic keeping users continuously informed about what the system is doing through timely feedback.
+  - Within-subjects design | Controlled usability experiment where every participant tests all interface variants in counterbalanced order to cut variance. | wiki=Repeated_measures_design
+- Example-Based Explanations | Canonical concepts covered in Interpretable Machine Learning (Molnar) (Ch. 6: Example-Based Explanations).
+  - Actionable recourse | Practical requirement that a counterfactual explanation propose changes solely to mutable user-controllable features rather than immutable demographic attributes. | src=https://christophm.github.io/interpretable-ml-book/
+- Explainability + Trust | Canonical concepts covered in People + AI Guidebook (Google PAIR) (Ch. 4: Explainability + Trust).
+  - Algorithm aversion | The behavioral asymmetry where users rapidly lose trust in an algorithmic assistant after seeing it make a single obvious mistake, even when it outperforms humans on average. | wiki=Algorithm_aversion
+  - Anthropomorphism | Attribution of human intent, empathy, or reasoning to conversational AI interfaces, which can distort user trust calibration. | wiki=Anthropomorphism
+  - Appropriate reliance | User behavior of accepting correct AI outputs while overriding or verifying uncertain or incorrect ones.
+  - Automation complacency | Reduced human vigilance and monitoring frequency when supervising highly reliable AI systems, leading to missed rare catastrophic errors. | wiki=Automation_bias
+  - Calibration curve | Reliability diagnostic diagram plotting predicted model probabilities against observed empirical event frequencies across probability bins to reveal overconfidence or underconfidence. | wiki=Calibration_curve
+  - ELIZA effect | The subconscious tendency of users to attribute human empathy, understanding, and consciousness to simple fluent text-generating software. | wiki=ELIZA_effect
+  - Global explanation | System-level overview describing which features and rules drive a model's behavior across its entire dataset.
+  - Local explanation | Instance-level rationale explaining why a model produced a specific prediction or recommendation for one input.
+  - Out-of-the-loop performance problem | Degraded human situation awareness and slow manual takeover caused by prolonged passive monitoring of highly automated systems. | wiki=Out-of-the-loop_performance_problem
+  - Overtrust | Failure mode where users accept erroneous AI outputs uncritically because of fluent presentation or past successes.
+  - Undertrust | Failure mode where users ignore accurate AI recommendations due to poor explanations or early unrecovered errors.
+- Feedback + Control | Canonical concepts covered in People + AI Guidebook (Google PAIR) (Ch. 5: Feedback + Control).
+  - Approval gate | Explicit confirmation step pausing an AI agent before executing an irreversible or externally visible action.
+  - Diff preview | Side-by-side or inline comparison showing proposed AI changes so users can accept or reject edits selectively.
+  - Explicit feedback | Direct user ratings, edits, or flags captured in the UI to correct AI behavior or improve future outputs.
+  - Graceful handoff | Seamless transition of control from an AI system back to a human operator when confidence drops or errors occur.
+  - Human-on-the-loop | A supervisory oversight mode where an autonomous agent executes routine work independently while a human monitors dashboards and intervenes on exceptions. | wiki=Human-in-the-loop
+  - Preference elicitation | Letting users rate or annotate a few concrete generated examples so the interface infers explicit style or evaluation criteria instead of asking them to write a spec cold. | wiki=Preference_elicitation
+  - Responsiveness | Perceived immediacy with which an interface acknowledges user input and renders progressive feedback within human perceptual thresholds. | wiki=Responsiveness
+  - Streaming response | Incrementally rendering generated tokens as they arrive to reduce perceived wait time compared to buffered output.
+- Human Error? No, Bad Design | Subdomain grouping within AI product UX and human-in-the-loop interfaces organizing practitioner methods, mechanisms, and design trade-offs for this topic area.
+  - Anchoring bias | Cognitive fixation on an initial AI-generated number, draft, or diagnosis that pulls human judgment toward the model's anchor even when it is wrong. | wiki=Anchoring_effect
+  - Choice overload | Decision paralysis and lower satisfaction occurring when an interface confronts users with too many model, preset, or candidate options. | wiki=Overchoice
+  - Decision fatigue | Deteriorating human review accuracy across dozens of repetitive AI approval prompts, motivating batched or risk-tiered consent. | wiki=Decision_fatigue
+  - Default effect | Strong empirical tendency for users to accept pre-selected interface options, making safe defaults critical in AI permission UX. | wiki=Default_effect
+  - Framing effect | Decision-making bias where presenting identical AI confidence or risk information as gains versus losses reverses human approval choices. | wiki=Framing_effect_(psychology)
+  - Knowledge-based mistake | Human-error category occurring during deliberate conscious problem-solving when a user confronts an unfamiliar system state without a stored procedure and derives an incorrect goal. | src=https://jnd.org/books/the-design-of-everyday-things-revised-and-expanded-edition/
+  - Mode error | A user slip occurring when an interface behaves differently across hidden modes (such as chat vs edit or dry-run vs live) without clear visual mode signifiers. | wiki=Mode_(user_interface) | why=Canon: Norman, The Design of Everyday Things, Rev. ed., Ch. 5
+  - Resilience engineering | Safety discipline designing systems and interfaces to anticipate, absorb, and recover gracefully from inevitable human and technical errors. | wiki=Resilience_engineering
+- Interpretability | Canonical concepts covered in Interpretable Machine Learning (Molnar) (Ch. 3: Interpretability).
+  - Algorithmic transparency | Disclosing what inputs, tools, models, and confidence boundaries produced an AI output in language matched to the user's technical literacy. | wiki=Algorithmic_transparency
+  - Citation grounding | Linking AI-generated claims directly to clickable source passages so users can audit factual accuracy.
+  - Confidence indicator | UI cue displaying model certainty or categorical confidence bands to help users decide when to verify outputs.
+  - Intrinsic interpretability | Model transparency achieved directly by restricting model structure to simple forms such as sparse linear equations or shallow decision trees. | src=https://christophm.github.io/interpretable-ml-book/
+  - Local interpretability | Explanation scope focusing on why a machine learning model produced a specific prediction for a single individual data instance. | src=https://christophm.github.io/interpretable-ml-book/
+  - Model card | Structured transparency artifact documenting a model's intended use, evaluation slices, and known limitations.
+  - Model-agnostic interpretation | Post-hoc explanation method that treats any predictive model as a black box by analyzing only its input-output query behavior. | src=https://christophm.github.io/interpretable-ml-book/
+- Interpretable Models | Canonical concepts covered in Interpretable Machine Learning (Molnar) (Ch. 4: Interpretable Models).
+  - Decision tree | Hierarchical axis-aligned partitioning model whose root-to-leaf paths form directly inspectable classification or regression rules. | wiki=Decision_tree
+  - Decision tree pruning | Regularization procedure trimming low-gain leaf branches from a decision tree to prevent overfitting and keep the resulting rule structure compact enough for human inspection. | src=https://christophm.github.io/interpretable-ml-book/
+  - Lasso | L1-regularized linear regression that shrinks irrelevant feature weights exactly to zero for sparse interpretability. | wiki=Lasso
+  - Naive Bayes classifier | Probabilistic linear log-odds classifier assuming conditional feature independence for transparent per-feature evidence weights. | wiki=Naive_Bayes_classifier
+  - Spline regression | Smooth piecewise-polynomial feature transformation used inside generalized additive models to capture nonlinear feature effects without losing additive interpretability. | src=https://christophm.github.io/interpretable-ml-book/
+- Knowing What to Do: Constraints, Discoverability, and Feedback | Subdomain grouping within AI product UX and human-in-the-loop interfaces organizing practitioner methods, mechanisms, and design trade-offs for this topic area.
+  - Autocomplete | Predicting and completing partial user queries, @-mentions, or code lines inline to slash typing friction and reveal valid system vocabulary. | wiki=Autocomplete | why=Canon: Cooper, About Face, 4th ed., Ch. 21; NN/g Glossary
+  - Incremental search | Type-ahead filtering that updates matching results live after every keystroke to deliver instant perceived responsiveness. | wiki=Incremental_search
+  - Predictive text | Real-time input assistance that forecasts upcoming words or phrases from context so users accept completions with one keystroke. | wiki=Predictive_text
+  - Prompt starters | Clickable example prompts shown in an AI interface to demonstrate capabilities and lower first-turn friction.
+  - Skeuomorphic design | Interface convention imitating familiar physical-world textures and controls so users can transfer existing mental models to new digital technologies. | wiki=The_Design_of_Everyday_Things
+- Knowledge in the Head and in the World | Subdomain grouping within AI product UX and human-in-the-loop interfaces organizing practitioner methods, mechanisms, and design trade-offs for this topic area.
+  - Contextual help | Surfacing brief inline tooltips, parameter descriptions, or example queries right where a user hesitates instead of linking to distant documentation. | wiki=Online_help
+  - Prospective memory | Human recall challenge of executing an intended future task when a scheduled deadline or situational trigger arrives, which Norman notes fails frequently without external reminders or forcing functions. | src=https://jnd.org/books/the-design-of-everyday-things-revised-and-expanded-edition/
+- Mental Models | Canonical concepts covered in People + AI Guidebook (Google PAIR) (Ch. 3: Mental Models).
+  - Conversational repair | Clarification or correction turn allowing users to recover when a conversational AI misunderstands intent.
+  - Dialog manager | Conversational architecture component tracking multi-turn state and choosing whether to execute, clarify, confirm, or recover. | wiki=Dialog_manager
+  - Fallback response | Safe default reply guiding the user forward when an AI assistant cannot fulfill or parse a request.
+  - Information foraging | HCI theory modeling how users navigate interfaces and search results by following information scent to maximize insight per unit time. | wiki=Information_foraging
+  - Knowledge in the head | Internalized procedural and declarative memory a user must recall without interface cues. | wiki=The_Design_of_Everyday_Things
+  - Multimodal interaction | Interface paradigm combining speech, touch, gaze, gesture, and text inputs so users choose the most natural modality per task. | wiki=Multimodal_interaction
+  - Spoken dialog system | Conversational voice interface pairing speech recognition, turn-taking state management, and synthesis for hands-free task completion. | wiki=Spoken_dialog_system
+  - Turn-taking | Coordinating smoothly who speaks or acts next in conversational and voice AI interfaces without awkward overlaps or dead silence. | wiki=Turn-taking
+  - Virtual assistant | Goal-oriented multimodal AI interface coordinating voice, chat, and device actions across user tasks and reminders. | wiki=Virtual_assistant
+- Model-Agnostic Methods | Canonical concepts covered in Interpretable Machine Learning (Molnar) (Ch. 5: Model-Agnostic Methods).
+  - Accumulated local effects plot | Unbiased feature-effect visualization accumulating local prediction differences across conditional feature intervals to avoid extrapolation on correlated inputs. | src=https://christophm.github.io/interpretable-ml-book/
+  - Anchor explanation | High-precision local if-then rule explanation certifying that as long as specified feature predicates hold, a black-box model's prediction remains unchanged with high probability. | src=https://christophm.github.io/interpretable-ml-book/
+  - Efficiency axiom of Shapley values | Axiomatic guarantee that individual feature Shapley attributions sum exactly to the difference between an instance's prediction and the average prediction. | src=https://christophm.github.io/interpretable-ml-book/
+  - Feature importance | Global interpretability score ranking input variables by how strongly they influence model predictions or error. | src=https://christophm.github.io/interpretable-ml-book/
+  - Friedman's H-statistic | Model-agnostic interaction measure quantifying the fraction of prediction variance explained by non-additive interaction between features via partial dependence decomposition. | src=https://christophm.github.io/interpretable-ml-book/
+  - Individual conditional expectation plot | Disaggregated per-instance curve plotting how an individual observation's prediction changes as a single feature varies, exposing heterogeneous interactions. | src=https://christophm.github.io/interpretable-ml-book/
+  - LIME explanation | Local Interpretable Model-agnostic Explanations fitting a sparse linear surrogate around perturbed neighbors of one prediction. | src=https://christophm.github.io/interpretable-ml-book/
+  - Local surrogate model | Simple interpretable model fitted on perturbed samples near one instance to explain an individual prediction. | src=https://christophm.github.io/interpretable-ml-book/
+  - SHAP force plot | Stacked bar visualization showing positive and negative per-feature Shapley attributions pushing an individual prediction from the base value. | src=https://christophm.github.io/interpretable-ml-book/
+  - Shapley additivity property | Axiomatic Shapley-value guarantee ensuring that for an ensemble averaging multiple models, a feature's combined Shapley value equals the average of its per-model Shapley values. | src=https://christophm.github.io/interpretable-ml-book/
+  - Shapley efficiency property | Axiomatic Shapley-value guarantee ensuring all individual feature attributions sum exactly to the difference between the instance prediction and the average baseline prediction. | src=https://christophm.github.io/interpretable-ml-book/
+  - Shapley interaction value | Game-theoretic extension of Shapley values decomposing pairwise feature interaction contributions separately from main individual feature effects in SHAP. | src=https://christophm.github.io/interpretable-ml-book/
+  - Shapley value attribution | Game-theoretic local attribution averaging a feature's marginal contribution across all possible feature coalitions. | src=https://christophm.github.io/interpretable-ml-book/
+  - Shapley values | Cooperative game-theoretic attribution method fairly distributing a single prediction's difference from baseline across input features by averaging marginal contributions. | src=https://christophm.github.io/interpretable-ml-book/
+  - Surrogate model | Simple interpretable model trained to mimic the input-output predictions of a complex black-box model either globally or around one instance. | src=https://christophm.github.io/interpretable-ml-book/
+- SHAP | Canonical concepts covered in Interpretable Machine Learning (Molnar) (Ch. 18: SHAP).
+  - SHAP dependence plot | Scatter plot displaying a feature's raw value on the x-axis against its Shapley attribution on the y-axis, colored by an interacting feature. | src=https://christophm.github.io/interpretable-ml-book/
+  - SHAP summary plot | Beeswarm chart combining global feature importance with per-instance attribution direction and feature magnitude. | src=https://christophm.github.io/interpretable-ml-book/
+- The Psychology of Everyday Actions | Subdomain grouping within AI product UX and human-in-the-loop interfaces organizing practitioner methods, mechanisms, and design trade-offs for this topic area.
+  - Gulf of evaluation | Norman's measure of how easily a user can perceive, interpret, and verify whether a system's resulting state actually matches their goal. | wiki=The_Design_of_Everyday_Things
+- The Psychopathology of Everyday Things | Subdomain grouping within AI product UX and human-in-the-loop interfaces organizing practitioner methods, mechanisms, and design trade-offs for this topic area.
+  - Direct manipulation | Shneiderman's interaction style featuring continuous visual object representation, physical gestures, and rapid reversible operations - often faster than chat for editing. | wiki=Direct_manipulation_interface | why=Canon: Cooper, About Face, 4th ed., Ch. 14; Shneiderman
+  - Forcing function | A physical or UI constraint preventing a user from advancing past a critical risk boundary until an explicit confirmation or prerequisite check is completed. | wiki=Forcing_function | why=Canon: Norman, The Design of Everyday Things, Rev. ed., Ch. 4; Lidwell, p. 102
+  - Learnability | Usability attribute measuring how quickly first-time users achieve basic proficiency with an interface without external training. | wiki=Learnability
+  - Skeuomorphism | Visual design style mimicking physical-world textures and mechanical controls to cue digital affordances. | wiki=Skeuomorph
+  - Undo | Reversibility command restoring previous document or workspace state so users can experiment safely with AI edits. | wiki=Undo
+  - User control | Preserving clear override, undo, stop, and preference levers so users remain authoritative over automated outputs at every step. | src=https://pair.withgoogle.com/guidebook/
+- User Needs + Defining Success | Canonical concepts covered in People + AI Guidebook (Google PAIR) (Ch. 1: User Needs + Defining Success).
+  - Contextual design | User-centered design methodology synthesizing workplace field interviews into workflow models and interface prototypes. | wiki=Contextual_design
+  - Mixed-initiative interface | Human-AI interaction paradigm where both user and intelligent agent can proactively take turns proposing, refining, and steering tasks. | src=https://pair.withgoogle.com/guidebook/
+  - Scenario-based design | Narrative design method describing concrete user stories to validate interface flows before building screens. | src=https://www.wiley.com/en-us/About+Face-p-9781118766576

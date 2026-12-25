@@ -311,3 +311,190 @@ R | Google SRE Book: Addressing Cascading Failures | https://sre.google/sre-book
     - Gray failures (partial / slow degradation) | Worse than clean crash-stop failures: a NIC dropping 3% packets or a half-dead SSD stalling fsync for 4 seconds passes basic pings while poisoning P99 across the whole cluster.
     - Availability Zone (AZ) evacuation drill | Periodically draining 100% of traffic out of one AZ in production to verify remaining AZs hold spare capacity headroom and zero hidden cross-AZ single points of failure exist.
     - Disaster Recovery (RPO & RTO) | Recovery Point Objective (max acceptable data loss in minutes/seconds) and Recovery Time Objective (max acceptable downtime): untested backups are not backups.
+- Addressing Cascading Failures | Canonical concepts covered in Site Reliability Engineering (Beyer et al.) (Ch. 22: Addressing Cascading Failures).
+  - Cache stampede | A burst of simultaneous database queries triggered when a heavily accessed cache entry expires and every concurrent reader misses and recomputes it at once. | wiki=Cache_stampede
+  - Congestion collapse | A severe overload state where retries and queueing overhead consume nearly 100% of system resources while useful completed goodput drops near zero. | wiki=Network_congestion
+  - Exponential backoff | Multiplying retry wait intervals by a constant factor after each consecutive failure to relieve pressure on an overloaded downstream dependency. | wiki=Exponential_backoff
+  - Exponential backoff with jitter | Client retry pacing strategy doubling wait intervals after each failure while adding randomized delay to prevent synchronized thundering-herd retries. | src=https://sre.google/sre-book/table-of-contents/
+  - Fan-out | The number of parallel downstream RPC calls issued by a single parent request, which multiplicatively amplifies tail latency. | src=https://research.google/pubs/the-tail-at-scale/
+  - Jittered backoff | Adding randomized delay to exponential retry backoff to prevent synchronized retry waves from hammering a recovering server.
+  - N+2 redundancy | Provisioning at least two extra regions, zones, or power feeds beyond peak load so the system survives one maintenance event plus one unplanned outage. | src=https://sre.google/sre-book/table-of-contents/
+  - Retry budget | Cap limiting retries to a small fraction of total requests so retries cannot amplify an overload into a cascading failure.
+  - Retry storm | Multiplicative traffic amplification caused when layered microservices each independently retry failed downstream RPCs without jitter or retry budgets. | src=https://sre.google/sre-book/table-of-contents/
+  - Thundering Herd | A sudden synchronized wave of thousands of waiting processes or clients waking up at once to contend for the same lock, cache key, or server. | wiki=Thundering_herd_problem
+  - Thundering herd problem | Contention spike where many waiting processes or clients wake simultaneously upon a single event and overwhelm a resource. | wiki=Thundering_herd_problem
+- Being On-Call | Canonical concepts covered in Site Reliability Engineering (Beyer et al.) (Ch. 11: Being On-Call).
+  - Follow-the-sun rotation | Geographically distributed on-call schedule handing operational shifts across time zones so engineers respond during local daytime hours. | src=https://sre.google/sre-book/table-of-contents/
+- Chaos Engineering | Canonical concepts covered in Release It! (Nygard) (Ch. 16: Chaos Engineering).
+  - Blast radius | Strict containment boundary limiting the maximum subset of users, hosts, or regions affected by a fault-injection experiment or production failure. | src=https://pragprog.com/titles/mnee2/release-it-second-edition/
+- Data Integrity: What You Read Is What You Wrote | Subdomain grouping within Distributed systems reliability and failure modes organizing practitioner methods, mechanisms, and design trade-offs for this topic area.
+  - Backup retention policy | Tiered lifecycle schedule defining how long hourly, daily, weekly, and monthly snapshots are preserved to recover from both immediate outages and slow-burn logical corruption. | src=https://sre.google/sre-book/table-of-contents/
+  - Data scrubbing | Background storage verification periodically reading every disk block and validating cryptographic checksums against replicas to repair silent bit rot. | src=https://sre.google/sre-book/table-of-contents/
+  - Immutable backup | Append-only object-locked backup snapshot protected from accidental deletion or malicious tampering during its retention window. | src=https://sre.google/sre-book/table-of-contents/
+- Design for Deployment | Canonical concepts covered in Release It! (Nygard) (Ch. 13: Design for Deployment).
+  - Rolling deployment | Zero-downtime release strategy incrementally replacing running instances with a new version in small batches while verifying health between steps. | src=https://pragprog.com/titles/mnee2/release-it-second-edition/
+  - Zero-downtime deployment | Release engineering capability rolling out application and schema changes continuously without dropping in-flight user requests or scheduling maintenance windows. | src=https://pragprog.com/titles/mnee2/release-it-second-edition/
+- Distributed Periodic Scheduling with Cron | Subdomain grouping within Distributed systems reliability and failure modes organizing practitioner methods, mechanisms, and design trade-offs for this topic area.
+  - Idempotent job execution | Design property ensuring a scheduled task can safely execute more than once across failover events without corrupting external state. | src=https://sre.google/sre-book/table-of-contents/
+- Eliminating Toil | Canonical concepts covered in Site Reliability Engineering (Beyer et al.) (Ch. 5: Eliminating Toil).
+  - Runbook automation | Codifying repetitive incident diagnostic and mitigation procedures into tested executable scripts to shrink recovery latency and eliminate copy-paste operator errors. | src=https://sre.google/sre-book/managing-incidents/
+- Embracing Risk | Canonical concepts covered in Site Reliability Engineering (Beyer et al.) (Ch. 3: Embracing Risk).
+  - Downtime | Total elapsed time during which a service is unavailable and unable to serve user requests, distinct from partial degradation or latency SLO breaches. | wiki=Downtime
+  - Failure rate | Frequency at which an engineered component or service fails per unit of operating time, often modeled via the bathtub curve. | wiki=Failure_rate
+  - Mean time to failure | The expected operating duration before a non-repairable hardware component such as an SSD or power supply fails. | wiki=Mean_time_between_failures
+  - Mean time to recovery | The average duration from outage onset until service health is restored, often paired with median and p90 recovery times. | wiki=Mean_time_to_repair
+  - Time-based availability | Availability measurement defined as the fraction of wall-clock uptime minutes divided by total elapsed minutes over a reporting period. | src=https://sre.google/sre-book/table-of-contents/
+  - Uptime | The fraction of elapsed wall-clock time a server or service remains operational and reachable, historically measured via host pings before request-based SLIs. | wiki=Uptime
+- Emergency Response | Canonical Emergency Response concepts.
+  - Cold standby | Backup capacity that is already provisioned and configured on standby hardware, remaining powered off or inactive until activated during failover.
+  - Disaster recovery testing | Regularly rehearsing datacenter failover, backup restores, and degraded-mode operation to verify recovery procedures.
+  - Failback | Restoring normal traffic routing and primary ownership back to a repaired original datacenter or region after a failover event. | wiki=Failover
+  - Failover | Switching live traffic or database primary authority automatically or manually from a failed component to a standby replica. | wiki=Failover
+  - Hot standby | A live synchronized backup system running at full production scale and taking over traffic within seconds of a primary failure. | wiki=Hot_spare
+  - Multi-region failover | Automated or operator-triggered rerouting of traffic and stateful primaries to a surviving geographic region.
+  - Point-in-time recovery | Restoring a database to an exact second prior to an accidental DROP TABLE or bad migration by replaying archived WAL segments atop the latest base snapshot. | wiki=Point-in-time_recovery
+  - Recovery point objective | The maximum acceptable age of data loss measured in time between the last durable backup or replicated commit and a catastrophic failure. | wiki=Disaster_recovery
+  - Recovery time objective | The maximum acceptable duration a service may remain unavailable after a major disaster before business impact breaches tolerance. | wiki=Disaster_recovery
+- Foundations | Canonical concepts covered in Release It! (Nygard) (Ch. 7: Foundations).
+  - Content delivery network | Geographically distributed edge caching network serving static assets and absorbing volumetric traffic spikes close to end users. | src=https://pragprog.com/titles/mnee2/release-it-second-edition/
+  - Graceful shutdown | Clean process termination sequence stopping new intake, draining in-flight RPCs, flushing buffers, and closing connections before exit. | src=https://pragprog.com/titles/mnee2/release-it-second-edition/
+- Handling Overload | Canonical concepts covered in Site Reliability Engineering (Beyer et al.) (Ch. 21: Handling Overload).
+  - Admission control | Deciding at the service boundary whether to accept or immediately reject an incoming request based on current saturation and priority. | wiki=Admission_control
+  - Brownout | Partial service degradation where error rates or tail latencies spike sharply while the system has not completely blacked out. | wiki=Brownout_(electricity)
+  - Criticality tiering | Classifying requests into priority tiers so overload protection sheds batch or sheddable traffic before critical user traffic.
+  - Deadline propagation | Passing remaining end-to-end request timeout across every downstream RPC hop so backends abort work whose caller already timed out. | src=https://sre.google/sre-book/table-of-contents/
+  - Leaky bucket | Traffic-policing and shaping algorithm that drains queued requests at a fixed outflow rate while dropping arrivals once buffer capacity fills. | wiki=Leaky_bucket
+  - Leaky bucket algorithm | Traffic-shaping algorithm smoothing bursty incoming requests into a strictly constant downstream outflow rate by queuing or dropping overflow. | src=https://sre.google/sre-book/table-of-contents/
+  - Resource exhaustion | Depleting a bounded host resource - file descriptors, ephemeral ports, memory, or connection slots - until unrelated healthy code paths fail. | wiki=Resource_exhaustion_attack
+  - Sliding window rate limiter | Rate-limiting algorithm tracking request counts over a continuously advancing time interval to eliminate fixed-window boundary burst spikes. | src=https://sre.google/sre-book/table-of-contents/
+  - Token bucket algorithm | Rate-limiting algorithm replenishing tokens at a steady average rate up to a burst capacity so short legitimate traffic spikes pass while sustained floods are throttled. | src=https://sre.google/sre-book/table-of-contents/
+  - Token bucket rate limiter | Traffic-shaping algorithm permitting bounded bursts up to bucket capacity while enforcing a steady average refill rate. | src=https://sre.google/sre-book/table-of-contents/
+- Handling Versions | Canonical concepts covered in Release It! (Nygard) (Ch. 14: Handling Versions).
+  - Postel's robustness principle | Protocol compatibility guideline advising services to be conservative in the schemas they emit and liberal in ignoring unknown fields they receive. | src=https://pragprog.com/titles/mnee2/release-it-second-edition/
+  - Tolerant reader | Service-versioning pattern in which API clients extract only the fields they require and ignore unrecognized additive fields so servers evolve schemas without breaking callers. | src=https://pragprog.com/titles/mnee2/release-it-second-edition/
+- Interconnect | Canonical concepts covered in Release It! (Nygard) (Ch. 9: Interconnect).
+  - Health check endpoint | Dedicated service diagnostic route reporting liveness and readiness status to load balancers and orchestrators so unhealthy instances are drained automatically. | src=https://pragprog.com/titles/mnee2/release-it-second-edition/
+- Load Balancing at the Frontend | Subdomain grouping within Distributed systems reliability and failure modes organizing practitioner methods, mechanisms, and design trade-offs for this topic area.
+  - Anycast routing | Network addressing scheme advertising the same IP prefix from multiple global edge locations so routers direct users to the nearest point of presence. | src=https://sre.google/sre-book/table-of-contents/
+  - DNS load balancing | Authoritative DNS traffic-steering mechanism returning geographically closest healthy datacenter IP addresses with short TTLs for regional failover. | src=https://sre.google/sre-book/table-of-contents/
+  - Layer 4 load balancing | Transport-layer packet forwarding distributing TCP/UDP flows by 5-tuple hash at line rate without terminating TLS or inspecting HTTP. | src=https://sre.google/sre-book/table-of-contents/
+  - Layer 7 load balancing | Application-layer HTTP/gRPC proxy inspecting paths, headers, and cookies to route requests, enforce auth, and retry idempotent calls. | src=https://sre.google/sre-book/table-of-contents/
+  - TLS termination | Network architecture practice offloading cryptographic transport-layer handshakes, cipher negotiation, and certificate management to edge load balancers or reverse proxies. | wiki=TLS_termination_proxy
+- Load Balancing in the Datacenter | Subdomain grouping within Distributed systems reliability and failure modes organizing practitioner methods, mechanisms, and design trade-offs for this topic area.
+  - Anycast | BGP routing topology where multiple geographically distributed PoPs advertise the same IP prefix so traffic lands at the nearest healthy edge. | wiki=Anycast
+  - Backend subsetting | Limiting each frontend client to connect to a deterministic subset of backend tasks to cap connection overhead.
+  - Connection draining | Graceful backend removal allowing existing active TCP connections to finish while routing all new connections elsewhere. | src=https://sre.google/sre-book/table-of-contents/
+  - Global server load balancing | DNS or anycast-based routing that directs users to the closest healthy datacenter with available capacity.
+  - Health Check | A lightweight probe endpoint enabling load balancers and orchestrators to route traffic strictly to healthy, ready service instances. | wiki=Load_balancing_(computing)
+  - Health checking | Continuous liveness and readiness probing by load balancers to remove failed or overloaded backend tasks rapidly from active rotation. | src=https://sre.google/sre-book/table-of-contents/
+  - Load-aware routing | Directing requests to backend instances based on real-time CPU, queue depth, or in-flight request metrics.
+  - Reverse proxy | Frontend intermediary accepting client connections, terminating TLS, and forwarding requests to pooled backend servers. | wiki=Reverse_proxy
+  - Round-robin DNS | DNS-based traffic distribution technique that rotates multiple A or AAAA records per query to spread client connections across endpoints. | wiki=Round-robin_DNS
+  - Round-robin load balancing | Simple stateless load-balancing policy cycling sequentially across healthy backend instances, susceptible to skew when query costs or machine speeds vary. | src=https://sre.google/sre-book/table-of-contents/
+  - Split-horizon DNS | Returning private internal cluster IPs to corporate or VPC resolvers and public edge IPs to external internet users for the same hostname. | wiki=Split-horizon_DNS
+  - Weighted round robin | Datacenter load-balancing policy in which backends report query rates, error rates, and utilization in responses so clients maintain per-backend capability scores and distribute requests round robin weighted by those scores. | src=https://sre.google/sre-book/load-balancing-datacenter/
+- Managing Critical State: Distributed Consensus for Reliability | Subdomain grouping within Distributed systems reliability and failure modes organizing practitioner methods, mechanisms, and design trade-offs for this topic area.
+  - Distributed lease | Time-bounded exclusive leadership lock granted by a consensus service that expires automatically if the holder crashes or loses network connectivity. | src=https://sre.google/sre-book/table-of-contents/
+  - Paxos algorithm | Fault-tolerant distributed consensus protocol enabling a cluster of asynchronous processes to agree on a single value despite crash failures and message delays. | src=https://sre.google/sre-book/table-of-contents/
+- Managing Incidents | Canonical concepts covered in Site Reliability Engineering (Beyer et al.) (Ch. 14: Managing Incidents).
+  - Escalation policy | Defined chain of secondary responders and leads automatically paged if the primary on-call does not acknowledge.
+  - Incident Command System | Splitting major outage response into explicit Incident Commander, Operations Lead, and Communications Lead roles to prevent chaotic overlap under stress. | src=https://sre.google/sre-book/managing-incidents/
+  - Incident commander | The single decision-making lead during a major outage who coordinates roles, approves mitigations, and owns overall incident state without debugging code directly. | src=https://sre.google/sre-book/managing-incidents/
+  - Incident response | Coordinated operational workflow for detecting, triaging, mitigating, and communicating major production service disruptions under clear command roles. | src=https://sre.google/sre-book/table-of-contents/
+  - Mean time to detect | Average elapsed time between an incident starting in production and monitoring alerting responders.
+  - Mean time to mitigate | Average elapsed time from incident detection until user-facing impact is stopped via rollback, drain, or failover.
+  - Severity level | Standardized outage classification tier mapping user impact and blast radius to required response urgency, escalation paths, and postmortem mandates. | src=https://sre.google/sre-book/table-of-contents/
+  - War room | A dedicated live voice/video bridge and chat channel opened during SEV0/SEV1 outages to coordinate real-time mitigation under the Incident Commander. | wiki=Incident_management
+- Managing Load | Canonical Managing Load concepts.
+  - Autoscaling | Automated horizontal or vertical capacity adjustment driven by live CPU, queue depth, or request-rate telemetry. | wiki=Autoscaling
+- Monitoring | Golden signals, black-box/white-box monitoring, alerting, and synthetic checks (Google SRE Book Ch. 6).
+  - Alert fatigue | Desensitization of on-call responders caused by frequent noisy, non-actionable, or redundant pages, increasing mean time to detect genuine outages. | src=https://sre.google/sre-book/monitoring-distributed-systems/
+  - Anomaly detection | Statistical or machine-learning identification of metric, log, or trace deviations that diverge sharply from historical baseline behavior. | wiki=Anomaly_detection
+  - Application performance management | End-to-end production monitoring of request traces, code hotspots, dependency latencies, and error rates across live services. | wiki=Application_performance_management
+  - Black-box monitoring | Testing externally visible system behavior from a user's perspective to detect active symptoms.
+  - Error rate | The fraction of total requests failing with explicit 5xx status codes or invalid semantic responses over a measurement window. | src=https://sre.google/sre-book/monitoring-distributed-systems/
+  - Four golden signals | Core service telemetry metrics consisting of latency, traffic, errors, and saturation.
+  - Real user monitoring | Collecting live latency, JavaScript error, and network timing beacons directly from actual customer browsers and mobile apps. | wiki=Real_user_monitoring
+  - Symptom-based alerting | Paging policy that alerts on user-visible SLO impact rather than noisy low-level infrastructure causes.
+  - Synthetic monitoring | Running scripted automated probes from external cloud locations continuously to measure availability and latency independent of organic user traffic. | wiki=Synthetic_monitoring
+  - White-box monitoring | Monitoring driven by internal metrics, logs, and instrumentation exported directly by the application.
+- Monitoring Distributed Systems | Canonical concepts covered in Site Reliability Engineering (Beyer et al.) (Ch. 6: Monitoring Distributed Systems).
+  - Counter metric | Monotonically increasing cumulative telemetry metric reset only on process restart, differentiated over time windows to compute request and error rates. | src=https://sre.google/sre-book/table-of-contents/
+  - Gauge metric | Point-in-time telemetry metric that can arbitrarily increase or decrease, measuring instantaneous quantities like active connections or memory usage. | src=https://sre.google/sre-book/table-of-contents/
+  - Golden signals | Minimal high-signal observability quartet of latency, traffic, errors, and saturation recommended by Google SRE for every user-facing service. | src=https://sre.google/sre-book/table-of-contents/
+  - Histogram metric | Telemetry primitive counting observations into configurable latency buckets so aggregators can compute accurate fleet-wide percentiles. | src=https://sre.google/sre-book/table-of-contents/
+  - Log aggregation | Centralized ingestion, indexing, and retention of structured application and kernel logs across a distributed fleet. | src=https://sre.google/sre-book/table-of-contents/
+  - Log rotation | Automated host maintenance daemon archiving, compressing, and pruning growing log files so disk exhaustion never crashes services. | wiki=Log_rotation
+  - Structured logging | Emitting machine-parseable key-value log records with consistent fields for fast querying during incidents.
+  - Synthetic transaction | Continuous automated end-to-end probe executing realistic user workflows against production to validate availability even during low organic traffic. | src=https://sre.google/sre-book/table-of-contents/
+- Postmortem Culture: Learning from Failure | Subdomain grouping within Distributed systems reliability and failure modes organizing practitioner methods, mechanisms, and design trade-offs for this topic area.
+  - Blameless postmortem | Incident review focused on systemic root causes and contributing factors rather than blaming individuals.
+  - Postmortem | Blameless written analysis of a production incident documenting timeline, root contributors, and concrete prevention actions. | wiki=Autopsy
+- Practical Alerting from Time-Series Data | Subdomain grouping within Distributed systems reliability and failure modes organizing practitioner methods, mechanisms, and design trade-offs for this topic area.
+  - Alert flapping | Noisy monitoring pathology where a metric oscillates rapidly across a threshold, repeatedly firing and resolving pages without hysteresis. | src=https://sre.google/sre-book/table-of-contents/
+- Release Engineering | Canonical concepts covered in Site Reliability Engineering (Beyer et al.) (Ch. 8: Release Engineering).
+  - Blue-green cutover | Zero-downtime release shifting production router traffic atomically from the live blue fleet to a pre-warmed green fleet. | src=https://pragprog.com/titles/mnee2/release-it-second-edition/
+  - Blue-green deployment | Maintaining two identical production environments and cutting traffic over atomically from old to new, allowing instantaneous rollback by flipping the router back. | wiki=Blue–green_deployment
+  - Canary analysis | Automated statistical comparison of error rates and latency between a canary release cohort and a baseline cohort.
+  - Canary release | Gradual rollout exposing a small percentage of live production traffic to a new binary before full fleet promotion. | wiki=Feature_toggle
+  - Continuous integration | Engineering practice automatically building and running unit and integration tests on every mainline commit to catch regressions immediately. | src=https://sre.google/sre-book/table-of-contents/
+  - Dark launch | Routing shadow or silent production traffic to a new backend path before exposing results to end users.
+  - Feature flag | A runtime configuration switch decoupling code deployment from feature activation to enable progressive rollouts and instant kill switches. | wiki=Feature_toggle
+  - Feature toggle | Runtime configuration switch decoupling code deployment from user-facing feature activation for instant rollback. | wiki=Feature_toggle
+  - Immutable infrastructure | Deployment model replacing entire machine or container images on each release rather than patching live hosts in place. | src=https://pragprog.com/titles/mnee2/release-it-second-edition/
+  - Maintenance window | A pre-announced scheduled interval for risky upgrades or hardware swaps, increasingly eliminated via live rolling zero-downtime architectures. | wiki=Maintenance_window
+  - Progressive rollout | Incrementally expanding a release across small traffic percentages and regions with automated rollback gates.
+  - Release candidate | Feature-frozen build artifact undergoing canary and integration verification before promotion to full production. | wiki=Software_release_life_cycle
+  - Shadow Traffic | Cloning live production requests asynchronously to an experimental backend to test stability and response parity without risking users. | src=https://sre.google/sre-book/testing-reliability/
+- Service Level Objectives | Canonical concepts covered in Site Reliability Engineering (Beyer et al.) (Ch. 4: Service Level Objectives).
+  - Availability SLI | Service-level indicator measuring the proportion of well-formed requests that complete without server-side errors over a rolling compliance window. | src=https://sre.google/sre-book/table-of-contents/
+  - Availability target | Target percentage of good requests or uptime defined by a service's SLO over a rolling time window.
+  - Error budget | Allowable amount of unreliability (1 minus SLO) over a compliance window used to balance feature velocity against reliability work.
+  - High availability | System design characteristic achieving near-continuous operational uptime through redundancy and automated failover. | wiki=High_availability
+  - Latency SLI | Service-level indicator measuring the proportion of valid user requests served faster than a target latency threshold over the compliance window. | src=https://sre.google/sre-book/table-of-contents/
+  - Multi-window burn rate | Alerting strategy requiring elevated error-budget burn across both a short and long window before paging on-call.
+  - Service level agreement | An explicit external business contract specifying reliability commitments and financial or credit consequences if service availability drops below promised targets. | src=https://sre.google/sre-book/service-level-objectives/
+  - Service level indicator | A carefully defined quantitative metric measuring a specific aspect of service behavior such as request success ratio or p99 latency over good vs total events. | src=https://sre.google/sre-book/service-level-objectives/
+  - Service level objective | Quantitative reliability target specifying the minimum acceptable value or range for a service level indicator over a rolling measurement window. | src=https://sre.google/sre-book/table-of-contents/
+- Stability Antipatterns | Canonical concepts covered in Release It! (Nygard) (Ch. 4: Stability Antipatterns).
+  - Blocked threads | Release It! Ch. 4 stability antipattern in which request worker threads stall indefinitely on contended locks or unguarded blocking I/O, freezing the application server. | src=https://pragprog.com/titles/mnee2/release-it-second-edition/
+  - Dogpile effect | Simultaneous surge of identical backend recomputation requests triggered when a hot cache entry expires or a server pool boots up cold. | src=https://pragprog.com/titles/mnee2/release-it-second-edition/
+  - Slow Responses | Release It! Ch. 4 stability hazard where a degraded dependency stalls instead of failing fast, tying up caller thread pools and propagating latency across upstream tiers. | src=https://pragprog.com/titles/mnee2/release-it-second-edition/
+- Stability Patterns | Canonical concepts covered in Release It! (Nygard) (Ch. 5: Stability Patterns).
+  - Bulkhead pattern | Architectural fault-isolation technique partitioning thread pools or instances per dependency to contain failures. | wiki=Bulkhead_pattern
+  - Circuit breaker design pattern | Resilience wrapper tripping open after repeated downstream failures so callers fail fast instead of exhausting threads. | wiki=Circuit_breaker_design_pattern
+  - Circuit breaker half-open state | Recovery probe phase of a tripped circuit breaker admitting a small test trickle of requests to verify downstream health before fully closing again. | src=https://pragprog.com/titles/mnee2/release-it-second-edition/
+  - Compensating transaction | Application-level undo action executed to semantically reverse an earlier committed step when a distributed workflow fails. | wiki=Compensating_transaction
+  - Fail fast | Detecting missing resources, tripped circuit breakers, or expired deadlines immediately and returning an error in milliseconds instead of waiting for timeouts. | wiki=Fail-fast_system
+  - Half-open circuit | Probing circuit-breaker state allowing a limited trial request through after a cooldown to test whether a dependency recovered. | src=https://pragprog.com/titles/mnee2/release-it-second-edition/
+  - Idempotence | Property of an operation that produces the same final state whether executed once or retried multiple times. | wiki=Idempotence
+  - Let it crash | Release It! Ch. 5 resilience pattern isolating faults inside lightweight supervised processes that terminate cleanly and restart from fresh state instead of running with corrupted memory. | src=https://pragprog.com/titles/mnee2/release-it-second-edition/
+  - Shed load | Release It! stability pattern immediately returning HTTP 503 when internal response-time SLAs cannot be met so the server stays responsive. | src=https://pragprog.com/titles/mnee2/release-it-second-edition/
+  - Timeout | Strict upper time bound on every outbound network call so hung dependencies cannot stall caller threads forever. | wiki=Time_out
+  - Timeout pattern | Fundamental network-resilience safeguard placing strict upper bounds on connect and read waits so hung remote peers cannot indefinitely block caller threads. | src=https://pragprog.com/titles/mnee2/release-it-second-edition/
+- Stabilize Your System | Canonical concepts covered in Release It! (Nygard) (Ch. 3: Stabilize Your System).
+  - Active redundancy | Fault-tolerance design running multiple live replicas simultaneously so surviving nodes absorb load immediately with zero failover delay. | wiki=Active_redundancy
+  - Application checkpointing | Fault-tolerance mechanism periodically saving a running computation's state to durable storage so execution resumes after crashes. | wiki=Application_checkpointing
+  - Availability zone | An isolated datacenter facility with independent power, cooling, and networking within a cloud region, connected via low-latency fiber for synchronous replication. | wiki=Availability_zone
+  - Cell isolation | Deploying independent, bounded-capacity service cells with separate databases and routers so outages affect at most one small slice of users. | src=https://aws.amazon.com/builders-library/static-stability-using-availability-zones/
+  - Data redundancy | Deliberate storage of multiple synchronized copies or erasure-coded shards across independent failure domains to survive disk or zone loss. | wiki=Data_redundancy
+  - Fail-silent system | Fault-tolerant node design guaranteed either to emit correct results or to halt silently rather than sending corrupted messages. | wiki=Fail-silent_system
+  - Fault isolation | Containing a failure strictly within a single tenant, cell, process, or Availability Zone so local faults cannot propagate globally. | wiki=Fault_detection_and_isolation
+  - Fencing | Cluster isolation action forcibly cutting power, network, or storage access to a suspected zombie node to prevent split-brain corruption. | wiki=Fencing_(computing)
+  - Graceful degradation | Intentionally shedding expensive personalized or real-time features in favor of cached or static fallbacks when dependencies fail so core user journeys stay alive. | src=https://sre.google/sre-book/handling-overload/
+  - N+1 redundancy | Capacity-provisioning pattern maintaining at least one independent extra replica beyond the N nodes needed for peak load. | wiki=N+1_redundancy
+  - Self-healing | Automated control-loop capability that detects unhealthy instances or degraded replicas and restarts, drains, or replaces them without manual paging. | wiki=Self-healing
+  - Software fault tolerance | Architectural techniques such as recovery blocks, supervision trees, and checkpoints allowing software to survive runtime bugs cleanly. | wiki=Software_fault_tolerance
+- Testing for Reliability | Canonical concepts covered in Site Reliability Engineering (Beyer et al.) (Ch. 17: Testing for Reliability).
+  - Canary testing | Gradual production validation routing a small percentage of live user traffic to a newly deployed binary before full fleet rollout. | src=https://sre.google/sre-book/table-of-contents/
+  - Chaos Monkey | Automated fault-injection daemon continuously terminating random production instances during business hours to verify stateless resilience. | wiki=Chaos_engineering
+  - Chaos testing | Proactive resilience validation deliberately injecting host crashes, packet drops, or latency into live systems to verify automated failover works. | src=https://sre.google/sre-book/table-of-contents/
+  - Contract testing | Microservice integration verification validating that service providers and consumers agree on API schemas and wire semantics without spinning up the full production stack. | src=https://sre.google/sre-book/table-of-contents/
+  - Fault injection | Testing technique deliberately introducing network drops, disk errors, or exceptions to verify error-handling and recovery paths. | wiki=Fault_injection
+  - GameDay exercise | Planned live resilience drill injecting realistic failures into staging or production to test tooling and team response.
+  - Hermetic test | Self-contained automated test suite provisioning all required dependencies locally without contacting external networks or shared staging environments to eliminate nondeterministic flakiness. | src=https://sre.google/sre-book/table-of-contents/
+  - Load testing | Generating controlled synthetic traffic matching or exceeding peak production patterns to validate throughput, tail latency, and autoscaling. | wiki=Load_testing
+  - Regression testing | Automated test suite re-verifying previously fixed bugs and core invariants on every commit so resolved production failures never resurface. | src=https://sre.google/sre-book/table-of-contents/
+  - Soak testing | Running sustained production-like traffic for hours or days in staging to expose slow memory leaks, file-descriptor exhaustion, and connection-pool drift invisible to short spikes. | wiki=Soak_testing
+  - Stress testing | Pushing a system deliberately beyond its rated capacity until it breaks to observe failure modes, load shedding, and post-overload recovery. | wiki=Stress_testing_(software)
+  - System testing | End-to-end pre-release verification exercising a fully assembled service stack against production-like traffic, storage, and failure scenarios. | src=https://sre.google/sre-book/table-of-contents/

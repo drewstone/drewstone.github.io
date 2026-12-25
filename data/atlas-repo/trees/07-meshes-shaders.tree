@@ -30,6 +30,10 @@ R | AMD GPUOpen: Occupancy Explained | https://gpuopen.com/learn/occupancy-expla
     - Auto-exposure (compute luminance histogram) | Binning log-luminance pixels into a 256-bucket compute histogram, trimming dark/bright outlier percentiles, and temporally smoothing eye adaptation.
     - Lens flare and physical ghosting | Starburst aperture diffraction + multi-element coated glass internal reflections driven by thresholded bright highlights.
     - Anamorphic bokeh and optical vignetting (cat's-eye) | Elliptical out-of-focus bokeh discs clipped into cat's-eye shapes near frame corners due to physical lens barrel occlusion.
+    - Camera models | Projective and thin-lens optical models simulating camera frustums, depth of field, and shutter motion blur. | wiki=Pinhole_camera_model
+      - Aperture f-number | Ratio N = f / D of camera focal length to entrance pupil diameter governing both exposure irradiance and depth-of-field blur size. | wiki=F-number
+      - Pinhole camera model | Idealized zero-aperture perspective projection imaging every world depth in infinite sharp focus without lens aberration or depth of field. | wiki=Pinhole_camera_model
+      - Thin-lens camera model | Optical camera abstraction sampling points on a finite circular aperture disk to simulate physically plausible depth of field. | wiki=Thin_lens
   - Half-edge mesh data structure | Directed edge pointers enabling O(1) neighbor-face and one-ring vertex traversal in CAD/DCC tools.
   - Winged-edge vs indexed triangle soup | Compact GPU triangle list vs topological editing structures.
   - Cotangent Laplacian smoothing | Curvature-aware mesh fairing that removes scan noise without shrinking volume like naive uniform Laplacian.
@@ -260,6 +264,80 @@ R | AMD GPUOpen: Occupancy Explained | https://gpuopen.com/learn/occupancy-expla
   - Clearcoat dual-lobe specular | Layering a dielectric specular lobe over a metallic or diffuse base material to model automotive paint and lacquered finishes.
   - Shadow-map texel snapping | Aligning directional shadow-camera frustum steps to shadow-map texel increments so shadows do not shimmer when the camera translates.
   - Contact-hardening shadows (PCSS) | Estimating blocker distance before filtering shadow maps so shadows stay sharp near contact points and soften with distance.
+  - BRDFs | Four-dimensional reflectance functions characterizing how incident light scatters across outgoing hemisphere directions. | wiki=Bidirectional_reflectance_distribution_function
+    - Anisotropic BRDF | Direction-dependent reflectance model whose highlight stretches along brushed metal grain, satin fibers, or machined circular grooves. | wiki=Anisotropy
+    - Anisotropic GGX | Elliptical two-roughness extension of the Trowbridge-Reitz microfacet NDF for brushed metal and satin. | wiki=Specular_highlight
+    - Anisotropic reflection | Directionally dependent surface reflection caused by aligned micro-grooves such as brushed metal, satin, or hair. | wiki=Anisotropy
+    - Ashikhmin-Shirley model | Energy-conserving anisotropic Phong-like BRDF combining a Fresnel-weighted specular lobe with a coupled diffuse term. | wiki=Bidirectional_reflectance_distribution_function
+    - Beckmann distribution | Gaussian-slope microfacet normal distribution parameterized by surface roughness, producing tighter specular tails than GGX. | wiki=Specular_highlight
+    - Beckmann microfacet distribution | Gaussian-slope microfacet normal distribution D(m) = exp(-tan^2(theta) / alpha^2) / (pi alpha^2 cos^4(theta)). | wiki=Specular_highlight
+    - Bidirectional subsurface scattering reflectance distribution function | Eight-dimensional BSSRDF modeling light entering a translucent medium at one point and exiting at another. | wiki=Subsurface_scattering
+    - Bidirectional texture function | Six-dimensional appearance representation capturing spatially varying mesostructure shadowing, masking, and interreflection on real materials. | wiki=Bidirectional_texture_function
+    - Bidirectional transmittance distribution function | Radiometric scattering function modeling light refracted and transmitted through thin or dielectric interfaces such as glass and leaves. | wiki=Bidirectional_scattering_distribution_function
+    - Bihemispherical reflectance | Total fraction of diffuse hemispherical incident power reflected across the entire outgoing hemisphere, also called white-furnace albedo. | wiki=Reflectance
+    - Blinn microfacet distribution | Cosine-power microfacet normal distribution D(h) = ((alpha + 2) / 2 pi) (n . h)^alpha approximating rough isotropic specular highlights. | wiki=Specular_highlight
+    - Blinn-Phong reflection model | Halfway-vector specular shading formulation computing (N dot H)^p faster and more continuously than classic reflection-vector Phong. | wiki=Blinn–Phong_reflection_model
+    - Blinn-Phong shading model | Modified Phong specular model replacing the reflection-view dot product with the half-vector dot product (n . h)^s for faster evaluation. | wiki=Blinn–Phong_reflection_model
+    - Burley diffuse BRDF | Disney empirical diffuse reflectance model adding a grazing retroreflection peak controlled by surface roughness. | wiki=Physically_based_rendering
+    - Charlie sheen distribution | Inverted Gaussian microfacet NDF modeling soft grazing-angle fiber scattering on velvet and cloth. | wiki=Physically_based_rendering
+    - Clearcoat BRDF | Secondary smooth isotropic dielectric specular lobe layered atop a base material to model automotive paint, lacquered wood, or wet surfaces. | wiki=Physically_based_rendering
+    - Clearcoat lobe | Secondary thin dielectric specular BRDF layer evaluated over a base material to simulate automotive paint, lacquered wood, and wet surfaces. | wiki=Bidirectional_reflectance_distribution_function
+    - Conductor material (rendering) | Metallic surface (gold, copper, aluminum) with zero diffuse scatter and high chromatic specular reflectance governed by complex refractive index. | wiki=Physically_based_rendering
+    - Cook-Torrance model | Physically based microfacet specular BRDF combining normal distribution D, geometric shadowing-masking G, and Fresnel term F. | wiki=Specular_highlight
+    - Dielectric material (rendering) | Electrically insulating surface (plastic, wood, glass, skin) with low achromatic normal-incidence reflectance F_0 (~0.02-0.05) and colored diffuse subsurface scatter. | wiki=Physically_based_rendering
+    - Directional-hemispherical reflectance | Total fraction of collimated incident radiance from a given direction reflected into the entire outgoing hemisphere by a BRDF. | wiki=Reflectance
+    - Disney principled BSDF | Artist-friendly unified PBR material model parameterized by base color, metallic, roughness, sheen, clearcoat, and subsurface controls. | wiki=Physically_based_rendering
+    - Energy conservation (shading) | Physical BRDF constraint ensuring total reflected and transmitted radiant energy never exceeds incident irradiance across the hemisphere. | wiki=Bidirectional_reflectance_distribution_function
+    - Fresnel blend | Layered BRDF model weighting a glossy specular reflection lobe and an underlying diffuse base via Schlick Fresnel reflectance. | wiki=Rendering_(computer_graphics)
+    - Fresnel effect | Physical increase in specular reflectance at grazing viewing angles observed on all dielectric surfaces such as water, glass, and varnish. | wiki=Rendering_(computer_graphics)
+    - Fresnel equations | Electromagnetic boundary laws determining reflected and transmitted s- and p-polarized radiance fractions across dielectric and metallic interfaces. | wiki=Fresnel_equations
+    - Fresnel reflectance | Angle-dependent fraction of incident light reflected at a smooth dielectric or conductor interface. | wiki=Fresnel_equations
+    - GGX normal distribution | Walter-Marschner-Li-Torrance microfacet distribution matching Trowbridge-Reitz with long grazing specular tails for modern PBR. | wiki=Specular_highlight
+    - Half-vector | Unit vector bisecting the incident light direction and outgoing view direction, representing the active microfacet normal for specular reflection. | wiki=Blinn–Phong_reflection_model
+    - Height-correlated masking-shadowing | Smith G_2 formulation accounting for the positive correlation between masking and shadowing probabilities at the same microsurface elevation. | wiki=Specular_highlight
+    - Heitz GGX VNDF sampling | Importance sampling visible microfacet normals from a stretched hemisphere to cut grazing specular variance. | wiki=Specular_highlight
+    - Heitz masking-shadowing | Physically derived Smith height-correlated geometric attenuation matching exact microfacet surface profiles. | wiki=Specular_highlight
+    - Helmholtz reciprocity | Physical symmetry law requiring a valid BRDF to remain unchanged when incoming and outgoing light directions are swapped. | wiki=Helmholtz_reciprocity
+    - Kajiya-Kay model | Empirical anisotropic hair and fur shading model evaluating specular highlights along the fiber tangent vector. | wiki=Rendering_(computer_graphics)
+    - Kulla-Conty approximation | Preintegrated albedo-lookup energy compensation restoring missing multiple-bounce radiance on rough microfacet surfaces. | wiki=Bidirectional_reflectance_distribution_function
+    - Lafortune reflectance model | Generalized cosine-lobe BRDF representation fitting measured retroreflective and off-specular materials with few parameters. | wiki=Bidirectional_reflectance_distribution_function
+    - Linearly transformed cosines | Closed-form spherical distribution family warped by a 3x3 matrix to integrate glossy GGX BRDFs analytically over polygonal area lights. | wiki=Rendering_(computer_graphics)
+    - Masking function (microfacet) | Geometric term G_1(w_o, m) giving the fraction of microfacets oriented along m that are visible from the outgoing view direction. | wiki=Specular_highlight
+    - Measured BRDF | Tabulated surface reflectance acquired from gonioreflectometer scans of physical materials rather than analytic microfacet formulas. | wiki=Bidirectional_reflectance_distribution_function
+    - MERL BRDF database | Standard isotropic measured-material reflectance dataset of 100 physical materials tabulated in Rusinkiewicz half-difference angles. | wiki=Bidirectional_reflectance_distribution_function
+    - Microflake phase function | Volumetric scattering model treating a porous medium or cloth fiber bundle as a statistical distribution of tiny oriented mirror flakes. | wiki=Rendering_(computer_graphics)
+    - Oren-Nayar model | Microfacet rough-diffuse reflection model accounting for V-groove interreflection and retroreflection on matte surfaces like clay and plaster. | wiki=Rendering_(computer_graphics)
+    - Oren-Nayar reflectance model | Rough-diffuse microfacet BRDF capturing retroreflective flattening on clay, plaster, and lunar dust missed by ideal Lambertian shading. | wiki=Oren–Nayar_reflectance_model
+    - Retroreflection | Surface reflectance behavior returning incident light preferentially back along the incoming direction, prominent on dusty or rough materials. | wiki=Retroreflector
+    - Rough conductor BRDF | Microfacet metallic reflection model using complex refractive index (n, k) Fresnel equations and a GGX or Beckmann normal distribution. | wiki=Rendering_(computer_graphics)
+    - Roughness parameter (PBR) | Perceptual material control in [0, 1] specifying microscopic surface facet variance from mirror-smooth (0) to matte rough (1). | wiki=Physically_based_rendering
+    - Rusinkiewicz parameterization | Half-vector and difference-vector angular coordinate system aligning measured BRDF tables with specular highlight peaks. | wiki=Bidirectional_reflectance_distribution_function
+    - Schlick Fresnel term | Approximation F_0 + (1 - F_0)(1 - (n . v))^5 computing grazing specular brightening cheaply in real-time PBR shaders. | wiki=Schlick's_approximation
+    - Schlick's approximation | Fast fifth-power polynomial approximating Fresnel dielectric reflectance from base reflectivity F0 and grazing angle cosine. | wiki=Schlick's_approximation
+    - Separable subsurface scattering | Screen-space BSSRDF approximation decomposing a 2D radial diffusion kernel into two fast 1D horizontal and vertical blur passes. | wiki=Subsurface_scattering
+    - Smith geometric attenuation | Physically derived microfacet masking-shadowing factor G derived from the projected surface area of the normal distribution. | wiki=Specular_highlight
+    - Smith masking-shadowing function | Microfacet geometric attenuation term estimating the fraction of microfacets visible from both light and view directions without self-shadowing. | wiki=Bidirectional_reflectance_distribution_function
+    - Spatially varying BRDF | Material representation storing per-texel BRDF parameters (albedo, normal, roughness, metallic) across a 2D surface parameterization. | wiki=Rendering_(computer_graphics)
+    - Specular lobe | Directional distribution of glossy reflected radiance concentrated around the mirror reflection vector. | wiki=Specular_reflection
+    - Torrance-Sparrow model | Foundational geometric-optics microfacet specular BRDF introducing V-groove masking-shadowing for rough metallic surfaces. | wiki=Specular_highlight
+    - Trowbridge-Reitz distribution | Ellipsoidal microfacet normal distribution function, also known as GGX, producing long specular tails matching real metals and plastics. | wiki=Specular_highlight
+  - Image-based lighting | Omnidirectional environment lighting captured in cubemaps or spherical harmonics to illuminate surfaces with distant radiance. | wiki=Image-based_lighting
+    - BRDF integration lookup table | Precomputed 2D LUT storing scale and bias terms of the split-sum GGX specular IBL integral indexed by (N.V, roughness). | wiki=Image-based_lighting
+    - Diffuse irradiance map | Low-resolution environment cubemap pre-convolved with a cosine-weighted hemisphere kernel for single-lookup diffuse IBL. | wiki=Image-based_lighting
+    - Environment mapping | Technique representing distant incoming scene illumination in a prefiltered texture lookup such as a cube map or equirectangular map. | wiki=Reflection_mapping
+    - Equirectangular projection | Latitude-longitude spherical image layout commonly used to author and store 360-degree HDR environment maps before cubemap conversion. | wiki=Equirectangular_projection
+    - IES light profile | Photometric angular intensity distribution table standardized by the Illuminating Engineering Society describing real-world architectural luminaires. | wiki=Photometry_(optics)
+    - Irradiance environment map | Low-frequency cubemap storing pre-convolved cosine-weighted diffuse irradiance for every surface normal direction. | wiki=Reflection_mapping
+    - Light probe | 3D sample location storing precomputed or dynamically updated directional irradiance or radiance for local indirect lighting interpolation. | wiki=Image-based_lighting
+    - Light propagation volumes | Real-time indirect lighting algorithm injecting reflective shadow map flux into a 3D spherical-harmonic voxel grid and propagating radiance iteratively. | wiki=Global_illumination
+    - Octahedral environment map | Square 2D spherical parameterization mapping the unit sphere onto an octahedron for compact, low-distortion probe storage. | wiki=Reflection_mapping
+    - Precomputed radiance transfer | Offline projection of low-frequency self-shadowing and diffuse interreflection into spherical harmonics for real-time dynamic environment lighting. | wiki=Precomputed_Radiance_Transfer
+    - Prefiltered environment map | Mipmapped HDR cubemap convolved with progressively wider GGX specular lobes across mip levels for split-sum rough reflection lookups. | wiki=Reflection_mapping
+    - Reflection mapping | Precomputed directional texture lookup approximating distant mirror or glossy environment reflections without tracing full scene rays. | wiki=Reflection_mapping
+    - Reflection probe | Scene-placed cubemap capture point recording local indirect radiance for nearby shiny objects to sample during shading. | wiki=Reflection_mapping
+    - Spherical Gaussian | Compact radial lobe basis function exp(lambda (mu . v - 1)) on the unit sphere enabling fast closed-form product integration for real-time IBL. | wiki=Rendering_(computer_graphics)
+    - Spherical harmonic lighting | Sloan-Kautz-Snyder precomputed radiance transfer projecting low-frequency environment illumination and self-shadowing into SH basis coefficients. | wiki=Spherical_harmonic_lighting
+    - Split-sum approximation | Real-time image-based lighting technique factoring the specular environment integral into a pre-filtered radiance cubemap and a 2D BRDF lookup table. | wiki=Image-based_lighting
 - Sampling, aliasing, filtering and quantization | Signal-processing artifacts that ruin crisp rendering and how GPUs eliminate them.
   - Aliasing and the Nyquist limit | High-frequency geometry or texture detail sampled below twice its frequency folds into jagged edges and shimmering moiré.
     - Mipmapping | Pre-filtered pyramid of half-resolution textures selected automatically from screen-space UV derivatives (dFdx/dFdy) to prevent distant texture shimmer. | wiki=Mipmap | fail=Skipping mipmaps -> severe texture shimmering and L1 texture-cache thrashing at distance.
@@ -280,6 +358,78 @@ R | AMD GPUOpen: Occupancy Explained | https://gpuopen.com/learn/occupancy-expla
   - Anisotropic texture filtering | Sampling an elongated footprint along the projected screen-space derivative so oblique floor and road textures stay crisp.
   - Blue-noise screen-space dithering | Modulating quantization and stochastic ray offsets with high-frequency blue noise so residual error hides better than white noise.
   - Temporal anti-aliasing (TAA) neighborhood clamping | Clamping reprojected history colors to the current frame's local min-max neighborhood to suppress ghosting on moving edges.
+  - Antialiasing | Supersampling, multisampling, and post-process techniques suppressing jagged edges and subpixel shimmering. | wiki=Spatial_anti-aliasing
+    - Alpha to coverage | Converting fragment alpha into an MSAA subsample bitmask so foliage leaves get smooth anti-aliased silhouettes without depth sorting. | wiki=Alpha_to_coverage
+    - Anti-aliasing filter | Pre-filtering low-pass kernel removing above-Nyquist frequencies before discrete pixel sampling to prevent moire and shimmering. | wiki=Anti-aliasing_filter
+    - Coverage sampling anti-aliasing | Hardware anti-aliasing decoupling high-density coverage sample bits from fewer stored color/depth samples to save memory bandwidth. | wiki=Multisample_anti-aliasing
+    - Fast approximate anti-aliasing | Single-pass screen-space post-processing shader detecting high-contrast luminance edges and blending along contour tangents at minimal GPU cost. | wiki=Fast_approximate_anti-aliasing
+    - Morphological antialiasing | Reshetov's pattern-matching edge filter classifying L, U, and Z pixel contours to integrate subpixel edge coverage analytically. | wiki=Morphological_antialiasing
+    - Multisample anti-aliasing | Hardware edge anti-aliasing evaluating coverage and depth at multiple subsamples per pixel while executing the fragment shader only once. | wiki=Multisample_anti-aliasing
+    - Multisample antialiasing | Hardware antialiasing rasterizing coverage and depth at multiple subpixel samples while executing the fragment shader only once per triangle per pixel. | wiki=Multisample_anti-aliasing
+    - Shader aliasing | High-frequency specular shimmering and pixel crawling caused by sampling sharp normal maps or narrow BRDF highlights below the Nyquist rate. | wiki=Spatial_anti-aliasing
+    - Spatial anti-aliasing | Suite of prefiltering, supersampling, and post-processing techniques suppressing jagged triangle edges and texture moire. | wiki=Spatial_anti-aliasing
+    - Subpixel morphological antialiasing | Enhanced post-process antialiasing combining diagonal pattern detection, sharp corner preservation, and optional temporal reprojection. | wiki=Morphological_antialiasing
+    - Supersampling | Brute-force anti-aliasing rendering a frame at higher subpixel resolution and downsampling through a reconstruction filter. | wiki=Supersampling
+    - Temporal antialiasing | Antialiasing technique jittering the projection matrix across frames and blending reprojected history samples to amortize supersampling over time. | wiki=Temporal_anti-aliasing
+  - Display encoding | Quantization, dithering, and bit-depth encoding techniques that map linear radiance values onto finite-precision display outputs. | wiki=Dither
+    - ACES Filmic tone mapping | Academy Color Encoding System reference rendering transform mapping wide-gamut HDR linear scenes to SDR or HDR displays with natural highlight desaturation. | wiki=Academy_Color_Encoding_System
+    - CIE XYZ color space | Device-independent linear tristimulus color space derived from human color-matching experiments serving as the reference hub for color conversions. | wiki=Rendering_(computer_graphics)
+    - Color quantization | Reducing continuous HDR or 24-bit color palettes into compact discrete levels, paired with blue-noise or Floyd-Steinberg dithering. | wiki=Color_quantization
+    - DCI-P3 color space | Wide-gamut cinema and modern display RGB color space covering roughly 25% more chromaticity area than sRGB. | wiki=Rendering_(computer_graphics)
+    - Rec. 2020 color space | Wide-gamut ITU-R BT.2020 UHD/HDR color space covering 75.8% of the CIE 1931 chromaticity diagram with monochromatic primaries. | wiki=Rendering_(computer_graphics)
+    - Reinhard tone mapping | Simple global and local photographic tone operator compressing high luminance values asymptotically toward display white. | wiki=Tone_mapping
+  - Image processing | Post-render image-space filtering, denoising, and edge-preserving spatial kernels operating on rendered framebuffers. | wiki=Bilateral_filter
+    - A-trous wavelet filter | Edge-stopping sparse dilated 5x5 blur widely used in real-time ray-tracing denoisers (SVGF) to smooth noisy radiance fast. | wiki=Wavelet
+    - Bilateral filter | Non-linear edge-preserving smoothing kernel weighting neighbor pixels by both spatial proximity and intensity or normal similarity. | wiki=Bilateral_filter
+    - Cross-bilateral filter | Joint bilateral filter computing range weights from a clean auxiliary guide buffer such as G-buffer normals and depth to denoise noisy Monte Carlo lighting. | wiki=Bilateral_filter
+    - Gaussian pyramid | Multi-resolution sequence of progressively low-pass filtered and half-sized images supporting bloom, exposure reduction, and optical flow. | wiki=Rendering_(computer_graphics)
+    - Guided image filter | Linear-time edge-preserving smoothing filter expressing output pixels as local linear transforms of a guidance image without gradient reversal artifacts. | wiki=Rendering_(computer_graphics)
+    - Laplacian pyramid | Multi-scale band-pass image decomposition storing differences between successive Gaussian pyramid levels for continuous image blending and local tone mapping. | wiki=Rendering_(computer_graphics)
+    - Poisson image editing | Gradient-domain compositing solving a discrete Poisson equation to seamlessly blend source image gradients into a target image boundary. | wiki=Gradient-domain_image_processing
+    - Sobel operator | Separable 3x3 discrete differentiation kernel approximating horizontal and vertical image luminance gradients for edge detection and NPR outlines. | wiki=Rendering_(computer_graphics)
+    - Spatiotemporal variance-guided filtering | Real-time ray-tracing denoiser combining temporal accumulation, variance estimation, and multi-scale edge-aware a-trous filtering. | wiki=Bilateral_filter
+  - Image reconstruction | Continuous filter kernels such as Gaussian, Lanczos, bilateral, and separable blurs reconstructing pixel values from samples. | wiki=Reconstruction_filter
+    - Blackman-Harris filter | Smooth windowing kernel with extremely low sidelobe leakage used for high-quality image reconstruction and temporal filtering. | wiki=Window_function
+    - Box blur | Constant-weight square averaging filter fast to evaluate via separable passes or summed-area tables despite mild frequency leakage. | wiki=Box_blur
+    - Box filter | Constant-weight averaging reconstruction kernel fast to evaluate but exhibiting strong blurring and post-aliasing due to its sinc frequency response. | wiki=Box_blur
+    - Catmull-Rom filter | Interpolating cubic reconstruction kernel (Mitchell B=0, C=0.5) widely used for sharp temporal reprojection lookups. | wiki=Bicubic_interpolation
+    - Gaussian blur | Separable bell-curve convolution filter widely used for bloom mip chains, shadow softening, and subsurface diffusion kernels. | wiki=Gaussian_blur
+    - Gaussian filter | Smooth bell-curve reconstruction and blur kernel free of negative ringing lobes and separable into orthogonal 1D horizontal and vertical passes. | wiki=Gaussian_filter
+    - Lanczos filter | Windowed sinc reconstruction kernel using a central sinc lobe to preserve crisp high-frequency detail with bounded ringing. | wiki=Lanczos_resampling
+    - Lanczos resampling | Sinc-windowed reconstruction filter preserving crisp high-frequency edges at the cost of mild Gibbs overshoot near sharp contrasts. | wiki=Lanczos_resampling
+    - Mitchell-Netravali filter | Two-parameter piecewise cubic reconstruction kernel balancing sharpness against ringing, commonly used with B=1/3 and C=1/3. | wiki=Mitchell–Netravali_filters
+    - Pre-filtering | Band-limiting a continuous texture or analytic shader signal prior to point sampling so frequencies above Nyquist are attenuated before rasterization. | wiki=Anti-aliasing_filter
+    - Reconstruction filter | Continuous weighting kernel (box, tent, Gaussian, Lanczos, Mitchell-Netravali) blending subpixel samples into final output pixel colors. | wiki=Reconstruction_filter
+    - Separable filter | 2D convolution kernel factoring into sequential horizontal and vertical 1D passes, reducing tap complexity from O(N^2) to O(2N). | wiki=Separable_filter
+    - Tent filter | Linear triangle reconstruction kernel offering smoother interpolation than a box filter at minimal evaluation cost. | wiki=Triangle_function
+  - Sampling | Quasi-random and stratified sample-placement patterns reducing variance and aliasing in rendering integrators. | wiki=Sampling_(signal_processing)
+    - Jittered sampling | Perturbing regular grid sample centers by random offsets within each cell to replace structured aliasing with high-frequency noise. | wiki=Supersampling
+    - Monte Carlo estimator | Stochastic average (1/N) sum f(X_i) / p(X_i) converging to an integral at rate O(1 / sqrt(N)) independent of integration dimension. | wiki=Rendering_(computer_graphics)
+    - Radical inverse | Mapping a nonnegative integer to the unit interval by reflecting its base-b digits across the decimal point. | wiki=Van_der_Corput_sequence
+    - Shirley-Chiu concentric mapping | Area-preserving, low-distortion bijection mapping the unit square [0, 1]^2 onto the unit disk in four triangular wedges. | wiki=Rendering_(computer_graphics)
+    - Stratified sampling | Partitioning the integration domain into equal strata and jittering one sample per stratum to cut Monte Carlo variance cleanly. | wiki=Stratified_sampling
+    - Uniform hemisphere sampling | Drawing directions over the unit hemisphere with constant probability density 1 / (2 pi) using z = u_1 and phi = 2 pi u_2. | wiki=Rendering_(computer_graphics)
+    - Uniform sphere sampling | Drawing directions isotropically over the full unit sphere with constant density 1 / (4 pi) via Archimedes' hat-box projection. | wiki=Rendering_(computer_graphics)
+    - Uniform triangle sampling | Sampling points uniformly by area on a 3D triangle using square-root-warped barycentric coordinates (1 - sqrt(u_1), u_2 sqrt(u_1)). | wiki=Barycentric_coordinate_system
+  - Temporal techniques | Multi-frame rendering methods reprojecting and accumulating samples across consecutive frames using motion vectors. | wiki=Temporal_anti-aliasing
+    - History clamping | Clipping reprojected previous-frame TAA color against the current 3x3 neighborhood bounding box to suppress disocclusion ghosting. | wiki=Temporal_anti-aliasing
+    - Motion vector buffer | Per-pixel screen-space velocity texture recording frame-to-frame pixel displacement for TAA reprojection and motion blur. | wiki=Motion_blur
+    - Spatiotemporal reservoir resampling | Bitterli-Wyman-Pharr-Shirley-Lefohn-Jarosz ReSTIR algorithm reusing weighted light-path reservoirs across neighboring pixels and frames for real-time GI. | wiki=Reservoir_sampling
+    - Subpixel jitter | Shifting the camera projection matrix by a low-discrepancy Halton offset each frame so TAA accumulates supersampled edges. | wiki=Temporal_anti-aliasing
+    - Temporal anti-aliasing | Subpixel jittered screen-space anti-aliasing method accumulating reprojected previous frames with neighborhood color clamping to suppress ghosting. | wiki=Temporal_anti-aliasing
+    - Temporal reprojection | Back-projecting current pixels through prior camera matrices and motion vectors to reuse accumulated shading samples across consecutive frames. | wiki=Temporal_anti-aliasing
+  - Texture filtering | Mipmap, bilinear, trilinear, and anisotropic texel reconstruction kernels preventing texture minification aliasing. | wiki=Texture_filtering
+    - Bicubic filtering | Sixteen-texel cubic polynomial texture interpolation preserving sharper curved edges and smooth gradients than bilinear filtering. | wiki=Bicubic_interpolation
+    - Bicubic texture filtering | Smooth 16-tap Catmull-Rom or B-spline texture interpolation eliminating the piecewise-linear Mach-band creases of bilinear magnification. | wiki=Rendering_(computer_graphics)
+    - Bilinear filtering | Four-texel weighted linear interpolation smoothing blocky nearest-neighbor texture magnification across screen pixels. | wiki=Bilinear_interpolation
+    - Magnification filter | Texture lookup interpolation rule (nearest-neighbor or bilinear) applied when a single texel covers multiple screen pixels. | wiki=Texture_filtering
+    - Minification filter | Texture sampling rule selecting and blending mipmap levels when multiple texels project onto a single screen pixel to prevent shimmering. | wiki=Texture_filtering
+    - Mipmap | Pre-filtered power-of-two texture pyramid eliminating distant texture shimmering and boosting 2D texture-cache hit rates. | wiki=Mipmap
+    - Mipmap bias | Constant offset added to the computed texture level of detail to sharpen or soften mip selection. | wiki=Mipmap
+    - Nearest-neighbor filtering | Point texture sampling returning the single closest texel without interpolation, producing sharp blocky pixels when magnified. | wiki=Rendering_(computer_graphics)
+    - Summed-area table | Crow's 2D prefix-sum texture enabling O(1) four-tap rectangular area integration for variable-radius blurs and glossy shadows. | wiki=Summed-area_table
+    - Texture wrapping modes | UV boundary address rules (repeat, mirrored repeat, clamp-to-edge, clamp-to-border) controlling texture lookups outside [0, 1]^2. | wiki=Texture_mapping
+    - Trilinear filtering | Linear interpolation between two adjacent bilinearly filtered mipmap levels eliminating visible sharpness seams across distance bands. | wiki=Trilinear_filtering
 - Procedural geometry, SDFs and stylized NPR / VFX tricks | Math-driven surfaces and artist-directed non-photorealistic shaders.
   - Signed distance fields (SDF) and raymarching | Representing shapes by a function returning exact distance to the nearest surface, rendered via sphere tracing (stepping along rays by the SDF value). | wiki=Signed_distance_function
     - Domain warping (f(p + f(p))) | Feeding noise outputs back into the coordinate inputs of another noise or SDF function to create organic marble, clouds and fluid distortion. | prompt=Apply two-stage fBm domain warping with curl-noise advection so the procedural lava flows without static stretching
@@ -426,6 +576,20 @@ R | AMD GPUOpen: Occupancy Explained | https://gpuopen.com/learn/occupancy-expla
   - Camera | Viewpoint and projection defining what is rendered. | wiki=Virtual_camera_system
   - Real-time rendering | Rendering fast enough for interactive frame rates. | wiki=Real-time_computer_graphics
   - Offline rendering | Rendering without real-time constraints, as in film. | wiki=Rendering_(computer_graphics)
+  - Acceleration Algorithms | Spatial data structures, culling hierarchies, portal visibility, and LOD accelerating real-time traversal (RTR 4e, Ch. 19). | wiki=Hidden-surface_determination
+    - Portal culling | Indoor visibility determination clipping the view frustum recursively through doorway and window portals linking adjacent convex room cells. | wiki=Portal_rendering
+    - Potentially visible set | Precomputed per-cell list of static geometry sectors visible from anywhere inside a spatial region for constant-time runtime culling. | wiki=Potentially_visible_set
+  - Image-Space Effects | Screen-space post-processing filters, bilateral upsampling, reprojection, bloom, and motion blur (RTR 4e, Ch. 12). | wiki=Image_processing
+    - Anisotropic diffusion | Edge-stopping PDE image smoothing (Perona-Malik) that lowers diffusivity across high-gradient boundaries while blurring flat regions. | wiki=Anisotropic_diffusion
+    - Median filter | Nonlinear neighborhood image filter replacing each pixel by the rank-order median of its window to suppress salt-and-pepper noise while preserving sharp edges. | wiki=Median_filter
+    - Non-local means | Patch-based image denoiser averaging pixels across a search window weighted by photometric similarity of their surrounding neighborhoods. | wiki=Non-local_means
+    - Prewitt operator | Separable 3x3 discrete convolution kernel estimating horizontal and vertical image intensity gradients for edge detection. | wiki=Prewitt_operator
+    - Unsharp masking | Image sharpening operator adding a scaled high-pass residual (original minus Gaussian-blurred image) back to enhance local edge contrast. | wiki=Unsharp_masking
+  - Shading Basics | Fundamental real-time shading models, antialiasing, supersampling, and transparency compositing (RTR 4e, Ch. 5). | wiki=Shading
+    - Stochastic transparency | Randomized subpixel MSAA coverage masking resolving layered transparent geometry without sorting by trading order error for noise. | wiki=Order-independent_transparency
+  - Volumetric and Translucency Rendering | Participating media, atmospheric sky models, subsurface scattering, and hair rendering (RTR 4e, Ch. 14). | wiki=Volume_rendering
+    - Hosek-Wilkie sky model | Improved analytic clear-sky radiance model incorporating ground albedo and solar radiance accuracy at low sun angles. | wiki=Atmospheric_scattering
+    - Preetham sky model | Analytic real-time daytime sky-dome luminance and chromaticity model parameterized by sun elevation and atmospheric turbidity. | wiki=Atmospheric_scattering
 - Transforms and spaces | Foundational concepts covering Model matrix, View matrix, Projection matrix, MVP matrix.
   - Model matrix | Transform placing an object into world space. | wiki=Transformation_matrix
   - View matrix | Transform moving the world into camera space.
@@ -437,9 +601,14 @@ R | AMD GPUOpen: Occupancy Explained | https://gpuopen.com/learn/occupancy-expla
   - Orthographic projection | Projection without perspective foreshortening. | wiki=Orthographic_projection
   - Field of view | Angular extent visible to the camera. | wiki=Field_of_view
   - Quaternion | Four-component representation of 3D rotation avoiding gimbal lock. | wiki=Quaternion | prompt=Use quaternions for camera rotation to avoid gimbal lock.
+  - Transforms | Linear, affine, projective, and spherical coordinate transformations mapping geometry across rendering spaces. | wiki=Transformation_matrix
+    - Projective transformation | Perspective 4x4 matrix mapping view-space frustum coordinates into homogeneous clip space prior to division by w. | wiki=Homography
 - The GPU pipeline and shader types | Foundational concepts covering Primitive assembly, Clipping, Fragment, Interpolation.
   - Primitive assembly | Grouping vertices into triangles or lines. | wiki=Graphics_pipeline
   - Clipping | Removing geometry outside the view volume. | wiki=Clipping_(computer_graphics)
+    - Cohen-Sutherland clipping | Fast 2D line-segment clipping algorithm using 4-bit region outcodes to trivially accept or reject segments against a viewport rectangle. | wiki=Cohen–Sutherland_algorithm
+    - Liang-Barsky clipping | Parametric line-clipping algorithm testing ray-plane inequalities directly against axis-aligned viewport boundaries. | wiki=Liang–Barsky_algorithm
+    - Weiler-Atherton clipping | General polygon clipping algorithm handling concave clip polygons and multiple disjoint output loops. | wiki=Weiler–Atherton_clipping_algorithm
   - Fragment | Candidate pixel produced by rasterization with interpolated attributes.
   - Interpolation | Computing attribute values across a triangle from its vertices. | wiki=Interpolation
   - Depth buffer (z-buffer) | Buffer storing depth to resolve which surface is in front. | wiki=Z-buffering
@@ -459,6 +628,83 @@ R | AMD GPUOpen: Occupancy Explained | https://gpuopen.com/learn/occupancy-expla
   - GPGPU | General-purpose computing on GPUs. | wiki=General-purpose_computing_on_graphics_processing_units
   - CUDA | NVIDIA platform for GPU computing. | wiki=CUDA
   - Workgroup | Group of compute shader threads executing together.
+  - Efficient shading | Real-time rendering architectures decoupling geometry visibility from lighting via G-buffers, tiled lists, and frustum clusters. | wiki=Deferred_shading
+    - Clustered shading | Light-culling architecture extending tiled shading into 3D frustum clusters along depth slices to bound per-pixel light loops across complex indoor scenes. | wiki=Deferred_shading
+    - Deferred lighting | Light pre-pass architecture storing only normals and depth first, accumulating lighting into a buffer, then reshading materials in a second pass. | wiki=Deferred_shading
+    - G-buffer | Collection of screen-space render targets storing per-pixel albedo, world normal, roughness, metalness, and depth for deferred lighting passes. | wiki=Deferred_shading
+    - G-buffer packing | Compressing world normals (octahedral 16-bit), albedo, roughness, and metalness into minimal render targets to cut deferred bandwidth. | wiki=Deferred_shading
+    - Light grid | 3D frustum-aligned cluster array indexing compact per-cell lists of affecting point and spot lights for single-pass clustered shading. | wiki=Deferred_shading
+    - Tiled shading | Forward+ or tiled-deferred lighting technique culling scene lights against screen-space 2D tiles to minimize per-pixel light loops. | wiki=Deferred_shading
+    - Visibility buffer | Compact screen-space buffer storing only primitive and instance IDs per pixel, deferring vertex interpolation and material evaluation to a decoupled pass. | wiki=Deferred_shading
+  - GPU pipeline | Fixed-function and programmable hardware stages transforming geometry buffers into rasterized framebuffer pixels. | wiki=Graphics_pipeline
+    - Bindless rendering | Modern GPU resource model indexing large descriptor arrays dynamically inside shaders to eliminate per-draw texture binding overhead. | wiki=Rendering_(computer_graphics)
+    - Clipping (computer graphics) | Homogeneous-space trimming of triangles against the six view-frustum planes before perspective division to avoid behind-camera artifacts. | wiki=Clipping_(computer_graphics)
+    - Command buffer | Pre-recorded binary list of GPU draw, dispatch, and barrier commands built in parallel across CPU worker threads for low-overhead submission. | wiki=Graphics_pipeline
+    - Descriptor heap | Contiguous GPU memory array of texture, sampler, and buffer descriptors indexed dynamically by shaders in modern low-overhead APIs. | wiki=Graphics_pipeline
+    - Framebuffer object | Off-screen GPU render target bundle attaching color textures, depth buffer, and stencil buffer for shadow maps, G-buffers, and post-processing. | wiki=Rendering_(computer_graphics)
+    - Frustum clipping | Trimming triangles crossing the six view-frustum clip planes in homogeneous clip space before perspective division. | wiki=Rendering_(computer_graphics)
+    - Geometry instancing | Reusing one vertex/index buffer across thousands of GPU-rendered copies differentiated only by per-instance transform and color attributes. | wiki=Geometry_instancing
+    - Hardware instancing | Single-draw-call GPU submission rendering many copies of a mesh differentiated by per-instance transform and material buffers. | wiki=Geometry_instancing
+    - Index buffer object | GPU array of 16- or 32-bit unsigned vertex indices defining triangle connectivity so shared mesh vertices are transformed only once. | wiki=Rendering_(computer_graphics)
+    - Indirect drawing | GPU-driven rendering mechanism reading draw-call counts and index parameters directly from GPU buffers populated by compute culling shaders. | wiki=Graphics_pipeline
+    - Model-view-projection matrix | Composite 4x4 transformation matrix mapping mesh vertices directly from local object space through world and camera space into clip space. | wiki=Camera_matrix
+    - Multiple Render Targets | Simultaneous output from one fragment shader to several color attachments in a single geometry pass, powering deferred G-buffer rendering. | wiki=Multiple_Render_Targets
+    - Overdraw | Redundant fragment-shader execution on screen pixels overwritten multiple times by overlapping triangles, mitigated by front-to-back sorting and Z-prepass. | wiki=Overdraw
+    - Perspective division | Dividing homogeneous clip-space coordinates (x, y, z, w) by w to project 3D vertices onto normalized device coordinates. | wiki=Rendering_(computer_graphics)
+    - Perspective-correct interpolation | Rasterizer attribute interpolation dividing vertex attributes by clip-space w before screen-space linear interpolation to avoid projective texture warping. | wiki=Texture_mapping
+    - Pipeline state object | Immutable precompiled GPU bundle locking shader stages, blend state, rasterizer state, and depth test together to avoid draw-time hitches. | wiki=Graphics_pipeline
+    - Resource barrier | Explicit GPU memory and execution synchronization directive transitioning a buffer or texture between write and read pipeline stages. | wiki=Rendering_(computer_graphics)
+    - Scissor test | Fixed-function rasterizer clip discarding fragments outside a screen-space axis-aligned pixel rectangle for UI and light-volume bounds. | wiki=Rendering_(computer_graphics)
+    - Screen-space coordinate system | 2D integer pixel coordinate frame obtained after applying the viewport transform to normalized device coordinates. | wiki=Viewport
+    - Screen-space derivatives | Hardware finite differences dFdx and dFdy computed across 2x2 pixel quads to determine texture mipmap LOD and flat face normals. | wiki=Mipmap
+    - Shader compilation | Translating high-level shading languages (HLSL, GLSL, WGSL) into intermediate bytecode (SPIR-V, DXIL) and target GPU machine ISA. | wiki=Rendering_(computer_graphics)
+    - Shader storage buffer object | Large arbitrarily sized read-write GPU buffer supporting structured arrays, atomic counters, and indirect draw arguments in compute and fragment shaders. | wiki=Rendering_(computer_graphics)
+    - Stencil test | Per-fragment bitwise mask comparison against the stencil buffer used to restrict shading to portals, masks, or shadow regions. | wiki=Rendering_(computer_graphics)
+    - Subgroup ballot | Wave-level intrinsic returning a bitmask of which active SIMT lanes satisfy a boolean predicate without shared-memory barriers. | wiki=SIMT
+    - Sutherland-Hodgman clipping | Polygon clipping algorithm sequentially trimming a polygon's edge list against each half-space plane of the view frustum. | wiki=Rendering_(computer_graphics)
+    - Tessellation control shader | Programmable hull shader stage specifying outer and inner subdivision tessellation levels for each input patch primitive. | wiki=Rendering_(computer_graphics)
+    - Tessellation evaluation shader | Domain shader computing final displaced positions and attributes for each vertex emitted by the hardware tessellator. | wiki=Tessellation_(computer_graphics)
+    - Top-left fill rule | Rasterization tie-breaking convention assigning pixels lying exactly on a shared triangle edge to only the triangle whose edge is a top or left edge. | wiki=Rendering_(computer_graphics)
+    - Uniform buffer object | Small read-only constant GPU memory buffer broadcast across all shader threads in a draw call for transforms and material parameters. | wiki=Rendering_(computer_graphics)
+    - Vertex buffer object | GPU-resident memory array storing interleaved vertex positions, normals, tangents, and UVs for high-bandwidth streaming into vertex shaders. | wiki=Vertex_buffer_object
+    - Vertical synchronization | Synchronizing swap-chain buffer flips with the display's vertical blanking interval to prevent horizontal screen tearing. | wiki=Rendering_(computer_graphics)
+    - Viewing frustum | Truncated 3D camera pyramid bounded by near, far, left, right, top, and bottom planes defining the visible world volume. | wiki=Viewing_frustum
+    - Viewport | Rectangular screen pixel region onto which normalized device coordinates map during the final stage of the GPU rasterization pipeline. | wiki=Viewport
+    - Viewport transform | Affine mapping converting normalized device coordinates into integer window pixel coordinates and depth buffer range [0, 1]. | wiki=Viewport
+  - Programmable shaders | User-authored GPU programs executing across vertices, primitives, meshlets, fragments, and compute threadgroups. | wiki=Shader
+    - Fragment shader | Programmable rasterization stage computing final per-pixel color, depth, or G-buffer outputs from interpolated triangle attributes. | wiki=Shader
+    - Pixel shader | Direct3D terminology for the programmable fragment shader stage computing final per-pixel lit colors and G-buffer attributes. | wiki=Shader
+  - Texturing | Surface-parameterization and image-lookup techniques modulating shading attributes, normals, and displacement across meshes. | wiki=Texture_mapping
+    - BC5 normal-map compression | Two-channel 8-bit GPU block compression storing tangent-space X and Y normal components independently while reconstructing Z = sqrt(1 - x^2 - y^2) in the shader. | wiki=S3_Texture_Compression
+    - Bump map | Single-channel height texture perturbing shading normals via screen-space derivatives to add subtle skin pores and fabric grain. | wiki=Bump_mapping
+    - Bump mapping | Blinn's classic surface-detail technique perturbing shading normals via heightfield gradients without adding extra geometric triangles. | wiki=Bump_mapping
+    - Clipmap | Toroidally updated partial mipmap pyramid caching only a fixed-size square window around the viewer for gigapixel terrain textures. | wiki=Rendering_(computer_graphics)
+    - Cube mapping | Six-face omnidirectional texture representation indexed directly by 3D direction vectors for skyboxes, reflections, and point-light shadows. | wiki=Cube_mapping
+    - Displacement mapping | Physically offsetting tessellated mesh vertices along surface normals from a height texture to alter real geometric silhouettes and shadows. | wiki=Displacement_mapping
+      - Heightmap | Single-channel 2D elevation raster defining continuous terrain topography via vertex displacement or hardware tessellation shaders. | wiki=Heightmap
+      - Phong tessellation | Simple curved tessellation scheme projecting linearly interpolated triangle points onto the tangent planes of its three vertices. | wiki=Rendering_(computer_graphics)
+      - PN triangles | Curved point-normal triangle patches constructed locally from each triangle's three vertex positions and normals without requiring adjacency. | wiki=Rendering_(computer_graphics)
+    - Mipmap chain | Ordered sequence of halving-resolution texture images from base level 0 down to 1x1 stored consecutively in GPU memory. | wiki=Mipmap
+    - Parallax mapping | Shifting texture UV coordinates along the tangent-space view vector proportional to heightfield depth for convincing fake 3D relief. | wiki=Parallax_mapping
+    - Ptex | Disney's per-face quad texture system assigning independent mipmapped sub-textures to every quad face to eliminate UV unwrapping. | wiki=Snowboard
+    - Relief mapping | Policarpo's linear-plus-binary heightfield search locating exact ray-height intersections for crisp silhouette-free surface cavities. | wiki=Parallax_mapping
+    - Texture mapping | Projecting 2D image data onto 3D polygon surfaces via interpolated UV coordinates to add rich color, roughness, and relief detail. | wiki=Texture_mapping
+    - Triplanar mapping | Procedural UV-free texturing projecting and blending three orthogonal world-space texture planes weighted by surface normal. | wiki=Texture_mapping
+  - Transparency (rendering) | Framebuffer color compositing, premultiplied alpha, and alpha testing for semi-transparent surfaces. | wiki=Alpha_compositing
+    - Alpha compositing | Porter-Duff over-operator blending translucent foreground fragments onto background framebuffers using per-pixel opacity weights. | wiki=Alpha_compositing
+    - Alpha testing | Binary fragment-discard transparency clipping pixels below an alpha threshold cleanly for fences, leaves, and foliage without sorting. | wiki=Alpha_compositing
+    - Depth peeling | Everitt's multi-pass OIT algorithm stripping one exact depth layer of transparent fragments per geometry pass for ground-truth alpha compositing. | wiki=Order-independent_transparency
+    - Premultiplied alpha | Porter-Duff color representation storing (R*A, G*A, B*A, A) so bilinear texture filtering and additive-plus-blend VFX compositing stay fringe-free. | wiki=Alpha_compositing
+  - Visibility | Depth-buffer and hidden-surface resolution determining which rasterized surface fragment is visible at each pixel. | wiki=Hidden-surface_determination
+    - Backface culling | Rasterization optimization discarding triangles whose screen-space winding order indicates they face away from the viewer. | wiki=Back-face_culling
+    - Depth buffer | Per-pixel 24- or 32-bit distance attachment resolving hidden-surface visibility across arbitrarily ordered rasterized triangles. | wiki=Z-buffering
+    - Depth prepass | Lightweight initial rendering pass writing only opaque scene depth to the Z-buffer so the subsequent shading pass eliminates expensive fragment overdraw. | wiki=Z-buffering
+    - Early-Z rejection | Hardware depth-testing optimization that discards occluded fragments before fragment shader execution whenever shaders do not modify depth or discard pixels. | wiki=Z-buffering
+    - Hardware occlusion query | Asynchronous GPU counter reporting how many fragments of a bounding proxy passed the depth test to skip occluded meshes. | wiki=Hidden-surface_determination
+    - Hidden-surface determination | Visibility resolution ensuring nearer opaque surfaces occlude farther ones via Z-buffering, painter's algorithm, or BSP sorting. | wiki=Hidden-surface_determination
+    - Hierarchical Z-buffer | Mipmapped depth pyramid enabling conservative occlusion tests of bounding boxes against coarser maximum-depth tiles. | wiki=Z-buffering
+    - Warnock's algorithm | Recursive screen-space quadtree visibility algorithm subdividing image regions until each region's visible polygon order is trivial. | wiki=Warnock_algorithm
+    - Z-buffering | Per-pixel depth-buffer visibility algorithm resolving opaque surface occlusion cleanly in arbitrary draw order without CPU sorting. | wiki=Z-buffering
 - Shader languages and basics | Foundational concepts covering GLSL, HLSL, WGSL, Shadertoy.
   - GLSL | OpenGL Shading Language, the C-like shader language used across OpenGL and Vulkan graphics pipelines. | wiki=OpenGL_Shading_Language
   - HLSL | High-Level Shading Language for DirectX. | wiki=High-Level_Shader_Language
@@ -487,10 +733,174 @@ R | AMD GPUOpen: Occupancy Explained | https://gpuopen.com/learn/occupancy-expla
   - Geometry processing | Algorithms for analyzing and modifying meshes. | wiki=Geometry_processing
   - Laplacian smoothing | Smoothing mesh by moving vertices toward neighbor averages. | wiki=Laplacian_smoothing
   - Remeshing | Changing mesh connectivity to improve quality.
+    - Anisotropic remeshing | Aligning elongated mesh triangles along principal curvature directions to represent curved features with far fewer triangles. | wiki=Polygon_mesh
+    - Delaunay edge flip | Swapping the shared diagonal of two adjacent triangles whenever the sum of opposite interior angles exceeds pi to satisfy the local Delaunay condition. | wiki=Delaunay_triangulation
+    - Edge flip | Local remeshing operator replacing the shared diagonal of two adjacent triangles with the opposite diagonal to improve triangle aspect ratios. | wiki=Delaunay_triangulation
+    - Edge split | Local mesh refinement operator inserting a new vertex along an existing edge and subdividing its two incident triangles into four. | wiki=Polygon_mesh
+    - Feature-preserving remeshing | Tagging sharp crease edges as locked constraints during edge splits, collapses, and flips so mechanical edges stay crisp. | wiki=Polygon_mesh
+    - Isotropic remeshing | Iterative mesh-regularization loop combining edge splits, collapses, flips, and tangential smoothing to produce uniform near-equilateral triangles. | wiki=Polygon_mesh
   - Point cloud | Set of points representing geometry. | wiki=Point_cloud
   - Voxel | Volumetric pixel representing a value on a regular 3D grid, used for signed distance fields, destructible terrain, and global illumination. | wiki=Voxel
   - Implicit surface | Surface defined as a level set of a function. | wiki=Implicit_surface
   - Signed distance function (SDF) | Function returning distance to a surface, negative inside. | wiki=Signed_distance_function
+  - Bounding volumes | Tight enclosing primitives such as boxes, spheres, and k-DOPs accelerating collision and ray queries. | wiki=Bounding_volume
+    - Bounding interval hierarchy | Space-partitioning ray-tracing acceleration tree storing two parallel clipping planes per node for fast builds and low memory. | wiki=Bounding_interval_hierarchy
+    - Bounding volume hierarchy | Tree of nested bounding boxes or spheres accelerating ray-triangle intersection and collision queries to O(log N) average cost. | wiki=Bounding_volume_hierarchy
+    - Discrete oriented polytope | K-DOP tight bounding volume formed by intersecting k fixed-direction slab pairs, balancing tighter fit than an AABB with cheaper overlap tests than an OBB. | wiki=Bounding_volume
+    - Minimum bounding box | Smallest-volume axis-aligned or oriented box enclosing a 3D mesh, forming the node primitive of bounding volume hierarchies. | wiki=Minimum_bounding_box
+    - Ritter's bounding sphere | Fast two-pass linear-time approximation algorithm computing a near-minimal enclosing sphere for a 3D point cloud. | wiki=Bounding_sphere
+    - Surface area heuristic | Cost model for constructing ray-tracing bounding volume hierarchies by minimizing expected ray-intersection cost proportional to child node surface areas. | wiki=Bounding_volume_hierarchy
+  - Culling | Visibility algorithms discarding off-screen, back-facing, or occluded geometry before fragment shading. | wiki=Hidden-surface_determination
+    - Frustum culling | Visibility optimization testing object bounding volumes against the six camera frustum planes to skip submitting off-screen geometry to the GPU. | wiki=Viewing_frustum
+    - Occlusion culling | Visibility algorithm discarding objects completely hidden behind nearer opaque geometry using hierarchical Z-buffers, portals, or hardware occlusion queries. | wiki=Hidden-surface_determination
+  - Differential Geometry | Discrete differential geometry on polygon meshes: surface normals, Laplace-Beltrami operators, curvature tensors, and cotangent weights. | wiki=Discrete_differential_geometry
+    - Asymptotic direction | Tangent direction along which normal curvature vanishes, existing where Gaussian curvature K <= 0 with one direction at parabolic points and two at hyperbolic points. | wiki=Asymptotic_curve
+    - Cotangent weights | Edge weights proportional to half the sum of cotangents of opposite angles in adjacent triangles, discretizing the Laplace-Beltrami operator. | wiki=Discrete_Laplace_operator
+    - Discrete Laplace-Beltrami operator | Cotangent-weighted sparse linear operator approximating the continuous surface Laplacian for mesh smoothing, parameterization, and spectral processing. | wiki=Discrete_Laplace_operator
+    - Discrete Ricci flow | Conformal metric deformation evolving edge lengths on a triangle mesh to prescribe target discrete Gaussian curvatures. | wiki=Ricci_flow
+    - Gaussian curvature (discrete) | Local intrinsic surface curvature K = k1*k2 measured on triangle meshes as angle defect divided by mixed Voronoi vertex area. | wiki=Gaussian_curvature
+    - Geodesic on a surface | Locally shortest curve on a surface whose acceleration vector is everywhere normal to the surface (zero geodesic curvature). | wiki=Rendering_(computer_graphics)
+    - Heat kernel signature (HKS) | Isometry-invariant multiscale intrinsic mesh point descriptor extracted from the diagonal of the Laplace-Beltrami heat kernel. | wiki=Heat_kernel_signature
+    - Heat method for geodesic distance | Crane-Weischedel-Wardetzky PDE algorithm computing geodesic distances on meshes by diffusing heat for a short time, normalizing its gradient, and solving a Poisson equation. | wiki=Rendering_(computer_graphics)
+    - Manifold harmonics | Eigenfunctions of the discrete Laplace-Beltrami operator providing an intrinsic Fourier frequency basis for spectral mesh filtering and compression. | wiki=Rendering_(computer_graphics)
+    - Mean curvature normal | Discrete Laplace-Beltrami vector at a mesh vertex whose direction gives the surface normal and whose magnitude equals twice mean curvature. | wiki=Mean_curvature
+    - Normal curvature | Extrinsic component of a surface curve's curvature along the unit surface normal, bounded between the two principal curvatures. | wiki=Differential_geometry_of_surfaces
+    - Principal directions | Orthogonal tangent directions at a non-umbilic surface point along which normal curvature attains its maximum and minimum values. | wiki=Rendering_(computer_graphics)
+    - Shape operator | Symmetric 2x2 Weingarten tensor on a surface tangent plane whose eigenvalues are principal curvatures and eigenvectors are principal directions. | wiki=Shape_operator
+    - Umbilic point | Point on a smooth surface where the two principal curvatures are equal so normal curvature is identical in all tangent directions. | wiki=Umbilical_point
+    - Voronoi area (mesh) | Local mixed Voronoi cell area around a mesh vertex used to normalize discrete curvature and Laplace-Beltrami operators. | wiki=Rendering_(computer_graphics)
+    - Willmore flow | Fourth-order geometric surface flow minimizing the integrated squared mean curvature energy to produce fair, minimal-bending meshes. | wiki=Rendering_(computer_graphics)
+  - Implicit surfaces | Volumetric and constructive solid representations defined by zero level sets of scalar fields and Boolean primitives. | wiki=Implicit_surface
+    - Dual contouring | Feature-preserving volumetric meshing algorithm placing one vertex per cell via Hermite quadratic error minimization to reproduce sharp creases. | wiki=Isosurface
+    - Isosurface | Constant-value 2D surface f(x, y, z) = c extracted from a 3D scalar volume via marching cubes, marching tetrahedra, or dual contouring. | wiki=Isosurface
+    - Marching Tetrahedra | Splitting every Marching Cubes voxel into five or six tetrahedra to eliminate all ambiguous face-topology cases cleanly. | wiki=Marching_tetrahedra
+    - Moving least squares | Meshless local polynomial approximation defining smooth implicit surfaces directly from unorganized noisy point clouds. | wiki=Moving_least_squares
+    - Superquadric | Generalized exponent-parameterized implicit family smoothly morphing between ellipsoids, rounded boxes, cylinders, and star-like solids. | wiki=Superquadrics
+  - Intersection tests | Geometric algorithms testing whether rays, lines, planes, spheres, triangles, or boxes intersect. | wiki=Ray_tracing_(graphics)
+    - Closest point on triangle | Voronoi-region geometric query computing the nearest point on a 3D triangle to an arbitrary query point for signed distance and collision queries. | wiki=Distance_from_a_point_to_a_plane
+    - Gilbert-Johnson-Keerthi algorithm | Iterative simplex algorithm computing minimum Euclidean distance and intersection between two convex shapes using only Minkowski-difference support mappings. | wiki=Gilbert–Johnson–Keerthi_distance_algorithm
+    - Line-plane intersection | Analytical vector dot-product solve finding the exact ray parameter t where a 3D ray pierces a triangle's supporting plane. | wiki=Line–plane_intersection
+    - Line-segment to triangle intersection | Watertight geometric test determining whether a finite segment crosses a triangle plane and falls inside its three barycentric half-planes. | wiki=Möller–Trumbore_intersection_algorithm
+    - Line-sphere intersection | Quadratic discriminant test computing ray entry and exit hits against bounding spheres, planetary atmospheres, and spherical area lights. | wiki=Line–sphere_intersection
+    - Moller-Trumbore intersection algorithm | Fast ray-triangle intersection test solving barycentric coordinates and hit distance directly without precomputing triangle plane equations. | wiki=Möller–Trumbore_intersection_algorithm
+    - Ray-plane intersection | Closed-form dot-product test solving t = (d - n.o)/(n.d_ray) for the parametric hit distance of a ray against an infinite plane. | wiki=Line–plane_intersection
+    - Slab method | Kay-Kajiya fast ray-AABB intersection test computing entry and exit intervals across three pairs of parallel axis-aligned planes. | wiki=Minimum_bounding_box
+  - Mesh deformation | Spatial cage and coordinate-based deformation operators bending polygon meshes smoothly while preserving local detail. | wiki=Free-form_deformation
+    - As-rigid-as-possible deformation | Iterative local-global mesh editing solver minimizing non-rigid stretch so each vertex one-ring rotates as rigidly as possible. | wiki=Polygon_mesh
+    - As-similar-as-possible deformation | 2D/3D mesh deformation energy penalizing deviation of each triangle's Jacobian from a local similarity transform (rotation plus uniform scale). | wiki=Polygon_mesh
+    - Biharmonic coordinates | C1-smooth generalized cage weights solving the bi-Laplacian PDE for smooth handle-based mesh bending. | wiki=Biharmonic_equation
+    - Bounded biharmonic weights | Smooth, nonnegative, partition-of-unity skinning and deformation weights obtained by minimizing Laplacian energy subject to bound constraints. | wiki=Polygon_mesh
+    - Cage coordinates | Generalized barycentric weights expressing interior mesh vertices as linear combinations of a coarse enclosing cage for real-time deformation. | wiki=Barycentric_coordinate_system
+    - Differential coordinates | Laplacian vertex offsets encoding local surface detail relative to 1-ring centroids for rotation-aware mesh editing. | wiki=Polygon_mesh
+    - Harmonic coordinates | Smooth, non-negative, boundary-interpolating cage weights computed by solving Laplace's equation inside a 3D deformation cage. | wiki=Harmonic_function
+    - Laplacian surface editing | Differential-coordinate mesh deformation preserving local detail vectors while solving a sparse linear system for handle constraints. | wiki=Laplacian_smoothing
+    - Poisson mesh editing | Gradient-domain mesh deformation reconstructing deformed vertex positions by solving a Poisson system from rotated triangle gradients. | wiki=Polygon_mesh
+    - Radial basis function warping | Space deformation fitting a smooth scattered-data RBF displacement field to sparse handle constraints. | wiki=Radial_basis_function
+    - Thin-shell bending energy | Discrete elastic energy measuring changes in both first and second fundamental forms for physically realistic surface deformation. | wiki=Shell_(structure)
+  - Mesh generation | Guaranteed-quality Delaunay refinement and constrained triangulation algorithms producing well-shaped finite-element and rendering meshes. | wiki=Mesh_generation
+    - Advancing front method | Unstructured mesh generation marching inward from boundary edges to incrementally form well-shaped interior elements. | wiki=Rendering_(computer_graphics)
+    - Chew's second algorithm | Guaranteed-quality Delaunay refinement mesh generation algorithm inserting circumcenters to eliminate skinny triangles with a minimum angle guarantee of about 28.6 degrees. | wiki=Delaunay_refinement
+    - Constrained Delaunay tetrahedralization | 3D tetrahedral mesh respecting prescribed boundary triangular faces while maximizing local Delaunay quality everywhere possible. | wiki=Delaunay_triangulation
+    - Delaunay refinement | Iterative circumcenter insertion (Ruppert, Chew) transforming coarse constrained triangulations into high-quality meshes free of skinny triangles. | wiki=Delaunay_refinement
+    - Ruppert's algorithm | Provably quality-bounded 2D Delaunay mesh refiner inserting circumcenters until all triangle angles exceed 20.7 degrees. | wiki=Delaunay_refinement
+    - Tetrahedralization | Partitioning a 3D polyhedral domain into non-overlapping tetrahedra for volumetric finite-element simulation and subsurface transport. | wiki=Rendering_(computer_graphics)
+  - Mesh simplification | Level-of-detail decimation algorithms reducing polygon count via edge collapses and error metrics while preserving shape. | wiki=Polygon_mesh
+    - Continuous level of detail | Smooth view-dependent LOD adapting mesh triangle density continuously per frame via progressive vertex splits and edge collapses. | wiki=Level_of_detail_(computer_graphics)
+    - Discrete level of detail | LOD strategy precomputing several independent simplified mesh resolutions and switching between them based on screen-space coverage or camera distance. | wiki=Level_of_detail_(computer_graphics)
+    - Edge collapse | Atomic mesh simplification operation merging two adjacent vertices and their shared edge into a single vertex while removing two degenerate triangles. | wiki=Polygon_mesh
+    - Garland-Heckbert error metric | Per-vertex symmetric 4x4 quadric matrix summing squared distances to incident face planes to rank edge collapses by geometric error. | wiki=Polygon_mesh
+    - Half-edge collapse | Simplification operator contracting an oriented edge onto one of its existing endpoints, preserving a subset of original mesh vertices. | wiki=Polygon_mesh
+    - Impostor (rendering) | Distant level-of-detail proxy replacing a complex 3D mesh with a pre-rendered alpha-textured billboard oriented toward the camera. | wiki=Sprite_(computer_graphics)
+    - Progressive mesh | Hoppe's continuous level-of-detail mesh representation encoding a base coarse mesh plus an ordered sequence of reversible vertex splits. | wiki=Progressive_meshes
+    - Quadric error metric | Iterative edge-collapse simplification cost measuring squared point-to-plane distance from a candidate merged vertex to all incident face planes. | wiki=Polygon_mesh
+    - Simplification envelopes | Cohen-Varshney inner and outer offset shells bounding a simplified mesh to guarantee a strict maximum Hausdorff deviation from the original surface. | wiki=Polygon_mesh
+    - Vertex clustering | Fast out-of-core mesh decimation overlaying a uniform 3D grid and merging all vertices inside each occupied cell into one representative. | wiki=Polygon_mesh
+    - Vertex decimation | Iterative simplification removing low-importance vertices and re-triangulating their resulting 1-ring hole. | wiki=Polygon_mesh
+    - View-dependent LOD | Selective refinement of a progressive mesh vertex hierarchy expanding triangles facing the camera or silhouette while coarsening distant or back-facing regions. | wiki=Level_of_detail_(computer_graphics)
+  - Mesh smoothing | Surface fairing and differential curvature flows attenuating geometric noise while preserving salient features. | wiki=Laplacian_smoothing
+    - Cotangent Laplacian | Geometry-aware discrete Laplace-Beltrami operator weighting each mesh edge by the cotangents of its two opposite triangle angles. | wiki=Discrete_Laplace_operator
+    - Discrete Laplace operator | Cotangent-weighted surface Laplacian generalizing the second derivative to irregular triangle meshes for fairing, curvature, and geodesics. | wiki=Discrete_Laplace_operator
+    - Implicit fairing | Unconditionally stable mesh smoothing solving a backward-Euler sparse linear system to take large diffusion steps without oscillation. | wiki=Laplacian_smoothing
+    - Laplace-Beltrami operator | Intrinsic second-order differential operator generalizing the Euclidean Laplacian to curved manifolds and discrete triangle meshes. | wiki=Laplace–Beltrami_operator
+    - Mean curvature flow | Parabolic PDE evolving mesh vertices along their mean curvature normal to minimize surface area, used for fairing and minimal surfaces. | wiki=Mean_curvature_flow
+    - Spectral mesh filtering | Attenuating high-frequency geometric noise by projecting vertex coordinates onto low-frequency Laplace-Beltrami eigenfunctions. | wiki=Rendering_(computer_graphics)
+    - Taubin lambda-mu fairing | Alternating positive shrink and negative inflate Laplacian steps acting as a low-pass mesh filter without global volume shrinkage. | wiki=Laplacian_smoothing
+    - Taubin smoothing | Two-step low-pass mesh fairing filter alternating positive and negative Laplacian passes to attenuate surface noise without shrinking mesh volume. | wiki=Laplacian_smoothing
+  - Parameterization | Bijective and low-distortion 2D UV flattening of polygon meshes via harmonic, conformal, and barycentric embeddings (Botsch Ch. 5). | wiki=UV_mapping
+    - Isometric parameterization | Ideal distance-preserving UV mapping that is simultaneously conformal and area-preserving, possible exactly only on developable surfaces. | wiki=Isometry
+    - PolyCube map | Low-distortion global parameterization projecting a 3D mesh onto an axis-aligned union of cubes for hardware-friendly texture mapping. | wiki=UV_mapping
+    - UV chart packing | 2D bin-packing optimization arranging flattened mesh texture islands inside the [0, 1]^2 atlas with gutter padding to maximize texel utilization. | wiki=UV_mapping
+  - Parametric surfaces | Analytic curved surface patches defined by bivariate polynomial or rational basis functions such as Bezier and NURBS. | wiki=Parametric_surface
+    - B-spline surface | Tensor-product piecewise polynomial parametric surface with local control and C^(k-1) continuity defined over two knot vectors. | wiki=B-spline
+    - Bezier surface | Tensor-product bicubic parametric patch forming the regular smooth regions of Catmull-Clark subdivision surfaces and CAD models. | wiki=Bézier_surface
+    - Control polygon | Piecewise linear polyline connecting the ordered control points of a Bezier or B-spline curve, forming its convex hull bound. | wiki=Bézier_curve
+    - Coons patch | Bilinearly blended surface interpolating four arbitrary boundary curves cleanly, widely used to cap CAD fillets and lofted panels. | wiki=Coons_patch
+    - Cox-de Boor recursion | Recurrence relation defining B-spline basis functions of arbitrary degree p from a nondecreasing knot vector. | wiki=B-spline
+    - de Casteljau algorithm | Numerically stable recursive linear interpolation algorithm evaluating and subdividing Bezier curves and patches. | wiki=De_Casteljau's_algorithm
+    - Degree elevation | Increasing the polynomial degree of a Bezier or B-spline curve without changing its geometric shape to add control points for finer editing. | wiki=Bézier_curve
+    - G1 geometric continuity | Curve or surface join continuity requiring collinear tangent directions at the seam without requiring equal parametric derivative magnitudes. | wiki=Rendering_(computer_graphics)
+    - G2 geometric continuity | Curve or surface join continuity requiring matching tangent directions and curvature vectors across a patch boundary for continuous specular reflections. | wiki=Rendering_(computer_graphics)
+    - Gregory patch | Rational bicubic surface patch with split twist vectors enabling G1-smooth filling of irregular n-sided faces without extra subdivision. | wiki=Bezier_surface
+    - Hermite curve | Cubic polynomial curve segment uniquely determined by its two endpoint positions and endpoint first-derivative tangent vectors. | wiki=Rendering_(computer_graphics)
+    - Knot insertion | Boehm's algorithm adding a new knot value to a B-spline curve or surface without changing its geometric shape while refining local control. | wiki=B-spline
+    - Non-uniform rational B-spline | Weighted projective B-spline (NURBS) unifying freeform sculpted surfaces with exact conic sections, cylinders, and CAD fillets. | wiki=Non-uniform_rational_B-spline
+    - NURBS surface | Non-uniform rational B-spline surface supporting exact conics, local control, and arbitrary knot spacing. | wiki=Rendering_(computer_graphics)
+    - Offset surface | Surface displaced by a constant distance along unit normals, used in shell thickening, morphological dilation, and baking cages. | wiki=Parallel_curve
+    - Rational Bezier curve | Projective weighted Bezier curve capable of representing exact circular arcs and conic sections. | wiki=Bézier_curve
+    - Ruled surface | Surface swept out by a continuous one-parameter family of straight line segments, fundamental to architectural concrete shells and hot-wire cutting. | wiki=Ruled_surface
+  - Polygon meshes | Discrete surface representations built from vertices, edges, and polygonal faces together with topological adjacency structures. | wiki=Polygon_mesh
+    - Angle defect | Difference between 2*pi and the sum of incident triangle interior angles around a mesh vertex, summing to 2*pi times Euler characteristic. | wiki=Angular_defect
+    - Boolean mesh operations | Computing the solid union, intersection, or difference of two watertight polygon meshes via exact predicates or winding numbers. | wiki=Rendering_(computer_graphics)
+    - Boundary edge | Polygon mesh edge incident to only a single face, lying along an open hole or surface rim. | wiki=Polygon_mesh
+    - Conformal parameterization | Angle-preserving mesh parameterization whose Jacobian is locally a uniform similarity scaling everywhere on the surface. | wiki=Conformal_map
+    - Cross field | Four-way rotationally symmetric tangent direction field on a surface mesh guiding singularity placement and edge alignment in quad remeshing. | wiki=Vector_field
+    - Edgebreaker compression | Connectivity compression algorithm encoding triangle mesh topology as a compact sequence of five CLERS traversal symbols at under 2 bits per triangle. | wiki=Rendering_(computer_graphics)
+    - Equiareal parameterization | Area-preserving mesh parameterization maintaining constant unit determinant of the Jacobian across all triangles. | wiki=Mesh_parameterization
+    - Euler's polyhedron formula | Combinatorial invariant V - E + F = 2 - 2g relating vertex, edge, and face counts to genus g on any closed orientable manifold mesh. | wiki=Euler_characteristic
+    - Euler-Poincare formula (meshes) | Topological invariant V - E + F = 2 - 2g - b relating vertices, edges, faces, genus g, and boundary loops b of a manifold mesh. | wiki=Euler_characteristic
+    - Extraordinary vertex | Mesh vertex whose valence differs from the regular grid valence (6 for triangles, 4 for quads), causing continuity drops in subdivision. | wiki=Subdivision_surface
+    - Generalized winding number | Robust inside-outside classification integrating solid angles over an arbitrary noisy or non-watertight triangle soup. | wiki=Winding_number
+    - Genus of a mesh | Number of topological handles g in a closed orientable manifold mesh, determined from V - E + F = 2 - 2g. | wiki=Genus_(mathematics)
+    - Geodesic polyhedron | Uniformly triangulated sphere approximation built by recursively subdividing an icosahedron and projecting vertices onto the unit sphere. | wiki=Geodesic_polyhedron
+    - Harmonic parameterization | Fixed-boundary disk parameterization minimizing Dirichlet energy via cotangent Laplace weights to preserve angles as closely as possible. | wiki=Mesh_parameterization
+    - Hausdorff distance | Maximum bidirectional point-to-surface discrepancy measuring worst-case geometric error between a high-poly source and its simplified LOD. | wiki=Hausdorff_distance
+    - Hole filling (meshes) | Mesh repair step triangulating open boundary loops smoothly to restore watertightness prior to 3D printing or volumetric simulation. | wiki=Polygon_mesh
+    - Indexed triangle mesh | Triangle mesh storing unique vertices once in a vertex buffer and referencing them via triples of integer indices in an index buffer. | wiki=Polygon_mesh
+    - L-system | Parallel string-rewriting grammar expanding axiomatic symbols into branching 3D turtle-graphics skeletons for procedural trees and ferns. | wiki=L-system
+    - Mesh genus | Topological number of handles of a closed orientable surface mesh determining its Euler characteristic 2 - 2g. | wiki=Genus_(mathematics)
+    - Meshlet | Small spatially coherent cluster of typically 64 vertices and 126 triangles used by GPU mesh shaders for fine-grained cone and frustum culling. | wiki=Polygon_mesh
+    - Non-manifold edge | Mesh edge shared by three or more faces, breaking standard half-edge traversal and watertight solid assumptions. | wiki=Polygon_mesh
+    - Polygon soup | Unindexed flat list of disconnected triangles lacking shared-edge topology, requiring spatial vertex welding before geometry processing. | wiki=Polygon_soup
+    - Quad-edge data structure | Guibas-Stolfi topological representation encoding a planar subdivision and its dual graph simultaneously for Voronoi-Delaunay operations. | wiki=Quad-edge
+    - T-junction (mesh) | Topological crack where a vertex of one triangle lies on the interior of an adjacent triangle's edge, causing pixel-wide rendering dropouts. | wiki=Polygon_mesh
+    - Valence of a vertex | Number of edges incident to a vertex in a polygon mesh, equal to 6 on a regular triangle grid and 4 on a regular quad grid. | wiki=Rendering_(computer_graphics)
+    - Vertex valence | Number of edges incident to a mesh vertex, with regular valence 6 in triangle meshes and 4 in quad meshes. | wiki=Degree_(graph_theory)
+    - Winged-edge data structure | Boundary representation storing each mesh edge with pointers to its two endpoints, two adjacent faces, and four neighboring incident edges. | wiki=Winged_edge
+  - Polygon triangulation | Decomposing simple and monotone polygons into non-overlapping triangles via ear clipping and sweep-line partitioning. | wiki=Polygon_triangulation
+    - Ear clipping | Simple O(n^2) planar polygon triangulation algorithm iteratively slicing off convex boundary ears containing no other reflex vertices. | wiki=Polygon_triangulation
+    - Monotone polygon | Polygon whose boundary splits into two chains monotonic with respect to a sweep line, enabling O(n) triangulation after O(n log n) decomposition. | wiki=Monotone_polygon
+    - Trapezoidal decomposition | Horizontal sweep partitioning a simple polygon or planar subdivision into vertical trapezoids for O(n log* n) Seidel triangulation and point location. | wiki=Rendering_(computer_graphics)
+    - Triangulation (geometry) | Subdivision of a planar domain or 3D surface into non-overlapping triangles meeting only along shared vertices or full edges. | wiki=Triangulation_(geometry)
+  - Spatial data structures | Hierarchical spatial indexes such as BVHs, octrees, and Morton codes accelerating geometric traversal. | wiki=Space_partitioning
+    - Morton code | Bit-interleaved 3D integer key mapping spatial coordinates onto a space-filling Z-order curve for cache-coherent parallel LBVH construction. | wiki=Z-order_curve
+    - Octree | Hierarchical 3D spatial subdivision recursively partitioning each cubic node into eight equal octants for sparse volume and collision queries. | wiki=Octree
+    - Space partitioning | Dividing 3D Euclidean space into disjoint cells (grids, octrees, BSPs, k-d trees) to cull invisible geometry and accelerate ray traversal. | wiki=Space_partitioning
+    - Sparse voxel octree | Hierarchical pointer-compressed 3D voxel tree allocating memory strictly around occupied surface boundaries for gigavoxel scenes. | wiki=Sparse_voxel_octree
+  - Subdivision surfaces | Smooth limit surfaces defined by recursive topological refinement of coarse polygonal control cages. | wiki=Subdivision_surface
+    - Butterfly subdivision | Interpolatory triangle-mesh subdivision scheme computing new edge midpoints from an 8-vertex stencil while keeping original vertices fixed. | wiki=Rendering_(computer_graphics)
+    - Catmull-Clark subdivision | Quad-based subdivision scheme generalizing bicubic B-splines to arbitrary-topology control cages with C2 continuity everywhere except extraordinary vertices. | wiki=Catmull–Clark_subdivision_surface
+    - Doo-Sabin subdivision | Dual face-splitting subdivision scheme generalizing biquadratic uniform B-splines to arbitrary polygonal meshes. | wiki=Rendering_(computer_graphics)
+    - Doo-Sabin subdivision surface | Dual biquadratic quad subdivision scheme generating C1-smooth surfaces by shrinking faces and linking corner vertices. | wiki=Doo–Sabin_subdivision_surface
+    - Edge crease | Per-edge sharpness weight assigned on a subdivision control cage to retain crisp seams or bevels at render time without adding extra supporting geometry. | wiki=Subdivision_surface
+    - Limit surface | Smooth surface attained in the infinite refinement limit of a subdivision scheme, evaluable directly via Stam's eigenbasis or limit stencils. | wiki=Subdivision_surface
+    - Loop subdivision surface | Triangle-mesh subdivision scheme generalizing quartic box splines to produce C2-smooth organic surfaces from coarse triangular cages. | wiki=Loop_subdivision_surface
+    - Sqrt(3) subdivision | Triangle subdivision scheme inserting face centroids and flipping original edges, tripling face count every step with 30-degree mesh rotation. | wiki=Subdivision_surface
+  - Surface reconstruction | Algorithms recovering watertight triangle meshes from unstructured point clouds or volumetric scalar fields. | wiki=Surface_reconstruction
+    - Ball pivoting algorithm | Explicit surface reconstruction rolling a fixed-radius virtual sphere across an oriented point cloud to stitch triangles directly. | wiki=Point_cloud
+    - Poisson surface reconstruction | Kazhdan's global screened-Poisson solver converting oriented laser-scan point clouds into watertight smooth indicator isosurfaces. | wiki=Poisson's_equation
+    - Radial basis function reconstruction | Implicit surface reconstruction fitting a weighted sum of polyharmonic radial basis functions to on-surface and normal-offset off-surface constraints. | wiki=Radial_basis_function
+    - Screened Poisson reconstruction | Implicit surface reconstruction adding explicit point-interpolation constraints to Poisson reconstruction to prevent over-smoothing. | wiki=Poisson's_equation
+  - Surface Representations | Explicit parametric, implicit signed-distance, polygon-mesh, and constructive solid geometry 3D surface representations (Botsch Ch. 1). | wiki=Implicit_surface
 - Lighting and physically based shading | Foundational concepts covering Lambert diffuse, Phong reflection model, Blinn-Phong, Specular highlight.
   - Lambert diffuse | Diffuse shading proportional to the cosine of the angle between normal and light. | wiki=Lambertian_reflectance
   - Phong reflection model | Empirical model with ambient, diffuse and specular terms. | wiki=Phong_reflection_model
@@ -502,11 +912,39 @@ R | AMD GPUOpen: Occupancy Explained | https://gpuopen.com/learn/occupancy-expla
   - Directional light | Light with parallel rays, like the sun.
   - Spot light | Directional cone-shaped light source with inner and outer falloff angles simulating theatrical or flash lighting.
   - Shadow mapping | Rendering depth from the light to compute shadows. | wiki=Shadow_mapping
+    - Blocker search | First stage of PCSS sampling the shadow map around a receiver to compute the average depth of occluding blockers. | wiki=Shadow_mapping
+    - Cascaded shadow maps | Directional-light shadowing technique partitioning the camera frustum into depth slices, each rendered into its own tightly fitted shadow map. | wiki=Shadow_mapping
+    - Deep shadow maps | Volumetric shadow map storing a compressed piecewise-linear transmittance visibility function per texel for hair, smoke, and clouds. | wiki=Shadow_mapping
+    - Depth clamping | Hardware rasterizer mode clamping vertices beyond the near clip plane to depth 0 so behind-camera casters still cast shadows. | wiki=Shadow_mapping
+    - Exponential shadow map | Prefilterable shadow map storing exponential depth values to enable fast linear blurring with reduced light bleeding. | wiki=Shadow_mapping
+    - Exponential variance shadow map | Hybrid shadow map applying positive and negative exponential warps to variance moments to eliminate light bleeding. | wiki=Shadow_mapping
+    - Fourier opacity mapping | Real-time volumetric shadowing approximating transmittance along each shadow-map texel with a low-order Fourier series expansion. | wiki=Shadow_mapping
+    - Hard shadow | Sharp-edged shadow cast by an idealized infinitesimal point or directional light source with zero penumbra transition. | wiki=Rendering_(computer_graphics)
+    - Light bleeding | Artifact in variance and moment shadow maps where overlapping occluders with large depth variance let spurious light leak through dark shadows. | wiki=Shadow_mapping
+    - Moment shadow mapping | Prefilterable soft-shadow algorithm storing four depth moments per texel to reconstruct tight occlusion bounds without light leaking. | wiki=Shadow_mapping
+    - Normal offset bias | Shadow-map bias shifting the lookup position slightly along the receiving geometric surface normal to suppress shadow acne on grazing slopes. | wiki=Shadow_mapping
+    - Omnidirectional shadow mapping | Point-light shadowing rendering six 90-degree depth faces into a shadow cubemap or dual-paraboloid map. | wiki=Shadow_mapping
+    - Parallel-split shadow maps | Cascaded directional shadow map variant combining logarithmic and uniform frustum split planes to balance near and far shadow resolution. | wiki=Shadow_mapping
+    - PCF kernel | Spatial tap pattern sampling multiple shadow-map texels around a projected receiver coordinate to soften shadow edges. | wiki=Shadow_mapping
+    - Penumbra | Soft partially illuminated transition band around a shadow border where an area light is only partially occluded. | wiki=Umbra,_penumbra_and_antumbra
+    - Percentage-closer filtering | Shadow-map anti-aliasing method averaging binary depth comparisons across a local texel kernel to soften jagged shadow edges. | wiki=Shadow_mapping
+    - Perspective shadow maps | Shadow-map warping scheme rendering the shadow map in post-perspective clip space to allocate higher texel resolution near the viewer. | wiki=Shadow_mapping
+    - Peter Panning | Shadow detachment artifact where excessive depth bias shifts a shadow away from its caster so objects appear to float above the ground. | wiki=Shadow_mapping
+    - Shadow acne | Self-shadowing surface striping artifact caused by finite shadow-map depth precision and texel discretization, mitigated with normal or slope-scale bias. | wiki=Shadow_mapping
+    - Shadow atlas | Single large depth texture partitioned into rectangular tiles holding shadow maps for multiple local spotlights and point lights. | wiki=Shadow_mapping
+    - Shadow frustum | Orthographic or perspective light-space viewing volume defining the scene region captured into a shadow map. | wiki=Shadow_mapping
+    - Shadow map | Light-space depth texture rendered from a light source's viewpoint to test per-pixel surface visibility against light-space depth. | wiki=Shadow_mapping
+    - Shadow volume | Exact geometric hard-shadow method extruding caster silhouette edges into infinite prisms counted via front and back stencil passes. | wiki=Shadow_volume
+    - Umbra and penumbra | Fully occluded core and partially illuminated transition zone of a shadow cast by a finite-area light source. | wiki=Rendering_(computer_graphics)
+    - Variance shadow maps | Filterable shadow-mapping algorithm storing depth and squared depth moments so Chebyshev's inequality estimates smooth soft-shadow visibility. | wiki=Shadow_mapping
   - PBR | Physically based rendering based on physical light transport. | wiki=Physically_based_rendering
   - Microfacet theory | Modeling surfaces as many tiny mirrors with a roughness distribution.
   - Cook-Torrance BRDF | Microfacet BRDF widely used in PBR. | wiki=Specular_highlight | prompt=Implement a Cook-Torrance BRDF with GGX normal distribution, Smith geometry and Schlick Fresnel.
   - GGX distribution | Normal distribution function for microfacets.
   - Fresnel | Angle-dependent reflectance. | wiki=Fresnel_equations
+    - Complex index of refraction | Complex quantity n + i k combining phase velocity refraction n and absorption extinction coefficient k to govern metallic Fresnel reflectance. | wiki=Refractive_index
+    - Conductor Fresnel | Complex-index Fresnel reflectance equation governing colored grazing reflections on metals using refractive index and extinction coefficient. | wiki=Fresnel_equations
+    - Dielectric Fresnel | Real-index Fresnel reflectance governing uncolored grazing specular highlights and refraction on glass, water, and plastics. | wiki=Fresnel_equations
   - Metallic-roughness workflow | PBR workflow using base color, metallic and roughness maps.
   - Image-based lighting (IBL) | Lighting from environment maps. | wiki=Image-based_lighting
   - Environment map | Texture storing surrounding light. | wiki=Reflection_mapping
@@ -516,12 +954,90 @@ R | AMD GPUOpen: Occupancy Explained | https://gpuopen.com/learn/occupancy-expla
   - Linear color space | Color space where values are proportional to light intensity. | prompt=Do lighting calculations in linear space and convert to sRGB at output.
   - Normal mapping | Using a texture to perturb normals for detail. | wiki=Normal_mapping
   - Parallax occlusion mapping | Technique simulating depth in textures by ray marching height maps. | wiki=Parallax_mapping
+  - Shadow Volumes | Stencil shadow volume algorithms extruding silhouette edges to cast sharp per-pixel shadows without shadow-map aliasing. | wiki=Shadow_volume
+    - Z-fail shadow volume | Carmack's reverse stencil shadow volume algorithm counting back-facing depth failures so cameras inside shadows remain artifact-free. | wiki=Shadow_volume
+    - Z-pass shadow volume | Classic stencil shadow volume algorithm incrementing and decrementing the stencil buffer on front and back shadow-volume faces passing depth. | wiki=Shadow_volume
 - Global illumination, ray tracing and advanced techniques | Foundational concepts covering Ray tracing, Ray casting, Path tracing, Monte Carlo integration.
   - Ray tracing | Rendering by tracing rays from camera into the scene. | wiki=Ray_tracing_(graphics)
+    - Acceleration structure | Spatial or object-partitioning data structure such as a BVH or kd-tree reducing ray-scene intersection from O(N) to O(log N). | wiki=Ray_tracing_(graphics)
+    - Beam tracing | Geometric visibility algorithm tracing polygonal pyramidal beams through a scene and clipping them analytically against occluding polygons. | wiki=Beam_tracing
+    - Bottom-level acceleration structure | Object-space hardware ray-tracing BVH built over the triangles or procedural AABBs of a single mesh asset. | wiki=Bounding_volume_hierarchy
+    - Bounding volume hierarchy traversal | Depth-first or ordered front-to-back stack traversal testing ray-AABB intersections to find the closest hit primitive quickly. | wiki=Bounding_volume_hierarchy
+    - Callable shader | Indirectly invoked programmable shader subroutine called dynamically from ray generation, closest-hit, or miss shaders via shader binding table indices. | wiki=Ray_tracing_(graphics)
+    - Closest-hit shader | Ray-tracing shader program invoked once for the nearest confirmed surface intersection along a ray to compute material shading. | wiki=Ray_tracing_(graphics)
+    - Distributed ray tracing | Cook-Porter-Carpenter stochastic extension jittering rays across lens apertures, area lights, and time to render soft shadows, bokeh, and motion blur. | wiki=Distributed_ray_tracing
+    - Distribution ray tracing | Cook-Porter-Carpenter stochastic ray tracing distributing rays over area lights, lens apertures, glossy lobes, and shutter time for soft effects. | wiki=Distributed_ray_tracing
+    - Inline ray tracing | RayQuery API allowing any compute, vertex, or fragment shader to traverse a BVH acceleration structure synchronously without a separate ray-tracing pipeline. | wiki=Ray_tracing_(graphics)
+    - Packet ray tracing | SIMD ray tracing bundling 4, 8, or 16 coherent rays into a single packet to traverse BVH nodes in parallel across wide CPU/GPU vector lanes. | wiki=Ray_tracing_(graphics)
+    - Primary ray | Camera ray cast from the eye through each image pixel sample to determine the first visible surface intersection. | wiki=Ray_tracing_(graphics)
+    - Ray differential | Tracking screen-space partial derivatives of ray origins and directions through reflections and refractions to compute accurate texture footprints. | wiki=Ray_tracing_(graphics)
+    - Ray generation shader | Entry-point programmable shader in hardware ray tracing launching primary camera rays and accumulating final pixel radiance. | wiki=Ray_tracing_(graphics)
+    - Ray-box intersection | Kay-Kajiya slab intersection test checking overlap of entry and exit intervals across the three pairs of parallel planes bounding an AABB. | wiki=Slab_method
+    - Ray-sphere intersection | Analytic quadratic intersection test computing exact ray entry and exit distances against a sphere for bounding tests and lens tracing. | wiki=Line–sphere_intersection
+    - Ray-triangle intersection | Core geometric test computing whether a ray hits a triangle and returning hit distance t and barycentric coordinates (u, v). | wiki=Möller–Trumbore_intersection_algorithm
+    - Recursive ray tracing | Whitted's ray-tracing algorithm spawning reflected and refracted secondary rays recursively at mirror and dielectric surfaces. | wiki=Ray_tracing_(graphics)
+    - Secondary ray | Bounce ray spawned at a surface hit point to evaluate specular reflection, refraction, indirect diffuse illumination, or ambient occlusion. | wiki=Ray_tracing_(graphics)
+    - Shader binding table | GPU memory table associating each ray-traced geometry instance and ray type with its hit, miss, and callable shader records and local parameters. | wiki=Ray_tracing_(graphics)
+    - Shadow bias (ray tracing) | Small floating-point offset applied to secondary ray origins along the geometric normal to prevent false self-intersection at the hit triangle. | wiki=Ray_tracing_(graphics)
+    - Shadow ray | Occlusion-only visibility ray cast from a shading point toward a light sample, terminating immediately on any intervening hit. | wiki=Ray_tracing_(graphics)
+    - Top-level acceleration structure | Instance-level hardware ray-tracing BVH referencing transformed bottom-level mesh acceleration structures for fast dynamic scene updates. | wiki=Bounding_volume_hierarchy
+    - Whitted ray tracing | Recursive ray-tracing algorithm spawning primary, shadow, ideal reflection, and ideal refraction rays at specular surfaces. | wiki=Ray_tracing_(graphics)
   - Ray casting | Finding intersections of rays with geometry. | wiki=Ray_casting
   - Path tracing | Monte Carlo ray tracing simulating light paths. | wiki=Path_tracing
+    - Direct illumination | Single-bounce surface shading contributed directly by light sources visible along unoccluded shadow rays. | wiki=Global_illumination
+    - Firefly artifact | Isolated overly bright pixel spike in Monte Carlo path tracing caused by rare high-contribution glossy-to-small-light paths with low sampling probability. | wiki=Path_tracing
+    - Geometry term (rendering) | Factor G(x <-> y) = V(x, y) cos(theta_x) cos(theta_y) / ||x - y||^2 converting solid-angle light transport into the surface-area rendering equation. | wiki=Rendering_equation
+    - Light path expression | Regular-expression notation (Heckbert's L(D / S)*E) classifying specular and diffuse bounce chains in light transport. | wiki=Path_tracing
+    - Lightcuts | Scalable hierarchical light-tree algorithm (Walter et al.) approximating illumination from hundreds of thousands of VPLs in sublinear time with bounded perceptual error. | wiki=Global_illumination
+    - Path space | Veach's measure-theoretic formulation casting global illumination as an integral over all finite-length geometric light paths between lights and sensors. | wiki=Rendering_equation
+    - Path throughput | Running product of BRDF values, cosine factors, and inverse sampling PDFs accumulated along a traced light transport path. | wiki=Path_tracing
+    - Photon mapping | Two-pass global illumination algorithm caching traced light photons in a k-d tree to reconstruct sharp refractive caustics and diffuse GI. | wiki=Photon_mapping
+    - Solid angle triangle sampling | Sampling directional points uniformly over the spherical triangle subtended by a polygonal area light for dramatic direct-lighting variance reduction. | wiki=Importance_sampling
+    - Specular manifold sampling | Newton-iteration path solver finding exact specular-chain reflection and refraction points connecting a light to a receiver for sharp caustics. | wiki=Path_tracing
+    - Stochastic ray tracing | Cook-Porter-Carpenter Monte Carlo ray tracing distributing rays across time, lens aperture, area lights, and glossy lobes simultaneously. | wiki=Distributed_ray_tracing
+    - Unidirectional path tracing | Kajiya's Monte Carlo algorithm tracing random-walk paths solely from the camera sensor until they hit light sources or terminate via Russian roulette. | wiki=Rendering_(computer_graphics)
+    - Wavefront path tracing | Data-oriented GPU path tracer sorting active rays into contiguous material and shadow queues to eliminate warp divergence. | wiki=Path_tracing
   - Monte Carlo integration | Estimating integrals by random sampling. | wiki=Monte_Carlo_integration
+    - Adaptive sampling | Variance-driven sample allocation concentrating extra path-tracing rays onto noisy pixels while halting early on converged flat regions. | wiki=Adaptive_quadrature
+    - Balance heuristic | Provably near-optimal multiple importance sampling weighting function dividing each strategy's PDF by the sum of all candidate PDFs. | wiki=Importance_sampling
+    - Control variate | Variance reduction technique subtracting a correlated function with known analytic integral from the Monte Carlo integrand. | wiki=Control_variates
+    - Multiple importance sampling | Monte Carlo estimator combining samples from multiple probability distributions (such as BRDF and light sampling) via balance or power heuristics to cut variance. | wiki=Importance_sampling
+    - Power heuristic | Multiple importance sampling weighting formula raising strategy densities to power beta (commonly beta = 2) to achieve lower variance than the balance heuristic. | wiki=Importance_sampling
+    - Quasi-Monte Carlo integration | Deterministic numerical integration replacing pseudorandom points with low-discrepancy sequences to improve asymptotic error rates. | wiki=Quasi-Monte_Carlo_method
+    - Russian roulette | Unbiased stochastic path-termination rule ending low-throughput rays with probability q while boosting surviving path weights by 1/(1-q). | wiki=Path_tracing
   - Global illumination | Simulating direct and indirect lighting. | wiki=Global_illumination
+    - Ambient cube | Six-directional axis-aligned irradiance probe interpolating indirect diffuse light from six stored face colors. | wiki=Image-based_lighting
+    - Area light source | Extended geometric light emitter (disk, rectangle, sphere, tube) producing physically realistic soft penumbrae and broad specular highlights. | wiki=Global_illumination
+    - Bent normal | Average unoccluded visibility direction over a shading point's hemisphere, used to orient indirect diffuse environment lookups. | wiki=Ambient_occlusion
+    - Caustic | Bright focused envelope of light rays refracted through curved glass or water or reflected off curved metallic rings onto diffuse receivers. | wiki=Caustic_(optics)
+    - Caustic photon map | Dedicated high-density photon map storing only photons reflected or refracted through specular surfaces onto diffuse receivers. | wiki=Photon_mapping
+    - Caustic rendering | Simulating focused bright light patterns formed by specular reflection or refraction through curved glass or water onto diffuse receivers. | wiki=Rendering_(computer_graphics)
+    - Color bleeding | Indirect diffuse transfer of a brightly lit colored surface's tint onto adjacent neutral surfaces in global illumination and radiosity. | wiki=Color_bleeding_(computer_graphics)
+    - Emissive material | Self-luminous surface emitting radiance L_e directly in the rendering equation to act as a mesh area light or neon accent. | wiki=Rendering_equation
+    - Final gather | One-bounce hemispherical ray sampling pass smoothing low-frequency photon-map or coarse GI radiance estimates at visible shading points. | wiki=Photon_mapping
+    - Gradient-domain rendering | Monte Carlo transport method estimating image finite differences alongside primal pixel colors and solving a screened Poisson equation to suppress noise. | wiki=Rendering_(computer_graphics)
+    - Hemicube | Cohen-Greenberg hardware-accelerated radiosity projection rendering scene patches onto five faces of a half-cube to estimate form factors quickly. | wiki=Radiosity_(computer_graphics)
+    - Hemicube algorithm | Cohen-Greenberg hardware-accelerated radiosity method rendering scene patches onto five faces of a hemicube to compute form factors. | wiki=Radiosity_(computer_graphics)
+    - Hemicube radiosity | Hardware rasterization method projecting scene patch IDs onto five faces of a unit hemicube to approximate diffuse form factors. | wiki=Radiosity_(computer_graphics)
+    - Horizon-based ambient occlusion | Bavoil-Sainz-Dimitrov screen-space AO integrating maximum elevation horizon angles along radial depth-buffer marches for cleaner contact shadows. | wiki=Screen_space_ambient_occlusion
+    - Instant radiosity | Real-time global illumination method tracing random-walk paths from lights to place virtual point lights on scene surfaces for indirect shading. | wiki=Rendering_(computer_graphics)
+    - Irradiance cache | Sparse spatial octree caching expensive diffuse global illumination estimates at surface points for smooth Ward-gradient interpolation across nearby pixels. | wiki=Rendering_(computer_graphics)
+    - Irradiance caching | Sparse spatial storage and gradient-assisted interpolation of expensive hemispherical indirect diffuse gathers across smooth surfaces. | wiki=Global_illumination
+    - Irradiance volume | 3D grid of light probes storing low-frequency directional diffuse bounce lighting (often as spherical harmonics) for dynamic objects moving through a scene. | wiki=Global_illumination
+    - Light map | Precomputed static texture storing baked direct or indirect diffuse irradiance across scene surfaces for cheap real-time lookup. | wiki=Lightmap
+    - Lightmap | Precomputed texture storing baked static diffuse irradiance and indirect bounce lighting in non-overlapping secondary UV coordinates. | wiki=Lightmap
+    - Many-lights rendering | Scalable lighting algorithms such as Lightcuts or ReSTIR that shade scenes illuminated by thousands to millions of emissive emitters. | wiki=Global_illumination
+    - Photon kd-tree | Balanced spatial k-d tree indexing stored photon hits for fast k-nearest-neighbor radiance density estimation. | wiki=Photon_mapping
+    - Planar reflection | Exact mirror reflection on a flat floor or water plane rendered by mirroring the camera across the plane into an auxiliary render target. | wiki=Rendering_(computer_graphics)
+    - Progressive photon mapping | Multi-pass consistent global illumination algorithm shrinking photon gather radii across passes to converge with bounded memory. | wiki=Photon_mapping
+    - Progressive refinement radiosity | Iterative shooting radiosity solver broadcasting unshot patch energy in descending order so approximate GI appears immediately. | wiki=Radiosity_(computer_graphics)
+    - Radiosity form factor | Purely geometric view-factor integral determining the fraction of diffuse flux leaving one surface patch that reaches another. | wiki=Rendering_(computer_graphics)
+    - Reflective shadow map | Augmented light-space render storing depth, world normal, and radiant flux per texel to seed one-bounce indirect virtual point lights. | wiki=Global_illumination
+    - Rendering equation | Kajiya's Fredholm integral equation equating outgoing surface radiance to emitted light plus hemispherical reflected incoming radiance. | wiki=Rendering_equation
+    - Screen space reflections | Real-time ray-marching pass stepping reflected view rays across the depth buffer and Hi-Z pyramid to sample glossy screen-visible reflections. | wiki=Screen_space_ambient_occlusion
+    - Screen-space global illumination | Short-range indirect diffuse bounce pass marching rays over the depth and color buffers to capture local color bleeding. | wiki=Global_illumination
+    - Stochastic progressive photon mapping | Extension of progressive photon mapping integrating pixel antialiasing, depth of field, and glossy reflections across passes. | wiki=Photon_mapping
+    - Vertex connection and merging | Unified bidirectional light transport algorithm combining bidirectional path tracing with progressive photon mapping via multiple importance sampling. | wiki=Rendering_(computer_graphics)
   - Radiosity | Method computing diffuse interreflections. | wiki=Radiosity_(computer_graphics)
   - Ambient occlusion | Darkening where ambient light is blocked. | wiki=Ambient_occlusion
   - Screen space ambient occlusion (SSAO) | AO computed from depth buffer. | wiki=Screen_space_ambient_occlusion
@@ -590,11 +1106,23 @@ R | AMD GPUOpen: Occupancy Explained | https://gpuopen.com/learn/occupancy-expla
     - Fractal Brownian Motion (fBm) | Summing octaves of noise with lacunarity (frequency multiplier, often ~2.0) and gain/persistence (amplitude multiplier, often ~0.5)
     - Curl noise (divergence-free flow) | Taking the curl of a 3D potential noise field to drive turbulent particle advection without clumping or sinks.
     - Blue noise vs white noise | High-frequency spatially uniform random patterns whose error vanishes under human eye low-pass filtering. | why=Essential for stochastic dithering, ray-march jitter, and TAA-resolved soft shadows
+    - Procedural noise | Coherent pseudo-random basis functions such as Worley, cellular, gradient, and wavelet noise synthesizing surface detail. | wiki=Gradient_noise
+      - Cellular noise | Distance-to-nearest-feature-point Voronoi texture pattern (F1, F2-F1) synthesizing procedural cobblestones, scales, caustics, and cracked earth. | wiki=Worley_noise
+      - Gradient noise | Family of smooth procedural noises (such as Perlin and simplex noise) interpolating dot products of pseudorandom lattice gradients and offset vectors. | wiki=Gradient_noise
+      - Ridged multifractal | Multi-octave procedural noise summing inverted absolute-value octaves (1 - abs(noise)) weighted by prior-octave amplitude to form sharp mountain ridges. | wiki=Fractal_landscape
+  - Signed distance fields | Implicit distance representations evaluated via sphere tracing, smooth blending, and Lipschitz bounds. | wiki=Signed_distance_function
+    - Distance transform | Grid algorithm computing exact Euclidean distance from every voxel or pixel to the nearest boundary feature, powering SDFs and jump flooding. | wiki=Distance_transform
+    - Exact Euclidean distance transform | Linear-time Felzenszwalb-Huttenlocher or Meijster grid algorithm computing exact squared Euclidean distances to a binary obstacle mask. | wiki=Distance_transform
+    - Jump flooding algorithm | GPU parallel algorithm computing approximate Voronoi diagrams and signed distance fields in O(log N) passes using halving step sizes. | wiki=Jump_flooding_algorithm
+    - Lipschitz constant | Upper bound on a distance field's gradient magnitude (1.0 for exact SDFs) guaranteeing sphere tracing never overshoots a surface boundary. | wiki=Lipschitz_continuity
+    - Smooth minimum | Polynomial or exponential C1 blending operator smoothly filleting the union of two signed distance field primitives without sharp creases. | wiki=Signed_distance_function
+    - Sphere tracing | Hart's accelerated raymarch stepping forward by the exact signed distance at each sample until hitting the zero-level isosurface. | wiki=Ray_marching
 - Physically Based Rendering (PBR), BRDFs and subsurface transport | Energy-conserving light-surface interaction models powering modern real-time and offline engines.
   - Albedo vs diffuse vs base color | Separating true physical surface reflectance from baked lighting or specular tint.
     - Metallic-Roughness vs Specular-Glossiness workflows | glTF/Unreal standard (BaseColor + Metallic + Roughness) vs legacy Spec/Gloss; never paint shadows into albedo.
     - Calibrated albedo luminance range | Real-world charcoal rarely drops below ~30-50 sRGB and fresh snow rarely exceeds ~240 sRGB. | fail=Pure black (0) or pure white (255) albedo breaks GI bounce energy and clips tone mappers
     - Lambertian vs Oren-Nayar / Burley (Disney) diffuse | Lambert ignores surface roughness; Burley adds grazing retro-reflection matching dusty clay, plaster, and rough cloth.
+  - Reflection Models | Physically based diffuse, microfacet specular, Fresnel, and subsurface surface scattering reflection models (PBRT 4e Ch. 9). | wiki=Bidirectional_reflectance_distribution_function
 - Aliasing, filtering, color encoding and quantization | Why shaders shimmer, crawl, blur, or show ugly gradient stripes, and how veterans eliminate every artifact.
   - Nyquist limit and spatial/temporal aliasing | Sampling frequencies above half the pixel rate fold down into shimmering Moire patterns and crawling jaggies. | wiki=Nyquist_frequency
     - Geometric edge aliasing vs shader/specular aliasing | MSAA solves triangle-edge jaggies but does nothing for sub-pixel normal-map specular sparkles.
@@ -624,6 +1152,15 @@ R | AMD GPUOpen: Occupancy Explained | https://gpuopen.com/learn/occupancy-expla
     - Noise-threshold dissolve with emissive burn edge | Driving clip(noise - progress) while adding a bright glowing band where (noise - progress) < edgeWidth.
     - Depth-fade soft particles | Comparing particle depth against opaque scene depth buffer and fading alpha smoothly where billboards intersect walls or ground. | why=Eliminates harsh straight intersection lines on smoke and fog cards
     - Refraction / screen-space distortion | Perturbing opaque scene-color UVs with a normal map to render heat haze, glass bottles, and shockwaves.
+  - Stylized rendering | Illustrative shading models such as cel shading, Gooch shading, hatching, and halftoning emphasizing artistic clarity. | wiki=Non-photorealistic_rendering
+    - Apparent ridges | View-dependent feature lines marking points where the maximum view-dependent curvature q1 reaches a local maximum along its principal direction t1 (Judd et al. 2007). | wiki=Rendering_(computer_graphics)
+    - Cel shading | Quantizing N-dot-L diffuse irradiance into discrete artist-painted color bands for hand-drawn animation aesthetics. | wiki=Cel_shading
+    - Gooch shading | Technical-illustration illumination mapping shadowed and lit faces along cool-blue to warm-yellow ramps so black outlines stay clear. | wiki=Gooch_shading
+    - Halftoning | Screen-space dot-matrix or line-screening shader pattern emulating comic-book and newsprint shading density from surface luminance. | wiki=Halftone
+    - Kuwahara filter | Non-linear quadrant-variance smoothing filter flattening noisy textures into bold oil-paint brushstrokes while sharpening object edges. | wiki=Kuwahara_filter
+    - Rim lighting | View-dependent grazing-angle backlight highlight computed from (1 - N dot V)^p to separate stylized characters and objects from dark backgrounds. | wiki=Backlighting_(lighting_design)
+    - Silhouette edge | Mesh edge shared by one front-facing and one back-facing triangle with respect to the camera, extracted for ink outlines and shadow volumes. | wiki=Rendering_(computer_graphics)
+    - Suggestive contours | View-dependent stylized ink lines drawn where radial surface curvature vanishes, hinting at form beyond strict silhouettes. | wiki=Non-photorealistic_rendering
 - GPU execution architecture, bottlenecks and hardware counters | How NVIDIA warps and AMD wavefronts actually run your shader code on silicon.
   - Draw calls, state changes and CPU submission overhead | Minimizing pipeline bubbles between CPU command recording and GPU execution.
     - Pipeline State Object (PSO) switching cost | Changing shaders, blend state, or depth state stalls GPU front-end; sort draws by PSO, then material, then front-to-back depth.
@@ -721,6 +1258,26 @@ R | AMD GPUOpen: Occupancy Explained | https://gpuopen.com/learn/occupancy-expla
     - Realistic eye shader | Refracting the iris through a curved glossy cornea dome, caustic iris focus, wet tear-line meniscus mesh, and sclera subsurface scattering.
     - Foliage two-sided shading and wind LOD | Flipping normals on backfaces, adding backlit subsurface transmission, and fading leaf cards smoothly into impostor billboards at distance.
     - Octahedral impostors | Baking an entire 3D tree from 64-256 hemisphere angles into a single atlas and smoothly blending nearest views on a 2-triangle quad for huge forests.
+  - Participating media | Volumetric ray marching, atmospheric scattering, and wave synthesis simulating fog, sky, clouds, and translucent media. | wiki=Volume_rendering
+    - Aerial perspective | Progressive desaturation and bluish atmospheric in-scattering shifting distant mountains toward horizon sky color across open worlds. | wiki=Aerial_perspective
+    - Atmospheric scattering | Coupled Rayleigh and Mie radiative transport through planetary air shells generating realistic aerial perspective and twilight skies. | wiki=Diffuse_sky_radiation
+    - Beer-Lambert law | Exponential transmittance law attenuating radiance along a ray through a homogeneous medium according to its extinction coefficient. | wiki=Beer–Lambert_law
+    - Delta tracking | Unbiased Woodcock Monte Carlo free-flight distance sampler for heterogeneous media using fictitious null collisions. | wiki=Radiative_transfer
+    - Diffusion dipole approximation | Analytic BSSRDF model approximating multiple subsurface scattering inside a homogeneous slab using one real and one virtual mirrored point source. | wiki=Subsurface_scattering
+    - Extinction coefficient | Sum sigma_t = sigma_a + sigma_s of absorption and scattering coefficients measuring total radiance attenuation per unit distance in a medium. | wiki=Attenuation_coefficient
+    - Heterogeneous participating medium | Spatially varying voxel or procedural density volume (clouds, smoke, fire) requiring ray marching or null-scattering delta tracking for transmittance. | wiki=Volume_rendering
+    - Homogeneous participating medium | Medium with spatially constant absorption, scattering, and phase properties admitting closed-form exponential transmittance. | wiki=Rendering_(computer_graphics)
+    - In-scattering | Radiance scattered into a view ray from light sources and surrounding environment by suspended particles along the path. | wiki=Radiative_transfer
+    - Multiple scattering (volumes) | Repeated photon scattering events inside dense clouds, milk, or skin producing bright soft translucency beyond single-scattering attenuation. | wiki=Rendering_(computer_graphics)
+    - Optical depth | Dimensionless integral of a medium's extinction coefficient along a ray segment determining total exponential transmittance. | wiki=Optical_depth
+    - Optical thickness | Line integral tau = integral sigma_t(s) ds of extinction coefficient along a ray segment, exponentiated to yield transmittance exp(-tau). | wiki=Rendering_(computer_graphics)
+    - Out-scattering | Loss of radiance along a viewing ray as photons are deflected out of the ray direction by medium particles. | wiki=Radiative_transfer
+    - Phase function | Angular probability distribution p(w, w') describing the directional scattering of photons colliding with particles in a participating medium. | wiki=Rendering_(computer_graphics)
+    - Ratio tracking | Unbiased transmittance estimator multiplying null-collision ratios along a heterogeneous ray instead of terminating at a binary hit. | wiki=Radiative_transfer
+    - Ray marching | Iterative fixed- or adaptive-step integration accumulating emission, in-scattering, and transmittance through 3D volumetric fields. | wiki=Volume_ray_casting
+    - Single scattering | First-order volumetric approximation considering only light scattered once from a light source toward the camera ray. | wiki=Rendering_(computer_graphics)
+    - Single-scattering albedo | Ratio of scattering coefficient to total extinction coefficient measuring how brightly a participating medium reflects versus absorbs light. | wiki=Single-scattering_albedo
+    - Volume rendering equation | Integro-differential radiative transfer equation integrating emission and in-scattering attenuated by transmittance along a ray through a medium. | wiki=Volume_rendering
 - Path tracing, Monte Carlo integration and global illumination | Offline-to-realtime light-transport theory every senior graphics engineer needs fluent command of.
   - The Rendering Equation (Kajiya 1986) | L_o = L_e + integral(f_r * L_i * cos(theta) dw) governing all physically based light transport. | wiki=Rendering_equation
     - Monte Carlo estimator (1/N * sum(f(x)/p(x))) | Unbiased numerical integration using random samples; variance shrinks as 1/sqrt(N) (so 4x samples halves noise)
@@ -759,6 +1316,20 @@ R | AMD GPUOpen: Occupancy Explained | https://gpuopen.com/learn/occupancy-expla
     - Texture fetch filtering cost tiers | Point/nearest = 1x, bilinear = 1x (hardware), trilinear = 2x, 16x anisotropic = up to 8x texture-unit cycles on oblique angles.
     - 16-bit vs 32-bit vs 64-bit render target formats | Choosing R11G11B10F (32-bit HDR, no alpha) over RGBA16F (64-bit) halves HDR lighting and post-process bandwidth immediately. | fail=R11G11B10F has 1 less bit on Blue (10-bit) -> subtle green/magenta quantization shift if misused for dark gradients
     - sRGB hardware decode vs manual pow(c, 2.2) | Always bind albedo textures as _SRGB format so the TMU decodes to linear for free before bilinear filtering (manual decode after bilinear filtering blurs in wrong gamma space)
+  - Graphics hardware | Hardware execution units, SIMT warps, register files, caches, and tensor cores executing parallel shader workloads. | wiki=Graphics_processing_unit
+    - ASTC texture compression | Adaptive Scalable Texture Compression supporting flexible block footprints from 4x4 to 12x12 texels for both LDR and HDR mobile/desktop textures. | wiki=Rendering_(computer_graphics)
+    - BC7 texture compression | High-quality 8-bits-per-pixel GPU block compression using eight partition modes to compress RGBA color and normal textures with minimal artifacts. | wiki=S3_Texture_Compression
+    - Block compression (BCn) | Fixed-rate hardware GPU texture compression encoding 4x4 texel blocks into 64- or 128-bit payloads decoded on the fly in texture caches. | wiki=S3_Texture_Compression
+    - ETC2 texture compression | Standard mobile GPU 4x4 block texture compression backward-compatible with Ericsson Texture Compression, supporting alpha and sRGB. | wiki=Rendering_(computer_graphics)
+    - Foveated rendering | VR rendering optimization lowering shading rate or pixel resolution smoothly in the peripheral visual field while preserving full detail at the gaze point. | wiki=Rendering_(computer_graphics)
+    - Framebuffer compression | Lossless hardware delta compression applied transparently to color and depth tiles to cut external GPU memory bandwidth. | wiki=Framebuffer
+    - Render output unit | Fixed-function GPU backend hardware (ROP) executing final depth/stencil tests, MSAA resolves, alpha blending, and compressed framebuffer writes. | wiki=Render_output_unit
+    - Single instruction, multiple threads | NVIDIA/AMD GPU execution paradigm grouping 32 or 64 scalar shader lanes into lockstep warps/wavefronts with independent per-lane predicate masks. | wiki=Single_instruction,_multiple_threads
+    - Tensor core | Dedicated GPU matrix-multiply-accumulate hardware accelerating FP16/FP8 neural upscaling, denoising, and neural radiance caching. | wiki=Matrix_multiplication
+    - Texture mapping unit | Fixed-function GPU hardware (TMU) accelerating UV addressing, bilinear/trilinear/anisotropic filtering, and on-the-fly BCn/ASTC decompression. | wiki=Texture_mapping_unit
+    - Texture swizzling (memory) | Storing 2D texture texels in Morton Z-order tiled blocks in VRAM so horizontal and vertical neighbor fetches share cache lines. | wiki=Z-order_curve
+    - Tile-based deferred rendering | Mobile GPU architecture binning triangles into small screen tiles and shading each tile completely inside fast on-chip SRAM before writing DRAM. | wiki=Tiled_rendering
+    - Tiled rendering | Mobile GPU architecture binning geometry into small on-chip SRAM tiles to eliminate external DRAM framebuffer bandwidth. | wiki=Tiled_rendering
 - Real-time area lights, decals, terrain and transparency | Specialized production rendering subsystems every AAA graphics team builds.
   - Analytic area lights (Linearly Transformed Cosines / LTC) | Shading polygonal quads, discs, and tubes with physically accurate GGX specular reflections in closed form (Heitz et al.)
     - LTC 2D lookup tables (M^-1 and Fresnel magnitude) | Two tiny 64x64 textures mapping (roughness, NdotV) to the inverse cosine warp matrix for exact polygon integration.
@@ -807,3 +1378,10 @@ R | AMD GPUOpen: Occupancy Explained | https://gpuopen.com/learn/occupancy-expla
   - Conservative rasterization | Marking every pixel touched even partially by a triangle (not just pixel centers) for voxelization, collision, and shadow-map thin-wire preservation.
   - Variable Rate Shading (VRS) | Shading low-contrast peripheral or motion-blurred 2x2/4x4 pixel blocks once while keeping full-res depth/edge rasterization.
   - Sampler Feedback | Hardware logging exact mip levels touched by every texture during shading to drive demand-paged Virtual Texture streaming.
+  - Deformation | Interactive free-form, shell-based, and differential-coordinate algorithms deforming polygon meshes while preserving local detail. | wiki=Free-form_deformation
+  - Local Illumination | Real-time area light sources, environment mapping, spherical harmonics, and image-based lighting techniques. | wiki=Image-based_lighting
+  - Mesh Data Structures | Topological connectivity representations such as face-based, winged-edge, and half-edge structures for traversing and editing polygon meshes. | wiki=Polygon_mesh
+    - Dual mesh | Mesh constructed by placing a vertex inside each primal face and connecting vertices across shared primal edges. | wiki=Dual_polyhedron
+  - Model Repair | Surface- and volume-oriented geometry repair algorithms closing holes, resolving self-intersections, and fixing non-manifold artifacts. | wiki=Polygon_mesh
+  - Simplification & Approximation | Mesh decimation, vertex clustering, and shape approximation algorithms reducing triangle count while preserving geometric fidelity. | wiki=Polygon_mesh
+  - Volume Scattering | Radiative transfer, optical transmittance, and scattering phase functions governing light transport through participating media. | wiki=Volumetric_lighting

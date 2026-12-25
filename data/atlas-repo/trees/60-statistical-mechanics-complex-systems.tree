@@ -1,0 +1,702 @@
+# statistical-mechanics-complex-systems | Statistical mechanics and complex systems
+O | Statistical mechanics and complex systems connect microscopic interaction rules to macroscopic thermodynamics, phase transitions, chaos, and network emergence. Drawn from Sethna's Entropy, Order Parameters, and Complexity, Kardar, Pathria, Strogatz, and Newman, this domain covers ensembles, critical phenomena, renormalization, nonequilibrium transport, nonlinear dynamics, chaos, ergodic theory, and complex networks.
+R | Wikipedia: Statistical mechanics | https://en.wikipedia.org/wiki/Statistical_mechanics
+R | Wikipedia: Dynamical systems | https://en.wikipedia.org/wiki/Dynamical_systems
+R | Wikipedia: Complex system | https://en.wikipedia.org/wiki/Complex_system
+
+- Complex systems | Degree distributions, community structure, epidemic spreading, synchronization, cellular automata, and self-similar fractal scaling. | wiki=Complex_network
+  - Barabasi-Albert model | Growing network model generating power-law degree distributions via linear preferential attachment of new nodes to high-degree hubs. | wiki=Barabási–Albert_model
+  - Box-counting dimension | Computationally practical fractal dimension estimated from the log-log scaling of covering box counts as box width shrinks. | wiki=Minkowski–Bouligand_dimension
+  - Clustering coefficient | Fraction of closed triangles among a vertex's neighbor pairs measuring local transitivity in social and biological networks. | wiki=Clustering_coefficient
+  - Complex networks | Random-graph ensembles, preferential attachment, community detection, centrality measures, and dynamical processes on graphs. | wiki=Complex_network
+    - Average path length | Mean shortest-path hop distance over all connected vertex pairs, growing logarithmically with size in small-world and random networks. | wiki=Average_path_length
+    - Centrality | Family of structural metrics quantifying the relative importance or influence of a node within a network. | wiki=Centrality
+    - Community structure | Partition of a complex network into densely interconnected modules with sparser links between distinct groups. | wiki=Community_structure
+    - Degree distribution | Probability distribution of node connectivity across a network, distinguishing Poisson random graphs from heavy-tailed scale-free networks. | wiki=Degree_distribution
+    - Giant component | Macroscopic connected subgraph containing a finite fraction of all network vertices that emerges abruptly above the Molloy-Reed percolation threshold. | wiki=Giant_component
+    - Katz centrality | Spectral centrality weighting all walks terminating at a node by an exponentially decaying attenuation factor to handle directed and disconnected graphs. | wiki=Katz_centrality
+    - Rich-club coefficient | Metric measuring whether high-degree hubs are more densely interconnected with one another than expected in a degree-preserving randomized null model. | wiki=Rich-club_coefficient
+    - Stochastic block model | Generative random-graph model assigning edge probabilities purely from latent community memberships for principled statistical clustering. | wiki=Stochastic_block_model
+    - Watts-Strogatz model | Random edge-rewiring generative model interpolating smoothly between regular clustered rings and short-path random graphs. | wiki=Watts–Strogatz_model
+  - Computer Simulations | Pathria and Beale, Statistical Mechanics, Ch. 16 Computer Simulations.
+    - Carnahan-Starling equation of state | Approximate equation of state for a hard-sphere fluid fitted to the virial expansion.
+    - Coexistence line | Curve in the phase diagram along which two phases remain in equilibrium, such as the liquid-solid boundary of a hard-sphere fluid.
+    - Ergodicity | Property of a dynamical or Markov process whose long-time averages equal ensemble averages over the stationary distribution. | wiki=Ergodicity
+    - Monte Carlo sweep | One pass through a simulation in which every site or particle is given a chance to update, used as the unit for equilibration and decorrelation.
+    - Periodic boundary conditions | Toroidal simulation cell topology eliminating surface artifacts in finite-size molecular dynamics and Monte Carlo models of bulk matter. | wiki=Periodic_boundary_conditions
+  - Configuration model | Null random-graph ensemble generating maximally random networks with any prescribed degree sequence to test higher-order structure. | wiki=Configuration_model
+  - Elements of Ensemble Theory | Pathria and Beale, Statistical Mechanics, Ch. 2 Elements of Ensemble Theory.
+    - Macrostate | Macroscopic specification of a system by a small set of thermodynamic variables, compatible with many microstates.
+    - Microcanonical ensemble | Statistical ensemble assigning equal probability to every microscopic state at fixed total energy, volume, and particle number. | wiki=Microcanonical_ensemble
+    - Microstate (statistical mechanics) | Complete microscopic specification of all particle positions, momenta, or quantum numbers consistent with a system's macroscopic constraints. | wiki=Microstate_(statistical_mechanics)
+    - Postulate of equal a priori probabilities | Assumption that each microstate compatible with a given macrostate is equally likely.
+  - Epidemic threshold on networks | Critical infection rate inversely proportional to the second degree moment, vanishing on scale-free networks with diverging degree variance. | wiki=Compartmental_models_(epidemiology)
+  - Erdos-Renyi model | Classical random graph ensemble connecting pairs independently with probability p, exhibiting a sharp giant-component phase transition. | wiki=Erdős–Rényi_model
+  - Ergodic theory | Measure-preserving transformations, mixing, Birkhoff ergodic theorem, and Kolmogorov-Sinai entropy (Walters; Ott).
+    - Kolmogorov automorphism | In mathematics, a Kolmogorov automorphism, K-automorphism, K-shift or K-system is an invertible, measure-preserving automorphism defined on a standard probability space that obeys Kolmogorov's zero–one law.
+  - Fractals | Self-similar sets, Hausdorff and box-counting dimensions, power-law scaling, and long-range correlation analysis. | wiki=Fractal
+    - Higuchi dimension | In fractal geometry, the Higuchi dimension (or Higuchi fractal dimension (HFD)) is an approximate value for the box-counting dimension of the graph of a real-valued function or time series.
+    - Power law | Scale-invariant functional relation where one quantity varies as a fixed power of another across orders of magnitude. | wiki=Power_law
+    - Scale invariance | Symmetry under rescaling of length, time, or energy variables characteristic of fractals and critical phase transitions. | wiki=Scale_invariance
+  - Hausdorff dimension | Measure-theoretic fractal dimension extending integer dimension to rough self-similar sets and strange attractors. | wiki=Hausdorff_dimension
+  - Liquid crystals and soft matter | Orientational order parameters, Frank elasticity, topological defects, and colloidal phase behavior (Chaikin & Lubensky).
+    - Homeotropic alignment | Liquid-crystal boundary alignment in which rod-like mesogen molecules orient with their long axes perpendicular to the confining substrate surface.
+    - Q-tensor | In physics, 𝐐-tensor is an orientational order parameter that describes uniaxial and biaxial nematic liquid crystals and vanishes in the isotropic liquid phase.
+  - Modularity (networks) | Quality objective comparing intra-community edge density against a degree-preserving random null model for community detection. | wiki=Modularity_(networks)
+  - Network theory | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Algebraic connectivity | Second-smallest eigenvalue lambda_2 of the graph Laplacian, positive iff the graph is connected and bounding its Cheeger isoperimetric expansion.
+    - Bond percolation | Lattice percolation model opening each edge independently with probability p to study the emergence of macroscopic spanning clusters.
+    - Degree matrix | Diagonal matrix D recording the degree of each vertex on its diagonal, paired with the adjacency matrix to define the combinatorial and normalized Laplacians.
+    - Expander graph | Sparse graph with uniformly large edge expansion and spectral gap, ensuring rapid mixing of random walks and strong connectivity.
+    - Havel–Hakimi algorithm | The Havel-Hakimi algorithm is an algorithm in graph theory solving the graph realization problem.
+    - Hierarchical closeness | Hierarchical closeness (HC) is a structural centrality measure used in network theory or graph theory.
+    - KHOPCA clustering algorithm | KHOPCA is an adaptive clustering algorithm originally developed for dynamic networks.
+    - Laplacian matrix | Positive-semidefinite matrix L = D - A whose spectrum governs graph connectivity, diffusion dynamics, and spectral partitioning.
+    - Price's model | Directed citation-network growth model using cumulative advantage preferential attachment to explain power-law in-degree distributions.
+    - Ramanujan graph | Optimal d-regular spectral expander whose nontrivial adjacency eigenvalues satisfy |lambda| <= 2 sqrt(d - 1), matching the Alon-Boppana bound.
+    - Recursive largest first algorithm | The Recursive Largest First (RLF) algorithm is a heuristic for the NP-hard graph coloring problem. It was originally proposed by Frank Leighton in 1979.
+    - Reverse-delete algorithm | The reverse-delete algorithm is an algorithm in graph theory used to obtain a minimum spanning tree from a given connected, edge-weighted graph.
+    - Rocha–Thatte cycle detection algorithm | Rocha-Thatte algorithm is a distributed algorithm in graph theory for detecting cycles on large-scale directed graphs based on the bulk synchronous message passing abstraction.
+    - Site percolation | Lattice percolation model occupying each vertex independently with probability p and studying connectivity of adjacent occupied sites.
+    - Small-world phenomenon | Property of real-world networks where typical shortest-path distances between random node pairs scale logarithmically with total network size.
+    - Temporal network | Time-varying graph whose edges are active only during prescribed time intervals, constraining causal reachability and epidemic spreading paths.
+  - Phase Transitions: The Renormalization Group Approach | Pathria and Beale, Statistical Mechanics, Ch. 14.
+    - 1/N expansion | Systematic asymptotic expansion in inverse internal-symmetry dimension used to compute critical exponents beyond weak coupling. | wiki=1/N_expansion
+    - Finite-size scaling | Description of how critical singularities are rounded and shifted when a system has finite extent.
+    - Gaussian fixed point | Renormalization-group fixed point described by a free, noninteracting field theory.
+    - Scaling fields | Linear combinations of couplings that transform multiplicatively under the linearized renormalization group near a fixed point.
+  - Random graphs | Erdos-Renyi, configuration model, giant components, and phase transitions on random networks (Newman Ch. 12-13).
+    - Random regular graph | A random r-regular graph is a graph selected from 𝒢n,r, which denotes the probability space of all r-regular graphs on n vertices, where 3≤r<n and nr is even.
+  - Self-organized criticality | Mechanism by which slowly driven dissipative systems like sandpiles tune themselves spontaneously to power-law avalanche criticality. | wiki=Self-organized_criticality
+    - Abelian sandpile model | Bak-Tang-Wiesenfeld discrete toppling lattice generating self-organized power-law avalanche distributions without fine-tuning parameters. | wiki=Abelian_sandpile_model
+    - Bak-Sneppen model | Minimal coevolutionary toy model replacing the least-fit species and its neighbors at each step, self-organizing into punctuated-equilibrium avalanches. | wiki=Bak–Sneppen_model
+    - Crackling noise | Scale-invariant impulsive response spanning earthquakes, magnets, and crumpling paper, characterized by power-law avalanche size and duration distributions. | wiki=Crackling_noise
+    - Forest-fire model | Driven dissipative lattice model of slow tree growth and rare lightning ignitions exhibiting scale-free fire-size distributions and self-organized behavior. | wiki=Forest-fire_model
+    - Self-organization | Spontaneous formation of ordered spatial or temporal structure from local interactions without central external control. | wiki=Self-organization
+  - SIR model | Compartmental epidemic ODE system tracking susceptible, infectious, and recovered fractions with an invasion threshold at R_0 = 1. | wiki=Compartmental_models_(epidemiology)
+  - Small-world network | Graph combining high local clustering with logarithmic average path length, modeled by Watts-Strogatz random rewiring. | wiki=Small-world_network
+- Equilibrium statistical mechanics | Microcanonical, canonical, and grand canonical partition functions, free-energy potentials, fluctuations, and Legendre transforms. | wiki=Statistical_ensemble_(mathematical_physics)
+  - Boltzmann distribution | Maximum-entropy equilibrium probability law proportional to exp(-E / k_B T) governing thermal occupancy of energy states. | wiki=Boltzmann_distribution
+  - Bose-Einstein condensate | Macroscopic quantum phase of matter in which a finite fraction of bosons occupies the lowest single-particle quantum state. | wiki=Bose–Einstein_condensate
+  - Bose-Einstein statistics | Quantum equilibrium occupancy law for integer-spin bosons permitting macroscopic ground-state condensation below a critical temperature. | wiki=Bose–Einstein_statistics
+  - Classical fluids | Model classical fluids, hard-sphere packing, cavity insertion, and solution thermodynamics.
+    - Hard spheres | Minimal athermal fluid model of impenetrable balls exhibiting an entropy-driven freezing transition and serving as the reference liquid. | wiki=Hard_spheres
+    - Kirkwood-Buff solution theory | Exact statistical-mechanical framework connecting macroscopic solution thermodynamics directly to spatial integrals of pair correlation functions. | wiki=Kirkwood–Buff_solution_theory
+    - Lennard-Jones potential | Standard pairwise potential combining steep short-range repulsion and r^-6 van der Waals attraction for modeling simple fluids and solids. | wiki=Lennard-Jones_potential
+    - Scaled particle theory | Analytical liquid-state theory computing hard-sphere chemical potential and equation of state from cavity insertion work. | wiki=Scaled_particle_theory
+  - Cluster expansions | Mayer cluster expansions, virial series, and pair-correlation integral equations for interacting fluids.
+    - Virial expansion | Power-series expansion of pressure divided by kT in particle density, whose coefficients encode two-body and higher-body interactions. | wiki=Virial_expansion
+  - Distribution functions | Pair correlation functions, structure factors, and Ornstein-Zernike integral equations for liquids.
+    - Compressibility equation | Exact liquid-state identity relating isothermal compressibility directly to the spatial integral of the total pair correlation function. | wiki=Compressibility_equation
+    - Correlation function (statistical mechanics) | Ensemble expectation <O(x)O(y)> - <O(x)><O(y)> quantifying spatial or temporal statistical dependence between fluctuating microscopic observables separated by distance |x - y|.
+    - Dynamic structure factor | Space-time Fourier transform of density-density correlations probed by inelastic scattering, encoding collective modes and dispersion relations. | wiki=Dynamic_structure_factor
+    - Hypernetted-chain equation | Integral-equation closure for fluid structure accurate for long-range Coulomb and soft potentials by retaining chain and nodal diagrams. | wiki=Hypernetted-chain_equation
+    - Ornstein-Zernike equation | Integral equation decomposing the total pair correlation function into a direct correlation function plus indirect chains through intermediate particles. | wiki=Ornstein–Zernike_equation
+    - Percus-Yevick approximation | Closure relation for the Ornstein-Zernike equation yielding an exact analytic structure factor and equation of state for hard spheres. | wiki=Percus–Yevick_approximation
+    - Radial distribution function | Normalized pair-density correlation g(r) measuring local structural shells around a reference particle and determining pressure and energy via integrals. | wiki=Radial_distribution_function
+  - Entropy | Statistical and thermodynamic entropy definitions, counting microstates, and maximum-entropy inference.
+    - Configuration entropy | In statistical mechanics, configuration entropy is the portion of a system's entropy that is related to discrete representative positions of its constituent particles.
+    - Principle of maximum entropy | Jaynes' variational derivation selecting the least-biased probability distribution consistent with known expectation constraints. | wiki=Principle_of_maximum_entropy
+  - Equations of state | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Rose–Vinet equation of state | Universal isothermal solid equation of state expressing pressure as P(V) = 3 B0 (1 - eta) eta^{-2} exp(1.5 (B0' - 1)(1 - eta)) with eta = (V/V0)^{1/3}.
+  - Ergodic hypothesis | Assumption that long-time averages along a single typical trajectory equal ensemble averages over the accessible energy shell. | wiki=Ergodic_hypothesis
+  - Fermi-Dirac statistics | Quantum equilibrium occupancy law for half-integer spin fermions respecting the Pauli exclusion principle at finite temperature. | wiki=Fermi–Dirac_statistics
+  - Free energy calculations | Computational methods for estimating free-energy differences and potentials of mean force in molecular simulation.
+    - Bennett acceptance ratio | Minimum-variance estimator for free-energy differences combining forward and reverse work distributions from two equilibrium ensembles. | wiki=Bennett_acceptance_ratio
+    - Metadynamics | Adaptive enhanced-sampling method depositing history-dependent Gaussian bias hills along collective variables to escape free-energy minima. | wiki=Metadynamics
+    - Potential of mean force | Effective free-energy surface obtained by integrating out all degrees of freedom except a chosen reaction coordinate or pair separation. | wiki=Potential_of_mean_force
+    - Thermodynamic integration | Method computing free-energy differences by integrating the ensemble-averaged derivative of a parameterized Hamiltonian along a coupling path. | wiki=Thermodynamic_integration
+    - Umbrella sampling | Biased Monte Carlo or molecular dynamics technique adding harmonic restraining potentials to sample high-barrier regions along a reaction coordinate. | wiki=Umbrella_sampling
+    - Widom insertion method | Monte Carlo technique computing excess chemical potential from the average Boltzmann factor of randomly inserted virtual test particles. | wiki=Widom_insertion_method
+  - Gibbs entropy | Statistical entropy -k_B sum(p_i ln p_i) generalizing Boltzmann's log-multiplicity formula to arbitrary probability distributions over microstates. | wiki=Entropy_(statistical_thermodynamics)
+  - Ideal chains | Gaussian and semiflexible polymer chain statistics without excluded-volume interactions.
+    - Kuhn length | Effective segment length over which a stiff polymer chain can be mapped to an equivalent freely jointed random walk. | wiki=Kuhn_length
+    - Persistence length | Characteristic length scale along a semiflexible polymer over which tangent-vector orientation correlations decay exponentially due to bending rigidity. | wiki=Persistence_length
+    - Radius of gyration | Root-mean-square distance of polymer monomers from their center of mass characterizing coil size and scaling. | wiki=Radius_of_gyration
+    - Rouse model | Bead-spring dynamical model of an unentangled polymer chain in a viscous background neglecting hydrodynamic interactions. | wiki=Rouse_model
+    - Worm-like chain | Continuous semiflexible polymer model interpolating between a rigid rod and a Gaussian coil, widely used to fit DNA force-extension curves. | wiki=Worm-like_chain
+  - Interacting quantum systems | Interacting Bose and Fermi quantum fluids, superfluids, and 1D correlated liquids (Pathria Ch. 11).
+    - Bogoliubov transformation | Canonical mixing of creation and annihilation operators that diagonalizes weakly interacting Bose gases and BCS superconductors into quasiparticles. | wiki=Bogoliubov_transformation
+    - Fermionic condensate | A fermionic condensate (or Fermi–Dirac condensate) is a superfluid phase formed by fermionic particles at low temperatures.
+    - Fountain effect | Thermomechanical phenomenon in superfluid helium-4 where heating a porous plug drives a pressure-driven superfluid flow up a capillary tube.
+    - Gross-Pitaevskii equation | Mean-field nonlinear Schrodinger equation governing the macroscopic condensate wavefunction of a weakly interacting Bose-Einstein condensate. | wiki=Gross–Pitaevskii_equation
+    - Lambda point | Second-order superfluid transition temperature of liquid helium-4, named for the sharp lambda-shaped logarithmic divergence of its specific heat. | wiki=Lambda_point
+    - Landau critical velocity | Minimum flow speed min_p (E(p)/p) above which elementary excitations can be spontaneously created in a superfluid, destroying frictionless flow.
+    - Lieb-Liniger model | Exactly solvable one-dimensional Bose gas with delta-function contact interactions solved via the coordinate Bethe ansatz. | wiki=Lieb–Liniger_model
+    - Luttinger liquid | One-dimensional interacting fermion state whose low-energy excitations decompose into collective charge and spin density waves. | wiki=Luttinger_liquid
+    - Roton | Collective elementary excitation at finite wavevector corresponding to the local minimum in the dispersion curve of superfluid helium. | wiki=Roton
+    - Second sound | Wave-like propagation of temperature and entropy oscillations in superfluids rather than ordinary diffusive heat conduction. | wiki=Second_sound
+    - Superfluid film | Microscopically thin layer of liquid helium II adsorbed onto solid surfaces that flows without viscosity via creep driven by van der Waals forces.
+    - Superfluidity | Quantum fluid phase exhibiting zero viscosity and quantized circulation due to macroscopic phase coherence. | wiki=Superfluidity
+    - Tonks-Girardeau gas | Strongly interacting one-dimensional hard-core Bose gas whose local density correlations map exactly onto free spinless fermions. | wiki=Tonks–Girardeau_gas
+  - Kinetic theory and gases | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Barometric formula | Exponential decrease of isothermal ideal-gas pressure and number density with altitude under uniform gravity from hydrostatic Boltzmann equilibrium.
+    - Chapman–Enskog expansion | Systematic Knudsen-number perturbation series solving the Boltzmann equation to derive Euler, Navier-Stokes, and Burnett hydrodynamic transport laws.
+    - Knudsen gas | Rarefied gas regime at large Knudsen number where molecule-wall collisions dominate over intermolecular collisions and continuum fluid mechanics fails.
+    - Kramers equation | Phase-space Fokker-Planck equation governing the joint position-velocity probability density of an underdamped Brownian particle in an external potential.
+    - Lorentz gas | Idealized kinetic-theory model of non-interacting point particles scattering elastically off a fixed disordered array of heavy hard-sphere obstacles.
+    - Perfect gas | Idealized thermodynamic gas model of non-interacting point particles obeying the equation of state P V = n R T with internal energy depending solely on temperature.
+    - Smoluchowski equation | Overdamped configuration-space Fokker-Planck PDE obtained by eliminating fast velocity relaxation in high-friction Brownian dynamics.
+    - Thermal velocity | Characteristic root-mean-square speed sqrt(3 k_B T / m) of particles in thermal equilibrium inside a classical ideal gas.
+  - Legendre transformation | Convex duality transform switching independent thermodynamic control variables such as entropy-to-temperature or volume-to-pressure. | wiki=Legendre_transformation
+  - Method of quantized fields | Field-theoretic and many-body formulations of interacting statistical-mechanical systems.
+    - Hubbard-Stratonovich transformation | Exact Gaussian integral identity decoupling quartic particle interactions into linear couplings to an auxiliary fluctuating field. | wiki=Hubbard–Stratonovich_transformation
+    - Random phase approximation | Resummed ring-diagram many-body approximation capturing collective plasmon oscillations and screening in interacting electron gases. | wiki=Random_phase_approximation
+  - Molecular dynamics | Numerical simulation method integrating classical equations of motion for interacting atoms and molecules to sample thermodynamic and transport observables. | wiki=Molecular_dynamics
+    - Andersen thermostat | Stochastic thermostat resetting random particle velocities from the Maxwell-Boltzmann distribution to maintain constant temperature. | wiki=Andersen_thermostat
+    - Berendsen thermostat | Weak-coupling velocity rescaling scheme relaxing instantaneous kinetic temperature exponentially toward a target bath temperature. | wiki=Berendsen_thermostat
+    - Car–Parrinello molecular dynamics | Car–Parrinello molecular dynamics (CPMD) refers to either a method used in molecular dynamics (also known as the Car–Parrinello method) or the computational chemistry software package used to implement this method.
+    - Cell lists | Spatial grid partition dividing a simulation box into cutoff-sized cells for linear-time short-range force evaluation. | wiki=Cell_lists
+    - Combining rules | In computational chemistry and molecular dynamics, the combination rules or combining rules are equations that provide the interaction energy between two dissimilar non-bonded atoms, usually for the part of the potential representing the van der Waals interaction.
+    - Ewald summation | Technique splitting conditionally convergent long-range 1/r Coulomb sums into rapidly convergent short-range real-space and smooth reciprocal-space parts. | wiki=Ewald_summation
+    - Nose-Hoover thermostat | Deterministic extended-Lagrangian thermostat introducing a friction variable to sample the canonical ensemble in molecular dynamics. | wiki=Nosé–Hoover_thermostat
+    - Path integral molecular dynamics | Path integral molecular dynamics (PIMD) is a method of incorporating quantum mechanics into molecular dynamics simulations using Feynman path integrals.
+    - Verlet list | Data structure caching nearby particle pairs within a cutoff buffer to avoid quadratic force loops in molecular dynamics. | wiki=Verlet_list
+    - Virial stress | Microscopic definition of continuum stress in molecular dynamics combining kinetic momentum flux with pairwise interatomic force virials. | wiki=Virial_stress
+  - Partition function | Normalizing sum over Boltzmann weights whose logarithmic derivatives generate free energy, entropy, heat capacity, and correlation functions. | wiki=Partition_function_(statistical_mechanics)
+    - Gaussian integral | Exact quadratic functional integral yielding the free-field propagator and determinant prefactor in perturbative statistical field theory. | wiki=Gaussian_integral
+  - Polymer networks | Crosslinked polymer gels, sol-gel transitions, and entropic rubber elasticity.
+    - Gelation | Percolation-like phase transition in polymer networks where progressive chemical cross-linking forms a macroscopic sample-spanning elastic gel network with nonzero shear modulus.
+    - Rubber elasticity | Entropic restoring force of cross-linked elastomer networks arising from reduced chain conformations under stretching. | wiki=Rubber_elasticity
+  - Quantum statistical mechanics | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Abrikosov vortex | Quantized magnetic flux tube carrying flux h/(2e) surrounded by circulating supercurrents in the mixed state of a type-II superconductor.
+    - Anderson's theorem (superconductivity) | Theorem proving that weak nonmagnetic scalar disorder does not suppress the critical temperature of a conventional isotropic s-wave BCS superconductor.
+    - Bose–Einstein condensation of quasiparticles | Macroscopic quantum ground-state occupation of bosonic collective excitations such as magnons, excitons, or polaritons at elevated critical temperatures.
+    - Composite fermion | Quasiparticle bound state of an electron and an even number of quantized magnetic flux vortices mapping fractional quantum Hall states to integer ones.
+    - Density of states | Number of accessible quantum states or phase-space volume per unit energy interval, controlling heat capacities and partition sums. | wiki=Density_of_states
+    - Dirac semimetal | Three-dimensional topological semimetal hosting symmetry-protected fourfold-degenerate linear band crossings obeying the massless Dirac equation.
+    - Exciton | Electrically neutral hydrogen-like bound quasiparticle pair of a conduction-band electron and valence-band hole held together by Coulomb attraction.
+    - Fermi arc | Disconnected open Fermi-surface contour on the surface of a Weyl semimetal connecting the surface projections of bulk Weyl nodes of opposite chirality.
+    - Fermi liquid theory | Landau's low-energy effective theory of interacting fermions describing excitations as long-lived quasiparticles adiabatically connected to free fermions.
+    - Fermi surface | Constant-energy surface in momentum space separating occupied and unoccupied fermion states at zero temperature, governing metallic transport. | wiki=Fermi_surface
+    - Fractionalization | Emergence of collective quasiparticle excitations carrying fractional quantum numbers such as e/3 charge or spin-1/2 spinons in strongly correlated many-body phases.
+    - Helical Dirac fermion | Massless two-dimensional surface quasiparticle of a 3D topological insulator whose spin is locked perpendicularly to its linear momentum.
+    - Holstein–Primakoff transformation | Exact nonlinear mapping expressing quantum spin operators in terms of bosonic magnon creation and annihilation operators around an ordered state.
+    - Kohn–Luttinger superconductivity | Kohn-Luttinger superconductivity is a theoretical mechanism for unconventional superconductivity proposed by Walter Kohn and Joaquin Mazdak Luttinger based on Friedel oscillations.
+    - Landau diamagnetism | Quantum orbital diamagnetic response of free conduction electrons in a magnetic field caused by quantization of cyclotron orbits into Landau levels.
+    - Laughlin wavefunction | Variational many-body trial wavefunction explaining the fractional quantum Hall effect at filling fractions nu = 1/(2m+1) with fractionally charged anyon excitations.
+    - Leviton (quasiparticle) | A leviton is a collective excitation of a single electron within a metal. It has been mostly studied in two-dimensional electron gases alongside quantum point contacts.
+    - Luttinger's theorem | Many-body theorem stating that the volume enclosed by an interacting metal's Fermi surface is directly proportional to total particle density.
+    - Mott insulator | Material predicted to be metallic by band theory that becomes an electrical insulator due to strong on-site electron-electron Coulomb repulsion.
+    - Pauli paramagnetism | Weak temperature-independent paramagnetic susceptibility of a degenerate electron gas arising from Zeeman splitting of the Fermi surface.
+    - Peierls transition | Spontaneous dimerization of a one-dimensional metallic chain coupled to lattice phonons that opens a band gap at the Fermi wavevector.
+    - Plasmon | Collective quantized plasma oscillation of the free electron gas density in a metal or semiconductor driven by long-range Coulomb restoring forces.
+    - Polaron | Quasiparticle formed by a mobile charge carrier dressed by its self-induced lattice-polarization phonon cloud in an ionic or polar crystal.
+    - RKKY interaction | Indirect oscillatory exchange coupling between localized magnetic moments in a metal mediated by spin polarization of conduction electrons.
+    - Shubnikov–de Haas effect | Macroscopic oscillation of electrical conductivity in a degenerate electron gas as Landau levels sweep past the Fermi energy with varying magnetic field.
+    - Surface plasmon polariton | Coupled collective oscillation of conduction electrons and electromagnetic fields propagating exponentially bound along a metal-dielectric interface.
+    - Two-fluid model | Tisza-Landau phenomenological description of superfluid helium-4 as an interpenetrating mixture of zero-viscosity superfluid and viscous entropy-carrying normal fluid.
+    - Weyl semimetal | Topological crystalline conductor whose low-energy bulk quasiparticles obey the massless chiral Weyl equation near protected band-crossing nodes.
+  - Real chains | Polymer chains with excluded volume, solvent quality, scaling, and network elasticity.
+    - Bond fluctuation model | The BFM (bond fluctuation model or bond fluctuation method) is a lattice model for simulating the conformation and dynamics of polymer systems.
+    - Excluded volume | Steric repulsion preventing two monomers from occupying the same spatial region and swelling polymer coils beyond ideal-chain scaling. | wiki=Excluded_volume
+    - Flory-Huggins solution theory | Lattice mean-field theory for polymer-solvent mixing combining combinatorial chain entropy with an interaction parameter chi to predict phase separation. | wiki=Flory–Huggins_solution_theory
+    - Pervaded volume | Volume of solvent spanned by a polymer coil in solution, scaling as V ~ R^3 where R is the chain's end-to-end distance or radius of gyration.
+    - Self-avoiding walk | Lattice path forbidden from revisiting sites, modeling swollen polymers in good solvents and mapped to the n -> 0 limit of the O(n) spin model. | wiki=Self-avoiding_walk
+    - Zimm–Bragg model | In statistical mechanics, the Zimm–Bragg model is a helix-coil transition model that describes helix-coil transitions of macromolecules, usually polymer chains.
+  - Simple gases | Classical and quantum ideal gases in the dilute and degenerate regimes (Pathria Ch. 6).
+    - Maxwell-Boltzmann distribution | Equilibrium velocity and speed distribution of non-interacting classical particles, arising from the quadratic kinetic energy in the Boltzmann weight. | wiki=Maxwell–Boltzmann_distribution
+    - Maxwell-Boltzmann statistics | Classical dilute-limit particle occupation distribution neglecting quantum exchange symmetry when thermal wavelength is small. | wiki=Maxwell–Boltzmann_statistics
+  - Statistical ensembles | Core Pathria and Kardar framework relating microcanonical, canonical, and grand canonical ensembles to thermodynamic potentials. | wiki=Statistical_mechanics
+    - Brillouin and Langevin functions | Analytical quantum and classical magnetization functions describing equilibrium alignment of independent paramagnetic spins in a magnetic field. | wiki=Brillouin_and_Langevin_functions
+    - Canonical ensemble | Thermal-bath ensemble weighting microstates by the Boltzmann factor exp(-beta E) at fixed temperature, volume, and particle count. | wiki=Canonical_ensemble
+    - Characteristic state function | The characteristic state function or Massieu's potential in statistical mechanics refers to a particular relationship between the partition function of an ensemble.
+    - Curie's law | Inverse-temperature susceptibility law chi = C / T obeyed by non-interacting paramagnetic spins in weak magnetic fields. | wiki=Curie's_law
+    - Darwin–Fowler method | Method that derives equilibrium distribution functions from the mean probabilities extracted by contour integration of the partition function.
+    - Ensemble average | Expected value of a physical observable computed by averaging over all microstates of a statistical ensemble weighted by their equilibrium probabilities.
+    - Equipartition theorem | Classical result assigning k_B T / 2 of average thermal energy to every independent quadratic degree of freedom in the Hamiltonian. | wiki=Equipartition_theorem
+    - Gibbs paradox | Apparent non-extensivity of classical mixing entropy resolved by dividing phase-space volume by N! for indistinguishable particles. | wiki=Gibbs_paradox
+    - Grand canonical ensemble | Open-system ensemble allowing both energy and particle exchange with a reservoir controlled by temperature and chemical potential. | wiki=Grand_canonical_ensemble
+    - Isothermal-isobaric ensemble | Statistical ensemble at fixed particle number, temperature, and external pressure whose characteristic potential is the Gibbs free energy. | wiki=Isothermal–isobaric_ensemble
+    - Liouville's theorem (Hamiltonian) | Conservation of phase-space probability density along Hamiltonian trajectories, justifying equal a priori microstate weights. | wiki=Liouville's_theorem_(Hamiltonian)
+    - Microstate | Complete microscopic specification of all particle positions, momenta, or quantum numbers consistent with a system's macroscopic constraints. | wiki=Microstate_(statistical_mechanics)
+    - Negative temperature | Population-inverted state in systems with bounded energy spectra where entropy decreases with energy, making the system hotter than infinite temperature. | wiki=Negative_temperature
+    - Partition function (mathematics) | Normalization sum or integral over states encoding generating functions and statistical weights of discrete systems. | wiki=Partition_function_(mathematics)
+    - Sackur-Tetrode equation | Quantum-corrected formula for the absolute entropy of a monatomic classical ideal gas, incorporating indistinguishability and Planck's constant. | wiki=Sackur–Tetrode_equation
+    - Thermal de Broglie wavelength | Characteristic quantum wavelength of particles at temperature T, setting the crossover from classical Maxwell-Boltzmann to quantum degenerate behavior. | wiki=Thermal_de_Broglie_wavelength
+    - Thermodynamic beta | Reciprocal thermal energy parameter equal to one over Boltzmann's constant times absolute temperature in canonical weights. | wiki=Thermodynamic_beta
+    - Thermodynamic limit | Limit of infinite particle number and volume at fixed density where ensemble fluctuations vanish and sharp phase transitions emerge. | wiki=Thermodynamic_limit
+    - Virial theorem | Equilibrium identity equating twice the time-averaged kinetic energy to the average force-position inner product in bound systems. | wiki=Virial_theorem
+  - System of harmonic oscillators | Canonical-ensemble thermodynamics of independent quantum harmonic oscillators and solid heat capacity (Pathria §3.8).
+    - Dulong-Petit law | Classical equipartition limit predicting a molar heat capacity of 3R for crystalline solids well above their Debye temperature. | wiki=Dulong–Petit_law
+    - Einstein solid | Independent quantum harmonic oscillator model of crystal vibrations capturing high-temperature Dulong-Petit saturation and low-T freeze-out. | wiki=Einstein_solid
+  - Thermodynamic laws and cycles | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Carnot's theorem (thermodynamics) | Second-law theorem proving that no heat engine operating between two thermal reservoirs can exceed the efficiency of a reversible Carnot engine.
+    - Clausius theorem | Second-law integral inequality oint delta Q / T <= 0 around any cyclic process, attaining equality iff the cycle is reversible and establishing entropy as a state function.
+    - Heat capacity ratio | Dimensionless adiabatic index gamma = C_P / C_V governing the speed of sound, isentropic expansion curves, and equipartition degrees of freedom.
+    - Isentropic process | Idealized reversible adiabatic thermodynamic process maintaining constant entropy throughout expansion or compression.
+    - Isothermal compressibility | Thermodynamic response function kappa_T = -(1/V)(dV/dP)_T measuring relative volume change under pressure, diverging at the liquid-vapor critical point.
+    - Mayer's relation | Ideal-gas thermodynamic identity C_P - C_V = n R linking constant-pressure and constant-volume heat capacities.
+    - Polytropic process | Quasistatic gas transformation obeying P V^n = const unifying isobaric, isothermal, isentropic, and isochoric paths via the polytropic index n.
+  - Thermodynamic potentials and ensembles | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Boltzmann factor | Unnormalized canonical statistical weight exp(-E_i / (k_B T)) giving the relative equilibrium probability of occupying microstate i at temperature T.
+    - Boyle temperature | Temperature at which the second virial coefficient B_2(T) of a real gas vanishes so the gas behaves ideally over a wide range of low pressures.
+    - Ehrenfest equations | Thermodynamic relations equating the slope dP/dT of a second-order phase-transition boundary to jumps in heat capacity, expansivity, and compressibility.
+    - Grand potential | Thermodynamic potential Omega = U - T S - mu N = -P V governing equilibrium of open systems in the grand canonical ensemble.
+    - Internal energy | Extensive state function U representing the total microscopic kinetic and potential energy of a thermodynamic system, obeying dU = T dS - P dV + mu dN.
+    - Internal pressure | Thermodynamic derivative pi_T = (dU/dV)_T = T (dP/dT)_V - P measuring the cohesion-versus-repulsion response of a real fluid to isothermal expansion.
+    - Isobaric-isothermal ensemble | Statistical ensemble of systems at constant particle number, pressure, and temperature weighted by exp(-beta(E + P V)), generating the Gibbs free energy.
+    - Kauzmann paradox | Extrapolation showing that the excess configurational entropy of a supercooled liquid would drop below that of its crystal at a nonzero Kauzmann temperature T_K.
+    - Large deviations theory | Asymptotic probability framework characterizing exponentially rare fluctuations of empirical averages via a convex rate function I(x).
+    - Metastable state | Local free-energy minimum such as a superheated liquid or supercooled vapor persisting kinetically until thermal nucleation triggers conversion to the global minimum.
+    - Peierls–Bogoliubov inequality | Convexity bound bounding the trace of exp(A) by diagonal matrix elements in any orthonormal basis, foundational for variational statistical mechanics.
+    - Saddle-point method | Asymptotic integral evaluation expanding the exponent around its stationary point to extract the thermodynamic-limit free energy from partition integrals.
+    - Second virial coefficient | Leading interaction correction B_2(T) = -(1/2) int f(r) d^3r in the density expansion of a real gas equation of state.
+    - Ursell function | Connected cumulant combination of multi-particle Mayer f-functions organizing the linked-cluster virial expansion of an interacting classical fluid.
+- Formulation of Quantum Statistics | Chapter or baseline topic used as the parent for retained leaves.
+  - Postulate of random a priori phases | Assumption that probability amplitudes have random phases, so interference terms average away in the density matrix.
+  - Statistical potential | Effective pair potential that represents the statistical attraction of bosons or repulsion of fermions arising from exchange symmetry.
+- Free energies | Subdomain grouping organizing canonical practitioner concepts and methods.
+  - Zeroth law of thermodynamics | Transitivity axiom of thermal equilibrium establishing empirical temperature as an equivalence-class invariant of mutually equilibrated systems.
+- Nonlinear dynamics | Fixed points, limit cycles, strange attractors, Lyapunov exponents, period-doubling cascades, and ergodic invariant measures. | wiki=Chaos_theory
+  - Bifurcation theory | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Anosov diffeomorphism | Uniformly hyperbolic diffeomorphism whose entire tangent bundle splits continuously into invariant exponentially contracting and expanding subbundles.
+    - Center manifold | Invariant manifold tangent to the zero-real-part eigenspace of a fixed point onto which local bifurcation dynamics reduce.
+    - Circle map | One-dimensional discrete map of the circle onto itself modeling mode-locking, Arnold tongues, and quasiperiodic routes to chaos.
+    - Flip bifurcation | Local bifurcation of a discrete map or Poincaré section where a Floquet multiplier crosses -1, producing a period-doubled orbit.
+    - Melnikov method | Perturbative integral criterion measuring the splitting distance between perturbed stable and unstable manifolds to prove transverse homoclinic chaos.
+    - Sinai billiard | Dispersing two-dimensional dynamical billiard with a convex central scatterer that is provably chaotic, ergodic, and exponentially mixing.
+    - Smale horseshoe | Canonical hyperbolic chaotic map stretching, folding, and reinjecting a square to create an invariant Cantor set conjugate to a full shift. | wiki=Horseshoe_map
+  - Bifurcations | Qualitative topological changes in phase portraits, local and global bifurcations, center manifolds, and periodic orbits. | wiki=Bifurcation_theory
+    - Bifurcation diagram | Plot of asymptotic attractor values versus a control parameter revealing period-doubling cascades, periodic windows, and chaotic band mergings. | wiki=Bifurcation_diagram
+    - Bogdanov-Takens bifurcation | Codimension-two local bifurcation with a double zero eigenvalue organizing nearby saddle-node, Hopf, and homoclinic bifurcation curves. | wiki=Bogdanov–Takens_bifurcation
+    - Infinite-period bifurcation | Global saddle-node on an invariant circle (SNIPER) bifurcation in which a limit cycle's period diverges to infinity as a saddle-node pair collides on the cycle.
+    - Normal form (bifurcation theory) | Simplest polynomial dynamical system obtained by near-identity coordinate changes that preserves the qualitative topology of a local bifurcation. | wiki=Normal_form_(dynamical_systems)
+    - Normal form (dynamical systems) | Canonical low-degree polynomial vector field obtained by near-identity nonlinear coordinate changes that eliminate non-resonant terms near an equilibrium or bifurcation point.
+    - Structural stability | Robustness property stating that small smooth perturbations of a dynamical system preserve its phase portrait up to topological conjugacy. | wiki=Structural_stability
+  - Chaos | Strange attractors, discrete iterated maps, Lyapunov spectra, symbolic dynamics, and KAM integrability breakdown. | wiki=Chaos_theory
+    - Arnold's cat map | Area-preserving hyperbolic toral automorphism with integer matrix [[2,1],[1,1]] exhibiting exact Anosov mixing and dense periodic orbits. | wiki=Arnold's_cat_map
+    - Baker's map | Piecewise-linear two-dimensional stretching-and-folding map serving as an analytically solvable toy model of mixing, dissipation, and fractal attractors. | wiki=Baker's_map
+    - Coupled map lattice | Discrete-time spatially extended dynamical system coupling local chaotic maps on a lattice to model spatiotemporal chaos. | wiki=Coupled_map_lattice
+    - Hidden attractor | Attractor of a nonlinear dynamical system whose basin of attraction does not intersect any small neighborhood of an equilibrium point.
+    - Horseshoe map | Smale's geometric folding-and-stretching diffeomorphism proving the existence of chaotic invariant Cantor sets near transverse homoclinic tangles. | wiki=Horseshoe_map
+    - Hénon–Heiles system | Non-integrable two-degree-of-freedom Hamiltonian model of stellar motion displaying mixed regular KAM tori and chaotic seas. | wiki=Hénon–Heiles_system
+    - Invariant measure | Probability measure on phase space preserved under forward evolution of a dynamical system. | wiki=Invariant_measure
+    - Lyapunov exponent | Average exponential separation rate of infinitesimally close trajectories, whose positivity operationally defines deterministic chaos. | wiki=Lyapunov_exponent
+    - Malkus waterwheel | The Malkus waterwheel, also referred to as the Lorenz waterwheel or chaotic waterwheel, is a mechanical model that exhibits chaotic dynamics.
+    - Standard map | Chirikov's area-preserving two-dimensional map modeling the kicked rotor, illustrating KAM tori breakdown and transition to global Hamiltonian chaos. | wiki=Standard_map
+    - Transfer operator | Perron-Frobenius linear operator pushing phase-space probability densities forward under an iterated map T via (Pf)(x) = sum_{y: T(y)=x} f(y)/|T'(y)|.
+    - Uncertainty exponent | Scaling exponent alpha in f(epsilon) ~ epsilon^alpha for the fraction of initial conditions uncertain under perturbation epsilon, giving basin-boundary fractal dimension D_0 = d - alpha.
+  - Coupled oscillators | Synchronization in coupled oscillator networks, excitable media, and reaction-diffusion spatial instabilities. | wiki=Synchronization
+    - Arnold tongue | Wedge-shaped phase-locking region in coupling-frequency parameter space where a forced nonlinear oscillator synchronizes to a rational winding number. | wiki=Arnold_tongue
+    - Mode locking | Frequency entrainment of nonlinear oscillators onto rational winding-number plateaus forming devil's-staircase Arnold tongues. | wiki=Mode_locking
+    - Synchronization | Spontaneous adjustment of rhythms among weakly coupled self-sustained oscillators such as Kuramoto phase oscillators and fireflies. | wiki=Synchronization
+    - Synchronization of chaos | Phenomenon in which coupled chaotic oscillators lock their trajectories identically despite exponential sensitivity to initial conditions. | wiki=Synchronization_of_chaos
+  - Dynamical systems and ergodic theory | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Action-angle variables | Canonical coordinates for integrable Hamiltonian systems in which momenta are conserved actions and conjugate angles evolve linearly on invariant tori.
+    - Anti-integrability | Dynamical-systems method continuing chaotic orbits via the implicit function theorem from an uncoupled singular limit where trajectories reduce to symbolic shifts.
+    - Arnold diffusion | Slow global instability in near-integrable Hamiltonian systems with three or more degrees of freedom allowing actions to drift along resonance webs.
+    - Bernoulli shift | Prototype ergodic measure-preserving left-shift map on bi-infinite symbol sequences achieving maximal Kolmogorov-Sinai entropy.
+    - Birkhoff's ergodic theorem | Pointwise ergodic theorem proving that time averages of integrable observables exist almost everywhere and equal space averages for ergodic flows.
+    - Chafee–Infante equation | Canonical one-dimensional bistable reaction-diffusion PDE u_t = u_{xx} + lambda(u - u^3) possessing a finite-dimensional Morse-Smale global attractor.
+    - Chialvo map | The Chialvo map is a two-dimensional map proposed by Dante R. Chialvo in 1995 to describe the generic dynamics of excitable systems.
+    - Chirikov standard map | Area-preserving two-dimensional symplectic twist map modeling kicked rotors, KAM tori breakdown, and the onset of global Hamiltonian stochasticity.
+    - Complex dynamics | Study of iterated holomorphic and meromorphic functions on the Riemann sphere, organizing phase space into stable Fatou and chaotic Julia sets.
+    - Control of chaos | Ott-Grebogi-Yorke feedback technique stabilizing unstable periodic orbits embedded inside a chaotic attractor using tiny parameter perturbations.
+    - Dynamical systems theory | Branch of mathematics studying the long-term qualitative evolution of states under deterministic flow maps or iterated diffeomorphisms on phase space.
+    - Exponential dichotomy | Hyperbolicity property of non-autonomous linear ODEs splitting phase space into complementary subspaces whose solutions decay exponentially in forward or backward time.
+    - False nearest neighbor algorithm | Delay-embedding dimension estimator checking whether nearest neighbors in d-dimensional phase space separate sharply upon increasing dimension to d+1.
+    - Fixed point (mathematics) | Equilibrium state x* satisfying f(x*) = 0 for a flow or f(x*) = x* for a discrete map around which local linearization classifies stability.
+    - Instability | In dynamical systems, instability means that some of the outputs or internal states increase with time, without bounds.
+    - Intermittency | Route to chaos characterized by long nearly regular laminar phases interrupted unpredictably by brief irregular chaotic bursts.
+    - Kaplan–Yorke conjecture | Dimension formula estimating the information dimension of a strange attractor directly from its ordered spectrum of Lyapunov exponents.
+    - Krylov–Bogolyubov theorem | Existence theorem proving that every continuous map on a compact metric space admits at least one invariant Borel probability measure.
+    - Liouville–Arnold theorem | Integrability theorem proving that a Hamiltonian system with n independent Poisson-commuting integrals foliates phase space into invariant n-tori carrying linear flow.
+    - Lyapunov–Malkin theorem | The Lyapunov-Malkin theorem (named for Aleksandr Lyapunov and Ioel Malkin) is a mathematical theorem detailing stability of nonlinear systems.
+    - Master stability function | Pecora-Carroll eigenvalue-parameterized largest transverse Lyapunov exponent predicting synchronization stability of identical oscillators coupled on any network.
+    - Monodromy matrix | Fundamental solution matrix evaluated after one full period T of a periodic linear ODE governing Floquet stability of limit cycles.
+    - Multiple-scale analysis | Singular perturbation method introducing fast and slow time variables to eliminate secular resonant terms in weakly nonlinear oscillators and waves.
+    - Normally hyperbolic invariant manifold | Invariant submanifold M of a dynamical system whose normal bundle splits into subbundles contracting and expanding strictly faster than any tangent-bundle dynamics on M.
+    - Oseledets theorem | Multiplicative ergodic theorem guaranteeing the existence of well-defined Lyapunov exponents and covariant Oseledets subspaces for random matrix cocycles.
+    - Perron–Frobenius operator | Linear transfer operator pushing probability densities forward under a dynamical map, adjoint to the Koopman composition operator.
+    - Poincaré recurrence theorem | Measure-preserving dynamics theorem proving that almost every trajectory in a bounded finite-measure phase space returns arbitrarily close to its initial state infinitely often.
+    - Ratner's theorems | Ergodic-theory theorems proving that every ergodic invariant measure and every orbit closure of a unipotent one-parameter flow on a finite-volume homogeneous space is algebraic.
+    - Relaxation oscillation | Strongly nonlinear limit-cycle oscillation alternating slow drift along attracting nullcline branches with rapid jumps between branches.
+    - Subshift of finite type | Closed shift-invariant set of infinite symbol sequences defined by a finite transition adjacency matrix, modeling Markov partitions of hyperbolic maps.
+    - Symbolic dynamics | Encoding of dynamical trajectories as bi-infinite symbol sequences over a finite alphabet conjugating hyperbolic invariant sets to subshifts of finite type.
+    - Takens's theorem | Delay-embedding theorem proving that time-delay coordinates of a generic scalar observable reconstruct a diffeomorphic copy of a strange attractor.
+    - Tzitzeica equation | Integrable relativistic nonlinear wave PDE u_{xt} = e^u - e^{-2u} arising in affine differential geometry of affine spheres and 2D Toda field theory.
+    - Unique ergodicity | Property of a topological dynamical system possessing a single invariant Borel probability measure, guaranteeing uniform convergence of Birkhoff averages everywhere.
+    - Weak mixing | Ergodic-theory condition stronger than ergodicity requiring Cesàro convergence of correlations to factorized products, equivalent to continuous Koopman spectrum.
+  - KAM theorem | Persistence theorem proving most quasi-periodic invariant tori survive small non-integrable perturbations in Hamiltonian systems. | wiki=Kolmogorov–Arnold–Moser_theorem
+  - Limit cycles | Isolated closed trajectories in two-dimensional nonlinear dynamical systems.
+    - Bendixson-Dulac theorem | Divergence-sign criterion ruling out closed periodic orbits inside a simply connected planar region when div(g * f) never changes sign. | wiki=Bendixson–Dulac_theorem
+    - Isochron | Foliation of a limit cycle's basin of attraction into subsets of initial conditions that asymptotically synchronize to the exact same phase. | wiki=Isochron
+    - Poincare-Bendixson theorem | Topological theorem proving smooth 2D autonomous flows cannot exhibit chaos and must settle to fixed points or limit cycles. | wiki=Poincaré–Bendixson_theorem
+  - One-dimensional maps | Period doubling, Sharkovskii ordering, and chaos in iterated one-dimensional maps (Strogatz Ch. 10).
+    - Interval exchange transformation | Piecewise-isometric bijection of an interval that partitions it into finitely many subintervals and rearranges them by translations according to a permutation, generalizing circle rotations.
+    - Logistic map | Canonical 1D quadratic recurrence x_{n+1} = r x_n (1 - x_n) illustrating period-doubling cascades, chaos, and periodic windows. | wiki=Logistic_map
+    - Sharkovskii's theorem | Exact ordering theorem on natural numbers proving that any continuous 1D interval map with a period-3 orbit must possess orbits of every integer period. | wiki=Sharkovskii's_theorem
+    - Tent map | Piecewise-linear unimodal interval map serving as an analytically tractable prototype of topological conjugacy and deterministic chaos. | wiki=Tent_map
+  - Pattern formation | Spatiotemporal instabilities and reaction-diffusion PDEs including Swift-Hohenberg, Kuramoto-Sivashinsky, and Brusselator. | wiki=Pattern_formation
+    - Allen-Cahn equation | Non-conserved relaxational Ginzburg-Landau PDE describing curvature-driven domain-wall motion with t^(1/2) coarsening kinetics. | wiki=Allen–Cahn_equation
+    - Belousov-Zhabotinsky reaction | Autocatalytic chemical oscillator demonstrating temporal limit cycles, target waves, and rotating spiral patterns far from equilibrium. | wiki=Belousov–Zhabotinsky_reaction
+    - Brusselator | Prigogine-Lefever minimal autocatalytic chemical-oscillator reaction scheme exhibiting Hopf limit cycles and Turing spatial instabilities. | wiki=Brusselator
+    - Excitable medium | Spatially extended nonlinear system like cardiac tissue or Belousov-Zhabotinsky chemistry that propagates solitary pulses and spiral waves after threshold stimuli. | wiki=Excitable_medium
+    - Kuramoto-Sivashinsky equation | Fourth-order nonlinear PDE modeling flame-front instabilities and spatiotemporal chaos in extended dissipative media. | wiki=Kuramoto–Sivashinsky_equation
+    - Oregonator | Field-Koros-Noyes three-variable kinetic model accurately reproducing oscillations and spiral waves in the Belousov-Zhabotinsky chemical reaction. | wiki=Oregonator
+    - Reaction-diffusion system | Coupled chemical kinetics and spatial diffusion PDEs generating self-organized Turing stripes, spots, and spiral waves. | wiki=Reaction–diffusion_system
+    - Spiral wave | Rotating topological excitation wave pinned around a phase-singularity core in 2D excitable media such as cardiac arrhythmias. | wiki=Spiral_wave
+    - Swift-Hohenberg equation | Canonical fourth-order pattern-formation PDE modeling roll convection, hexagon selection, and defect dynamics near a finite-wavenumber instability. | wiki=Swift–Hohenberg_equation
+  - Period-doubling bifurcation | Route to chaos in which a periodic orbit loses stability to an orbit of twice the period, cascading geometrically into chaos. | wiki=Period-doubling_bifurcation
+    - Pesin's entropy formula | Identity equating the Kolmogorov-Sinai metric entropy of a smooth chaotic system to the sum of all its positive Lyapunov exponents. | wiki=Measure-preserving_dynamical_system
+  - Phase plane | Strogatz Ch. 6-7 planar phase portraits, nullclines, separatrices, index theory, and Poincare-Bendixson limit cycles. | wiki=Phase_plane
+    - Flow (mathematics) | One-parameter group of diffeomorphisms on state space advancing initial conditions along integral curves of a dynamical vector field. | wiki=Flow_(mathematics)
+    - Hartman-Grobman theorem | Theorem guaranteeing that a smooth dynamical system near a hyperbolic fixed point is topologically conjugate to its linear Jacobian approximation. | wiki=Hartman–Grobman_theorem
+    - Heteroclinic orbit | Trajectory connecting two distinct equilibrium points by leaving one along its unstable manifold and approaching the other along its stable manifold. | wiki=Heteroclinic_orbit
+    - Homoclinic orbit | Trajectory lying in the intersection of a saddle point's own stable and unstable manifolds, whose transverse splitting generates a Smale horseshoe. | wiki=Homoclinic_orbit
+    - Hyperbolic equilibrium point | Fixed point whose linearized Jacobian has no eigenvalues on the imaginary axis (or unit circle for maps), ensuring structural stability of local flow. | wiki=Hyperbolic_equilibrium_point
+    - Invariant manifold | Smooth submanifold of phase space mapped into itself by the dynamical flow, organizing global transport and bifurcations. | wiki=Invariant_manifold
+    - LaSalle's invariance principle | Generalization of Lyapunov's direct method proving trajectories converge to the largest invariant subset where the derivative vanishes. | wiki=LaSalle's_invariance_principle
+    - Limit set | Set of all forward (omega) or backward (alpha) accumulation points of a dynamical trajectory as time tends to infinity. | wiki=Limit_set
+    - Nullcline | Curve in a 2D phase plane where one state derivative vanishes, partitioning the plane into flow-direction quadrants and intersecting at fixed points. | wiki=Nullcline
+    - Separatrix | Boundary trajectory such as a saddle's stable manifold dividing a phase plane into distinct basins of attraction or oscillation regimes. | wiki=Separatrix_(mathematics)
+    - Stable manifold | Set of initial conditions whose forward trajectories converge asymptotically to a hyperbolic equilibrium or periodic orbit. | wiki=Stable_manifold
+    - Stable manifold theorem | Foundational theorem proving local existence and smoothness of invariant stable and unstable manifolds tangent to hyperbolic eigenspaces. | wiki=Stable_manifold_theorem
+    - Topological conjugacy | Homeomorphism mapping orbits of one dynamical system onto orbits of another while preserving time orientation and qualitative dynamics. | wiki=Topological_conjugacy
+  - Poincare map | Discrete return map sampling a continuous flow on a transverse cross-section to reduce periodic-orbit stability to fixed-point analysis. | wiki=Poincaré_map
+  - Saddle-node bifurcation | Local codimension-one bifurcation in which a stable and unstable fixed point collide and annihilate as a parameter crosses a threshold. | wiki=Saddle-node_bifurcation
+  - Sinai-Ruelle-Bowen measure | Physical invariant probability measure describing time averages for Lebesgue-almost-all initial conditions in dissipative chaotic basins. | wiki=Sinai–Ruelle–Bowen_measure
+  - Solitons and integrable systems | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Benjamin–Ono equation | Integrable integro-differential wave PDE with Hilbert-transform dispersion describing internal algebraic solitons in deep stratified fluids.
+    - Bäcklund transformation | Differential transformation linking solutions of one or two nonlinear integrable PDEs to generate multi-soliton hierarchies from trivial vacuum solutions.
+    - Camassa–Holm equation | Integrable shallow-water nonlinear dispersive PDE admitting peaked non-smooth solitary wave solutions called peakons.
+    - Dodd–Bullough–Mikhailov equation | Integrable relativistic nonlinear wave PDE u_{xt} = e^u - e^{-2u} arising in affine differential geometry and two-dimensional Toda field theory.
+    - Inverse scattering transform | Nonlinear Fourier-transform method solving integrable PDEs such as KdV and NLS by mapping initial data to spectral scattering data of an associated Lax operator.
+    - Lax pair | Pair of linear differential or matrix operators (L, P) whose compatibility equation dL/dt = [P, L] reproduces a nonlinear integrable PDE with isospectral conserved quantities.
+    - Nonlinear Schrödinger equation | Integrable dispersive PDE i psi_t + psi_{xx} + kappa |psi|^2 psi = 0 governing optical fiber solitons, deep-water wave envelopes, and Bose-Einstein condensates.
+    - Painlevé transcendents | Six canonical second-order nonlinear ODEs whose solutions possess the Painlevé property that all movable singularities are isolated poles.
+    - Sine-Gordon equation | Integrable relativistic nonlinear wave PDE u_{tt} - u_{xx} + sin(u) = 0 admitting topological kink, antikink, and oscillating breather soliton solutions.
+    - Toda lattice | Completely integrable one-dimensional Hamiltonian chain of particles interacting via exponential nearest-neighbor potentials admitting exact N-soliton solutions.
+  - Strange attractors | Fractal attracting sets and driven nonlinear oscillators exhibiting chaotic dynamics.
+    - Duffing equation | Driven damped cubic nonlinear oscillator displaying bistable hysteresis, jump phenomena, period-doubling cascades, and strange attractors. | wiki=Duffing_equation
+    - Henon map | Canonical two-dimensional dissipative quadratic map displaying a fractal strange attractor with a Cantor-set transverse cross-section. | wiki=Hénon_map
+  - Two-dimensional maps | Discrete-time planar chaotic and area-preserving maps exhibiting strange attractors and mixed phase space.
+    - Bogdanov map | In dynamical systems theory, the Bogdanov map is a chaotic 2D map related to the Bogdanov–Takens bifurcation.
+    - Duffing map | Two-dimensional discrete-time chaotic map x_{n+1} = y_n, y_{n+1} = -b x_n + a y_n - y_n^3 modeling a periodically kicked anharmonic oscillator.
+    - Kaplan–Yorke map | Two-dimensional piecewise-linear chaotic map x_{n+1} = 2x_n mod 1, y_{n+1} = alpha y_n + cos(4 pi x_n) illustrating the Kaplan-Yorke dimension conjecture.
+    - Zaslavskii map | Two-dimensional dissipative chaotic map of a kicked rotor on a cylinder exhibiting strange attractors and mixed phase space.
+- Phase transitions and critical phenomena | Order parameters, symmetry breaking, critical exponents, lattice spin models, percolation, and renormalization-group flows across scales. | wiki=Phase_transition
+  - Block-spin renormalization | Kadanoff's real-space coarse-graining replacing blocks of lattice spins with effective renormalized spins to track coupling flow. | wiki=Renormalization_group
+  - Conformal invariance in two dimensions | Virasoro symmetry, operator product expansions, central charge, and minimal models in 2D critical systems.
+    - Boundary conformal field theory | In theoretical physics, boundary conformal field theory (BCFT) is a conformal field theory defined on a spacetime with a boundary (or boundaries).
+    - C-theorem | Monotonicity theorem proving that a function equaling the central charge at fixed points strictly decreases along renormalization-group flows. | wiki=C-theorem
+    - Central charge | Universal anomaly coefficient of a 2D conformal field theory that counts massless degrees of freedom and sets finite-size Casimir free-energy amplitudes. | wiki=Central_charge
+    - Conformal anomaly | Quantum breaking of classical scale invariance in curved spacetime proportional to the central charge. | wiki=Conformal_anomaly
+    - Conformal bootstrap | Non-perturbative method using crossing symmetry and unitarity of four-point functions to bound critical exponents in 3D Ising and O(N) models to high precision. | wiki=Conformal_bootstrap
+    - Critical three-state Potts model | Two-dimensional minimal conformal field theory of central charge c = 4/5 with Z_3 permutation symmetry governing the continuous phase transition of the 2D three-state Potts spin model.
+    - Gaussian free field | Canonical conformally invariant random distribution generalizing Brownian motion to higher-dimensional Euclidean domains. | wiki=Gaussian_free_field
+    - Logarithmic conformal field theory | In theoretical physics, a logarithmic conformal field theory (LCFT) is a conformal field theory in which the correlators of the basic fields are allowed to be logarithmic at short distance, instead of being powers of the fields' distance.
+    - Minimal model (physics) | Exactly solvable two-dimensional rational conformal field theory with finitely many primary fields describing Ising and tricritical points. | wiki=Minimal_model_(physics)
+    - Operator product expansion | Short-distance asymptotic expansion of a product of nearby local fields into a sum of single local operators with universal structure constants. | wiki=Operator_product_expansion
+    - Primary field | In theoretical physics, a primary field, also called a primary operator, or simply a primary, is a local operator in a conformal field theory which is annihilated by the part of the conformal algebra consisting of the lowering generators.
+    - Scaling dimension | Exponent governing how a local operator transforms under spatial rescaling at a renormalization-group fixed point, determining its relevance. | wiki=Scaling_dimension
+    - Virasoro algebra | Infinite-dimensional Lie algebra of two-dimensional conformal symmetries with central extension parameterized by the central charge. | wiki=Virasoro_algebra
+    - Wess-Zumino-Witten model | Two-dimensional conformal field theory with affine Lie algebra symmetry describing critical quantum spin chains and topological boundaries. | wiki=Wess–Zumino–Witten_model
+  - Critical phenomena and magnetism | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Annealed disorder | Fluctuating random degrees of freedom that equilibrate thermally alongside spin variables, allowing direct averaging of the partition function Z.
+    - ANNNI model | Axial Next-Nearest-Neighbor Ising model competing ferromagnetic and antiferromagnetic couplings to generate a devil's staircase of modulated phases.
+    - Anomalous scaling dimension | Quantum or thermal fluctuation correction eta to the canonical engineering scaling dimension of a field operator at a renormalization fixed point.
+    - Ashkin–Teller model | Two-layer coupled Ising lattice model exhibiting a continuous line of critical points with continuously varying critical exponents.
+    - Binder cumulant | Dimensionless fourth-order magnetization cumulant U_4 = 1 - <m^4>/(3<m^2>^2) whose finite-size curves intersect at the critical temperature T_c.
+    - Bloch wall | Magnetic domain wall in which the magnetization rotates smoothly within the plane parallel to the wall, minimizing magnetostatic stray-field energy in bulk crystals.
+    - Borel summation | Resummation method turning factorially divergent perturbation series in field theory and critical phenomena into convergent Laplace integrals.
+    - Cardy's formula | Exact conformal-field-theory formula giving the critical crossing probability of a 2D percolation cluster across a rectangle as a hypergeometric function.
+    - Casimir effect | Fluctuation-induced macroscopic attraction between closely spaced boundaries caused by confinement of quantum vacuum or critical thermal fluctuations.
+    - Dimer model | Statistical-mechanics ensemble of perfect matchings on planar lattices solved via Kasteleyn Pfaffians, exhibiting arctic-circle limit shapes.
+    - Domb–Sykes plot | Graphical ratio-method plot of consecutive series coefficients versus 1/n used to estimate critical points and exponents from high-temperature expansions.
+    - Dzyaloshinskii–Moriya interaction | Antisymmetric spin-orbit exchange coupling D . (S_i x S_j) in non-centrosymmetric magnets favoring canted spins and chiral magnetic skyrmions.
+    - Eigenstate thermalization hypothesis | Quantum statistical mechanics postulate explaining thermalization of isolated many-body systems via smooth diagonal and small off-diagonal matrix elements in energy eigenstates.
+    - Epstein frame | An Epstein frame or Epstein square is a standardised measurement setup for measuring the magnetic properties of soft magnetic materials, especially used for testing of electrical steels.
+    - Frustrated magnetism | Competing magnetic exchange interactions on geometric lattices such as triangular or kagome nets that prevent simultaneous minimization of all bond energies.
+    - Kagome lattice | Corner-sharing triangular two-dimensional lattice exhibiting extreme geometric magnetic frustration and macroscopically degenerate spin-liquid ground states.
+    - Level repulsion | Vanishing probability density for nearly degenerate eigenvalues in chaotic quantum spectra and random matrix ensembles, contrasting with Poissonian integrable spectra.
+    - Magnetic vector potential | In classical electromagnetism, magnetic vector potential (often denoted A) is the vector quantity defined so that its curl is equal to the magnetic field, B: ∇×𝐀=𝐁.
+    - Many-body localization | Dynamical phase of interacting disordered isolated quantum systems that fails to thermalize and retains local memory of initial states indefinitely.
+    - Mpemba effect | Nonequilibrium thermal relaxation anomaly in which an initially hotter system cools or equilibrates faster than an otherwise identical colder system.
+    - Néel temperature | Critical ordering temperature T_N below which an antiferromagnet develops staggered sublattice magnetization with zero net total magnetization.
+    - Néel wall | Magnetic domain wall in thin ferromagnetic films where magnetization rotates within the film plane perpendicular to the wall to avoid surface charges.
+    - Paramagnetism | Disordered magnetic phase with zero spontaneous magnetization whose induced magnetization aligns linearly with an external magnetic field.
+    - Quenched disorder | Frozen-in random couplings or impurities that do not equilibrate on experimental timescales, requiring averaging of the free energy ln Z rather than Z.
+    - Schramm–Loewner evolution | One-parameter conformally invariant stochastic planar curve family SLE_kappa describing exact scaling limits of critical 2D lattice interfaces.
+    - Spin glass | Disordered magnetic phase with quenched random competing ferromagnetic and antiferromagnetic couplings producing frustration and a rugged free-energy landscape.
+    - Spin ice | Geometrically frustrated pyrochlore magnet obeying the two-in two-out ice rule with macroscopic residual Pauling entropy and emergent magnetic monopole excitations.
+    - Spin liquid | Disordered quantum magnetic ground state lacking long-range spin order down to zero temperature while exhibiting long-range quantum entanglement and fractionalized excitations.
+    - Wetting transition | Surface phase transition at which a thin adsorbed fluid layer on a solid substrate thickens to macroscopic complete wetting as temperature approaches T_w.
+  - Ginzburg-Landau theory | Spatially varying order-parameter field theory adding gradient stiffness to capture domain walls, vortices, and fluctuation corrections. | wiki=Ginzburg–Landau_theory
+  - Glass transition | Dynamical arrest, supercooled liquid viscosity, and structural glass formation.
+    - Vogel-Fulcher-Tammann equation | Empirical super-Arrhenius law describing the rapid divergence of viscosity and relaxation time in fragile glass-forming liquids. | wiki=Vogel–Fulcher–Tammann_equation
+  - Goldstone boson | Massless long-wavelength gapless excitation guaranteed whenever a continuous global symmetry breaks spontaneously. | wiki=Goldstone_boson
+  - Ising model | Canonical lattice model of binary spins with nearest-neighbor couplings exhibiting a continuous ferromagnetic transition in two or more dimensions. | wiki=Ising_model
+    - Onsager's exact solution | Landmark transfer-matrix solution of the 2D zero-field Ising model proving a logarithmic specific-heat divergence and exact beta = 1/8 exponent. | wiki=Square_lattice_Ising_model
+  - Kosterlitz-Thouless transition | Infinite-order topological phase transition in 2D driven by unbinding of vortex-antivortex pairs without conventional long-range order. | wiki=Berezinskii–Kosterlitz–Thouless_transition
+  - Landau theory | Phenomenological free-energy expansion in powers of the order parameter predicting mean-field transitions and symmetry-breaking structure. | wiki=Landau_theory
+  - Lattice models | Ising, Potts, XY, Heisenberg, and vertex lattice models analyzed via transfer matrices, duality, and the Bethe ansatz. | wiki=Lattice_model_(physics)
+    - Antiferromagnetism | Magnetic ordering where neighboring spins align antiparallel on bipartite sublattices, producing zero net magnetization and a staggered order parameter. | wiki=Antiferromagnetism
+    - Bethe ansatz | Exact analytical method constructing many-body eigenstates of one-dimensional integrable models like the Heisenberg spin chain and Lieb-Liniger gas. | wiki=Bethe_ansatz
+    - Bethe lattice | Infinite cycle-free tree graph on which spin models admit exact recursive solutions equivalent to Bethe-Peierls mean-field theory. | wiki=Bethe_lattice
+    - Corner transfer matrix | Baxter's quadrant-based transfer-matrix technique yielding exact order parameters and fast numerical contractions for 2D lattice models. | wiki=Corner_transfer_matrix
+    - Curie-Weiss law | Mean-field inverse-temperature law predicting divergence of magnetic susceptibility at the Curie temperature in ferromagnets. | wiki=Curie–Weiss_law
+    - Edwards–Anderson model | Short-range spin-glass lattice model with quenched random nearest-neighbor couplings and an overlap order parameter.
+    - Eight-vertex model | Baxter's integrable generalization of the six-vertex model featuring continuously varying critical exponents that violate naive universality. | wiki=Eight-vertex_model
+    - FKG inequality | Fortuin-Kasteleyn-Ginibre correlation inequality proving positive association of increasing events in ferromagnetic lattice systems. | wiki=FKG_inequality
+    - Gaudin model | Exactly solvable quantum spin model of mutually commuting long-range spin-spin Hamiltonians on a chain or cluster, diagonalizable via the algebraic Bethe ansatz.
+    - Gibbs measure | Probability distribution on infinite-volume lattice configurations satisfying the DLR conditional specification at fixed temperature. | wiki=Gibbs_measure
+    - Glauber dynamics | Single-spin-flip stochastic Markov dynamics satisfying detailed balance with respect to the Ising Boltzmann distribution. | wiki=Glauber_dynamics
+    - Griffiths inequality | Exact ferromagnetic correlation inequality proving spin expectations and two-point correlations are nonnegative and monotone in couplings. | wiki=Griffiths_inequality
+    - Haldane–Shastry model | Exactly solvable one-dimensional periodic quantum spin-1/2 chain with long-range inverse-square 1/r^2 antiferromagnetic exchange interactions, exhibiting Yangian symmetry and fractional spinon excitations.
+    - Hard hexagon model | Exactly solvable two-dimensional lattice gas of hard particles on a triangular lattice exhibiting a three-state Potts transition. | wiki=Hard_hexagon_model
+    - High-dimensional Ising model | Ising lattice spin model in spatial dimension d >= 4 where mean-field critical exponents become exact up to logarithmic corrections at d = 4.
+    - Hubbard model | Lattice fermion Hamiltonian combining nearest-neighbor hopping with on-site Coulomb repulsion to model Mott metal-insulator transitions. | wiki=Hubbard_model
+    - Ice-type model | Two-dimensional lattice model of directed arrows obeying the ice rule at each vertex, solvable by the Bethe ansatz. | wiki=Ice-type_model
+    - J1 J2 model | The J1–J2 model is a quantum spin model like the Heisenberg model but also includes a term for the interaction between next-nearest neighbor spins.
+    - Kramers-Wannier duality | Exact high-to-low temperature self-duality mapping on the 2D square-lattice Ising model that pinpoints its critical temperature analytically. | wiki=Kramers–Wannier_duality
+    - Lee-Yang theorem | Theorem proving that zeros of the ferromagnetic Ising partition function in the complex fugacity plane lie strictly on the unit circle. | wiki=Lee–Yang_theorem
+    - Magnon | Quantized quasiparticle of a spin-wave excitation in a magnetically ordered crystal, responsible for the T^(3/2) Bloch law of magnetization decay. | wiki=Magnon
+    - Potts model | Multi-state generalization of the Ising model with q discrete spin colors exhibiting first- or second-order transitions depending on q. | wiki=Potts_model
+    - Quantum Heisenberg model | Lattice model of interacting quantum spin operators exhibiting magnon excitations, Haldane gaps in integer-spin chains, and spin-liquid candidates. | wiki=Quantum_Heisenberg_model
+    - Quantum spin model | Lattice model of interacting quantum mechanical spin operators governed by non-commuting spin Hamiltonians such as the Heisenberg or transverse-field Ising model.
+    - Resonating valence bond theory | Anderson's quantum superposition of spin-singlet dimer coverings modeling frustrated antiferromagnets and cuprate superconductivity. | wiki=Resonating_valence_bond_theory
+    - Sherrington–Kirkpatrick model | Infinite-range mean-field spin-glass model with Gaussian quenched couplings solved by Parisi's replica symmetry breaking ansatz.
+    - Six-vertex model | Two-dimensional integrable ice-type lattice model assigning directed arrows to edges obeying the ice rule of two arrows in and two out per vertex.
+    - Spin chain | One-dimensional lattice of coupled quantum or classical spins interacting along a line, often exactly solvable via the Bethe ansatz or exhibiting Haldane gaps.
+    - Square lattice Ising model | Ising model of interacting spins placed on the two-dimensional square lattice.
+    - Transverse-field Ising model | Prototypical quantum spin chain exhibiting a zero-temperature quantum phase transition tuned by competition between longitudinal coupling and transverse field. | wiki=Transverse-field_Ising_model
+    - Two-dimensional critical Ising model | Scaling limit of the 2D Ising model at its critical temperature, described by the unitary minimal conformal field theory of central charge c = 1/2.
+    - Yang-Baxter equation | Consistency condition on two-body scattering matrices ensuring factorized multi-particle scattering and exact solvability of 1D quantum and 2D lattice models. | wiki=Yang–Baxter_equation
+    - ZN model | Two-dimensional lattice spin model generalizing the Ising model to spins taking N discrete clock angles 2 pi k / N with Z_N rotational symmetry.
+  - Mean-field theory | Approximation replacing fluctuating neighbor interactions with an average effective field, exact above the upper critical dimension. | wiki=Mean-field_theory
+  - Mermin-Wagner theorem | No-go theorem proving continuous symmetries cannot break spontaneously at finite temperature in one or two dimensions with short-range couplings. | wiki=Mermin–Wagner_theorem
+  - Monte Carlo methods | Markov chain and cluster Monte Carlo sampling algorithms for equilibrium lattice spin models and free-energy estimation. | wiki=Monte_Carlo_method_in_statistical_physics
+    - Antithetic variates | Monte Carlo variance reduction technique pairing negatively correlated random draws such as U and 1 - U so their sample average cancels out estimator variance.
+    - Auxiliary-field Monte Carlo | Auxiliary-field Monte Carlo is a method that allows the calculation, by use of Monte Carlo techniques, of averages of operators in many-body quantum mechanical (Blankenbecler 1981, Ceperley 1977) or classical problems (Baeurle 2004, Baeurle 2003, Baeurle 2002a).
+    - Binder parameter | Fourth-order reduced cumulant of the order parameter used in finite-size scaling to pinpoint critical temperatures accurately. | wiki=Binder_parameter
+    - Markov chain Monte Carlo | Class of stochastic algorithms sampling high-dimensional Boltzmann distributions via ergodic Markov chains with known stationary measures. | wiki=Markov_chain_Monte_Carlo
+    - Parallel tempering | Replica-exchange Monte Carlo method swapping configurations across temperatures to overcome rugged energy barriers in glasses and biomolecules. | wiki=Parallel_tempering
+    - Quantum Monte Carlo | Family of stochastic worldline, path-integral, and diagrammatic algorithms sampling finite-temperature quantum many-body partition functions. | wiki=Quantum_Monte_Carlo
+    - Reverse Monte Carlo | The Reverse Monte Carlo (RMC) modelling method is a variation of the standard Metropolis–Hastings algorithm to solve an inverse problem whereby a model is adjusted until its parameters have the greatest consistency with experimental data.
+    - Swendsen-Wang algorithm | Multi-cluster Monte Carlo method partitioning a lattice into bond-connected clusters and independently reassigning each cluster's spin state. | wiki=Swendsen–Wang_algorithm
+    - VEGAS algorithm | The VEGAS algorithm, due to G. Peter Lepage, is a method for reducing error in Monte Carlo simulations by using a known or approximate probability distribution function to concentrate the search in those areas of the integrand that make the greatest contribution to the final integral.
+    - Wang and Landau algorithm | Flat-histogram Monte Carlo algorithm iteratively estimating a system's density of states across all energies simultaneously. | wiki=Wang_and_Landau_algorithm
+    - Wolff algorithm | Cluster Monte Carlo update flipping entire correlated Fortuin-Kasteleyn spin clusters to defeat critical slowing down near criticality. | wiki=Wolff_algorithm
+  - Order parameters, broken symmetry, and topology | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Liquid crystal | Mesomorphic state of matter combining fluid translational flow with long-range orientational or partial positional order in nematic, smectic, and cholesteric phases.
+    - Spontaneous symmetry breaking | Phenomenon where a system's equilibrium ground state exhibits lower symmetry than the underlying Hamiltonian equations. | wiki=Spontaneous_symmetry_breaking
+    - Superfluid helium-4 | Bosonic helium isotope entering a superfluid phase below the lambda point at 2.17 kelvin. | wiki=Superfluid_helium-4
+    - Topological defect | Singular field configuration like a vortex, domain wall, or skyrmion protected from smooth unwinding by a nontrivial homotopy group of the order-parameter manifold. | wiki=Topological_defect
+  - Percolation | Connectivity transitions, critical thresholds, and scaling in lattice and continuum percolation.
+    - Bootstrap percolation | Cellular-automaton activation rule where sites turn active once at least k neighbors are active, modeling jamming, avalanches, and contagion cascades. | wiki=Bootstrap_percolation
+    - Continuum percolation theory | Percolation framework for randomly placed overlapping geometric objects such as disks or spheres in continuous Euclidean space. | wiki=Continuum_percolation_theory
+    - Explosive percolation | Achlioptas-process network percolation exhibiting an extremely sharp, delayed emergence of a giant connected component. | wiki=Explosive_percolation
+    - Invasion percolation | Self-organized growth process displacing fluid along the least-resistant throat at the interface, naturally converging to critical percolation geometry. | wiki=Invasion_percolation
+    - Percolation critical exponents | Universal power-law exponents characterizing cluster size distribution, correlation length, and infinite-cluster density near threshold. | wiki=Percolation_critical_exponents
+    - Percolation threshold | Critical site or bond occupation probability p_c at which an infinite spanning cluster first emerges abruptly across a lattice. | wiki=Percolation_threshold
+    - Random cluster model | Fortuin-Kasteleyn random-graph probability measure unifying bond percolation, the Ising model, and the q-state Potts model via edge weight p and cluster weight q.
+  - Percolation theory | Geometric phase-transition model studying when random bond or site occupancy first forms a macroscopic spanning cluster across a lattice. | wiki=Percolation_theory
+  - Phase transitions | Landau-Ginzburg theory, scaling laws, universality classes, and nucleation dynamics near continuous and first-order transitions. | wiki=Critical_phenomena
+    - Berezinskii–Kosterlitz–Thouless transition | Infinite-order topological phase transition in the 2D XY model driven by the thermal unbinding of vortex-antivortex pairs, separating a quasi-long-range-ordered phase from a disordered phase.
+    - Binodal | Coexistence curve separating a single homogeneous phase from the two-phase region in temperature-composition or density space. | wiki=Binodal
+    - Charge ordering | Charge ordering (CO) is a (first- or second-order) phase transition occurring mostly in strongly correlated materials such as transition metal oxides or organic conductors.
+    - Classical nucleation theory | Capillary model balancing bulk free-energy gain against surface-tension cost to predict critical droplet radius and nucleation rate. | wiki=Classical_nucleation_theory
+    - Coherence length | Spatial healing scale over which a superconducting or superfluid order parameter bends near a boundary or vortex core. | wiki=Coherence_length
+    - Critical line (thermodynamics) | One-dimensional locus of continuous phase-transition critical points in a multi-parameter thermodynamic phase diagram such as temperature-pressure-composition space.
+    - Domain wall | Transition interface separating regions of distinct symmetry-broken phases, whose surface tension determines the stability of ordered states. | wiki=Domain_wall_(magnetism)
+    - Dynamic scaling | Collapse of time-dependent correlation functions and growing domain lengths onto universal scaling curves during coarsening or critical dynamics. | wiki=Dynamic_scaling
+    - First-order phase transition | Discontinuous phase change exhibiting latent heat, phase coexistence, hysteresis, and a jump in the order parameter. | wiki=Phase_transition
+    - Hexatic phase | Intermediate 2D phase between solid and isotropic liquid possessing quasi-long-range sixfold bond-orientational order but short-range positional order. | wiki=Hexatic_phase
+    - KTHNY theory | Two-stage defect-mediated theory of 2D crystal melting via dislocation unbinding to a hexatic phase followed by disclination unbinding to a liquid. | wiki=KTHNY_theory
+    - Landau–de Gennes theory | In physics, Landau–de Gennes theory describes the nematic-isotropic (NI) transition, i.e., phase transition between nematic liquid crystals and isotropic liquids, which is based on the classical Landau's theory and was developed by Pierre-Gilles de Gennes in 1969.
+    - Lee–Yang theory | In statistical mechanics, Lee–Yang theory, sometimes also known as Yang–Lee theory, is a scientific theory which seeks to describe phase transitions in large physical systems in the thermodynamic limit based on the properties of small, finite-size systems.
+    - Liquid–liquid critical point | A liquid–liquid critical point (or LLCP) is the endpoint of a liquid–liquid phase transition line (LLPT); it is a critical point where two types of local structures coexist at the exact ratio of unity.
+    - Metastability | Long-lived local minimum of free energy separated from the true equilibrium state by a barrier that requires thermal or quantum activation to cross. | wiki=Metastability
+    - Multicritical point | Point in the phase diagram reached by tuning two or more control parameters where multiple critical lines or coexistence surfaces meet.
+    - Order parameter | Macroscopic observable such as magnetization that vanishes in a disordered symmetric phase and turns nonzero upon symmetry breaking. | wiki=Phase_transition
+    - Quantum critical point | Zero-temperature singular point in a phase diagram where quantum fluctuations diverge and control finite-temperature scaling fans. | wiki=Quantum_critical_point
+    - Quantum phase transition | Zero-temperature transition between distinct ground-state phases driven by quantum fluctuations as a non-thermal control parameter crosses a critical value. | wiki=Quantum_phase_transition
+    - Spinodal | Boundary inside a phase coexistence region where the second derivative of free energy vanishes and homogeneous states become linearly unstable. | wiki=Spinodal
+    - Tricritical point | Multicritical point in phase space where a line of continuous second-order phase transitions meets a line of discontinuous first-order transitions. | wiki=Tricritical_point
+    - Van der Waals equation | Mean-field equation of state incorporating excluded volume and attractive tails to describe gas-liquid coexistence and a critical point. | wiki=Van_der_Waals_equation
+  - Phase Transitions: Criticality, Universality, and Scaling | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Binary alloy | Two-component alloy whose order-disorder transition maps onto the lattice gas and the Ising model.
+    - Bragg-Williams approximation | Mean-field treatment of an Ising lattice that replaces local interactions by an average molecular field.
+    - Critical dimension | Dimension at which renormalization-group behavior of a phase transition changes character: upper or lower critical dimension.
+    - Critical exponent | Universal power-law exponent describing how susceptibility, correlation length, and heat capacity diverge near a critical point. | wiki=Critical_exponent
+    - Curie temperature | Critical temperature above which thermal fluctuations destroy spontaneous ferromagnetic magnetization and the material becomes paramagnetic. | wiki=Curie_temperature
+    - Exchange interaction | Spin-dependent coupling between neighboring magnetic moments, typically weakening quickly as the distance between the spins increases.
+    - Ferromagnetism | Cooperative magnetic phase in which positive exchange couplings align neighboring atomic spins parallel below the Curie temperature.
+    - Ginzburg criterion | Quantitative condition comparing order-parameter variance to its squared mean to determine the temperature window where mean-field theory breaks down. | wiki=Ginzburg_criterion
+    - Lattice gas | Lattice model in which sites are occupied or empty, equivalent to an Ising magnet and used for condensation.
+    - Maxwell construction | Equal-area rule replacing unphysical van der Waals loops with a flat coexistence tie-line that enforces equal chemical potentials across phases. | wiki=Maxwell_construction
+    - Rushbrooke inequality | Thermodynamic critical-exponent inequality alpha' + 2 beta + gamma' >= 2 below the critical temperature derived from free-energy convexity, holding as equality under scaling.
+    - Scaling relations | Equalities linking critical exponents that follow when thermodynamic functions take a scaling form.
+    - Spontaneous magnetization | Nonzero zero-field equilibrium magnetization persisting below the Curie temperature due to spontaneous Z_2 symmetry breaking. | wiki=Spontaneous_magnetization
+    - Universality class | Grouping of microscopically distinct systems sharing identical critical exponents determined purely by dimension and symmetry. | wiki=Universality_(dynamical_systems)
+    - Widom scaling | Hypothesis that the singular free energy near a critical point is a homogeneous function, relating the critical exponents to two independent values.
+  - Phase Transitions: Exact (or Almost Exact) Results for Various Models | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Duality transformation | Mapping from a lattice model to a dual model on the dual lattice, relating high-temperature and low-temperature regimes.
+    - Gaussian model | Lattice spin model with continuous variables and a Gaussian weight, used as a solvable reference near criticality.
+    - High-temperature series | Expansion of a lattice-model partition function or correlation function in powers of a high-temperature variable.
+    - Low-temperature series | Expansion of a lattice-model partition function in a low-temperature Boltzmann factor counting excitations above the ground state.
+    - N-vector model | Generalization of the Ising and Heisenberg spin models to N-component unit vectors on a lattice with rotational O(N) symmetry. | wiki=N-vector_model
+    - Ratio method | Series-analysis method that estimates a critical point and exponent from ratios of successive expansion coefficients.
+    - Spherical model | Berlin-Kac exactly solvable spin model replacing individual unit-length constraints with a single global sum-of-squares constraint. | wiki=Spherical_model
+    - Spin wave | Low-energy collective precessional excitation of an ordered magnet, representing the Goldstone mode of broken continuous spin-rotation symmetry. | wiki=Spin_wave
+    - Watson functions | Family of integrals used to express spherical-model sums, with asymptotic behavior analyzed separately for small arguments.
+  - Renormalization group | Iterative coarse-graining and rescaling transformation whose fixed points and linearized eigenvalues explain universality and critical exponents. | wiki=Renormalization_group
+    - Beta function (physics) | Differential flow equation measuring how effective interaction couplings change under infinitesimal scale transformations. | wiki=Beta_function_(physics)
+    - Callan-Symanzik equation | Differential equation expressing invariance of renormalized correlation functions under changes in the arbitrary renormalization scale. | wiki=Callan–Symanzik_equation
+    - Dangerously irrelevant operator | Renormalization-group operator that is irrelevant at a fixed point yet modifies scaling laws and infrared physics when its coupling cannot be set to zero.
+    - Effective field theory | Scale-separated field-theoretic description retaining only relevant long-wavelength degrees of freedom below an ultraviolet cutoff. | wiki=Effective_field_theory
+    - Elitzur's theorem | Non-perturbative theorem proving that local gauge symmetries cannot spontaneously break without gauge fixing on a lattice. | wiki=Elitzur's_theorem
+    - Functional renormalization group | Exact Wetterich flow equation tracking the scale-dependent effective average action non-perturbatively from microscopic to macroscopic scales. | wiki=Functional_renormalization_group
+    - Numerical renormalization group | The numerical renormalization group (NRG) is a technique devised to solve certain quantum many-body problems where impurities play a key role.
+    - Quartic interaction | Four-field self-interaction coupling phi^4 governing Wilson-Fisher critical points and spontaneous symmetry breaking in scalar field theory. | wiki=Quartic_interaction
+    - Relevant and irrelevant operators | Perturbations around a critical fixed point that either grow under coarse-graining to steer phase behavior or decay away to establish universality. | wiki=Renormalization_group
+    - Wilson loop | Gauge-invariant trace of parallel transport around a closed lattice loop distinguishing confined area-law from deconfined perimeter-law phases. | wiki=Wilson_loop
+  - Second-order phase transition | Continuous critical transition with zero latent heat, diverging correlation length, critical opalescence, and power-law scaling. | wiki=Phase_transition
+    - Hyperscaling relation | Dimension-dependent scaling identity d * nu = 2 - alpha linking correlation-length and heat-capacity exponents below the upper critical dimension. | wiki=Critical_phenomena
+  - Soft matter and liquid crystals | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Ammonium perfluorononanoate | Anionic fluorosurfactant forming lyotropic nematic and lamellar liquid-crystalline phases in aqueous solution, widely studied as a model micellar mesogen.
+  - Spin glasses | Quenched random-bond and random-field lattice models studied via the replica method, cavity equations, and frustration. | wiki=Spin_glass
+    - Cavity method | Non-perturbative self-consistent method deriving marginal distributions in sparse disordered systems by tracking how adding one variable shifts neighbor fields. | wiki=Cavity_method
+    - Fragility (glass physics) | Classification of glass formers by how sharply their viscosity deviates from simple Arrhenius behavior near the glass transition temperature. | wiki=Fragility_(glass_physics)
+    - Random energy model | Derrida's solvable toy spin glass with independent Gaussian configuration energies exhibiting a one-step replica-symmetry-breaking freezing transition. | wiki=Random_energy_model
+    - Replica trick | Analytical method computing disorder-averaged log partition functions via the n->0 limit of n coupled system copies. | wiki=Replica_trick
+  - Transfer-matrix method | Exact statistical-mechanics technique converting 1D or strip partition sums into powers of a matrix whose top eigenvalue gives free energy. | wiki=Transfer-matrix_method
+  - XY model | Planar continuous-spin lattice model exhibiting topological vortex unbinding and the Berezinskii-Kosterlitz-Thouless transition in 2D. | wiki=Classical_XY_model
+- Statistical Mechanics of Interacting Systems: The Method of Cluster Expansions | Chapter or baseline topic used as the parent for retained leaves.
+  - Bragg peak | Sharp diffraction maximum in the structure factor of a crystal, whose intensity falls when thermal motion displaces atoms from their lattice sites.
+  - Cluster integral | Integral over relative coordinates of a cluster of particles, used to build the virial expansion. | wiki=Cluster_expansion
+  - Fluctuation-compressibility relation | Equilibrium identity linking the long-wavelength structure factor to the isothermal compressibility of a fluid.
+  - One-body density | Average number of particles per unit volume at a point, equal to the bulk number density in a uniform system.
+  - Quasielastic scattering | Scattering measurement that integrates over unresolved energy transfers and therefore probes equal-time spatial correlations.
+  - Static structure factor | Integral of the dynamic structure factor over frequency, describing equal-time density correlations measured by quasielastic scattering.
+  - Two-body density | Density for finding one particle near one point and another near a second point, used to define pair correlations.
+  - Virial coefficient | Coefficient in the expansion of pressure in powers of density, determined by clusters of interacting particles. | wiki=Virial_coefficient
+- Statistical Mechanics of Interacting Systems: The Method of Quantized Fields | Chapter or baseline topic used as the parent for retained leaves.
+  - Quantized circulation | Condition that the circulation of the superfluid velocity around a closed path is an integer multiple of h/m.
+  - Scattering length | Low-energy parameter of a two-body potential, equal to the intercept extracted from the s-wave phase shift and setting the strength of dilute interactions.
+  - Second quantization | Formulation that represents a many-particle system by a quantized field, with creation and annihilation operators acting on occupation states.
+- The Canonical Ensemble | Chapter or baseline topic used as the parent for retained leaves.
+  - Most probable distribution | Distribution of occupation numbers that maximizes the number of microstates under the constraints of the ensemble.
+- The Grand Canonical Ensemble | Chapter or baseline topic used as the parent for retained leaves.
+  - Liquid-vapor coexistence | Phase equilibrium between liquid and vapor in the grand canonical description of phase diagrams, along a coexistence line ending at the critical point.
+- The Statistical Basis of Thermodynamics | Chapter or baseline topic used as the parent for retained leaves.
+  - Adiabatic process | Thermodynamic process with no heat exchange, so that for a reversible change the entropy stays constant. | wiki=Adiabatic_process
+  - Entropy of mixing | Entropy increase produced when distinct gases mix at fixed temperature and pressure, tied to the Gibbs paradox when the gases are identical. | wiki=Entropy_of_mixing
+- The Theory of Simple Gases | Chapter or baseline topic used as the parent for retained leaves.
+  - Mulholland formula | Asymptotic expansion for the rotational partition function of a diatomic molecule, whose leading term is the classical result.
+- Thermodynamics of the Early Universe | Chapter or baseline topic used as the parent for retained leaves.
+  - Baryon-to-photon ratio | Ratio of baryon number density to photon number density, nearly constant during later expansion and controlling the light-element yields of the early universe.
+  - Beta-equilibrium | Balance maintained by weak interactions among neutrons, protons, electrons, positrons, and neutrinos in the early universe.
+  - Big Bang | Hot early state from which the universe expanded, whose thermal history is treated by equilibrium statistical mechanics.
+  - Cosmic microwave background | Relic photon radiation from the early universe, observed today as a nearly uniform microwave background.
+  - Electron-positron annihilation | Era in which positrons annihilate with electrons, transferring entropy to photons and leaving neutrinos cooler.
+  - Neutrino temperature | Thermal scale of relic neutrinos, which falls behind the photon temperature after electron-positron annihilation transfers entropy to the photons.
+  - Neutron fraction | Fraction of baryons that are free neutrons, which falls through weak interactions and later decay before nucleosynthesis.
+  - Primordial nucleosynthesis | Build-up of the lightest nuclei in the early universe, starting once cooling allowed deuterium to survive photodisintegration.
+  - Recombination | Epoch when electrons combined with nuclei into neutral atoms, after which photons streamed freely.
+  - Saha ionization equation | Equilibrium relation for the ionized fraction of a gas, derived from chemical equilibrium between atoms, ions, and electrons. | wiki=Saha_ionization_equation
+- Nonequilibrium statistical mechanics | Subdomain grouping within Statistical mechanics and complex systems covering Nonequilibrium statistical mechanics concepts and methods.
+  - Active matter | Driven nonequilibrium assemblies of self-propelled agents like bacteria or Janus colloids exhibiting flocking and motility-induced phase separation. | wiki=Active_matter
+  - Einstein relation (kinetic theory) | Proportionality D = mu k_B T connecting Brownian diffusion coefficient to particle mobility and bath temperature. | wiki=Einstein_relation_(kinetic_theory)
+  - Entropy production | Non-negative measure of time-reversal asymmetry quantifying irreversible dissipation in nonequilibrium steady states and driven processes. | wiki=Entropy_production
+  - Fluctuations and Nonequilibrium Statistical Mechanics | Stochastic differential equations, Fokker-Planck evolution, and diffusive processes in thermal baths.
+    - Anti-Stokes scattering | Inelastic scattering in which the outgoing quantum has higher frequency because an existing excitation in the sample is destroyed.
+    - Brillouin scattering | Inelastic scattering of light by long-wavelength acoustic vibrations, producing frequency-shifted peaks whose width reflects the lifetime of those sound modes.
+    - Brownian motion | Random thermal motion of microscopic particles suspended in a fluid driven by incessant molecular collisions. | wiki=Brownian_motion
+    - Langevin equation | Stochastic differential equation coupling deterministic damping and conservative forces with thermal white noise to model Brownian motion. | wiki=Langevin_equation
+    - Master equation | Continuous-time linear balance equation evolving state probabilities via gain and loss transition rates in Markovian jump systems. | wiki=Master_equation
+    - Raman scattering | Inelastic light scattering that probes molecular vibrations, rotations, and optical phonons, with Stokes and anti-Stokes peaks on opposite sides of the incident frequency.
+    - Stokes scattering | Inelastic scattering in which the outgoing quantum has lower frequency because the sample gains an excitation.
+    - Wiener-Khintchine theorem | Equality between the power spectrum of a stationary process and the Fourier transform of its autocorrelation function.
+  - Interacting particle systems | Nonequilibrium interacting particle systems, exclusion processes, directed percolation, and KPZ kinetic roughening. | wiki=Interacting_particle_system
+    - Asymmetric simple exclusion process | Minimal 1D driven lattice gas of hard-core hopping particles exhibiting boundary-induced phase transitions and KPZ shock fluctuations. | wiki=Asymmetric_simple_exclusion_process
+    - Directed percolation | Ubiquitous nonequilibrium absorbing-state universality class describing anisotropic spreading processes like epidemic contact models and turbulent puffs. | wiki=Directed_percolation
+    - Eden growth model | Simple lattice cluster growth model adding randomly chosen perimeter sites, whose rough boundary lies in the Kardar-Parisi-Zhang universality class. | wiki=Eden_growth_model
+    - Vicsek model | Minimal active-matter flocking model where self-propelled particles align with neighbors' velocities plus noise, exhibiting a collective ordering transition. | wiki=Vicsek_model
+    - Voter model | Minimal binary opinion-dynamics model where nodes adopt a randomly chosen neighbor's state, exhibiting consensus in d <= 2 and coexistence in d >= 3. | wiki=Voter_model
+  - Jarzynski equality | Exact nonequilibrium identity extracting equilibrium free-energy differences from exponential averages of work along arbitrary driven protocols. | wiki=Jarzynski_equality
+  - Kardar-Parisi-Zhang equation | Nonlinear stochastic growth PDE defining a universal roughening class for growing interfaces, directed polymers, and ballistic deposition. | wiki=Kardar–Parisi–Zhang_equation
+  - Kinetic theory of gases | Microscopic statistical framework deriving macroscopic gas pressure, temperature, and transport coefficients from molecular collisions and velocity distributions. | wiki=Kinetic_theory_of_gases
+    - BBGKY hierarchy | Coupled chain of evolution equations linking s-particle reduced phase-space distributions to (s+1)-particle distributions in Hamiltonian dynamics. | wiki=BBGKY_hierarchy
+    - Boltzmann transport equation | Integro-differential kinetic equation evolving single-particle phase-space density under streaming and binary collision integrals. | wiki=Boltzmann_equation
+    - Chapman-Enskog theory | Perturbative expansion of the Boltzmann equation around local Maxwellian equilibrium deriving Navier-Stokes equations and transport coefficients. | wiki=Chapman–Enskog_theory
+    - Collision frequency | Average number of intermolecular collisions experienced by a gas particle per unit time, setting microscopic kinetic equilibration rates. | wiki=Collision_frequency
+    - H-theorem | Boltzmann's kinetic proof showing binary collisions monotonically drive a dilute gas toward the Maxwell-Boltzmann equilibrium distribution. | wiki=H-theorem
+    - Loschmidt's paradox | Apparent contradiction between time-reversible microscopic Hamiltonian dynamics and irreversible macroscopic entropy increase, resolved by low-entropy initial states. | wiki=Loschmidt's_paradox
+    - Molecular chaos | Boltzmann's Stosszahlansatz assuming pre-collision velocities are statistically uncorrelated, breaking time-reversal symmetry to yield the H-theorem. | wiki=Molecular_chaos
+  - Kramers escape rate | Exponential Arrhenius-type barrier-crossing rate derived from noisy overdamped or underdamped escape out of a metastable potential well. | wiki=Kramers'_law
+  - Linear response theory | Transport coefficients, correlation functions, and reciprocity relations near thermal equilibrium.
+    - Fluctuation-dissipation theorem | Exact proportionality linking spontaneous equilibrium thermal fluctuations to linear dissipative response under small external driving. | wiki=Fluctuation–dissipation_theorem
+    - Green-Kubo relations | Exact integral formulas expressing macroscopic viscosity, conductivity, and diffusivity via time integrals of equilibrium current autocorrelations. | wiki=Green–Kubo_relations
+    - Mori-Zwanzig formalism | Exact projection-operator derivation of generalized Langevin equations separating slow macro-observables from fast unresolved bath modes. | wiki=Mori–Zwanzig_formalism
+    - Onsager reciprocal relations | Symmetry of linear nonequilibrium transport matrices derived from microscopic time-reversal invariance near thermodynamic equilibrium. | wiki=Onsager_reciprocal_relations
+  - Non-equilibrium thermodynamics | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - GENERIC formalism | Nonequilibrium evolution equation dx/dt = L(x) dE/dx + M(x) dS/dx coupling reversible Hamiltonian and dissipative dynamics with degeneracy L dS = 0 and M dE = 0.
+  - Rare events | Activated barrier crossing, reaction coordinates, transition state theory, and path-sampling methods for rare kinetic transitions. | wiki=Transition_state_theory
+    - Reaction coordinate | Low-dimensional collective progress variable parameterizing the transition pathway between metastable free-energy basins in chemical reactions and molecular conformational transitions.
+    - Transition path sampling | Trajectory-space Monte Carlo method harvesting rare barrier-crossing paths without assuming a predefined reaction coordinate. | wiki=Transition_path_sampling
+    - Transition state | Saddle-point configuration along a reaction coordinate separating reactants from products on a potential-energy landscape. | wiki=Transition_state
+    - Transition state theory | Equilibrium-flux approximation computing chemical reaction rates from the dividing-surface population at the saddle point of a potential energy surface. | wiki=Transition_state_theory
+  - Smoluchowski coagulation equation | Overdamped Fokker-Planck drift-diffusion equation for colloidal particles in a potential, or kinetic equation for irreversible cluster aggregation. | wiki=Smoluchowski_coagulation_equation
+  - Stochastic processes | Stochastic differential equations, Fokker-Planck evolution, and diffusive processes in thermal baths.
+    - Anomalous diffusion | Transport where mean-squared displacement scales as t^alpha with alpha != 1, encompassing subdiffusion in crowded media and superdiffusive Levy flights. | wiki=Anomalous_diffusion
+    - Branching process | Galton-Watson stochastic population process in which each individual independently produces a random number of offspring, exhibiting a sharp extinction threshold at mean 1.
+    - Continuous-time random walk | Stochastic transport model with random waiting times between jumps, producing subdiffusion when waiting-time distributions have heavy power-law tails. | wiki=Continuous-time_random_walk
+    - Doi–Peliti field theory | Second-quantized coherent-state path-integral formalism mapping chemical master equations of stochastic reaction-diffusion systems onto bosonic creation and annihilation fields for renormalization-group analysis.
+    - Fokker-Planck equation | Drift-diffusion PDE governing the time evolution of a continuous particle's probability density under stochastic Langevin forces. | wiki=Fokker–Planck_equation
+    - Green measure | In mathematics - specifically, in stochastic analysis - the Green measure is a measure associated to an Itō diffusion.
+    - Kramers-Moyal expansion | Infinite-order differential expansion of a continuous-state master equation whose truncation at second order yields the Fokker-Planck equation. | wiki=Kramers–Moyal_expansion
+    - Lenglart's inequality | Martingale domination inequality bounding the tail probability of a stochastic process controlled by an increasing predictable compensator.
+    - Mixed binomial process | A mixed binomial process is a special point process in probability theory. They naturally arise from restrictions of (mixed) Poisson processes bounded intervals.
+    - Onsager–Machlup function | Path-integral Lagrangian functional whose time integral defines the exponential probability weight of smooth trajectory tubes for continuous diffusion processes.
+  - Stochastic thermodynamics | Trajectory-level entropy production, Jarzynski and Crooks work identities, and nonequilibrium bounds for small fluctuating systems. | wiki=Stochastic_thermodynamics
+    - Brownian ratchet | Asymmetric periodic potential driven by nonequilibrium fluctuations or switching to rectify thermal noise into directed particle transport. | wiki=Brownian_ratchet
+    - Crooks fluctuation theorem | Exact ratio equating forward and time-reversed nonequilibrium work distributions to the exponential of dissipated work. | wiki=Crooks_fluctuation_theorem
+    - Effective temperature | Fluctuation-dissipation ratio characterizing slow degrees of freedom in aging glassy systems out of thermal equilibrium. | wiki=Effective_temperature
+    - Fluctuation theorem | Exact symmetry relating the probabilities of positive and negative entropy production along finite-time nonequilibrium trajectories. | wiki=Fluctuation_theorem
+  - Transport phenomena | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Boltzmann equation | Integro-differential kinetic equation governing the time evolution of the single-particle phase-space distribution under streaming and binary collisions.
+    - Dufour effect | Reciprocal cross-transport phenomenon in which a concentration gradient drives a heat flux, coupled to the Soret effect by Onsager symmetry.
+    - Granular convection | Size-segregating collective circulation (Brazil nut effect) driven by wall friction and void filling in vibrated dissipative granular beds.
+    - Kubo formula | Linear-response perturbation formula expressing dynamic susceptibility of a quantum or classical system via equilibrium commutator correlations.
+    - Landau damping | Collisionless exponential damping of longitudinal plasma waves caused by resonant energy exchange between the wave and particles moving near its phase velocity.
+    - Nyquist–Johnson noise | Equilibrium thermal voltage fluctuations across an electrical resistor with spectral density proportional to 4 k_B T R, an instance of fluctuation-dissipation.
+    - Peltier–Seebeck effect | Coupled thermoelectric generation of voltage from temperature gradients and reversible heat pumping from electric currents linked by Kelvin relations.
+    - Quantum of conductance | Fundamental mesoscopic conductance unit G_0 = 2 e^2 / h observed in quantized steps across ballistic quantum point contacts.
+    - Saffman–Delbrück model | Hydrodynamic mobility formula predicting logarithmic dependence of translational diffusivity on radius for proteins diffusing in a 2D lipid membrane.
+    - Salt fingering | Double-diffusive convective instability forming narrow alternating vertical plumes when warm salty water overlies cooler fresher water.
+    - Soret effect | Thermodiffusion phenomenon in which a temperature gradient drives a steady-state concentration gradient in a multicomponent fluid mixture.
+    - Stefan problem | Free-boundary parabolic PDE modeling phase-change melting or solidification fronts whose interface speed is determined by latent-heat flux jump.
+    - Stokes–Einstein equation | Diffusion-viscosity relation D = k_B T / (6 pi eta r) linking the Brownian diffusivity of a spherical particle to fluid viscosity and thermal energy.
+    - Vlasov equation | Collisionless kinetic equation governing phase-space distribution evolution of charged plasma particles interacting solely via self-consistent electromagnetic fields.
+  - Frenesy (physics) | In statistical physics, frenesy is a measure of the dynamical activity of a system's microscopic trajectories under non-equilibrium conditions.
+- Ideal Fermi Systems | Subdomain grouping within Statistical mechanics and complex systems covering Ideal Fermi Systems concepts and methods.
+  - Bohr-van Leeuwen theorem | Statement that classical statistical mechanics yields no diamagnetism.
+  - Chandrasekhar limit | Maximum mass of a white dwarf that electron degeneracy pressure can support. | wiki=Chandrasekhar_limit
+  - Fermi temperature | Temperature equal to the Fermi energy divided by Boltzmann's constant, below which a Fermi gas is strongly degenerate and its heat capacity grows linearly with temperature.
+  - Fowler plot | Plot used for photoelectric emission from the ideal Fermi gas of electrons in a metal, comparing a reduced photocurrent with a reduced frequency to obtain the work function.
+  - Photoelectric emission from metals | Release of electrons from a metal surface when absorbed photons supply at least the work needed to cross the surface barrier.
+  - White dwarf | Compact stellar remnant supported against gravity by electron degeneracy pressure. | wiki=White_dwarf
+  - Wiedemann-Franz law | Empirical relation that the ratio of thermal conductivity to electrical conductivity is proportional to temperature.
+  - Complete Fermi-Dirac integral | Standardized transcendental integral expressing thermodynamic state functions of an ideal Fermi gas at arbitrary degeneracy. | wiki=Complete_Fermi–Dirac_integral
+  - Fermi energy | Highest occupied one-particle energy in a noninteracting Fermi gas at zero temperature. | wiki=Fermi_energy
+  - Fermi gas | Ensemble of non-interacting identical fermions obeying the Pauli exclusion principle with filled states up to the Fermi energy. | wiki=Fermi_gas
+  - Fermi level | Chemical potential of a fermionic system determining the energy at which single-particle occupation probability equals one half. | wiki=Fermi_level
+  - Sommerfeld expansion | Low-temperature asymptotic series for Fermi-Dirac integrals yielding the linear electronic specific heat and chemical potential shift in metals. | wiki=Sommerfeld_expansion
+  - Thomas-Fermi model | Semiclassical local-density approximation modeling degenerate electron gases in heavy atoms and metals via kinetic energy functionals. | wiki=Thomas–Fermi_model
+- Ideal Bose Systems | Subdomain grouping within Statistical mechanics and complex systems covering Ideal Bose Systems concepts and methods.
+  - Debye temperature | Characteristic temperature of a solid, set by the Debye cutoff frequency, that separates the low-temperature cubic heat-capacity regime from the classical limit.
+  - Effective mass | Mass parameter assigned to a quasiparticle excitation, such as a roton, inferred from the curvature or thermal weighting of its energy spectrum.
+  - Einstein function | Function used for the Einstein model of a solid, within ideal Bose statistics of lattice vibrations, to give the heat capacity.
+  - Elementary excitations | Low-energy quasiparticle modes, such as phonons and rotons in liquid helium, whose spectrum accounts for the thermal behavior of the fluid.
+  - Magnetic trap | Confinement region produced by magnetic fields, approximated near its center by an anisotropic harmonic potential used to hold ultracold atoms.
+  - Normal fraction | Portion of liquid helium that behaves as a viscous normal fluid, decreasing as the superfluid fraction grows below the transition.
+  - Ultracold atomic gases | Dilute atomic gases cooled to nanokelvin temperatures, where Bose or Fermi degeneracy and condensation can be observed.
+  - Bose gas | Ensemble of non-interacting identical bosons capable of macroscopic ground-state condensation below a critical temperature. | wiki=Bose_gas
+  - Debye model | Continuum acoustic-phonon model of lattice vibrations predicting the observed T^3 low-temperature specific heat of insulating crystals. | wiki=Debye_model
+  - Phonon | Quantized normal mode of collective lattice vibrations obeying Bose-Einstein statistics with zero chemical potential. | wiki=Phonon
+  - Photon gas | Zero-chemical-potential relativistic Bose gas of quantized electromagnetic modes inside a cavity obeying Planck's blackbody radiation law. | wiki=Photon_gas
+  - Wien's displacement law | Inverse proportionality between a blackbody's peak emission wavelength and its absolute temperature, used in optical pyrometry and astrophysics. | wiki=Wien's_displacement_law
+  - Zero-point energy | Lowest possible ground-state energy retained by a quantum mechanical system at absolute zero due to uncertainty relations. | wiki=Zero-point_energy

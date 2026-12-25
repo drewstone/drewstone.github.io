@@ -1,0 +1,364 @@
+# physics-simulation-graphics | Physics simulation for graphics
+O | Physics simulation for computer graphics translates continuum mechanics, fluid dynamics, rigid-body contact, and collision geometry into fast, visually stable solvers. Drawn from Bridson's Fluid Simulation for Computer Graphics, Kim and Eberle's Dynamic Deformables, Erleben et al., and Ericson's Real-Time Collision Detection, this domain covers Eulerian and particle fluids, hyperelastic solids, cloth and hair, rigid-body constraints, and collision detection.
+R | Wikipedia: Fluid animation | https://en.wikipedia.org/wiki/Fluid_animation
+R | Wikipedia: Collision detection | https://en.wikipedia.org/wiki/Collision_detection
+R | Wikipedia: Soft-body dynamics | https://en.wikipedia.org/wiki/Soft-body_dynamics
+
+- Cloth simulation | Mass-spring and bending shell models, Cosserat rod strands, inextensibility constraints, and XPBD real-time iterative solvers. | wiki=Cloth_modeling
+  - Air drag and lift on cloth | Velocity-dependent normal drag and tangential aerodynamic lift forces making billowing flags, capes, and dresses flutter naturally. | wiki=Aerodynamics
+  - Anisotropic cloth elasticity | Warp-weft-bias constitutive modeling capturing how woven fabrics stretch far more along diagonal bias directions than along yarn axes. | wiki=Cloth_modeling
+  - Discrete shell bending | Hinged-triangle bending energy measuring dihedral-angle changes across shared edges to reproduce realistic fabric folding and creases. | wiki=Cloth_modeling
+  - Distance constraint | Fundamental PBD/XPBD projection pulling two particles along their connecting line weighted by inverse masses to maintain edge rest length. | wiki=Soft-body_dynamics
+  - Extended position-based dynamics | Compliance-parameterized upgrade of PBD making constraint stiffness independent of iteration count and timestep size. | wiki=Soft-body_dynamics
+  - Guide-curve hair interpolation | Simulating a few hundred dynamic guide strands and interpolating tens of thousands of rendered child hairs around them for film-speed grooms. | wiki=Fiber_simulation
+  - Implicit Euler cloth solver | Baraff-Witkin linearized backward-Euler step taking large stable timesteps on stiff woven fabrics without exploding. | wiki=Cloth_modeling
+  - Isometric bending constraint | Quadratic hinge-based cloth bending energy whose constant Hessian precomputes cleanly for fast implicit fabric simulation. | wiki=Cloth_modeling
+  - Self-collision resolution | Continuous triangle-vertex and edge-edge collision handling preventing cloth layers from tunneling through themselves during tight folds. | wiki=Cloth_modeling
+  - Thin shells | Baraff-Witkin thin-shell and beam elasticity models including Kirchhoff-Love plates, Foppl-von Karman equations, and hair strands. | wiki=Cloth_modeling
+    - Kirchhoff-Love plate theory | Classical thin-plate bending model neglecting transverse shear deformation for stiff sheets and shells. | wiki=Kirchhoff–Love_plate_theory
+  - Time integration | Verlet, semi-implicit and backward Euler, Newmark-beta integrators, and Gauss-Seidel constraint projection for stiff cloth and PBD. | wiki=Verlet_integration
+    - Semi-implicit Euler method | Symplectic first-order integrator updating velocities before positions, standard for real-time game physics engines. | wiki=Semi-implicit_Euler_method
+- Collision detection | Broad-phase spatial hashing and sweep-and-prune, GJK/EPA convex narrow-phase tests, continuous time-of-impact, and signed-distance collisions. | wiki=Collision_detection
+  - Broad-phase collision detection | Fast coarse spatial filter culling distant object pairs in near-linear time before expensive narrow-phase geometry tests run. | wiki=Collision_detection
+    - Morton code BVH | Interleaving quantized 3D centroid bits into 1D Z-order keys so GPUs build full linear BVHs in parallel via a single radix sort. | wiki=Z-order_curve
+  - Broad-phase culling | Ericson bounding-volume hierarchies, AABBs, OBBs, sweep-and-prune, spatial hashing, octrees, quadtrees, and k-d trees. | wiki=Bounding_volume_hierarchy
+    - Axis-aligned bounding box | World-axis-aligned enclosing box enabling six-comparison overlap tests as the default broad-phase and BVH primitive. | wiki=Minimum_bounding_box
+    - Bounding sphere | Rotation-invariant spherical enclosure offering the cheapest possible overlap test via squared center distance, built by Ritter or Welzl algorithms. | wiki=Bounding_sphere
+    - K-d tree | Axis-aligned binary space-partitioning tree splitting point sets along alternating coordinate planes for fast nearest-neighbor and ray queries. | wiki=K-d_tree
+    - Oriented bounding box | Arbitrarily rotated tight bounding box reducing false-positive overlaps on diagonal objects via fifteen separating-axis tests. | wiki=Minimum_bounding_box
+    - Spatial hashing | Grid-cell hash table indexing dynamic uniform-sized particles or colliders in O(1) expected neighbor-query time without tree rebuilds. | wiki=Spatial_database
+    - Sweep and prune | Broad-phase algorithm sorting projected AABB interval endpoints along coordinate axes to exploit frame-to-frame temporal coherence. | wiki=Sweep_and_prune
+  - Computational fluid dynamics | Navier-Stokes discretization, pressure projection, advection schemes, and vortex methods (Bridson).
+    - Cavitation modelling | Multiphase CFD transport formulation predicting vapor-bubble inception and collapse using Rayleigh-Plesset mass-transfer source terms.
+    - Central differencing scheme | Symmetric second-order finite-difference spatial discretization averaging neighboring grid values, non-dissipative but prone to dispersion oscillations at high Peclet number.
+    - CFD-DEM | Coupled Eulerian-Lagrangian multiphase solver combining continuum Navier-Stokes fluid grids with discrete-element granular particle collision dynamics.
+    - CFL number | Courant-Friedrichs-Lewy dimensionless ratio u Delta t / Delta x governing explicit time-stepping stability for hyperbolic advection PDEs.
+    - ENO scheme | Essentially Non-Oscillatory high-order shock-capturing reconstruction choosing the smoothest candidate stencil at each cell to avoid crossing discontinuities.
+    - Lax–Friedrichs method | First-order explicit finite-difference scheme stabilizing hyperbolic conservation laws by replacing the centered node with its neighbor average.
+    - Moving particle semi-implicit method | Meshless Lagrangian particle CFD method for incompressible free-surface flows that enforces constant particle number density via a semi-implicit pressure Poisson equation.
+    - PISO algorithm | Pressure-Implicit with Splitting of Operators scheme applying multiple pressure-correction steps per time step for transient incompressible CFD.
+    - Projection method (fluid dynamics) | Fractional-step Navier-Stokes solver advancing an intermediate velocity field and projecting it onto divergence-free space via a pressure Poisson solve.
+    - Shock capturing | Conservative numerical discretization strategy resolving discontinuous shock waves automatically within a few grid cells without explicit front tracking.
+    - Staggered grid | Finite-difference mesh storing pressure at cell centers and velocity components on cell faces to prevent checkerboard pressure-velocity decoupling.
+  - Continuum mechanics | Stress and strain tensors, kinematics of deformation, constitutive laws, and conservation equations (Bonet & Wood).
+    - Acoustoelastic effect | Stress-induced change in elastic wave propagation speeds inside a prestressed nonlinear hyperelastic solid governed by third-order Murnaghan elastic constants.
+    - Airy stress function | Scalar biharmonic potential whose second partial derivatives yield self-equilibrated two-dimensional plane stress components without body forces.
+    - Betti's theorem | Reciprocity identity of linear elasticity stating that the work done by one load system through the displacements of a second equals the reverse work.
+    - Cauchy elastic material | In physics, a Cauchy-elastic material is one in which the stress at each point is determined only by the current state of deformation with respect to an arbitrary reference configuration.
+    - Cauchy's stress theorem | Fundamental continuum-mechanics theorem proving that surface traction depends linearly on the outward unit normal via the symmetric Cauchy stress tensor.
+    - Deviatoric stress | Trace-free part s = sigma - (1/3) Tr(sigma) I of the Cauchy stress tensor responsible for isochoric shape distortion and metal plastic yielding.
+    - Displacement field (mechanics) | In mechanics, a displacement field is the assignment of displacement vectors for all points in a region or body that are displaced from one state to another.
+    - Eigenstrain | In continuum mechanics an eigenstrain is any mechanical deformation in a material that is not caused by an external mechanical stress, with thermal expansion often given as a familiar example.
+    - Elasticity tensor | The elasticity tensor is a fourth-rank tensor describing the stress-strain relation in a linear elastic material.
+    - Eshelby's inclusion | Exact elasticity result proving that the strain field inside an ellipsoidal inclusion undergoing uniform eigenstrain in an infinite elastic matrix is uniform.
+    - Extended finite element method | Partition-of-unity finite-element enrichment adding discontinuous Heaviside and asymptotic crack-tip basis functions to model fracture without remeshing.
+    - Fractional anisotropy | Scalar invariant in [0, 1] measuring directional anisotropy of a symmetric positive-definite second-order diffusion or compliance tensor from its eigenvalues.
+    - Hencky strain | Logarithmic true strain measure E_H = (1/2) ln(F^T F) whose principal components equal the natural logarithms of the principal stretches.
+    - Hydrostatic stress | In continuum mechanics, hydrostatic stress, also known as isotropic stress or volumetric stress, is a component of stress which contains uniaxial stresses, but not shear stresses.
+    - Infinitesimal strain theory | Linearized continuum kinematics valid for small displacements and gradients, replacing finite strain with the symmetric part of the displacement gradient.
+    - Kelvin problem | Fundamental Green's function solution of 3D linear elastostatics giving the displacement field produced by a point force inside an infinite elastic medium.
+    - Kirchhoff stress | Volume-scaled spatial stress tensor tau = J sigma simplifying large-strain hyperelastic constitutive formulations and push-forward operations.
+    - Ladyzhenskaya–Babuška–Brezzi condition | Inf-sup compatibility condition between velocity and pressure finite-element spaces guaranteeing stability and unique solvability of saddle-point Stokes and elasticity systems.
+    - Material frame-indifference | Constitutive invariance axiom requiring continuum stress responses to transform objectively under arbitrary superimposed rigid-body rotations and translations.
+    - Maxwell material | Linear viscoelastic fluid model combining a spring and dashpot in series to capture instantaneous elastic response followed by exponential stress relaxation.
+    - Mindlin–Reissner plate theory | First-order shear-deformable plate theory relaxing the normality constraint to include transverse shear deformation in moderately thick plates.
+    - Minimum total potential energy principle | Variational principle of elastostatics stating that among all kinematically admissible displacement fields, the true equilibrium solution minimizes total potential energy.
+    - Navier–Cauchy equations | Vector elliptic PDE (lambda + mu) grad(div u) + mu Delta u + f = 0 governing static equilibrium displacements of a linear isotropic elastic solid.
+    - Papkovich–Neuber solution | General harmonic-potential representation expressing any 3D linear isotropic elastostatic displacement field in terms of one scalar and one vector harmonic function.
+    - Photoelasticity | In materials science, photoelasticity describes changes in the optical properties of a material under mechanical deformation.
+    - Polyconvexity | Ball's convexity condition on strain energy W(F) as a convex function of (F, cof F, det F) guaranteeing existence of minimizers in nonlinear elasticity.
+    - Poynting effect | Nonlinear finite-elasticity phenomenon in which twisting a cylindrical elastic rod induces an axial elongation or compressive force proportional to twist squared.
+    - Principal stresses | Eigenvalues of the symmetric Cauchy stress tensor acting purely normally on three mutually orthogonal principal planes where shear stress vanishes.
+    - Ramberg–Osgood relationship | Smooth nonlinear power-law stress-strain curve modeling elastic-plastic hardening transitions in metals without a sharp yield discontinuity.
+    - Ricci calculus | Index-notation tensor calculus governing covariant derivatives, metric contractions, and stress-strain transformations in curvilinear continuum mechanics.
+    - Signorini problem | Unilateral elastic contact boundary-value problem modeling a deformable body resting without interpenetration against a rigid frictionless foundation.
+    - Specific modulus | Ratio E / rho of elastic Young's modulus to mass density determining structural stiffness-to-weight efficiency and longitudinal elastic wave speed squared.
+    - Spin tensor | Skew-symmetric part W = (1/2)(L - L^T) of the spatial velocity gradient encoding the instantaneous rate of rigid-body rotation of a continuum element.
+    - Stretch tensor | Symmetric positive-definite right (U) or left (V) factor in the polar decomposition F = R U = V R encoding pure stretch free of rotation.
+    - Timoshenko–Ehrenfest beam theory | Beam theory accounting for both transverse shear deformation and rotational inertia, accurate for short beams and high-frequency vibrations.
+    - Von Mises stress | Scalar equivalent tensile stress sqrt(3 J_2) computed from the second deviatoric stress invariant to compare multiaxial stress states against uniaxial yield.
+    - Vorticity tensor | Skew-symmetric spatial tensor dual to the vorticity vector equal to twice the continuum spin tensor in fluid and solid mechanics.
+    - Yeoh hyperelastic model | Cubic polynomial strain-energy model in the first deviatoric Cauchy-Green invariant I_1 - 3 fitting large-strain rubber elasticity accurately.
+  - Finite element method | Galerkin weak formulations, shape functions, stiffness matrices, and mesh discretization for deformable PDEs (Hughes; Sifakis & Barbic).
+    - Hp-FEM | Adaptive finite element method combining simultaneous mesh-size refinement (h) and local polynomial-degree enrichment (p) to achieve exponential convergence on piecewise-smooth PDE solutions.
+    - P-FEM | High-order finite element method that increases the polynomial degree p of basis functions on a fixed coarse mesh rather than subdividing elements to accelerate convergence on smooth solutions.
+    - Superconvergence | Numerical phenomenon in finite element methods where computed solutions or derivatives achieve higher asymptotic convergence rates at special sampling points (such as Gauss points) than the global error norm.
+    - Superelement | In scientific computing and computational engineering, a superelement is a finite element method technique which consists of defining a new type of finite element by grouping and processing a set of finite elements.
+  - Geometric data structures | Bounding volume hierarchies, spatial trees, and range-search structures for collision and visibility queries (Ericson).
+    - Adaptive k-d tree | Multidimensional binary space-partitioning tree selecting each node's split axis and threshold from local point distribution, such as max-spread median.
+    - Geodesic grid | A geodesic grid is a spatial grid based on a geodesic polyhedron or Goldberg polyhedron.
+  - GJK algorithm | Fast simplex-refining narrow-phase algorithm computing exact distance or intersection between arbitrary convex shapes using only support functions. | wiki=Gilbert–Johnson–Keerthi_distance_algorithm
+    - Cubic root-finding CCD | Solving the exact cubic coplanarity polynomial for linearly moving vertex-triangle and edge-edge pairs to detect cloth impact times exactly. | wiki=Collision_detection
+  - Minkowski difference | Pointwise set difference A - B reducing collision between two convex shapes to testing whether the origin lies inside A - B. | wiki=Minkowski_addition
+  - Narrow-phase collision | GJK, separating axis theorem, Minkowski differences, continuous collision detection, signed distance fields, and contact manifolds. | wiki=Collision_detection
+    - Continuous collision detection | Swept trajectory intersection testing preventing fast thin projectiles or cloth from tunneling straight through barriers between frames. | wiki=Collision_detection
+    - Separating axis theorem | Convex-intersection test proving two polytopes are disjoint if and only if a face normal or edge cross-product axis separates their projections. | wiki=Hyperplane_separation_theorem
+  - Narrow-phase collision detection | Exact geometric intersection stage computing penetration depth, contact normals, and witness points for surviving broad-phase pairs. | wiki=Collision_detection
+  - Numerical integration | Runge-Kutta, symplectic integrators, implicit backward Euler, and stiff ODE solvers for simulation (Hairer; Baraff & Witkin).
+    - Euler method | First-order explicit one-step ODE integrator advancing the numerical solution via the tangent-line update y_{n+1} = y_n + h f(t_n, y_n) from an initial value y(t_0) = y_0.
+    - General linear methods | Unified family of multi-stage, multi-value numerical ODE integrators parameterized by a partitioned Butcher matrix that encompasses both Runge-Kutta and linear multistep schemes.
+    - Midpoint method | Second-order explicit one-step Runge-Kutta ODE integrator advancing y_{n+1} = y_n + h f(t_n + h/2, y_n + (h/2) f(t_n, y_n)) using the slope evaluated at the step midpoint.
+  - Signed distance field collision | O(1) point-versus-complex-mesh collision test querying precomputed SDF grids for penetration depth and outward surface gradient. | wiki=Signed_distance_function
+    - Sparse voxel octree SDF | Adaptive hierarchical distance grid concentrating high resolution exclusively along object surfaces to cut memory while keeping O(log n) queries. | wiki=Octree
+  - Spatial data structures | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Cover tree | Leveled metric-space search tree maintaining nesting, covering, and separation invariants for provably fast nearest-neighbor queries in low doubling dimension.
+    - Gilbert–Johnson–Keerthi distance algorithm | Iterative simplex-based algorithm computing the minimum Euclidean distance between two convex shapes by searching their Minkowski difference near the origin. | wiki=Gilbert–Johnson–Keerthi_distance_algorithm
+    - R-tree | Balanced spatial index tree grouping nearby geometric objects into overlapping minimum bounding rectangles for range and nearest-neighbor queries.
+- Deformable solids | Finite-element hyperelastic strain energies, corotational elasticity, projective dynamics, and brittle or ductile mesh fracture. | wiki=Continuum_mechanics
+  - Corotational elasticity | Graphics FEM technique factoring out local element rotations via polar decomposition so cheap linear elasticity handles large rotations cleanly. | wiki=Finite_element_method
+    - Brittle versus ductile fracture | Regime split distinguishing sudden glass-like cleavage along maximum tensile stress from metal-like tearing preceded by plastic necking. | wiki=Fracture_mechanics
+    - Model reduction (deformables) | Projecting high-resolution FEM dynamics onto a compact linear or modal subspace to simulate complex elastic jiggle at game frame rates. | wiki=Model_order_reduction
+  - Finite element solids | Yield criteria, Kelvin-Voigt and Maxwell viscoelasticity, finite element stiffness matrices, modal reduction, and meshfree solvers. | wiki=Finite_element_method
+  - First Piola-Kirchhoff stress tensor | Two-point stress tensor relating world-space internal forces to undeformed rest-space areas, simplifying FEM force assembly. | wiki=Stress_(mechanics)
+  - Fracture simulation | XFEM, peridynamics, Griffith fracture criteria, stress intensity factors, and cohesive zone models for shattering solids. | wiki=Fracture_mechanics
+  - Green-Lagrange strain tensor | Rotation-invariant quadratic finite strain measure E = 1/2 (F^T F - I) avoiding artificial inflation under large rigid rotations. | wiki=Finite_strain_theory
+    - Invertible finite elements | Irving-Teran SVD diagonalization of deformation gradients extending hyperelastic stress forces robustly through inverted tetrahedral elements. | wiki=Finite_element_method
+    - Stable Neo-Hookean elasticity | Smith's inversion-safe Neo-Hookean energy shifting the volume term so degenerate or inverted tetrahedra recover smoothly without NaN explosions. | wiki=Neo-Hookean_solid
+  - Hyperelasticity | Sifakis finite-strain kinematics, Cauchy and Piola-Kirchhoff stress, Neo-Hookean, Mooney-Rivlin, Ogden, and corotational elasticity. | wiki=Hyperelastic_material
+    - Cauchy stress tensor | Symmetric 3x3 spatial tensor measuring internal surface tractions across deformed cut planes inside a continuum body. | wiki=Cauchy_stress_tensor
+    - Gent hyperelastic model | Simple logarithmic two-parameter hyperelastic energy enforcing a finite maximum chain-extensibility limit J_m for stiff biological tissues. | wiki=Gent_hyperelastic_model
+    - Hyperelastic material | Constitutive solid whose stress derives directly from a scalar strain-energy density function, guaranteeing conservative elastic response. | wiki=Hyperelastic_material
+    - Lame parameters | Pair of isotropic elastic moduli (lambda and mu) governing volumetric bulk stiffness and shear rigidity in continuum solvers. | wiki=Lamé_parameters
+    - Mooney-Rivlin solid | Two-invariant hyperelastic model improving accuracy over Neo-Hookean elasticity for large shear and biaxial stretching in soft tissue. | wiki=Mooney–Rivlin_solid
+    - Neo-Hookean solid | Nonlinear hyperelastic model capturing large-strain rubbery stretching and volume preservation with only two Lame parameters. | wiki=Neo-Hookean_solid
+    - Ogden hyperelastic model | General principal-stretch power-law hyperelastic energy accurately fitting extreme nonlinear rubber and soft-tissue stress-strain curves. | wiki=Ogden_hyperelastic_model
+    - Saint Venant-Kirchhoff model | Simple quadratic Green-strain elasticity model widely used in graphics though vulnerable to element inversion under heavy compression. | wiki=Hyperelastic_material
+    - Strain energy density function | Scalar potential Psi(F) whose derivative with respect to F gives the first Piola-Kirchhoff stress tensor in hyperelastic solids. | wiki=Strain_energy_density_function
+  - Solid mechanics | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Dynamic design analysis method | Modal-superposition shock-response analysis computing peak structural stresses and displacements from design shock spectra applied to finite-element modes.
+    - Hertzian contact stress | Non-adhesive linear-elastic contact solution predicting the elliptical contact patch radius and subsurface maximum shear stress between curved solid bodies.
+    - Kelvin notation | Orthonormal Mandel vector-matrix representation of symmetric 3x3 tensors scaling shear components by sqrt(2) to preserve Euclidean tensor inner products.
+    - Moment distribution method | Hardy Cross iterative relaxation method solving statically indeterminate frames by successively locking, distributing, and carrying over unbalanced joint moments.
+    - Orthotropic material | Anisotropic elastic solid symmetric across three mutually orthogonal material planes characterized by nine independent elastic constants.
+    - Plane strain | Two-dimensional elasticity reduction for long prismatic bodies assuming all out-of-plane axial and shear strain components vanish identically.
+    - Plane stress | Two-dimensional elasticity reduction for thin flat plates assuming all out-of-plane normal and shear stress components vanish identically.
+    - Polar moment of inertia | Cross-sectional geometric integral J = int r^2 dA governing the torsional stiffness and shear stress of circular shafts under twisting torque.
+    - Prandtl stress function | Scalar Poisson-equation potential vanishing on a prismatic bar's boundary whose gradients yield exact shear stresses in Saint-Venant torsion.
+    - Second moment of area | Geometric cross-sectional inertia I = int y^2 dA quantifying a beam's resistance to bending deflection around its neutral axis.
+    - Slope deflection method | Classical matrix-displacement precursor expressing beam end moments as linear functions of joint rotations, chord deflections, and fixed-end moments.
+    - Statically indeterminate | Structural system possessing more unknown support reactions or internal forces than equilibrium equations, requiring elastic compatibility equations to solve.
+    - Thermal stress | Internal mechanical stress generated inside a constrained elastic solid when nonuniform temperature changes prevent free thermal expansion.
+    - Voigt notation | Compact vector-matrix indexing collapsing symmetric 3x3 stress and strain tensors into 6-component vectors and the 4th-order stiffness tensor into a 6x6 matrix.
+  - Structural mechanics and shells | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Johnson's parabolic formula | Inelastic column-buckling critical-stress curve smoothly connecting yield strength for short columns to Euler's hyperbola for slender columns.
+    - Modified compression field theory | Smeared rotating-crack nonlinear constitutive model predicting shear stress-strain behavior and cracking in reinforced concrete plates and shells.
+    - Ogden–Roxburgh model | The Ogden-Roxburgh model is an approach published in 1999 which extends hyperelastic material models to allow for the Mullins effect.
+    - Stress resultants | Through-thickness integrals of continuum stress components across a beam, plate, or shell cross section yielding axial forces, shear forces, and bending moments.
+- Fluid simulation | Grid-based Navier-Stokes solvers, semi-Lagrangian advection, pressure projection, MAC grids, and hybrid PIC/FLIP/APIC liquid methods. | wiki=Computational_fluid_dynamics
+  - Boundary layers | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Prandtl condition | Boundary-layer separation criterion stating that steady incompressible laminar flow separates from a wall where the wall-normal velocity gradient du/dy vanishes.
+  - Coupling fluids and solids | Bridson ch. 11 two-way fluid-structure interaction and immersed boundary coupling between animated liquids and solid meshes. | wiki=Fluid–structure_interaction
+    - Immersed boundary method | Peskin's fluid-structure coupling technique spreading Lagrangian elastic-structure forces onto a fixed Cartesian fluid grid via smoothed delta kernels. | wiki=Immersed_boundary_method
+  - Dirichlet boundary condition | Constant atmospheric pressure condition applied at air-liquid interface cells during pressure projection of free-surface water. | wiki=Dirichlet_boundary_condition
+  - Eulerian fluid solvers | Bridson grid-based Navier-Stokes and Euler solvers using staggered MAC grids, Helmholtz projection, and pressure Poisson solves. | wiki=Fluid_animation
+    - Adaptive mesh refinement | Multi-resolution octree or block-structured grid concentrating fine cells near liquid surfaces and turbulent regions while coarsening calm interiors. | wiki=Adaptive_mesh_refinement
+    - Euler equations (fluid dynamics) | Inviscid limit of the Navier-Stokes equations neglecting viscosity, widely used in computer graphics for smoke, fire, and fast water splashes. | wiki=Euler_equations_(fluid_dynamics)
+    - Marker-and-cell method | Staggered Eulerian grid storing pressure at cell centers and velocity components on cell faces to prevent checkerboard pressure oscillations. | wiki=Marker-and-cell_method
+  - Fluid dynamics equations | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Added mass | Effective extra inertia experienced by a body accelerating through a fluid because it must simultaneously accelerate surrounding fluid volume.
+    - Barotropic fluid | Idealized fluid whose mass density is a single-valued function of pressure alone, causing isobars and isopycnals to coincide and baroclinic torque to vanish.
+    - Basset force | Unsteady viscous history force acting on an accelerating particle in a fluid due to lagging vorticity diffusion in its surrounding boundary layer.
+    - Batchelor scale | Smallest spatial length scale of passive scalar concentration fluctuations in turbulence below which molecular diffusion smears out scalar gradients.
+    - Bhatnagar–Gross–Krook operator | Single-relaxation-time kinetic collision operator replacing the full Boltzmann integral in lattice Boltzmann fluid solvers to recover Navier-Stokes viscosity.
+    - Bulk viscosity | Second viscosity coefficient quantifying irreversible dissipative normal stress during rapid isotropic volumetric compression or expansion of compressible fluids.
+    - Burgers' equation | Prototype scalar nonlinear advection-diffusion PDE u_t + u u_x = nu u_{xx} modeling shock steepening and viscous smoothing, linearized by the Cole-Hopf transform.
+    - Bypass transition | Subcritical laminar-to-turbulent boundary-layer transition triggered directly by finite-amplitude freestream disturbances bypassing linear Tollmien-Schlichting wave growth.
+    - Bénard–Marangoni convection | Surface-tension-driven hexagonal cellular convection in thin heated liquid layers with a free surface governed by the Marangoni number.
+    - Carreau fluid | Generalized Newtonian fluid model interpolating smoothly between constant zero-shear and infinite-shear viscosities across a power-law transition.
+    - Chapman–Jouguet condition | Sonic tangency condition determining the unique self-sustaining detonation wave speed where downstream flow is sonic relative to the shock front.
+    - Cole–Hopf transformation | Nonlinear logarithmic substitution u = -2 nu phi_x / phi converting the viscous Burgers equation exactly into the linear heat equation.
+    - Complex potential | Holomorphic function w(z) = phi(x, y) + i psi(x, y) combining velocity potential and stream function to solve 2D inviscid incompressible flows via conformal maps.
+    - Compressibility | Relative fractional volume compression -(1/V)(dV/dP) of a fluid under applied pressure distinguishing incompressible from compressible flow regimes.
+    - Contact angle | Equilibrium dihedral angle formed where a liquid-vapor interface meets a solid boundary, governed by Young's force-balance equation.
+    - Coriolis frequency | Inertial oscillation frequency f = 2 Omega sin(phi) measuring twice the local vertical component of planetary rotation rate in geophysical fluid dynamics.
+    - Courant number | Dimensionless advection ratio C = u Delta t / Delta x counting grid cells traversed per time step, constrained by the CFL stability bound.
+    - Detonation | Supersonic exothermic combustion wave coupling a leading shock wave directly to a trailing chemical reaction zone obeying Chapman-Jouguet conditions.
+    - Dynamic viscosity | Proportionality coefficient mu relating shear stress to transverse velocity gradient in a Newtonian fluid, governing internal viscous momentum diffusion.
+    - Ekman layer | Planetary or rotating-tank viscous boundary layer where Coriolis force balances pressure gradient and turbulent or viscous drag, producing the Ekman spiral.
+    - Ekman number | Dimensionless ratio Ek = nu / (2 Omega L^2) comparing viscous forces to Coriolis forces in rotating boundary-layer flows.
+    - Ekman pumping | Secondary vertical suction or injection velocity driven by convergence or divergence of mass transport inside a rotating viscous Ekman boundary layer.
+    - Ekman spiral | Helical vertical velocity profile in a rotating viscous boundary layer where surface wind stress balances Coriolis force and turbulent drag.
+    - Electrorheological fluid | Smart colloidal suspension whose apparent viscosity and yield stress increase reversibly by orders of magnitude under an applied electric field.
+    - External flow | In fluid mechanics, external flow is a flow that boundary layers develop freely, without constraints imposed by adjacent surfaces.
+    - Faxén's law | In fluid dynamics, Faxén's laws relate a sphere's velocity 𝐔 and angular velocity 𝛀 to the forces, torque, stresslet and flow it experiences under low Reynolds number (creeping flow) conditions.
+    - Flame ball | Flame balls refer to stationary premixed flame, spherical flame structures that exists due to the balance between radiant heat loss and diffusive-thermal effects.
+    - Flame speed | The flame speed is the measured rate of expansion of the flame front in a combustion reaction.
+    - Flame stretch | In combustion, flame stretch (K) is a quantity which measures the amount of stretch of the flame surface due to curvature and due to the outer velocity field strain.
+    - Flow tracer | A flow tracer is any fluid property used to track the flow velocity (i.e., flow magnitude and direction) and circulation patterns.
+    - Ginzburg–Landau equation | Complex amplitude envelope PDE governing weakly nonlinear spatiotemporal modulation of convective rolls and shear-flow instabilities above onset.
+    - Hagen–Poiseuille flow | Steady laminar viscous incompressible pressure-driven flow through a long straight circular tube exhibiting a quadratic radial velocity profile.
+    - Hydraulic jump | Abrupt standing shock-like transition in open-channel shallow-water flow from supercritical rapid flow to subcritical deeper slower flow.
+    - Hydrostatic equilibrium | Force-balance condition grad P = rho g in a stationary fluid where vertical pressure gradient balances gravitational body force exactly.
+    - Interfacial rheology | Study of viscoelastic shear and dilatational stress-strain responses confined to two-dimensional liquid-gas or liquid-liquid interfaces with adsorbed surfactants.
+    - Internal flow | In fluid mechanics, internal flow is a flow wherein the fluid is completely confined by inner surfaces of an item (e.g. a tube).
+    - Kovasznay flow | Exact analytical steady solution of the two-dimensional incompressible Navier-Stokes equations modeling the periodic laminar wake behind a grid.
+    - Kármán–Howarth equation | Exact dynamical equation for the two-point longitudinal velocity correlation function in homogeneous isotropic turbulence linking inertial transfer to viscous decay.
+    - Lagrangian particle tracking | Lagrangian particle tracking (LPT) is a method used in fluid mechanics to analyze the motion of particles when subjected to a flow field.
+    - Laminar flamelet model | The laminar flamelet model is a mathematical method for modelling turbulent combustion.
+    - Laplace equation for irrotational flow | Irrotational flow exists in any region of a fluid flow field where the curl of the velocity is zero.
+    - Lid-driven cavity | Standard incompressible Navier-Stokes benchmark solving viscous recirculating flow inside a square or cubic box driven by a tangentially sliding top wall.
+    - Lorentz force velocimetry | Lorentz force velocimetry (LFV) is a noncontact electromagnetic flow measurement technique.
+    - Magnetorheological fluid | Smart ferromagnetic particle suspension transforming rapidly from a viscous liquid to a viscoplastic Bingham solid under an applied magnetic field.
+    - Magnetorotational instability | The magnetorotational instability (MRI) is a fluid instability that causes an accretion disk orbiting a massive central object to become turbulent.
+    - Multigrid method | Optimal O(N) hierarchical iterative solver accelerating elliptic PDE convergence by smoothing high-frequency errors on fine grids and solving low-frequency modes on coarse grids.
+    - Navier–Stokes existence and smoothness | Millennium Prize problem asking whether smooth divergence-free 3D initial velocities always yield globally smooth finite-energy Navier-Stokes solutions.
+    - One-way wave equation | First-order hyperbolic PDE factored from the second-order wave equation to propagate acoustic or surface waves strictly along a single chosen direction.
+    - Orr–Sommerfeld equation | Fourth-order linear eigenvalue ODE governing the temporal or spatial stability of infinitesimal two-dimensional perturbations in parallel viscous shear flow.
+    - Oseen tensor | Fundamental Green's function tensor of the 3D incompressible Stokes equations giving the fluid velocity field induced by a point force.
+    - Pascal's law | Hydrostatic principle stating that an external pressure change applied anywhere to an enclosed incompressible fluid transmits undiminished throughout the fluid.
+    - Pathline | Actual spatial trajectory traced out over time by an individual Lagrangian fluid parcel moving with the local velocity field.
+    - Prandtl–Batchelor theorem | Inviscid-limit theorem proving that vorticity must be spatially uniform inside any steady two-dimensional closed-streamline eddy at vanishing viscosity.
+    - Rayleigh–Bénard convection | Buoyancy-driven cellular thermal convection arising in a horizontal fluid layer heated from below once the Rayleigh number exceeds its critical threshold.
+    - Rayleigh–Plesset equation | Second-order nonlinear ODE governing the radial oscillation and collapse dynamics of a spherical vapor bubble in an infinite incompressible liquid.
+    - Richtmyer–Meshkov instability | Impulsive shock-driven interfacial instability amplifying perturbations when a shock wave traverses an interface between fluids of different densities.
+    - Saffman–Taylor instability | Viscous fingering instability occurring when a less viscous fluid displaces a more viscous fluid inside a narrow Hele-Shaw cell or porous medium.
+    - Sod shock tube | Canonical one-dimensional Riemann-problem benchmark for compressible Euler solvers featuring a left rarefaction fan, contact discontinuity, and right shock wave.
+    - Squire's theorem | Hydrodynamic stability theorem proving that every unstable three-dimensional perturbation in parallel shear flow is preceded by a more unstable two-dimensional mode at lower Reynolds number.
+    - Stewartson layer | Vertical concentric nested shear layers of thicknesses E^{1/4} and E^{1/3} forming around cylinders or split boundaries in rapidly rotating fluids.
+    - Stokes boundary layer | Oscillatory viscous boundary layer formed adjacent to an oscillating wall or under surface waves with thickness scaling as sqrt(2 nu / omega).
+    - Stokes drift | Net second-order Lagrangian forward transport experienced by fluid parcels over a wave period in periodic surface gravity waves.
+    - Stokeslet | Singular fundamental solution of the linear Stokes equations representing the creeping velocity field driven by a localized point force in a viscous fluid.
+    - Streakline | Locus of all fluid particles that have passed sequentially through a single fixed spatial injection point over time.
+    - Stuart–Landau equation | Weakly nonlinear complex amplitude ODE governing supercritical or subcritical saturation of unstable hydrodynamic shear-flow modes near critical Reynolds number.
+    - Taylor–Goldstein equation | Second-order linear eigenvalue ODE governing linear inviscid stability of stratified parallel shear flows under buoyancy and gravity.
+    - Taylor–Green vortex | Analytical three-dimensional decaying vortex benchmark flow used to validate vorticity stretching, energy dissipation, and high-order CFD solvers.
+    - Taylor–Proudman theorem | Rotating-fluid theorem proving that slow steady inviscid barotropic flows at low Rossby number are uniform along the rotation axis, forming Taylor columns.
+    - Thermal wind | Vertical shear of geostrophic velocity in a rotating baroclinic fluid proportional to the horizontal temperature or density gradient.
+    - Torricelli's law | Inviscid efflux speed formula v = sqrt(2 g h) for incompressible fluid draining from a small orifice at depth h below a free surface.
+    - Upper-convected time derivative | Objective contravariant Lie derivative of a stress tensor advected and deformed by the velocity gradient in viscoelastic fluid mechanics.
+    - Young–Laplace equation | Capillary equilibrium relation Delta P = gamma (1/R_1 + 1/R_2) equating the pressure jump across a curved fluid interface to surface tension times mean curvature.
+  - Fluid instabilities | Buoyancy-driven Rayleigh-Taylor and shear-driven Kelvin-Helmholtz instabilities generating visual turbulence in fluid animation. | wiki=Rayleigh–Taylor_instability
+    - Kelvin-Helmholtz instability | Shear-layer instability rolling velocity discontinuities between adjacent fluid layers into iconic curling billow vortices in clouds and smoke. | wiki=Kelvin–Helmholtz_instability
+  - Fluid-implicit-particle method | Hybrid PIC variant transferring grid velocity increments rather than absolute velocities back to particles to preserve lively splashes. | wiki=Fluid_animation
+  - Free-surface tracking | Eulerian and hybrid methods for tracking liquid interfaces such as volume-of-fluid and marker particles (Bridson).
+    - Free surface | Moving liquid-air interface subject to constant atmospheric pressure and zero tangential shear stress, tracked by level sets or VOF. | wiki=Free_surface
+    - Volume of fluid method | Conservative free-surface tracking method storing per-cell liquid fill fractions to prevent volume loss in Eulerian fluid solvers. | wiki=Volume_of_fluid_method
+  - Helmholtz-Hodge decomposition | Orthogonal vector-field split separating any fluid velocity into a curl-free gradient component and a divergence-free solenoidal component. | wiki=Helmholtz_decomposition
+  - Incompressible fluid dynamics | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Blasius theorem | Complex-variable integral formula computing the net hydrodynamic force and pitching moment on a two-dimensional body in steady irrotational flow.
+    - D'Alembert's paradox | Result that steady inviscid incompressible potential flow past a closed body exerts zero net drag force on the body.
+    - Hele-Shaw flow | Stokes flow between two closely spaced parallel flat plates where depth-averaged velocity obeys Darcy's law with pressure as potential.
+    - Lubrication theory | Asymptotic reduction of the Navier-Stokes equations for thin fluid films yielding the Reynolds equation relating film thickness and pressure.
+    - Oseen equations | Linearized Navier-Stokes equations retaining convective inertia around a uniform freestream to correct Stokes flow far from a body.
+    - Stokes flow | Creeping viscous flow at vanishing Reynolds number where inertial terms are negligible and velocity and pressure satisfy linear Stokes equations.
+    - Taylor–Couette flow | Viscous flow confined in the annular gap between two concentric rotating cylinders, exhibiting toroidal Taylor vortices above a critical Taylor number.
+  - Lattice Boltzmann method | Mesoscopic kinetic fluid solver streaming and colliding discrete particle distributions on a regular lattice for easy GPU parallelism. | wiki=Lattice_Boltzmann_methods
+  - Level sets | Implicit surface tracking and signed-distance reinitialization methods for fluid interfaces.
+    - Eikonal equation | First-order nonlinear PDE norm(grad phi) = 1 satisfied by signed distance fields and solved efficiently by fast marching or fast sweeping. | wiki=Eikonal_equation
+    - Fast marching method | Dijkstra-like O(N log N) Eikonal solver reinitializing drifted fluid level-set grids back into accurate signed distance fields. | wiki=Fast_marching_method
+    - Fast sweeping method | Iterative Gauss-Seidel sweeping algorithm solving the Eikonal equation along alternating grid directions for level-set redistancing. | wiki=Fast_sweeping_method
+    - Level-set method | Implicit signed-distance surface representation tracking free-surface liquid boundaries cleanly through topological splashes and merges. | wiki=Level-set_method
+  - Marker-and-cell grid | Staggered Eulerian grid storing pressure at cell centers and velocity components on cell faces to eliminate checkerboard pressure oscillations. | wiki=Arakawa_grids
+  - Neumann boundary condition | Zero normal pressure-gradient condition imposed at impermeable solid walls so fluid neither penetrates nor detaches unphysically. | wiki=Neumann_boundary_condition
+  - Semi-Lagrangian advection | Unconditionally stable grid advection tracing characteristics backward in time and interpolating upstream fluid quantities. | wiki=Semi-Lagrangian_scheme
+    - BFECC advection | Back-and-forth error compensation and correction cancelling first-order semi-Lagrangian diffusion by reversing one backward advection step. | wiki=Semi-Lagrangian_scheme
+  - Shallow water | Height-field fluid simulation governed by depth-integrated shallow water equations.
+    - Shallow water equations | Depth-integrated 2D hyperbolic fluid PDEs simulating fast real-time ocean waves, puddles, and river surfaces without 3D grids. | wiki=Shallow_water_equations
+  - Turbulence | Vorticity dynamics, vortex stretching, and subgrid-scale turbulence modeling in fluid simulation.
+    - K-epsilon turbulence model | Two-equation RANS closure solving transport PDEs for turbulent kinetic energy k and its viscous dissipation rate epsilon.
+    - K-omega turbulence model | Two-equation RANS closure solving transport PDEs for turbulent kinetic energy k and specific dissipation rate omega with strong near-wall accuracy.
+    - Law of the wall | Universal logarithmic profile describing the mean streamwise velocity as a function of wall-normal distance in the overlap region of a turbulent boundary layer.
+    - Mixing length model | Prandtl's algebraic turbulence closure relating eddy viscosity to the mean velocity gradient and a characteristic transverse mixing distance.
+    - Reynolds stress | Apparent stress tensor -rho <u'_i u'_j> arising from convective momentum transport by turbulent velocity fluctuations in averaged flow equations.
+    - Reynolds-averaged Navier–Stokes equations | Time-averaged momentum equations for turbulent flow introducing the unclosed Reynolds stress tensor from velocity fluctuations.
+    - Spalart–Allmaras turbulence model | One-equation RANS model solving a single transport equation for a modified turbulent kinematic viscosity tailored to wall-bounded aerodynamics.
+    - Vortex ring | Toroidal self-propelling fluid eddy formed by impulsive jet ejection, widely used as a canonical test of numerical dissipation in smoke solvers. | wiki=Vortex_ring
+    - Vortex stretching | Three-dimensional amplification of vorticity when velocity gradients elongate vortex tubes, driving the turbulent energy cascade to fine scales. | wiki=Vortex_stretching
+    - Vorticity equation | Transport equation describing advection, stretching, tilting, and viscous diffusion of vorticity in a moving fluid. | wiki=Vorticity_equation
+  - Vortex dynamics | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Burgers vortex | Exact steady solution of the Navier-Stokes equations balancing inward radial advection and axial vortex stretching against viscous diffusion.
+    - Enstrophy | Domain integral of the squared vorticity magnitude measuring the intensity of rotational motion and viscous dissipation rate in a fluid flow.
+    - Hill's spherical vortex | Exact axisymmetric steady solution of the Euler equations with rotational vorticity proportional to radius inside a sphere and potential flow outside.
+    - Lamb–Oseen vortex | Exact axisymmetric solution of the two-dimensional Navier-Stokes equations describing a line vortex decaying radially by viscous diffusion.
+    - Rankine vortex | Axisymmetric two-dimensional vortex model combining solid-body rotation inside a core radius with an irrotational free vortex outside.
+    - Vortex sheet | Thin shear layer across which tangential fluid velocity jumps discontinuously, modeled as a surface distribution of vorticity.
+  - Vorticity confinement | Artificial curl-aligned body force reinjecting small-scale swirling smoke turbulence lost to numerical grid dissipation. | wiki=Vorticity
+    - Particle level-set method | Enright's hybrid surface tracker seeding escaped marker particles near interfaces to preserve thin liquid sheets and tiny splash droplets. | wiki=Level-set_method
+  - Waves and free-surface flow | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Acoustic admittance | Reciprocal of acoustic impedance measuring the complex ratio of acoustic volume velocity to pressure at a vibrating boundary or cavity.
+    - Brunt–Väisälä frequency | Natural buoyancy oscillation frequency N = sqrt(-(g/rho) d rho/dz) of a vertically displaced fluid parcel in a stably stratified fluid.
+    - Dispersion relation | Algebraic equation omega(k) linking wave frequency to wavenumber, determining phase speed, group velocity, and whether wave packets spread.
+    - Group velocity | Derivative d omega / dk of wave angular frequency with respect to wavenumber governing the propagation speed of wave-packet envelopes and wave energy.
+    - Helmholtz equation | Time-independent elliptic eigenvalue PDE (Delta + k^2) u = 0 governing monochromatic spatial wave amplitudes in acoustics and wave mechanics.
+    - Internal wave | Gravity wave propagating along density stratification gradients in the interior of a fluid rather than at its free surface, governed by Brunt-Väisälä frequency.
+    - Kelvin wave | Non-dispersive coastal or equatorial gravity wave trapped against a lateral boundary or equator by the balance of Coriolis force and pressure gradient.
+    - Perfectly matched layer | Artificial absorbing boundary layer surrounding a computational wave-simulation domain that attenuates outgoing waves with zero numerical reflection.
+    - Phase velocity | Ratio omega / k of angular frequency to wavenumber giving the propagation speed of individual constant-phase wave crests.
+    - Poincaré wave | Inertia-gravity wave in a rotating shallow-water fluid whose frequency exceeds the Coriolis frequency f due to combined rotational and gravitational restoring forces.
+    - Seiche | Standing free-surface gravity wave oscillation inside an enclosed or partially enclosed basin at discrete resonant eigenfrequencies.
+    - Sommerfeld radiation condition | Asymptotic far-field boundary condition ensuring scattered wave solutions of the Helmholtz equation are purely outgoing at infinity.
+    - Stokes wave | Periodic nonlinear irrotational surface gravity wave of permanent form on finite or deep water exhibiting sharpened crests and flattened troughs.
+    - Tsunami | Long-wavelength shallow-water gravity wave generated by impulsive seafloor displacement propagating at phase speed sqrt(g h) across ocean basins.
+- Particle methods | Smoothed particle hydrodynamics, material point method continuum transfer, and elastoplastic constitutive laws for snow, sand, and mud. | wiki=Material_point_method
+  - Continuum particle-grid methods | Hybrid Lagrangian-particle and Eulerian-grid continuum simulation tracking deformation gradients.
+    - Deformation gradient | Local Jacobian matrix F mapping rest-space material vectors to deformed world-space vectors in continuum mechanics and MPM. | wiki=Finite_strain_theory
+    - Material point method | Hybrid Lagrangian-Eulerian continuum solver tracking history-dependent deformation gradients on particles while computing forces on a background grid. | wiki=Material_point_method
+  - Granular simulation | Continuum MPM and discrete-element solvers modeling snow, sand, and elastoplastic granular media via Drucker-Prager and Mohr-Coulomb yield. | wiki=Material_point_method
+    - Discrete element method | Particle-scale mechanical solver resolving individual contact springs, friction, and rolling resistance for dense rock, grain, and powder piles. | wiki=Discrete_element_method
+    - Yield surface | Boundary in principal stress space separating reversible elastic deformation from irreversible plastic flow, such as von Mises or Drucker-Prager cones. | wiki=Yield_surface
+  - Return mapping algorithm | Stress-projection step snapping trial elastic stresses back onto the admissible yield surface during elastoplastic MPM or FEM updates. | wiki=Plasticity_(physics)
+  - Smoothing kernel (SPH) | Compactly supported radial weighting function such as cubic spline or Wendland kernel controlling SPH neighbor interpolation and stability. | wiki=Smoothed-particle_hydrodynamics
+    - Singular value decomposition plasticity | Clamping singular values of the deformation gradient F directly to enforce snow, clay, and mud elastoplastic yield limits cleanly. | wiki=Material_point_method
+- Rigid-body simulation | Inertia tensors, articulated constraints, impulse-based solvers, Coulomb friction cones, and linear complementarity contact formulations. | wiki=Rigid_body_dynamics
+  - Classical mechanics | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Canonical transformation | Phase-space coordinate transformation preserving the symplectic 2-form and Poisson brackets so Hamilton's equations retain their canonical form.
+    - Cayley–Klein parameters | Complex 2x2 SU(2) matrix entries parameterizing 3D rigid-body rotations without singularities, isomorphic to unit quaternions.
+    - Centrifugal force | Outward apparent inertial force -m omega x (omega x r) experienced in a rotating frame perpendicular to the rotation axis.
+    - Chaplygin sleigh | Canonical nonholonomic rigid-body benchmark of a planar sleigh with a knife-edge skate exhibiting asymptotic convergence to straight-line motion.
+    - Chasles's theorem (kinematics) | Kinematics theorem stating that every general 3D rigid-body displacement can be realized as a rotation about a unique screw axis combined with translation along it.
+    - Coriolis force | Velocity-dependent apparent inertial force -2 m (omega x v) acting on a body moving within a rotating reference frame.
+    - Gauss's principle of least constraint | Variational principle of classical mechanics stating that actual accelerations of a constrained system minimize the mass-weighted squared deviation from unconstrained accelerations.
+    - Generating function (physics) | Scalar function of mixed old and new phase-space coordinates whose partial derivatives implicitly define a canonical transformation.
+    - Hamilton's equations | First-order canonical phase-space ODEs dq/dt = dH/dp and dp/dt = -dH/dq governing symplectic time evolution of a Hamiltonian system.
+    - Herpolhode | Curve traced on the fixed invariable plane by the contact point of Poinsot's rolling inertia ellipsoid during torque-free rigid-body rotation.
+    - Inertia ellipsoid | Quadratic surface omega^T I omega = 1 whose principal semi-axes inversely measure the principal moments of inertia of a rigid body.
+    - Instantaneous center of rotation | Unique planar point of zero instantaneous velocity about which a rigid body undergoing general planar motion is instantaneously rotating.
+    - Linear motion | Linear motion, also called rectilinear motion, is one-dimensional motion along a straight line, and can therefore be described mathematically using only one spatial dimension.
+    - Mechanical energy | In physical science, mechanical energy is the sum of macroscopic potential and kinetic energies.
+    - Moment (physics) | A moment is a mathematical expression involving the product of a distance and a physical quantity such as a force or electric charge.
+    - Polhode | Closed curve traced on Poinsot's inertia ellipsoid by the instantaneous angular velocity vector during torque-free rigid-body motion.
+    - Routhian mechanics | Hybrid Lagrangian-Hamiltonian formulation applying a partial Legendre transform only to cyclic coordinates to eliminate conserved momenta cleanly.
+    - Virtual work | Infinitesimal work done by applied forces along constraint-compatible virtual displacements, vanishing in static equilibrium by d'Alembert's principle.
+    - Work (physics) | Line integral W = int F . dr of force along a particle's displacement path equal to the change in kinetic energy by the work-energy theorem.
+  - Contact handling | Articulated Featherstone dynamics, linear complementarity problems, Lagrange multipliers, restitution, and Coulomb friction cones. | wiki=Multibody_system
+    - Coefficient of restitution | Ratio of post-impact to pre-impact relative normal speed controlling bounciness from perfectly inelastic (0) to elastic (1) collisions. | wiki=Coefficient_of_restitution
+    - Contact manifold | Compact set of up to four persistent contact points and normals summarizing a face-face rigid collision for stable box stacking. | wiki=Collision_detection
+    - Impulse (physics) | Instantaneous finite change in linear and angular momentum J = integral F dt applied directly to rigid-body velocities during collisions. | wiki=Impulse_(physics)
+    - Lagrange multiplier | Accumulated per-constraint dual variable lambda tracked across XPBD iterations to solve elastic compliance accurately as an implicit Euler step. | wiki=Lagrange_multiplier
+  - Continuous-time articulated constraints | Holonomic ball-socket, hinge, slider, and cone-twist joint restrictions enforced via Lagrange multipliers or reduced coordinates. | wiki=Constraint_(mechanics)
+  - Euler's equations (rigid body) | Coupled nonlinear rotational ODEs capturing gyroscopic torque and intermediate-axis tumbling in free rigid bodies. | wiki=Euler's_equations_(rigid_body_dynamics)
+  - Friction | Tangential contact resistance models governing stick and slip in rigid-body dynamics.
+    - Coulomb friction | Piecewise dry-friction law bounding tangential traction inside a normal-force cone and distinguishing static sticking from kinetic sliding. | wiki=Friction
+  - Gyroscopic torque | Nonlinear omega x (I omega) cross-product term omitted in naive explicit integrators yet essential for spinning tops and intermediate-axis flips, handled stably via implicit gyroscopic updates. | wiki=Gyroscope
+  - Impulse-based dynamics | Rigid-body contact solver applying instantaneous velocity impulses to resolve collisions and resting stacks cleanly. | wiki=Collision_response
+  - Numerical integration of ODEs | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - CFL condition | Stability criterion restricting explicit time step size proportional to grid spacing divided by maximum wave or advection speed.
+    - Differential-algebraic system of equations | Coupled system of differential equations and algebraic kinematic constraints F(t, y, y') = 0 characterized by its differentiation index.
+    - Lie group integrator | Geometric ODE integrator such as Munthe-Kaas methods evolving rotations and rigid poses directly on SO(3) or SE(3) via the Lie exponential map.
+    - Order of convergence | Asymptotic exponent p quantifying how rapidly global numerical error shrinks as O(h^p) when step size h approaches zero.
+    - Rosenbrock methods | Linearly implicit Runge-Kutta methods avoiding nonlinear Newton iterations by reusing the analytical Jacobian at each stage for stiff ODEs.
+    - Variational integrator | Structure-preserving discrete-time integrator derived by discretizing Hamilton's action principle directly to guarantee symplecticity and discrete Noether momentum conservation.
+    - Velocity Verlet | Symplectic second-order integrator updating positions and velocities synchronously via half-step velocity kicks and force evaluations.
+  - Rigid body mechanics | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - D'Alembert's principle | Variational principle of dynamics stating that inertial and applied forces perform zero virtual work along all constraint-compatible virtual displacements.
+    - Holonomic constraints | Geometric constraints expressible as algebraic equations f(q, t) = 0 depending solely on generalized coordinates and time.
+    - Moment of inertia | Symmetric positive-definite tensor quantifying a rigid body's resistance to angular acceleration about arbitrary rotation axes.
+    - Painlevé paradox | Inconsistency or non-uniqueness of rigid-body contact solutions with Coulomb friction when friction exceeds a geometric threshold.
+    - Parallel axis theorem | Formula shifting a rigid body's inertia tensor from its center of mass to a parallel axis by adding mass times squared perpendicular offset.
+    - Twist (screw theory) | Six-dimensional spatial velocity vector combining angular velocity and linear velocity of a rigid body in screw theory and multibody dynamics.
+    - Wrench (screw theory) | Six-dimensional spatial force vector pairing net torque and net force acting on a rigid body, dual to spatial twists.
+  - Rigid-body dynamics | Equations of translational and rotational motion for rigid bodies under forces and torques.
+    - Prismatic joint | One-DOF slider constraint permitting pure translation along a single axis while locking all relative rotation and transverse motion. | wiki=Prismatic_joint
+    - Revolute joint | One-DOF hinge constraint aligning a common rotation axis and anchor point between two bodies, used for doors, wheels, and knees. | wiki=Revolute_joint
+  - Rigid-body kinematics | Newton-Euler equations, inertia tensors, quaternions, screw theory, and generalized coordinates for 3D rigid-body animation. | wiki=Rigid_body_dynamics
+    - Moment of inertia tensor | Symmetric 3x3 mass-distribution matrix linking angular velocity to angular momentum and governing rotational resistance about any axis. | wiki=Moment_of_inertia
+  - Sequential impulses | Projected Gauss-Seidel iterative constraint solver widely used in game physics engines to resolve contact and joint islands in O(n) time. | wiki=Collision_response
+    - Sleeping (rigid bodies) | Freezing low-energy rigid-body islands once linear and angular speeds stay below threshold to save CPU cycles and stop micro-drift. | wiki=Rigid_body_dynamics
+  - Warm starting (physics) | Seeding each frame's iterative contact solver with cached impulses from the previous frame to stiffen tall resting stacks. | wiki=Collision_response
+  - Lagrangian and Hamiltonian mechanics | Subdomain grouping within Physics simulation for graphics covering Lagrangian and Hamiltonian mechanics concepts and methods.
+    - Action-angle coordinates | Canonical coordinates (I, theta) for integrable Hamiltonian systems in which the Hamiltonian depends solely on conserved actions I and angles evolve linearly.
+    - Bertrand's theorem | Classical mechanics theorem proving that the inverse-square Kepler potential and isotropic harmonic oscillator are the only central potentials whose bounded orbits are all closed.
+    - Dirac structure | In mathematics a Dirac structure is a geometric structure generalizing both symplectic structures and Poisson structures, and having several applications to mechanics.
+    - Hamilton's characteristic function | Time-independent part W(q, P) of Hamilton's principal function separating conservative Hamilton-Jacobi equations into stationary orbits.
+    - Hamilton's principal function | Solution S(q, P, t) of the Hamilton-Jacobi equation generating a canonical transformation to constant momenta and positions.
+    - Runge–Lenz vector | Conserved vector pointing along the major axis of a Kepler orbit, generating the hidden SO(4) dynamical symmetry of bound inverse-square motion.

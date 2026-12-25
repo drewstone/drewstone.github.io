@@ -18,6 +18,7 @@ R | Refactoring UI | https://www.refactoringui.com/
         - Funnel drop-off vs rage-click / dead-click diagnostics | Combining quantitative step conversion funnels with session-replay rage-click heatmaps to pinpoint broken signifiers and confusing validation errors.
     - Counterfactual Replay and Hybrid Wizard-of-Oz Prototyping for Real-Time Agents | Evaluating multimodal interactive AI prototypes via counterfactual timeline replays before committing to full production engineering. | src=https://arxiv.org/abs/2510.06872 | frontier=2025
     - Biomechanical RL Prototyping for HCI Tasks (MyoInteract) | Simulating musculoskeletal human ergonomics via reinforcement learning to predict physical fatigue and reachability during hardware/spatial UI prototyping. | src=https://arxiv.org/abs/2602.15245 | frontier=2026
+    - System Usability Scale | John Brooke's widely benchmarked ten-item post-test questionnaire yielding a standardized 0-to-100 perceived-usability score for tracking release progress. | wiki=System_usability_scale | why=Canon: Brooke 1996; NN/g Glossary
   - Wireframe | Low-fidelity layout showing structure without visual design. | wiki=Website_wireframe
   - Mockup | Static high-fidelity visual of a screen. | wiki=Mockup
   - Prototype | Interactive model used to test flows before building. | wiki=Software_prototyping
@@ -36,6 +37,10 @@ R | Refactoring UI | https://www.refactoringui.com/
     - Opportunity Solution Tree (Teresa Torres) | Linking a measurable business outcome to user opportunities, candidate solutions, and assumption tests.
     - Problem-solution fit vs product-market fit | Distinguishing whether a prototype solves a real pain for early testers versus sustaining organic market pull.
     - Switching-cost forces diagram | Weighing push of current pain and pull of new value against habit inertia and migration anxiety.
+    - Functional requirement | Explicit specification of a behavior, capability, or action a digital product must support for its users. | wiki=Functional_requirement
+    - Problem statement | Sharp user-centered framing articulating who struggles with what real-world workflow, why it hurts, and what observable outcome defines success. | wiki=Problem_statement | why=Canon: Cooper, About Face, 4th ed., Ch. 4; NN/g
+    - Use case | Structured description of step-by-step interactions between a user role and a system to reach a concrete goal. | wiki=Use_case
+    - User story | Concise requirement statement framed from an end user's role, goal, and benefit to guide iterative interaction design. | wiki=User_story
   - User research synthesis | Turning raw interviews, session replays, and support tickets into prioritized product decisions.
     - Generative vs evaluative research | Exploring unmet workflows early versus testing specific prototypes for usability errors later.
     - Behavioral vs attitudinal evidence | Prioritizing what users actually do under real constraints over what they claim they would pay for in hypothetical surveys.
@@ -47,6 +52,7 @@ R | Refactoring UI | https://www.refactoringui.com/
     - Interactive clickable prototypes | Testing navigation clarity, microcopy, and multi-screen transitions with realistic data.
     - Coded spike prototypes | Building thin functional slices when interaction feel, latency, or real data edge cases determine viability.
     - Wizard-of-Oz testing | Simulating complex automation behind the scenes with human operators to validate user demand before building infrastructure.
+    - Paper prototyping | Hand-sketched index-card interface swapped manually by a facilitator during early user tests, encouraging blunt honest feedback because nothing looks precious. | wiki=Paper_prototyping
   - Value proposition and positioning | Articulating why a product wins for a specific audience compared to status-quo alternatives.
     - Core loop vs feature sprawl | Keeping the primary value-generating loop effortless instead of burying it beneath edge-case settings.
     - Feature creep and subtraction | Auditing rarely used features for removal so cognitive load and maintenance cost stay bounded.
@@ -61,6 +67,10 @@ R | Refactoring UI | https://www.refactoringui.com/
   - Outcome-oriented roadmaps | Framing quarterly bets around measurable user behavior changes rather than fixed feature-delivery checklists.
   - Service recovery paradox | Turning a gracefully handled failure with proactive communication and instant remediation into stronger user trust. | wiki=Service_recovery_paradox
   - First-principles workflow teardown | Questioning inherited paper-era forms and legacy approval steps before digitizing them verbatim.
+  - A Basis for Good Product Behavior | About Face 4e chapter 7 establishing interaction design principles, values, and reusable interaction design patterns. | wiki=Interaction_design_pattern
+    - Interaction design pattern | Reusable, proven interface solution addressing a recurring usability or workflow problem across digital products. | wiki=Interaction_design_pattern
+  - Designing for the Desktop | About Face 4e chapter 18 covering desktop windowing paradigms, MDI and SDI documents, and application menus. | wiki=Desktop_environment
+    - Single-document interface | Desktop windowing architecture dedicating one independent top-level OS window to each open document so users manage files directly on the desktop. | wiki=Multiple-document_interface
 - Interaction and interface | Core concepts and practitioner terminology spanning Affordance, Feedback, Microcopy, Empty state.
   - Affordance | Property that suggests how something can be used. | wiki=Affordance
     - Signifiers, feedback loops, and mental-model alignment | Coupling perceptible visual cues (Norman signifiers) with immediate state confirmation so users act accurately without reading manuals. | wiki=Affordance
@@ -95,6 +105,8 @@ R | Refactoring UI | https://www.refactoringui.com/
     - Breadcrumbs and spatial orientation | Showing ancestor path context in deep workspaces so users can jump back without losing mental bearings.
     - Faceted search and filter ergonomics | Combining free-text search with multi-select filters, live result counts, and one-click clear-all controls.
     - Persistent vs transient navigation | Keeping primary workspace switches pinned while tucking secondary settings into drawers or command palettes.
+    - Home page | Primary entry page of a website establishing site identity, value proposition, and top-level navigation cues. | wiki=Home_page | why=Canon: Krug, Don't Make Me Think, Ch. 7, The Home Page
+    - Tag cloud | Visual frequency-weighted cluster of clickable topic labels surfacing popular categories across a content site. | wiki=Tag_cloud | why=Canon: Cooper, About Face, 4th ed., Ch. 20, Designing for the Web
   - Onboarding and activation flows | Guiding new users cleanly from signup to their first meaningful outcome.
     - Empty-state coaching | Turning zero-data views into actionable launchpads with templates, sample projects, or one-click imports.
     - Contextual just-in-time tooltips | Introducing advanced shortcuts only at the moment a user encounters the relevant workflow rather than via upfront tour modals.
@@ -119,6 +131,7 @@ R | Refactoring UI | https://www.refactoringui.com/
     - Split-view and inspector sidebars | Keeping list context visible while editing details in a synchronized right-hand panel.
     - Resizable and collapsible panes | Letting users reclaim canvas width on smaller laptops while remembering preferred proportions across sessions.
     - Sticky headers and action bars | Pinning table column headers and primary save/filter controls cleanly during long vertical scrolls.
+    - Multiple-document interface | Desktop windowing posture hosting several child document windows simultaneously inside one parent application frame. | wiki=Multiple-document_interface
   - Data tables and bulk-action workflows | Designing high-volume operational lists without overwhelming users.
     - Multi-row selection and shift-click ranges | Supporting checkboxes, keyboard range selection, and a clear contextual bulk-action toolbar.
     - Inline cell editing vs detail drawer | Allowing rapid single-field tweaks directly in table cells while reserving complex multi-field edits for drawers.
@@ -142,6 +155,17 @@ R | Refactoring UI | https://www.refactoringui.com/
   - Command-bar discoverability | Pairing a prominent clickable search/command trigger with a clear keyboard shortcut badge so mouse users discover power workflows naturally.
   - Contextual empty-filter chips | Letting users remove individual active filters with one click on compact pill badges directly above results.
   - Optimistic inline creation | Appending a newly created item into the active list immediately while persisting asynchronously in the background.
+  - Adjustment handle | Draggable corner or edge vertex displayed on a selected object to scale, rotate, or reshape geometry directly. | wiki=Adjustment_handle | why=Canon: Cooper, About Face, 4th ed., Ch. 19, Direct Manipulation
+  - Combo box | Hybrid input uniting free-form filterable text entry with a structured dropdown suggestion list to tame massive option catalogs like countries or fonts. | wiki=Combo_box | why=Canon: Tidwell, Designing Interfaces, 3rd ed., Ch. 8; Cooper
+  - Cut, copy, and paste | Ubiquitous clipboard transfer idiom moving or duplicating selected content cleanly across documents and apps. | wiki=Cut,_copy,_and_paste | why=Canon: Cooper, About Face, 4th ed., Ch. 13, Idioms
+  - Desktop metaphor | Xerox PARC and Macintosh conceptual model mapping digital storage onto familiar physical office objects like folders, trash cans, and paper sheets. | wiki=Desktop_metaphor
+  - Hamburger button | Compact three-line icon button tucking secondary navigation links into an off-canvas drawer on narrow viewports while conserving header space. | wiki=Hamburger_button
+  - Infinite scrolling | Feed loading pattern that automatically appends additional items as the user approaches the bottom of the viewport. | wiki=Infinite_scrolling | why=Canon: Cooper, About Face, 4th ed., Ch. 20, Designing for the Web
+  - Interface metaphor | Visual and conceptual analogy borrowing familiar physical-world objects to help users predict digital behavior. | wiki=Interface_metaphor
+  - Marching ants | Animated dashed outline around a selected canvas region providing unmistakable visual feedback of active selection bounds. | wiki=Marching_ants | why=Canon: Cooper, About Face, 4th ed., Ch. 19, Direct Manipulation
+  - Menu bar | Persistent top-edge horizontal strip anchoring hierarchical pull-down command menus (File, Edit, View) at infinite-height Fitts's-law screen edge. | wiki=Menu_bar
+  - Point and click | Direct-manipulation interaction idiom positioning a screen cursor over a visual target and pressing a button to act. | wiki=Point_and_click | why=Canon: Cooper, About Face, 4th ed., Ch. 19, Direct Manipulation
+  - Radio button | Circular mutually exclusive option selector enforcing that exactly one choice within a small visible set can remain active at a time. | wiki=Radio_button
 - Design systems | Core concepts and practitioner terminology spanning Design system, Design token, Component, Atomic design.
   - Design system | Reusable components, tokens and guidelines for consistent products. | wiki=Design_system
   - Design token | Named, reusable design value such as a color, spacing or font size. | prompt=Define semantic design tokens like color-surface-raised instead of raw hex values.
@@ -171,6 +195,7 @@ R | Refactoring UI | https://www.refactoringui.com/
     - Roving tabindex in composite widgets | Letting arrow keys traverse toolbars, tabs, and menus while keeping a single Tab stop for the widget.
     - Screen-reader announcement hygiene | Using polite live regions for asynchronous status updates and assertive regions only for urgent errors.
     - Zoom and text-reflow resilience | Verifying layouts remain functional and avoid horizontal scrolling when users enlarge text size.
+    - Universal usability | Design ideal ensuring digital products remain effective and welcoming across diverse abilities, devices, and contexts. | wiki=Universal_usability
   - Documentation and living specs | Pairing interactive component playgrounds with do/don't usage rationale and edge-case notes.
     - Design-to-code parity | Keeping Figma variables and production CSS tokens synchronized from a single source of truth.
     - Visual regression testing | Capturing automated component screenshots across themes and states in CI to catch unintended pixel drift.
@@ -279,3 +304,163 @@ R | Refactoring UI | https://www.refactoringui.com/
   - Trust and verification signaling | Distinguishing verified identity, domain ownership, and paid subscriptions clearly so badges never mislead readers.
   - Onboarding social-graph cold start | Blending interest selection, contact import opt-ins, and curated community starter packs so day-one feeds feel alive.
   - Ephemeral vs permanent content norms | Matching content lifespan (stories, live chat, permanent archives) to how candidly participants want to share.
+- A design process for digital products | Goal-directed design methodology, sprints, prototyping, and workflow framing in Cooper chapter 1. | wiki=Interaction_design | why=Canon: Cooper, About Face, 4th ed., Ch. 1
+  - Core workflow | Highest-frequency end-to-end user task that a product exists to make effortless, receiving 80 percent of design polish and latency optimization. | wiki=Workflow | why=Canon: Cooper, About Face, 4th ed., Ch. 4
+  - Design sprint | Time-boxed five-day cross-functional cycle moving from problem mapping and sketching through rapid prototyping straight to live user testing. | wiki=Design_sprint
+  - Domain modeling | Mapping core business objects, relationships, and workflows before sketching individual interface screens. | wiki=Interaction_design | why=Canon: Cooper, About Face, 4th ed., Ch. 1
+  - Prototype fidelity | Deliberate calibration of visual polish and interactivity (low-fi sketch to high-fi coded build) matched strictly to the specific uncertainty being tested. | wiki=Prototype | why=Canon: Cooper, About Face, 4th ed., Ch. 7; NN/g
+- Design Details: Controls and Dialogs | Interactive UI widgets, menus, dialogs, inputs, and navigation controls in Cooper chapter 21. | wiki=Graphical_control_element | why=Canon: Cooper, About Face, 4th ed., Ch. 21
+  - Alert dialog | Modal dialog box notifying the user of a critical condition or irreversible action requiring acknowledgment before continuing. | wiki=Alert_dialog | why=Canon: Cooper, About Face, 4th ed., Ch. 21, Alerts
+  - Auto-complete | Predictive search dropdown surfacing verified matching titles, recent queries, and direct shortcut hits as the user types their first few letters. | wiki=Autocomplete | why=Canon: Tidwell, Designing Interfaces, 3rd ed., Ch. 8; NN/g
+  - Bottom sheet | Mobile drawer sliding smoothly up from the lower thumb zone to hold secondary actions, maps, or quick filters while preserving top context. | wiki=Modal_window | why=Canon: Material Design; Tidwell, Ch. 3
+  - Breadcrumb navigation | Secondary horizontal trail of ancestor links (Home > Category > Item) clarifying hierarchical depth and enabling one-click upward jumps. | wiki=Breadcrumb_navigation
+  - Bulk action bar | Contextual floating action strip appearing automatically whenever one or more table rows or cards are checked to enable rapid batch delete, tag, or export. | wiki=Toolbar | why=Canon: Tidwell, Designing Interfaces, 3rd ed., Ch. 6
+  - Check box | Square toggle control permitting independent binary selection of one or more non-exclusive options. | wiki=Check_box | why=Canon: Cooper, About Face, 4th ed., Ch. 21, Selection Controls
+  - Collapsible sidebar | Expandable left workspace navigation panel folding neatly into a slim icon rail so users reclaim maximum horizontal canvas width during deep focus work. | wiki=Sidebar_(computing) | why=Canon: Tidwell, Designing Interfaces, 3rd ed., Ch. 3
+  - Color picker | Direct-manipulation swatch and saturation-luminance inspector paired with hex/OKLCH text entry and live contrast ratio readout for precision styling. | wiki=Color_picker | why=Canon: Tidwell, Designing Interfaces, 3rd ed., Ch. 8
+  - Command palette | Keyboard-first searchable action launcher (Cmd+K) letting power users jump to any screen, setting, or command in milliseconds without menu hunting. | wiki=Command-line_interface
+  - Confirmation dialog | Modal interruption asking the user to explicitly verify an irreversible or high-impact action before execution proceeds. | wiki=Confirmation_dialog
+  - Disclosure triangle | Small rotatable arrow icon toggling visibility of nested details or sub-items in place. | wiki=Interaction_design | why=Canon: Cooper, About Face, 4th ed., Ch. 21
+  - Drag handle | Crisp six-dot grip signifier positioned beside reorderable list rows or dashboard widgets to communicate draggable rearrangement clearly at a glance. | wiki=Drag_and_drop | why=Canon: Tidwell, Designing Interfaces, 3rd ed., Ch. 6
+  - Drop zone | Dashed highlighted landing area activating smoothly on file drag-over to confirm exact upload acceptance and valid formats before mouse release. | wiki=Drag_and_drop | why=Canon: Tidwell, Designing Interfaces, 3rd ed., Ch. 8
+  - Drop-down menu | Collapsible selection control revealing a vertical list of choices when clicked while keeping the layout compact. | wiki=Drop-down_list
+  - Dropdown menu | Compact disclosure control that reveals a vertical list of selectable commands or options on click while conserving toolbar space. | wiki=Drop-down_list
+  - Faceted search | Search interface letting users progressively filter results across multiple orthogonal metadata dimensions. | wiki=Faceted_search | why=Canon: Cooper, About Face, 4th ed., Ch. 21, Filtering Controls
+  - File uploader | Forgiving attachment control combining drag-and-drop, native file picker, live per-file progress bars, and crisp retry or cancel controls. | wiki=Upload | why=Canon: Tidwell, Designing Interfaces, 3rd ed., Ch. 8
+  - Filter chip | Compact interactive pill displaying an active search facet with an explicit close icon so users see and clear applied filters in one glance. | wiki=Tag_(metadata) | why=Canon: Tidwell, Designing Interfaces, 3rd ed., Ch. 8; Material
+  - Floating action button | Prominent circular mobile action button hovering cleanly over the lower corner to spotlight a screen's single highest-value creation verb. | wiki=Material_Design | why=Canon: Material Design; Tidwell, Ch. 6
+  - Floating toolbar | Context-sensitive formatting bar appearing directly beside a text selection to minimize pointer travel. | wiki=Interaction_design | why=Canon: Cooper, About Face, 4th ed., Ch. 21
+  - Focus ring | High-contrast visible outline framing whichever button, link, or input currently holds keyboard focus for effortless non-pointer orientation. | wiki=Focus_(computing) | why=Canon: WCAG 2.2; NN/g Glossary
+  - Ghost button | Restrained outline-only secondary action button pairing clean border contrast with transparent fill so primary solid call-to-action buttons hold unmistakable visual focus. | wiki=Button_(computing) | why=Canon: NN/g Glossary; Material Design
+  - Graphical widget | Self-contained interactive interface control displaying state and accepting direct user manipulation. | wiki=Graphical_widget
+  - Icon button | Compact graphical trigger pairing a recognizable glyph with an accessible label or tooltip for dense toolbars. | wiki=Button_(computing) | why=Canon: Cooper, About Face, 4th ed., Ch. 21
+  - Input mask | Gentle automatic formatting guide inserting spaces, hyphens, or slashes cleanly as a user types phone numbers, dates, or card digits. | wiki=Input_mask | why=Canon: Tidwell, Designing Interfaces, 3rd ed., Ch. 8; Wroblewski
+  - Lightbox | Overlay dialog dimming the underlying page to display enlarged media or focused forms without navigating away. | wiki=Lightbox
+  - Master-detail | Two-pane productivity layout pairing a scrollable list of records on the left directly beside a rich live detail inspector on the right without page hops. | wiki=Master–detail_interface | why=Canon: Tidwell, Designing Interfaces, 3rd ed., Ch. 3; Cooper
+  - Megamenu | Spacious multi-column expandable navigation panel surfacing deep catalog categories, visual grouping, and clear typography in one hover or click without nested flyouts. | wiki=Drop-down_list | why=Canon: NN/g Glossary; Tidwell, Ch. 2
+  - Modal window | Foreground dialog overlay temporarily pausing underlying workspace interaction to focus attention on one critical confirmation or form task. | wiki=Modal_window
+  - Modeless dialog | Floating secondary window that allows the user to adjust parameters while continuing to interact directly with the main document. | wiki=Alan_Cooper | why=Canon: Cooper, About Face, 4th ed., Ch. 21, Modeless Dialogs
+  - Navigation bar | Primary persistent horizontal or bottom-edge link strip orienting users to top-level app sections and highlighting the active destination. | wiki=Navigation_bar
+  - Pagination | Dividing large auditable tables or search results into discrete numbered pages with explicit jump controls and stable row coordinates. | wiki=Pagination
+  - Popover | Lightweight anchored floating panel holding rich interactive controls (color picker, date range, quick share menu) right beside its trigger button. | wiki=Popover_(GUI) | why=Canon: Tidwell, Designing Interfaces, 3rd ed., Ch. 3; Apple HIG
+  - Progress indicator | Visual status cue (determinate bar, stepper, or layout-matched skeleton) communicating active background work and expected completion. | wiki=Progress_indicator
+  - Property sheet | Modeless or tabbed attribute inspector presenting an object's editable settings in categorized panes beside the main workspace. | wiki=Tab_(interface)
+  - Pull-to-refresh | Touch gesture dragging a scrollable list downward past its top edge to trigger a manual data reload. | wiki=Pull-to-refresh | why=Canon: Cooper, About Face, 4th ed., Ch. 21, Touch Controls
+  - Range slider | Dual-thumb track control letting users adjust bounded continuous intervals like price bands or brightness while seeing live numeric readouts. | wiki=Slider_(computing) | why=Canon: Tidwell, Designing Interfaces, 3rd ed., Ch. 8; Cooper
+  - Rich text toolbar | Focused inline or floating formatting strip surfacing bold, italic, headings, links, and lists cleanly right above selected prose without Word-style ribbon bloat. | wiki=Text_editor | why=Canon: Tidwell, Designing Interfaces, 3rd ed., Ch. 8
+  - Scroll bar | Track-and-thumb control indicating viewport position and allowing continuous scrolling through overflowing content. | wiki=Scroll_bar | why=Canon: Cooper, About Face, 4th ed., Ch. 21, Navigation Controls
+  - Search box | Universal text-input control pairing an unmistakable magnifying-glass signifier, clear-input button, and instant predictive suggestions. | wiki=Search_box
+  - Segmented control | Compact horizontal row of two to five mutually exclusive pill buttons switching active view modes or filter states cleanly in one tap. | wiki=Radio_button | why=Canon: Tidwell, Designing Interfaces, 3rd ed., Ch. 6; Apple HIG
+  - Selection handle | Small crisp corner and edge control dots framing a selected canvas shape to enable smooth direct resizing and rotation. | wiki=Graphical_control_element | why=Canon: Cooper, About Face, 4th ed., Ch. 14
+  - Side sheet | Slide-over inspector drawer anchored cleanly to the right viewport edge for editing item properties while keeping the main canvas visible beside it. | wiki=Modal_window | why=Canon: Tidwell, Designing Interfaces, 3rd ed., Ch. 3; Material
+  - Sidebar | Vertical panel anchored beside the primary workspace displaying navigation trees, tools, or contextual inspectors. | wiki=Sidebar_(computing) | why=Canon: Cooper, About Face, 4th ed., Ch. 21, Panes and Sidebars
+  - Sortable table | Structured data grid letting analysts click column headers to toggle ascending or descending sort order with unmistakable directional arrow cues. | wiki=Table_(information) | why=Canon: Tidwell, Designing Interfaces, 3rd ed., Ch. 7
+  - Spin box | Compact numeric input pairing an editable text field with paired up and down increment arrows. | wiki=Spinner_(computing) | why=Canon: Cooper, About Face, 4th ed., Ch. 21
+  - Spinbox | Numeric input control combining a text field with paired increment and decrement arrows for stepwise value adjustment. | wiki=Spinner_(computing)
+  - Split button | Dual-zone action control pairing one-click execution of the primary verb ("Save") directly beside a small chevron dropdown for alternate modes ("Save as template"). | wiki=Button_(computing) | why=Canon: Tidwell, Designing Interfaces, 3rd ed., Ch. 6; Cooper
+  - Split view | Side-by-side resizable dual-pane workspace letting users compare documents, preview code live, or drag items smoothly between panels. | wiki=Window_(computing) | why=Canon: Tidwell, Designing Interfaces, 3rd ed., Ch. 3
+  - Step indicator | Numbered horizontal milestone tracker crowning multi-step checkout or onboarding flows so users always see completed steps, current stage, and remaining effort. | wiki=Progress_bar | why=Canon: Tidwell, Designing Interfaces, 3rd ed., Ch. 2
+  - Sticky header | Top navigation bar or table column-header row locking neatly to the viewport top on vertical scroll so primary actions and column labels stay visible. | wiki=Navigation_bar | why=Canon: NN/g Glossary; Tidwell, Ch. 7
+  - Tab | File-folder-inspired header control allowing users to switch cleanly between multiple parallel documents or view panels inside one window. | wiki=Tab_(interface)
+  - Tag input | Interactive tokenizing text field turning typed keywords or email recipients into removable visual pills with inline autocomplete. | wiki=Tag_(metadata) | why=Canon: Tidwell, Designing Interfaces, 3rd ed., Ch. 8
+  - Time picker | Structured input control selecting hours, minutes, and meridiem cleanly without free-text parsing errors. | wiki=Interaction_design | why=Canon: Cooper, About Face, 4th ed., Ch. 21
+  - Tooltip | Brief hover- or focus-triggered micro-label clarifying an icon-only toolbar button without ever hiding essential form instructions inside it. | wiki=Tooltip | why=Canon: NN/g Glossary; Tidwell, Ch. 3
+  - Tree control | Expandable hierarchical list displaying nested folders or categories with disclosure triangles. | wiki=Interaction_design | why=Canon: Cooper, About Face, 4th ed., Ch. 21
+  - Typeahead | Live incremental search control narrowing matching commands, users, or records instantaneously with every single keystroke. | wiki=Autocomplete | why=Canon: Tidwell, Designing Interfaces, 3rd ed., Ch. 8; NN/g
+  - View switcher | Compact segmented toggle letting users flip the exact same underlying dataset cleanly between List, Kanban Board, Calendar, or Table layouts. | wiki=Graphical_control_element | why=Canon: Tidwell, Designing Interfaces, 3rd ed., Ch. 3
+  - Wizard | Step-by-step guided dialog sequence breaking a complex, infrequent configuration task into simple linear screens. | wiki=Wizard_(software) | why=Canon: Cooper, About Face, 4th ed., Ch. 21, Dialogs
+- Designing for Different Needs | Inclusive interface engineering covering keyboard focus, reduced motion, high-contrast modes, touch targets, right-to-left mirroring, and localization headroom. | wiki=Web_accessibility
+  - Personalization | Tailoring of interface content, defaults, or layout around an individual user's recorded preferences and behavior. | wiki=Personalization | why=Canon: Cooper, About Face, 4th ed., Ch. 16, Customizability
+  - Screen reader | Assistive software that converts interface semantics, text, and controls into synthesized speech or refreshable braille. | wiki=Screen_reader | why=Canon: Krug, Don't Make Me Think, Ch. 12, Accessibility
+  - User profile | Persistent collection of individual preferences, saved defaults, and identity settings governing a tailored workspace. | wiki=User_profile
+- Designing for the web | Interaction design patterns specific to browser-based applications, page navigation, and hypertext orientation. | wiki=Web_design | why=Canon: Cooper, About Face, 4th ed., Ch. 20, Designing for the Web
+  - Breadcrumb trail | Compact horizontal path of clickable ancestor links orienting users within deep hierarchical sites. | wiki=Interaction_design | why=Canon: Cooper, About Face, 4th ed., Ch. 20, Navigation & Breadcrumbs
+  - Contact page | Dedicated site destination providing direct communication channels, support forms, and physical location details. | wiki=Contact_page | why=Canon: Krug, Don't Make Me Think, Ch. 6, Navigation
+  - Footer | Bottom structural band of a web page holding secondary navigation, legal links, and persistent contact information. | wiki=Page_footer | why=Canon: Cooper, About Face, 4th ed., Ch. 20, Designing for the Web
+  - Hero image | Large prominent banner visual spanning the top of a web page to communicate primary brand identity and entry focus. | wiki=Hero_image | why=Canon: Cooper, About Face, 4th ed., Ch. 20, Designing for the Web
+  - Interstitial webpage | Full-page intermediate screen inserted before requested content, often causing friction when overused for promotions. | wiki=Interstitial_webpage | why=Canon: Cooper, About Face, 4th ed., Ch. 20, Designing for the Web
+  - Landing page | Targeted entry web page designed specifically to greet arriving visitors from a link or campaign and guide one core action. | wiki=Landing_page | why=Canon: Cooper, About Face, 4th ed., Ch. 20, Designing for the Web
+  - Scrolling | Continuous vertical or horizontal panning of a viewport to inspect content extending beyond the visible screen. | wiki=Scrolling
+  - Site map | Structured directory or visual outline enumerating a website's pages and navigational hierarchy. | wiki=Site_map
+  - Web banner | Rectangular promotional or announcement graphic anchored across the top or side margin of a web page. | wiki=Web_banner | why=Canon: Krug, Don't Make Me Think, Ch. 3, Billboard Design
+  - Web form | Interactive browser input layout collecting structured user data through text fields, selectors, and validation cues. | wiki=Form_(HTML) | why=Canon: Cooper, About Face, 4th ed., Ch. 20, Designing for the Web
+- Designing the Product: Framework and Refinement | Wireframes, sitemaps, card sorting, visual language, and style guides in Cooper chapter 5. | wiki=Information_architecture | why=Canon: Cooper, About Face, 4th ed., Ch. 5
+  - Content style guide | Shared UX-writing rulebook defining product voice, button verb casing, date/number formatting, and empathetic error-message patterns across every screen. | wiki=Style_guide | why=Canon: NN/g Glossary; Krug
+  - Findability | Structural information-architecture quality determining how reliably users locate specific pages, tools, or answers via browsing or search. | wiki=Findability | why=Canon: Rosenfeld & Morville, Information Architecture, 4th ed., Ch. 1
+  - Form factor | Physical screen size, input modality, and viewing distance defining the ergonomic envelope of a product. | wiki=Interaction_design | why=Canon: Cooper, About Face, 4th ed., Ch. 5
+  - Interactive prototype | Clickable simulation validating navigation clarity, transitions, and micro-interactions before production coding. | wiki=Software_prototyping | why=Canon: Cooper, About Face, 4th ed., Ch. 5
+  - Look and feel | Combined visual styling and interactive behavioral responsiveness that give a digital product its coherent identity. | wiki=Look_and_feel
+  - Software prototyping | Iterative creation of testable interactive models to validate workflows and refine interface details before engineering. | wiki=Software_prototyping
+  - Taxonomy | Structured top-down controlled hierarchy of unambiguous category labels governing navigation menus, faceted catalogs, and help centers. | wiki=Taxonomy | why=Canon: Rosenfeld & Morville, IA, 4th ed., Ch. 10
+  - Usability inspection | Structured evaluation family where interaction designers audit an interface against heuristics or task walkthroughs without recruiting end users. | wiki=Usability_inspection
+  - Visual language | Cohesive grammar of typography, color semantics, iconography, elevation, and motion choreography giving an entire product suite unmistakable unity. | wiki=Visual_language | why=Canon: Cooper, About Face, 4th ed., Ch. 17
+  - Website wireframe | Low-fidelity skeletal blueprint laying out page hierarchy, navigation zones, and functional priority before committing to visual styling. | wiki=Website_wireframe
+- Eliminating excise | Removing non-productive interface overhead, polite defaults, autosave, and modeless feedback in Cooper chapter 11. | wiki=Interaction_design | why=Canon: Cooper, About Face, 4th ed., Ch. 11
+  - Autosave | Continuous background persistence saving document edits automatically with a calm status indicator, eliminating manual Save anxiety. | wiki=Autosave
+  - Modeless feedback | Calm, inline, non-blocking status signal (such as an auto-save checkmark or subtle inline validation note) that informs without freezing workflow in a modal. | wiki=Feedback | why=Canon: Cooper, About Face, 4th ed., Ch. 11
+- Metaphors, idioms, and affordances | Interface metaphors, learned idioms, direct manipulation, and drag-and-drop in Cooper chapter 13. | wiki=Direct_manipulation_interface | why=Canon: Cooper, About Face, 4th ed., Ch. 13
+  - Direct manipulation interface | Ben Shneiderman's interaction paradigm representing domain objects visibly on screen for continuous physical dragging with immediate reversible feedback. | wiki=Direct_manipulation_interface
+  - Drag and drop | Direct-manipulation idiom where a user grabs an object with a pointer and releases it onto a target to move or apply it. | wiki=Drag_and_drop | why=Canon: Cooper, About Face, 4th ed., Ch. 19, Direct Manipulation
+  - Gestural interface | Touch, stylus, or mid-air motion interaction model mapping swipes, pinches, and flicks directly onto continuous physical viewport manipulations. | wiki=Gesture_recognition
+  - Keyboard shortcut | Key combination providing rapid direct invocation of commands for experienced users without traversing menus. | wiki=Keyboard_shortcut | why=Canon: Cooper, About Face, 4th ed., Ch. 10, Optimizing for Intermediates
+  - Manual affordance | Visual cue signaling that an interface object can be grasped, dragged, resized, or scrolled directly. | wiki=Affordance | why=Canon: Cooper, About Face, 4th ed., Ch. 13
+  - Marquee selection | Dragging a rectangular bounding box across a canvas to select multiple spatial objects simultaneously. | wiki=Direct_manipulation_interface | why=Canon: Cooper, About Face, 4th ed., Ch. 13
+  - Mouseover | Hover interaction state revealing preview styling, tooltips, or secondary controls when a pointer rests over a target. | wiki=Mouseover
+  - Neumorphism | Soft-extruded UI visual style using subtle dual-tone shadows to make controls appear molded from the background plane. | wiki=Neumorphism
+  - Resize handle | Corner or edge control point on a selected frame signaling direct dimensional scaling via dragging. | wiki=Direct_manipulation_interface | why=Canon: Cooper, About Face, 4th ed., Ch. 13
+  - Voice user interface | Conversational spoken interaction paradigm pairing speech recognition with concise audio prompts for hands-free driving, kitchen, and smart-home tasks. | wiki=Voice_user_interface
+  - Zooming user interface | Infinite spatial canvas paradigm replacing nested windows with continuous semantic pan-and-zoom traversal across overview and detail levels. | wiki=Zooming_user_interface
+- Modeling users: personas and goals | Primary personas, anti-personas, and perpetual intermediates in Cooper chapter 3. | wiki=Persona_(user_experience) | why=Canon: Cooper, About Face, 4th ed., Ch. 3
+  - Anti-persona | Explicit out-of-scope user profile defined upfront to stop teams from bloating a focused product with conflicting edge-case requirements. | wiki=Persona_(user_experience) | why=Canon: Cooper, About Face, 4th ed., Ch. 3
+  - Customer persona | Buyer or administrator archetype whose purchasing and deployment goals differ from the day-to-day end user. | wiki=Persona_(user_experience) | why=Canon: Cooper, About Face, 4th ed., Ch. 3
+  - Experience goal | Emotional quality a user wants to feel while using a product, such as feeling confident, smart, or in control. | wiki=Persona_(user_experience) | why=Canon: Cooper, About Face, 4th ed., Ch. 3
+  - Primary persona | Single decisive user archetype whose workflow needs must be completely satisfied by an interface without breaking secondary personas' essential tasks. | wiki=Persona_(user_experience) | why=Canon: Cooper, About Face, 4th ed., Ch. 3
+  - Secondary persona | User archetype whose needs are mostly satisfied by the primary persona's interface with minor additional accommodations. | wiki=Persona_(user_experience) | why=Canon: Cooper, About Face, 4th ed., Ch. 3
+  - User modeling | Systematic representation of user goals, skills, and behavioral traits used to guide interaction decisions. | wiki=User_modeling
+  - User persona | Research-grounded archetypal user profile synthesizing behavioral goals, workflows, and pain points to align product teams around concrete human needs. | wiki=Persona_(user_experience)
+- Optimizing for intermediates | Designing primary workflows for perpetual intermediates while keeping onboarding gentle and expert shortcuts accessible in Cooper chapter 10. | wiki=Interaction_design | why=Canon: Cooper, About Face, 4th ed., Ch. 10
+  - Perpetual intermediate | Cooper's key insight that most users quickly graduate past beginner tutorials yet rarely become full experts, so UIs should optimize first for intermediates. | wiki=Alan_Cooper | why=Canon: Cooper, About Face, 4th ed., Ch. 2
+  - User onboarding | Guided initial product experience helping new users reach their first meaningful outcome without overwhelming detail. | wiki=User_onboarding
+- Platform and posture | Sovereign, transient, and daemonic postures plus interface modes and focus states in Cooper chapter 9. | wiki=Mode_(user_interface) | why=Canon: Cooper, About Face, 4th ed., Ch. 9
+  - Focus | Active keyboard-input target state highlighted by a crisp visible focus ring so keyboard and assistive-tech users always know which control responds. | wiki=Focus_(computing)
+  - Interactive kiosk | Dedicated public touchscreen terminal designed with transient posture for rapid walk-up self-service tasks. | wiki=Interactive_kiosk
+  - Kiosk posture | Dedicated walk-up public-terminal interface posture designed for first-time transient users with large touch targets and zero prior training. | wiki=Kiosk_software
+  - Mode | Distinct operational state in which identical user inputs trigger different actions, requiring clear visual signifiers to prevent mode errors. | wiki=Mode_(user_interface)
+  - Selection | Highlighted subset of text, list items, or canvas objects currently targeted for batch formatting, dragging, or command execution. | wiki=Selection_(user_interface)
+  - Sovereign posture | Full-screen primary workspace posture (like Figma, IDEs, or spreadsheets) monopolizing user attention for hours of rich, dense daily craft. | wiki=Alan_Cooper | why=Canon: Cooper, About Face, 4th ed., Ch. 9
+  - Transient posture | Focused, short-burst utility posture (calculators, quick timers, system dialogs) designed for single-task speed, oversized clarity, and instant dismissal. | wiki=Alan_Cooper | why=Canon: Cooper, About Face, 4th ed., Ch. 9
+- Preventing errors and informing decisions | Modeless feedback, inline validation, undo safeguards, and confirmation patterns preventing user mistakes in Cooper chapter 15. | wiki=Interaction_design | why=Canon: Cooper, About Face, 4th ed., Ch. 15
+  - Inline validation | Immediate field-level form feedback highlighting typos or formatting slips right beside the input after blur rather than dumping a top-of-page error wall on submit. | wiki=Data_validation | why=Canon: NN/g Glossary; Wroblewski
+  - Rich modeless feedback | Continuous live status display embedded in the workspace showing word counts, sync state, or validation inline. | wiki=Interaction_design | why=Canon: Cooper, About Face, 4th ed., Ch. 15
+  - Use error | Operational mistake arising from a mismatch between user expectations and interface behavior rather than negligence. | wiki=Use_error
+- Setting the vision: scenarios and design requirements | Context scenarios, key path walkthroughs, and functional and data requirements in Cooper chapter 4. | wiki=Interaction_design | why=Canon: Cooper, About Face, 4th ed., Ch. 4
+  - Context scenario | High-level day-in-the-life narrative describing how a persona achieves goals before any UI widgets are specified. | wiki=Interaction_design | why=Canon: Cooper, About Face, 4th ed., Ch. 4
+  - Key path scenario | Detailed step-by-step walkthrough of the most frequent primary workflows connecting a persona to core product value. | wiki=Interaction_design | why=Canon: Cooper, About Face, 4th ed., Ch. 4
+- Understanding the problem: design research | Contextual inquiry, ethnographic interviews, diary studies, and affinity synthesis in Cooper chapter 2. | wiki=User_research | why=Canon: Cooper, About Face, 4th ed., Ch. 2
+  - Affinity diagram | Bottom-up qualitative synthesis clustering raw interview quotes and observations onto emergent theme walls to surface root user insights. | wiki=Affinity_diagram
+  - Card sorting | Information-architecture method asking users to cluster navigation topics into natural groups (open) or assign them to proposed buckets (closed). | wiki=Card_sorting
+  - Concept testing | Early-stage generative evaluation showing lightweight storyboards or low-fi prototypes to target users to validate whether a proposed value proposition truly resonates. | wiki=Concept_testing | why=Canon: NN/g Glossary; Torres
+  - Contextual inquiry | Field research method observing practitioners live inside their real workplace while asking brief clarifying questions to uncover tacit workarounds. | wiki=Contextual_inquiry
+  - Contextual interview | Field interview conducted right inside a participant's natural home or desk environment so physical workarounds, sticky notes, and interruptions surface honestly. | wiki=Contextual_inquiry | why=Canon: Cooper, About Face, 4th ed., Ch. 2; NN/g
+  - Diary study | Multi-day longitudinal field method asking participants to log brief photos, voice notes, or screen captures whenever a product trigger arises organically in daily life. | wiki=Diary_study | why=Canon: NN/g Glossary
+  - Empathy map | Collaborative synthesis chart organizing what research participants say, think, do, and feel during a task. | wiki=Empathy_map | why=Canon: Cooper, About Face, 4th ed., Ch. 2, Qualitative Research
+  - Ethnographic interview | On-site observational interview watching users perform real tasks in their native work environment. | wiki=User_research | why=Canon: Cooper, About Face, 4th ed., Ch. 2
+  - Ethnography | Field research practice of observing users in their natural work or living environments to uncover tacit habits, workarounds, and unspoken goals. | wiki=Ethnography
+  - Field observation | Quiet in-situ shadowing watching real practitioners perform daily workflows amidst actual desk clutter, noise, and interruptions to spot unmet needs. | wiki=Ethnography | why=Canon: Cooper, About Face, 4th ed., Ch. 2; NN/g
+  - Focus group | Moderated group discussion gathering qualitative attitudes and reactions, noted by Cooper as unsuitable for observing actual task behavior. | wiki=Focus_group | why=Canon: Cooper, About Face, 4th ed., Ch. 2, index 'focus groups'
+  - Interview guide | Focused open-ended conversation outline steering user interviews toward real past stories and concrete artifacts rather than hypothetical leading questions. | wiki=Semi-structured_interview | why=Canon: Cooper, About Face, 4th ed., Ch. 2; Torres
+  - Qualitative research | Field interviews and contextual observation used in early product discovery to uncover user goals, mental models, and pain points. | wiki=Qualitative_research
+  - Service blueprint | Cross-channel diagram mapping frontstage customer actions, backstage employee processes, and supporting systems over time. | wiki=Service_blueprint | why=Canon: Cooper, About Face, 4th ed., Ch. 2, Design Research
+  - Stakeholder interview | Structured kickoff conversation with product, engineering, and business leaders to capture constraints and priorities. | wiki=User_research | why=Canon: Cooper, About Face, 4th ed., Ch. 2
+  - Subject matter expert | Experienced practitioner or domain specialist interviewed early to map industry terminology and edge cases. | wiki=User_research | why=Canon: Cooper, About Face, 4th ed., Ch. 2
+  - Task analysis | Structured decomposition of the exact steps, decisions, artifacts, and edge conditions a user navigates to accomplish a real-world objective. | wiki=Task_analysis | why=Canon: Cooper, About Face, 4th ed., Ch. 3; NN/g
+  - User analysis | Structured research step profiling target user demographics, domain expertise, environment, and core tasks. | wiki=User_analysis
+- Usability testing on 10 cents a day | Discount usability testing, think-aloud sessions, heuristic evaluation, and usability metrics in Krug chapter 9. | wiki=Usability_testing | why=Canon: Krug, Don't Make Me Think, 3rd ed., Ch. 9
+  - First-click testing | Fast quantitative navigation benchmark measuring whether users' very first click on a wireframe heads down the correct path toward their goal. | wiki=Usability_testing | why=Canon: NN/g Glossary
+  - Five-second test | Rapid first-impression evaluation flashing a landing screen for five seconds and asking participants what the product does and what stood out most in practice. | wiki=Usability_testing | why=Canon: NN/g Glossary
+  - Guerrilla testing | Rapid, low-cost hallway or coffee-shop usability check testing early sketches with five passersby in an afternoon to catch glaring flaws fast. | wiki=Usability_testing | why=Canon: Krug, Don't Make Me Think, Ch. 9
+  - Hallway testing | Informal ten-minute usability sanity check recruiting nearby colleagues outside the immediate project team to spot obvious label blind spots early. | wiki=Usability_testing | why=Canon: Krug, Don't Make Me Think, Ch. 9; NN/g
+  - Moderated testing | Live facilitator-guided usability session allowing researchers to probe unexpected user mental models and clarify follow-up reactions in real time. | wiki=Usability_testing | why=Canon: NN/g Glossary; Krug, Ch. 9
+  - Severity rating | Structured 0-to-4 prioritization scale ranking usability findings by frequency, task impact, and persistence so engineering fixes catastrophic blockers first. | wiki=Usability_testing | why=Canon: Nielsen 1994; NN/g Glossary
+  - Task completion rate | Fundamental summative usability metric recording the exact percentage of test participants who finish a target workflow accurately without assistance. | wiki=Usability_testing | why=Canon: NN/g Glossary; Krug
+  - Time on task | Quantitative efficiency metric measuring how many seconds representative users take to complete a core workflow cleanly from start to finish. | wiki=Usability_testing | why=Canon: NN/g Glossary

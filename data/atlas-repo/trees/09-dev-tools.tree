@@ -259,3 +259,313 @@ R | Wikipedia: Audit trail | https://en.wikipedia.org/wiki/Audit_trail
     - Environment visual polarity (Prod = bold red/amber top banner + explicit prod confirmation; Dev/Staging = calm neutral) | Making it visually IMPOSSIBLE to confuse a production database console with staging.
     - Typed-name confirmation & cooldown friction | Requiring the user to type the exact cluster/repo name ("prod-us-east-1") before irreversible deletion, while keeping harmless everyday actions friction-free.
     - Rate-limited / canary bulk-action execution | Executing batch operations over 10,000 items progressively with live progress, error-rate auto-pause, and one-click Cancel/Revert.
+- A Simple Syntax-Directed Translator | Canonical concepts covered in Compilers: Principles, Techniques, and Tools (Aho et al.) (Ch. 2: A Simple Syntax-Directed Translator).
+  - Postfix notation | Parenthesis-free reverse Polish expression representation placing each operator immediately after its operands for direct stack-machine evaluation. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+- Code Generation | Canonical concepts covered in Compilers: Principles, Techniques, and Tools (Aho et al.) (Ch. 8: Code Generation).
+  - Chaitin's algorithm | Classic simplify-and-select heuristic for graph-coloring register allocation with spill-cost prioritization. | wiki=Chaitin's_algorithm
+  - DAG representation of basic blocks | Local basic-block directed acyclic graph merging identical value-producing subexpressions to guide local common-subexpression elimination and instruction selection. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Dynamic compilation | Runtime code-generation strategy compiling bytecode or intermediate representations on demand using live type and branch feedback. | wiki=Dynamic_compilation
+  - Graph-coloring register allocation | Global register allocator modeling simultaneous live variables as an interference graph and assigning physical registers via k-coloring heuristics. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Next-use information | Backward basic-block scan recording whether each variable is live and which instruction next reads it to guide local register spilling. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Sethi-Ullman algorithm | Bottom-up expression-tree labeling algorithm computing the minimum number of registers needed to evaluate an expression without spills. | wiki=Sethi–Ullman_algorithm
+  - Translation unit | Single preprocessed source file along with its included headers compiled together by a C or C++ compiler into one object file. | wiki=Translation_unit_(programming)
+  - Transpiler | Source-to-source compiler translating code from one high-level language or syntax dialect into another equivalent high-level language. | wiki=Source-to-source_compiler
+- Customizing Git | Canonical concepts covered in Pro Git (Chacon & Straub) (Ch. 8: Customizing Git).
+  - ANSI escape code | In-band control sequence embedded in terminal output streams to control cursor position, colors, styling, and screen clearing. | wiki=ANSI_escape_code
+  - Artifact registry | Versioned storage service hosting built packages, container images, and binary releases for CI/CD pipelines.
+  - Build automation | Tooling orchestrating compilation, linking, testing, and artifact packaging reproducibly from declarative dependency graphs. | wiki=Build_automation
+  - Continuous testing | Automated pipeline practice running fast unit, integration, and security checks on every commit to give immediate risk feedback. | wiki=Continuous_testing
+  - Dependency graph | A directed acyclic graph modeling compile, link, and runtime relationships between packages, modules, and build targets. | wiki=Dependency_graph
+  - Exit code | A compact numeric status returned by a CLI command (0 for success, non-zero for specific error classes) enabling reliable shell composition. | wiki=Exit_status
+  - Git attributes | Path-specific rules in .gitattributes configuring line-ending normalization, custom diff drivers, merge strategies, and export exclusions per file pattern. | src=https://git-scm.com/book/en/v2
+  - Git hooks | Event-driven client-side and server-side scripts in .git/hooks triggered automatically on commit, push, rebase, or receive to enforce lint and policy checks. | src=https://git-scm.com/book/en/v2
+  - Hot module replacement | Patching updated JavaScript or UI modules directly into a running browser or app runtime without losing live component state or performing a full page reload. | wiki=Hot_swapping
+  - Incremental build | Build execution that recompiles only targets whose transitive inputs changed since the previous build.
+  - Man page | Structured offline Unix reference documentation organized into numbered sections covering command syntax, flags, exit codes, and examples. | wiki=Man_page
+  - Module bundler | A build tool resolving an application's dependency graph and packaging modules into optimized browser or server chunks. | wiki=Web_development
+  - Test harness | The automated runner, fixture setup, assertion library, and reporting engine that executes a test suite and captures failure diagnostics. | wiki=Test_harness
+  - Test impact analysis | Mapping historical per-test code coverage to source files so pre-merge CI prioritizes or runs only tests exercised by changed lines, slashing feedback latency. | wiki=Regression_testing
+  - Text-based user interface | Interactive full-screen terminal interface drawing panels, tables, and keyboard-driven widgets using character cells and escape sequences. | wiki=Text-based_user_interface
+  - Tree shaking | Statically analyzing ES module import/export graphs at build time to strip unused library exports before shipping JavaScript bundles to users. | wiki=Tree_shaking
+- Distributed Git | Canonical concepts covered in Pro Git (Chacon & Straub) (Ch. 5: Distributed Git).
+  - Cherry-pick commit | Git operation computing the diff introduced by a single existing commit on another branch and applying it as a new commit on the current branch. | src=https://git-scm.com/book/en/v2
+  - Cohesion | Degree to which elements inside a single module belong together around one clear responsibility. | wiki=Cohesion_(computer_science)
+  - Coupling | Measure of structural interdependence across software modules; lower coupling narrows failure blast radius and simplifies isolated unit testing. | wiki=Coupling_(computer_programming)
+  - Cyclomatic complexity | Graph-theoretic code metric counting linearly independent control-flow paths in a function to estimate testing effort and maintenance risk. | wiki=Cyclomatic_complexity
+  - Dependency lockfile | Committed manifest pinning exact transitive dependency versions and cryptographic checksums for deterministic installs.
+  - Diamond dependency | A package-graph conflict where two libraries depend on incompatible major versions of the same shared third library. | wiki=Dependency_hell
+  - Git cherry-pick | Targeted Git operation replaying the patch diff of one specific commit onto the current branch tip as a new commit. | src=https://git-scm.com/book/en/v2
+  - git format-patch | Git command serializing a range of commits into numbered RFC-2822 email patch files preserving authorship metadata for mailing-list review and git am replay. | src=https://git-scm.com/book/en/v2
+  - Pull request | A versioned change proposal bundling commits, diff annotations, CI check statuses, and peer approvals prior to merging into a protected branch. | wiki=Code_review
+  - Semantic versioning | A three-part MAJOR.MINOR.PATCH version contract signaling breaking, backward-compatible feature, and bug-fix changes explicitly. | wiki=Software_versioning
+  - Software bill of materials | Machine-readable inventory listing every direct and transitive library, version, and license embedded in a built software artifact. | wiki=Software_supply_chain
+  - Software composition analysis | Auditing lockfiles and container layers automatically against CVE databases and license policies to flag vulnerable third-party libraries. | wiki=Software_supply_chain
+  - Strangler Fig pattern | Incremental migration strategy routing specific features to a new system while gradually retiring the legacy system.
+  - Supply chain attack | Security compromise targeting upstream open-source packages, build runners, or dependency registries to inject malicious code into downstream builds. | wiki=Supply_chain_attack
+  - Technical debt | Accumulated future maintenance and velocity cost incurred by choosing expedient short-term implementations over cleaner designs. | wiki=Technical_debt
+  - Transitive dependency | An indirect library pulled in by one of your direct dependencies, representing a major source of version conflicts and supply-chain risk. | wiki=Package_manager
+  - Virtual environment | An isolated per-project directory of language runtimes and installed packages preventing global dependency collisions across repositories. | wiki=Package_manager
+- Getting Started | Canonical concepts covered in Pro Git (Chacon & Straub, 2e) (Ch. 1: Getting Started).
+  - Distributed version control | A VCS model where every developer's local clone contains the entire commit graph and object history, enabling offline commits and instant branching. | wiki=Distributed_version_control
+- Git Basics | Canonical concepts covered in Pro Git (Chacon & Straub) (Ch. 2: Git Basics).
+  - Annotated tag | Full Git object storing a tagger identity, date, message, and optional GPG signature pointing to a release commit. | src=https://git-scm.com/book/en/v2
+  - Bisect | Binary-searching a repository's commit history automatically against a pass/fail script to pinpoint the exact commit that introduced a regression. | wiki=Bisection_(software_engineering)
+  - Blame annotation | Line-by-line file provenance view (git blame) showing which commit and author last modified each line. | src=https://git-scm.com/book/en/v2
+  - Cherry-pick | Applying the diff of a single specific commit onto another branch, commonly used for surgical hotfix backports onto release branches. | wiki=Git
+  - Commit hash | Cryptographic SHA-1 or SHA-256 content digest uniquely and immutably identifying a Git commit object and its entire ancestral history. | src=https://git-scm.com/book/en/v2
+  - Detached HEAD | Repository state where HEAD points directly to a commit hash rather than a named branch ref.
+  - Detached HEAD state | Git repository state in which HEAD points directly to a raw commit hash rather than a named branch reference, leaving new commits unreferenced if switched away. | src=https://git-scm.com/book/en/v2
+  - Double-dot notation | Git revision range syntax (A..B) enumerating commits reachable from the second reference while excluding commits already reachable from the first reference. | src=https://git-scm.com/book/en/v2
+  - Fast-forward merge | Merge completed simply by advancing the target branch pointer forward when no divergent commits exist.
+  - Git diff | Line-level patch comparison inspecting unstaged working-directory edits against the staging index, staged changes against HEAD, or differences across commits. | src=https://git-scm.com/book/en/v2
+  - Git LFS | Large File Storage replacing bulky binary assets in Git with tiny text pointer files backed by external blob storage to keep clone speeds fast. | wiki=Git
+  - Git reflog | Local journal recording every update to HEAD and branch tips, allowing recovery of lost or force-pushed commits.
+  - Git stash | Temporarily shelving uncommitted working-tree changes on a local stack so you can switch branches cleanly.
+  - Git submodule | Embedding a separate Git repository pinned to a specific commit inside a parent repository tree.
+  - Git worktree | Git feature enabling multiple branches of the same repository to be checked out simultaneously in separate directories.
+  - HEAD reference | Symbolic Git pointer identifying the currently checked-out branch or detached commit. | src=https://git-scm.com/book/en/v2
+  - Index file | Binary .git/index cache storing file stat metadata and blob hashes for the current staging area. | wiki=Database_index
+  - Interactive rebase | Git workflow (git rebase -i) for rewriting, squashing, reordering, or dropping commits before merging a branch.
+  - Lightweight tag | Simple unannotated Git reference file pointing directly to a specific commit SHA without creating a separate tag object in the object database. | src=https://git-scm.com/book/en/v2
+  - Merge base | Most recent common ancestor commit shared by two diverging branches during a three-way merge. | src=https://git-scm.com/book/en/v2
+  - Merge conflict | Overlapping edits to the same source lines on two divergent branches requiring explicit human or semantic resolution before integration. | wiki=Merge_(version_control)
+  - Monorepo | Hosting multiple services, libraries, and tooling inside one unified version-control repository to enable atomic cross-project refactorings and shared build caches. | wiki=Monorepo
+  - Patch file | A portable unified-diff text file encoding exact line additions, deletions, and surrounding context for applying changes across repositories. | wiki=Patch_(computing)
+  - Pickaxe search | History query (git log -S) locating commits that added or removed occurrences of a specific string. | src=https://git-scm.com/book/en/v2
+  - Post-receive hook | Server-side Git hook invoked after a push completes to trigger notifications, CI builds, or deployments. | src=https://git-scm.com/book/en/v2
+  - Pre-commit hook | Client-side Git hook automatically running formatters, linters, or fast checks before allowing a commit.
+  - Pre-receive hook | Server-side Git hook inspecting pushed ref updates before accepting them so policies can reject non-compliant pushes. | src=https://git-scm.com/book/en/v2
+  - Rebase | Replaying a sequence of local commits cleanly atop a newer upstream branch tip to maintain a linear, bisectable commit history. | wiki=Git
+  - Rebase onto | Three-argument rebase (git rebase --onto) transplanting a sub-range of commits from one parent branch onto another base. | src=https://git-scm.com/book/en/v2
+  - Remote repository | Hosted peer Git repository synchronized via fetch, pull, and push over HTTPS or SSH for distributed team collaboration. | src=https://git-scm.com/book/en/v2
+  - Remote-tracking branch | Local read-only reference recording the last known position of a branch on a remote repository. | src=https://git-scm.com/book/en/v2
+  - Rerere cache | Git mechanism (reuse recorded resolution) remembering prior conflict resolutions to resolve identical future conflicts automatically. | src=https://git-scm.com/book/en/v2
+  - Signed commit | Commit object carrying an embedded cryptographic GPG or SSH signature verifying author identity. | src=https://git-scm.com/book/en/v2
+  - Smudge filter | Custom Git attribute filter transforming file contents automatically upon checkout into the working directory. | src=https://git-scm.com/book/en/v2
+  - Soft reset | Reset mode moving the current branch pointer to a target commit while preserving both the staging area and working tree. | wiki=Reboot
+  - Squash merge | Combining all commits from a feature branch into a single clean commit on the main branch.
+  - Staging area | Git index snapshot holding the exact file versions prepared for the next commit. | wiki=Staging_area
+  - Stash apply | Git operation reapplying a saved dirty-worktree snapshot onto the working tree while keeping the entry on the stash stack. | src=https://git-scm.com/book/en/v2
+  - Stash pop | Git command reapplying the top saved dirty-worktree snapshot and removing it from the stash stack if clean. | src=https://git-scm.com/book/en/v2
+  - Subtree merge | Strategy embedding an external project into a subdirectory of a repository without using a separate submodule pointer. | src=https://git-scm.com/book/en/v2
+  - Three-way merge | Version-control merge algorithm comparing two diverged branches against their common merge-base ancestor to reconcile non-overlapping edits. | wiki=Merge_(version_control)
+  - Tracked file | Working-tree file present in the previous commit snapshot or staged in the index, monitored by Git for changes. | src=https://git-scm.com/book/en/v2
+  - Triple-dot notation | Git symmetric-difference range (A...B) selecting commits reachable from either A or B but not both in practice. | src=https://git-scm.com/book/en/v2
+  - Trunk-based development | Integrating small, tested changes into a single shared main branch daily behind feature flags rather than maintaining long-lived divergent release branches. | wiki=Branching_(version_control)
+  - Untracked file | Working-directory file neither in the last commit nor in the staging index and not excluded by .gitignore. | src=https://git-scm.com/book/en/v2
+  - Upstream branch | Configured remote-tracking branch paired with a local branch so argumentless pull and push know their target. | src=https://git-scm.com/book/en/v2
+  - Working tree | Checked-out directory hierarchy of source files on disk representing one commit plus local uncommitted edits. | src=https://git-scm.com/book/en/v2
+- Git Branching | Canonical concepts covered in Pro Git (Chacon & Straub) (Ch. 3: Git Branching).
+  - Merge commit | Git commit object having two or more parent commit hashes, permanently recording the exact point where diverged branches were joined. | src=https://git-scm.com/book/en/v2
+  - Merge conflict marker | Standard inline delimiter lines inserted by Git into overlapping edited regions of a file so developers can manually resolve conflicting branch hunks. | src=https://git-scm.com/book/en/v2
+  - Rebasing | Replaying a sequence of branch commits onto a fresh base commit to maintain a linear repository history. | wiki=Rebasing
+  - Topic branch | Short-lived isolated Git branch created for a single feature or bug fix and deleted cleanly after merging back into mainline. | src=https://git-scm.com/book/en/v2
+- Git Internals | Canonical concepts covered in Pro Git (Chacon & Straub) (Ch. 10: Git Internals).
+  - Blob object | Content-addressed Git object storing the raw compressed bytes of a single file without its filename. | src=https://git-scm.com/book/en/v2
+  - Commit object | Immutable Git database object recording a root tree hash, zero or more parent commit hashes, author metadata, committer metadata, and commit message. | src=https://git-scm.com/book/en/v2
+  - Content-addressable filesystem | Core Git storage architecture keying every blob, tree, commit, and tag object by the cryptographic hash of its contents. | src=https://git-scm.com/book/en/v2
+  - Dangling object | Unreachable Git blob, tree, or commit object no longer referenced by any branch, tag, or reflog entry, eligible for garbage collection. | src=https://git-scm.com/book/en/v2
+  - Delta compression | Packfile storage optimization encoding older object versions as compact binary diffs against newer full base objects. | wiki=Delta_encoding
+  - Git blob object | Content-addressed Git storage object containing strictly raw file contents compressed with zlib and keyed by its cryptographic hash without filename metadata. | src=https://git-scm.com/book/en/v2
+  - Git garbage collection | Repository maintenance routine packing loose Git objects into delta-compressed packfiles and pruning unreachable expired commits. | src=https://git-scm.com/book/en/v2
+  - Git packfile | Compressed binary storage format bundling loose Git objects together with delta compression against similar objects to save disk and bandwidth. | src=https://git-scm.com/book/en/v2
+  - Git plumbing and porcelain | Layered Git CLI architecture separating low-level scriptable object-database plumbing commands from user-friendly high-level porcelain workflows. | src=https://git-scm.com/book/en/v2
+  - Git plumbing command | Low-level scriptable Git utility such as hash-object or cat-file exposing direct repository object-database operations underneath high-level porcelain commands. | src=https://git-scm.com/book/en/v2
+  - Git refspec | Source-to-destination reference-mapping pattern controlling which remote branches or tags Git fetches, prunes, or pushes between repositories. | src=https://git-scm.com/book/en/v2
+  - Git tree object | Content-addressed directory snapshot inside Git mapping file modes and filenames to blob hashes and nested subtree hashes. | src=https://git-scm.com/book/en/v2
+  - Packed refs | Consolidated .git/packed-refs file storing thousands of branch and tag pointers in a single file to avoid filesystem inode overhead. | src=https://git-scm.com/book/en/v2
+  - Packfile | Compressed Git archive combining many loose objects using delta compression against similar versions. | wiki=Git
+  - Packfile index | Companion .idx lookup file storing sorted object SHA hashes and byte offsets so Git locates any packed object via binary search. | src=https://git-scm.com/book/en/v2
+  - Plumbing command | Low-level Git command operating directly on the object database and refs, designed for scripting and tooling. | src=https://git-scm.com/book/en/v2
+  - Refspec | Mapping expression defining how remote branch references map onto local tracking references during fetch or push. | src=https://git-scm.com/book/en/v2
+  - Smart HTTP protocol | Git network transport negotiating minimal packfiles dynamically over HTTP using remote upload-pack and receive-pack services. | src=https://git-scm.com/book/en/v2
+  - Symbolic ref | Git reference such as HEAD containing a pointer to another reference name rather than a raw commit hash. | src=https://git-scm.com/book/en/v2
+  - Tag object | Permanent Git database object storing annotated release tag metadata and a pointer to the tagged commit. | src=https://git-scm.com/book/en/v2
+  - Tree object | Git object mapping directory entry names and modes to blob and nested tree SHA hashes. | src=https://git-scm.com/book/en/v2
+- Git on the Server | Canonical concepts covered in Pro Git (Chacon & Straub) (Ch. 4: Git on the Server).
+  - Bare repository | Server-side Git repository containing only the internal object database and refs without a checked-out working directory so pushes never overwrite local edits. | src=https://git-scm.com/book/en/v2
+- Git Tools | Canonical concepts covered in Pro Git (Chacon & Straub) (Ch. 7: Git Tools).
+  - Code completion | Context-aware IDE popup menus suggesting in-scope identifiers, methods, and snippets ranked by compiler type information. | wiki=Autocomplete
+  - Code folding | Collapsing functions, imports, or comment blocks inside an editor viewport so developers scan high-level file structure rapidly. | wiki=Code_folding
+  - Core dump | A full snapshot of a crashed process's memory, registers, and thread stacks saved to disk for post-mortem inspection inside a debugger. | wiki=Core_dump
+  - Debug Adapter Protocol | Standardized protocol allowing IDEs and editors to drive heterogeneous language debuggers through a single UI.
+  - Debug symbols | Auxiliary ELF DWARF or PDB metadata mapping compiled machine instruction addresses back to source filenames, line numbers, and local variable types. | wiki=Debugging_information
+  - Delta debugging | Automated binary-search minimization algorithm shrinking a failing input or commit sequence to the smallest reproducible failure case. | wiki=Delta_debugging
+  - diff3 conflict style | Three-pane Git conflict-marker format displaying the common merge-base ancestor hunk alongside both competing branch versions so developers see exact intent on both sides. | src=https://git-scm.com/book/en/v2
+  - Git bisect | Automated binary-search debugging command testing commits between known good and bad revisions to pinpoint the exact regression commit. | src=https://git-scm.com/book/en/v2
+  - Git blame | File-annotation diagnostic command displaying the last commit hash, author, and timestamp that modified every individual line of a tracked file. | src=https://git-scm.com/book/en/v2
+  - Git bundle | Self-contained binary archive packaging a Git commit range and its packfile objects into a single portable file for offline repository transfer. | src=https://git-scm.com/book/en/v2
+  - git replace | Non-destructive Git history-splicing command storing refs/replace/ overrides that transparently substitute one object for another without mutating downstream commit hashes. | src=https://git-scm.com/book/en/v2
+  - Interactive staging | Fine-grained Git workflow via git add -p letting developers inspect and stage individual diff hunks selectively so unrelated edits land in separate atomic commits. | src=https://git-scm.com/book/en/v2
+  - Reflog | Local append-only Git journal recording every movement of HEAD and branch refs so accidentally reset commits can be recovered. | src=https://git-scm.com/book/en/v2
+  - Reverse debugging | Debugger capability executing a program backward from a crash site to inspect the exact prior state that caused corruption. | wiki=Debugger
+  - Stack trace | An ordered list of active call-stack frames captured at an exception or crash site showing exact filenames, functions, and line numbers. | wiki=Stack_trace
+  - Syntax highlighting | Coloring source code tokens according to lexical or Tree-sitter grammar categories to accelerate visual parsing of control flow and literals. | wiki=Syntax_highlighting
+  - Terminal pager | A terminal viewer like less that lets developers scroll, search, and filter huge command outputs without flooding shell scrollback. | wiki=Terminal_pager
+  - Watchpoint | A hardware-assisted debugger trigger halting execution the exact instant any instruction reads or modifies a specific memory address. | wiki=Breakpoint
+- Intermediate-Code Generation | Canonical concepts covered in Compilers: Principles, Techniques, and Tools (Aho et al.) (Ch. 6: Intermediate-Code Generation).
+  - Backpatching | Single-pass code-generation technique recording lists of incomplete branch instructions and filling in target labels once jump destinations are known. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Call graph | A directed graph recording caller-to-callee relationships across functions to drive dead-code analysis, IDE navigation, and impact estimation. | wiki=Call_graph
+  - Control-flow graph | A directed graph of basic blocks linked by jump edges representing all execution paths a function can traverse during static analysis and optimization. | wiki=Control-flow_graph
+  - Dynamic type checking | Runtime semantic verification tagging values with type descriptors and checking operand compatibility immediately before executing each operation. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Flow-sensitive typing | Type-checker capability narrowing a variable's static type along specific branches after null checks, guards, or runtime type assertions. | wiki=Flow-sensitive_typing
+  - Hindley-Milner type system | Polymorphic type discipline supporting complete principal type inference without mandatory type annotations via unification. | wiki=Hindley–Milner_type_system
+  - Quadruple representation | Tabular three-address intermediate code storing each instruction as four explicit fields: operator, two source operands, and destination result. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Static type checking | Compile-time semantic verification proving every expression and procedure call satisfies language type rules before target code is emitted. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Structural type system | Type compatibility rule judging equivalence by the shape of fields and methods rather than explicit declared type names. | wiki=Structural_type_system
+  - Triple representation | Compact three-address intermediate code omitting explicit temporary result names by referencing prior instructions directly by their table position. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Type checker | A static verifier proving variable, function, and interface type consistency across a codebase before runtime execution. | wiki=Type_system
+  - Type coercion | Implicit compiler-inserted type conversion widening an operand (such as integer to floating point) to satisfy an operator's expected type signature. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Type equivalence | Semantic rule deciding whether two type expressions match via structural isomorphism of their definitions or strictly by identical declared names. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Type inference | Deduction of variable and expression types automatically via unification or constraint solving (Hindley-Milner) without tedious manual annotations. | wiki=Type_inference
+  - Type system | Formal set of static or dynamic rules assigning types to expressions to prevent invalid operations at compile time or runtime. | wiki=Type_system
+  - Typing rule | Formal inference rule in type theory specifying how the static type of a compound expression follows from the types of its subexpressions. | wiki=Typing_rule
+- Interprocedural Analysis | Canonical concepts covered in Compilers: Principles, Techniques, and Tools (Aho et al.) (Ch. 12: Interprocedural Analysis).
+  - Abstract interpretation | Sound static program analysis executing code over abstract mathematical domains (such as numeric intervals or nullability) to prove absence of runtime bugs. | wiki=Abstract_interpretation
+  - Andersen's algorithm | Inclusion-based, flow-insensitive interprocedural points-to analysis solving subset constraints in cubic worst-case time to compute precise pointer-aliasing sets. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Dependence analysis | Static compiler analysis identifying flow, anti, and output data dependencies between statements to determine safe reordering and parallelization. | wiki=Dependence_analysis
+  - Devirtualization | Interprocedural optimization converting indirect virtual-table calls into direct static calls when the receiver type is statically known. | wiki=Virtual_method_table
+  - Flow-insensitive analysis | Scalable whole-program analysis ignoring statement execution order to compute one global summary per variable in near-linear or polynomial time. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Linter | A static analysis tool flagging suspicious idioms, bugs, unused variables, and security pitfalls instantaneously in the editor and CI. | wiki=Lint_(software)
+  - Points-to graph | Directed static-analysis graph whose edges link pointer variables and heap fields to the abstract memory locations they may reference. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Program slicing | Static or dynamic analysis extracting the minimal subset of source statements that can influence a variable's value at a chosen program point. | wiki=Program_slicing
+  - Steensgaard's algorithm | Unification-based, near-linear-time interprocedural points-to analysis merging pointed-to sets via union-find structures for fast whole-program compiler scaling. | wiki=Steensgaard's_algorithm
+  - Symbolic execution | Exploring program paths mathematically using SMT constraint solvers over symbolic inputs to automatically synthesize concrete inputs that trigger assertion crashes. | wiki=Symbolic_execution
+  - Taint checking | Dynamic or static security analysis tracking untrusted external inputs through program variables to block injection into sensitive sinks. | wiki=Taint_checking
+- Introduction | Canonical concepts covered in Compilers: Principles, Techniques, and Tools (Aho et al.) (Ch. 1: Introduction).
+  - API testing | Automated verification exercising HTTP, gRPC, or library endpoints directly to validate schemas, error codes, auth, and latency contracts. | wiki=API_testing
+  - Assembler | Low-level language processor translating human-readable assembly mnemonics and symbolic labels directly into relocatable binary machine code. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Black-box testing | Functional verification designing test inputs solely from public specifications and contracts without inspecting internal source code. | wiki=Black-box_testing
+  - Boundary-value analysis | Test-case selection technique targeting values immediately at, below, and above input range edges where off-by-one defects cluster. | wiki=Boundary-value_analysis
+  - Branch coverage | A stricter test-adequacy metric requiring both true and false outcomes of every conditional branch to execute at least once. | wiki=Code_coverage
+  - Characterization test | Test written against legacy code to lock in its actual observed behavior before refactoring so unintended regressions are caught immediately. | wiki=Characterization_test
+  - Code coverage | The percentage of source lines, branches, or paths exercised by an automated test suite, useful for spotting untested gaps rather than as a vanity score. | wiki=Code_coverage
+  - Cross compiler | Compiler running on one host architecture and OS while emitting executable binaries for a different target platform. | wiki=Cross_compiler
+  - Cross-compilation | Building executable machine code for a target CPU architecture or OS (such as ARM64 Linux) from a different host development machine. | wiki=Cross_compiler
+  - Differential fuzzing | Feeding identical mutated inputs into two independent implementations of the same protocol or parser and flagging any behavioral divergence as a likely bug. | wiki=Fuzzing
+  - Dynamic application security testing | Probing a running staging web app or API from the outside with automated exploit payloads to uncover runtime auth and injection flaws. | wiki=Dynamic_application_security_testing
+  - End-to-end test | A high-level test driving an entire deployed application through its real user interface or public API to verify critical user journeys. | wiki=Software_testing
+  - Equivalence partitioning | Black-box test-design method dividing an input domain into classes expected to exhibit identical behavior so one representative per class suffices. | wiki=Equivalence_partitioning
+  - Functional testing | Verification confirming that software features produce the exact outputs required by user-facing specifications. | wiki=Functional_testing
+  - Fuzz testing | Feeding massive streams of randomized or coverage-guided mutated inputs into software automatically to uncover crashes, hangs, and memory safety bugs. | wiki=Fuzzing
+  - Hygienic macro | Compile-time syntax transformation guaranteed never to accidentally capture or shadow lexical identifiers from its expansion context. | wiki=Hygienic_macro
+  - Integration testing | Verification phase testing interactions and contracts across combined software modules, databases, or service boundaries. | wiki=Integration_testing
+  - Linker | Build-chain tool combining multiple object files and libraries, resolving cross-module symbol references into an executable. | wiki=Linker
+  - Metamorphic testing | Test oracle technique verifying that known input transformations produce expected relational changes in output when exact expected answers are unknown. | wiki=Metamorphic_testing
+  - Mock object | A programmed test double verifying that the system under test invokes an external dependency with exact expected arguments and call counts. | wiki=Mock_object
+  - Model-based testing | Automated test generation deriving concrete input sequences and expected oracles directly from a formal state machine or specification model. | wiki=Model-based_testing
+  - Mutation testing | Injecting deliberate small faults such as flipped operators or negated branches into source code to measure whether the test suite actually detects behavioral regressions. | wiki=Mutation_testing
+  - Preprocessor | Early compilation stage expanding textual macros, conditional compilation directives, and header file inclusions before parsing. | wiki=Preprocessor
+  - Property-based testing | Testing technique generating randomized inputs to verify universal invariants and shrinking failing cases automatically.
+  - Smoke testing | Fast preliminary sanity test suite run immediately after a build to confirm core boot and critical paths work before deeper testing. | wiki=Smoke_testing_(software)
+  - Static application security testing | Scanning source code or bytecode automatically in CI for SQL injection, XSS, and insecure cryptography patterns before deployment. | wiki=Static_application_security_testing
+  - Stub | A minimal test double returning hardcoded canned responses to isolate the unit under test from real network or disk calls. | wiki=Method_stub
+  - Test fixture | A fixed, repeatable baseline state of seeded data, files, or mock servers prepared before running a test so outcomes are deterministic. | wiki=Test_fixture
+  - White-box testing | Structural testing method using knowledge of internal control flow, branches, and data paths to achieve thorough code coverage. | wiki=White-box_testing
+- Lexical Analysis | Canonical concepts covered in Compilers: Principles, Techniques, and Tools (Aho et al.) (Ch. 3: Lexical Analysis).
+  - Brzozowski derivative | Algebraic differentiation of regular expressions with respect to input symbols, enabling direct deterministic finite automaton construction without an intermediate nondeterministic automaton. | wiki=Brzozowski_derivative
+  - DFA minimization | Partition-refinement algorithm collapsing indistinguishable automaton states to yield the minimal deterministic lexer. | wiki=DFA_minimization
+  - Epsilon closure | Set of NFA states reachable from a given state set by following zero or more epsilon transitions. | wiki=Nondeterministic_finite_automaton
+  - Finite automaton | Abstract state-transition recognizer used by compiler lexical analyzers to match regular-expression token patterns across source input in linear time. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Finite automaton transition table | Two-dimensional array mapping (state, input character) pairs to next states for O(1)-per-character lexical scanning. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Finite-state machine | Abstract automaton transitioning across finite states on input symbols, used as the engine of lexical scanners. | wiki=Finite-state_machine
+  - Glushkov's construction | Algorithm converting a regular expression directly into an epsilon-free NFA with one state per input symbol occurrence. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Hopcroft's algorithm | Quasi-linear partition-refinement algorithm computing the unique minimal deterministic finite automaton for a given regular language. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Kleene closure | Regular-expression star operator denoting zero or more concatenated repetitions of a sublanguage, forming the core looping construct of token patterns. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Kleene's theorem | Foundational formal-language theorem proving exact equivalence between regular languages, regular expressions, and deterministic or nondeterministic finite-state automata. | wiki=Regular_language
+  - Lexeme | Concrete character sequence in source code matching a token's pattern during lexical scanning. | wiki=Lexeme
+  - Lexical analyzer generator | Compiler-construction tool such as Lex or Flex compiling declarative regular-expression token specifications automatically into table-driven DFA scanners. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Myhill-Nerode theorem | Formal automata theorem characterizing the minimum number of deterministic finite automaton states via equivalence classes of distinguishing string suffixes. | wiki=Myhill–Nerode_theorem
+  - Regular language | Formal language class definable by regular expressions and recognized in linear time by finite automata, capturing programming-language lexical tokens. | src=https://suif.stanford.edu/dragonbook/index.html
+  - Transition diagram | Stylized state-machine flowchart depicting states, character-class edges, and accepting return actions used to hand-code lexical analyzers. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+- Machine-Independent Optimizations | Canonical concepts covered in Compilers: Principles, Techniques, and Tools (Aho et al.) (Ch. 9: Machine-Independent Optimizations).
+  - Available expression | Forward data-flow property identifying expressions already computed on every path to a point whose operands have not been modified. | wiki=Available_expression
+  - Code smell | Surface structural indicator in source code such as excessive nesting or duplicated logic suggesting deeper design debt. | wiki=Code_smell
+  - Common subexpression elimination | Compiler pass detecting identical side-effect-free expressions and reusing a single computed temporary instead of recomputing them. | wiki=Common_subexpression_elimination
+  - Control-flow analysis | Compiler analysis decomposing a procedure's control-flow graph into dominators, back edges, and natural loops to structure global optimizations. | src=https://suif.stanford.edu/dragonbook/index.html
+  - Data clump | Code smell where the same group of fields or parameters repeatedly travels together and belongs in its own object.
+  - Data-flow equation | System of per-block IN and OUT set equations expressing how program properties propagate forward or backward across a CFG. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Divergent change | Code smell where one module is repeatedly modified for multiple unrelated reasons, violating single responsibility.
+  - Dominator | Control-flow graph node d that appears on every execution path from the entry block to node n, foundational to SSA and loop analysis. | wiki=Dominator_(graph_theory)
+  - Dominator tree | Tree encoding immediate dominance relations among basic blocks in a control-flow graph. | wiki=Dominator_(graph_theory)
+  - Extract Function | Refactoring that moves a cohesive code fragment into a newly named function to clarify intent.
+  - Feature envy | Code smell where a method accesses another object's data far more than its own, indicating misplaced behavior.
+  - Inline expansion | Compiler optimization replacing a function call site directly with the callee's body to remove call overhead and unlock downstream optimizations. | wiki=Inline_expansion
+  - Inline Function | Refactoring that replaces calls to a trivially thin function with its body and removes the indirection.
+  - Iterative data-flow algorithm | Worklist fixed-point solver repeatedly applying block transfer functions and meets until no IN or OUT set changes. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Loop-invariant code hoisting | Compiler loop optimization moving computations whose operands do not change across iterations to the loop preheader while preserving exception semantics. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Loop-invariant code motion | Optimization hoisting computations whose values do not change across loop iterations out into the loop preheader. | wiki=Loop-invariant_code_motion
+  - Loop-invariant computation | Expression inside a loop body whose operands are all constants or defined strictly outside the loop, safe to hoist into the preheader. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Meet operator | Semilattice meet (greatest lower bound) operation combining data-flow analysis facts arriving along multiple predecessor edges at a control-flow merge point. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Meet-over-all-paths solution | Ideal theoretical data-flow solution computed by combining transfer functions across every control-flow path reaching a program point. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Primitive obsession | Code smell of overusing raw strings or integers instead of small domain value objects with validation.
+  - Reaching definition | Forward data-flow analysis identifying which variable assignments can reach a program point without an intervening overwrite. | wiki=Reaching_definition
+  - Semilattice | Algebraic meet-semilattice of data-flow analysis facts guaranteeing fixed-point convergence of iterative compiler optimizers. | wiki=Semilattice
+  - Shotgun surgery | Code smell where a single logical change requires small synchronized edits scattered across many classes or modules.
+  - Tail call | Procedure invocation positioned as a function's final operation, enabling optimizing compilers to overwrite the active stack frame instead of allocating new stack memory. | wiki=Tail_call
+- Optimizing for Parallelism and Locality | Canonical concepts covered in Compilers: Principles, Techniques, and Tools (Aho et al.) (Ch. 11: Optimizing for Parallelism and Locality).
+  - Affine array access | Loop memory indexing expression that is a linear combination of enclosing loop-index variables and constants, enabling exact polyhedral dependence analysis. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Data dependence analysis | Loop-nest analysis testing array subscript affine equations to prove whether cross-iteration flow, anti, or output dependencies forbid parallelization. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+- Run-Time Environments | Canonical concepts covered in Compilers: Principles, Techniques, and Tools (Aho et al.) (Ch. 7: Run-Time Environments).
+  - Access link | Static-scope pointer inside an activation record linking a nested procedure invocation to the most recent frame of its lexically enclosing procedure. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Call stack | LIFO runtime stack of activation records tracking active subroutine invocations and return addresses. | wiki=Call_stack
+  - Calling sequence | Coordinated caller and callee machine-code convention allocating a stack frame, passing arguments, and saving registers. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Cheney's algorithm | Breadth-first stop-and-copy garbage collection algorithm using the destination semispace itself with scan and free pointers as an implicit FIFO queue, requiring zero auxiliary stack. | src=https://suif.stanford.edu/dragonbook/
+  - Copying collector | Semispace garbage collector evacuating live objects from from-space to to-space in time proportional only to live data. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Data Transfer Object | Flat serializable object carrying batched data across process boundaries to reduce remote call round trips.
+  - Dynamic linker | OS runtime loader that resolves shared-library symbols and applies GOT/PLT relocations when starting a compiled executable. | wiki=Dynamic_linker
+  - Escape analysis | Compiler analysis determining whether an allocated object can outlive its creating stack frame so non-escaping objects can be stack-allocated. | wiki=Escape_analysis
+  - Generational garbage collection | Heap collector partitioning objects by age so frequent minor collections scan only the short-lived young nursery. | wiki=Tracing_garbage_collection
+  - Heap fragmentation | Accumulation of unusable small free gaps between allocated heap blocks that causes allocation failures despite sufficient aggregate free memory. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Incremental garbage collection | Low-pause collector interleaving short units of tracing and sweeping work with mutator execution using write barriers to bound stop-the-world pauses. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Name mangling | Compiler encoding of function namespaces, classes, and parameter types into unique flat linker symbols. | wiki=Name_mangling
+  - Read barrier | Instrumentation executed on pointer loads by concurrent relocating garbage collectors to ensure mutators always see forwarded addresses. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Repository pattern | Abstraction mediating between domain logic and data-mapping layers using a collection-like interface.
+  - Tri-color marking | Incremental and concurrent GC invariant partitioning heap objects into white (unvisited), gray (frontier), and black (scanned) sets. | wiki=Tracing_garbage_collection
+  - Unit of Work | Pattern tracking all objects modified during a business transaction and coordinating writing out changes atomically.
+  - Virtual method table | Per-class runtime lookup array of function pointers enabling constant-time dynamic dispatch of overridden object-oriented methods through base-class references. | wiki=Virtual_method_table
+  - Write barrier | Compiler-emitted instrumentation on pointer stores tracking old-to-young references for generational or concurrent garbage collection. | wiki=Write_barrier
+  - Write barrier in garbage collection | Small compiler-inserted check on pointer stores that records old-to-young cross-generational references for incremental or generational garbage collectors. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+- Syntax Analysis | Canonical concepts covered in Compilers: Principles, Techniques, and Tools (Aho et al.) (Ch. 4: Syntax Analysis).
+  - Abstract syntax tree | A hierarchical tree representation of parsed source-code grammar stripped of superficial punctuation, powering compilers, linters, and codemods. | wiki=Abstract_syntax_tree
+  - Backus-Naur form | Standard metasyntax notation specifying context-free programming language grammars via production rules. | wiki=Backus–Naur_form
+  - Bottom-up parsing | Parsing strategy starting from leaf tokens and repeatedly reducing right-hand sides of grammar rules until reaching the start symbol. | wiki=Bottom-up_parsing
+  - Canonical LR item | Grammar production annotated with a dot marking how much of the right-hand side has been seen plus a lookahead terminal symbol. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Chomsky hierarchy | Four-level formal-grammar containment hierarchy classifying languages into regular, context-free, context-sensitive, and recursively enumerable classes by production-rule restrictions. | wiki=Chomsky_hierarchy
+  - Chomsky normal form | Standardized context-free grammar form restricting every production to either two nonterminals or a single terminal. | wiki=Chomsky_normal_form
+  - Concrete syntax tree | Lossless full parse tree retaining every source token, whitespace, and punctuation node for IDE formatters and refactoring tools. | wiki=Parse_tree
+  - Dangling else | Classic context-free grammar ambiguity where an optional else clause can attach to either an inner or outer if statement. | wiki=Dangling_else
+  - Dangling else ambiguity | Classic nested-conditional grammar ambiguity resolved conventionally by binding each else clause to the nearest unmatched preceding if statement. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Extended Backus-Naur form | Notation extending BNF with optional brackets, repetition braces, and grouping parentheses for concise language grammars. | wiki=Extended_Backus–Naur_form
+  - FIRST and FOLLOW sets | Static terminal sets computed over grammar nonterminals to construct LL(1) predictive parsing tables and SLR(1) reduce actions. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - FIRST set | Set of terminal symbols that can begin strings derived from a given grammar symbol sequence. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - FOLLOW set | Set of terminal symbols that can appear immediately to the right of a nonterminal in some sentential form. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - GLR parser | Generalized LR parser forking parallel parse stacks on conflicts to parse arbitrary or ambiguous context-free grammars. | wiki=GLR_parser
+  - Greibach normal form | Context-free grammar normal form where every production begins with a terminal followed by zero or more nonterminals. | wiki=Greibach_normal_form
+  - LALR parser | Compact bottom-up parser merging LR(1) states with identical core items to achieve near-LR(1) power with small SLR-sized tables. | wiki=LALR_parser
+  - Left recursion elimination | Grammar transformation removing direct or indirect left recursion so top-down predictive parsers terminate. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Leftmost derivation | Derivation sequence in a context-free grammar that always expands the leftmost remaining nonterminal at every step. | wiki=Context-free_grammar
+  - LL parser | Top-down deterministic parser scanning input left-to-right and constructing a leftmost derivation using k tokens of lookahead. | wiki=LL_parser
+  - LR parser item | Grammar production marked with a dot showing how much of the right-hand side has been seen on the parser stack. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Null production | Epsilon grammar production allowing a nonterminal to derive the empty string, requiring careful FOLLOW-set handling in LL and LR parsers. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Operator-precedence parsing | Shift-reduce expression parser resolving shift-versus-reduce decisions from pairwise terminal precedence relations. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Parser generator | A tool such as ANTLR, Bison, or Tree-sitter compiling a declarative formal grammar specification into an executable source parser. | wiki=Compiler-compiler
+  - Parsing expression grammar | Formal analytic grammar using prioritized ordered choice instead of ambiguous alternation, eliminating grammar ambiguity by construction. | wiki=Parsing_expression_grammar
+  - Pratt parsing | Top-down operator-precedence parser associating binding powers with tokens for clean expression grammars. | wiki=Operator-precedence_parser
+  - Predictive parser | Backtrack-free top-down LL parser choosing the exact production to expand solely from the current nonterminal and fixed lookahead token. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Pushdown automaton | Finite-state automaton augmented with an unbounded last-in-first-out stack, recognizing the exact class of context-free languages used in syntax analysis. | wiki=Pushdown_automaton
+  - Recursive descent parser | Top-down parser built from mutually recursive procedures where each grammar nonterminal corresponds directly to a parsing function. | wiki=Recursive_descent_parser
+  - Recursive-descent parsing | Top-down parsing technique implementing one mutually recursive procedure per grammar nonterminal. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Reduce-reduce conflict | LR parsing ambiguity where two distinct grammar productions are simultaneously eligible for reduction. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Rightmost derivation | Canonical context-free grammar derivation always expanding the rightmost nonterminal, traced in reverse by bottom-up LR parsers. | wiki=Context-free_grammar
+  - Sentential form | Intermediate string of grammar terminals and nonterminals derivable from the start symbol in zero or more production steps. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Shift-reduce parser | Stack-based bottom-up parser alternating between shifting input tokens onto a stack and reducing matching handles by grammar rules. | wiki=Shift-reduce_parser
+  - Shunting yard algorithm | Operator-stack algorithm converting infix arithmetic expressions into postfix Reverse Polish Notation or an AST. | wiki=Shunting_yard_algorithm
+  - Syntax error recovery | Parser strategy synchronizing token streams after malformed syntax so a compiler reports multiple real errors in one pass. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Top-down parsing | Parsing strategy starting from the grammar root symbol and expanding productions downward to match the incoming token stream. | wiki=Top-down_parsing
+  - Viable prefix | Prefix of a right-sentential form that does not extend past the right end of its rightmost handle and can legally appear on an LR parser stack. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+- Syntax-Directed Translation | Canonical concepts covered in Compilers: Principles, Techniques, and Tools (Aho et al.) (Ch. 5: Syntax-Directed Translation).
+  - Attribute dependency graph | Directed graph overlaying a parse tree whose edges encode data dependencies between synthesized and inherited attributes so topological sorting determines a valid evaluation order. | src=https://suif.stanford.edu/dragonbook/
+  - Inherited attribute | Syntax-directed translation attribute at a parse-tree node computed from its parent, siblings, and itself. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Semantic action | Embedded code fragment placed inside a grammar production body and executed during parsing to construct AST nodes or emit intermediate code. | wiki=Compilers:_Principles,_Techniques,_and_Tools
+  - Synthesized attribute | Parse-tree semantic attribute at a parent node computed exclusively from attribute values of its children and lexical tokens at that node. | wiki=Compilers:_Principles,_Techniques,_and_Tools

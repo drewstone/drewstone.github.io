@@ -1,24 +1,25 @@
 # Expert Vocabulary Atlas
 
-A curated map of practitioner vocabulary: 41 expert domains and 13,360 terms, nested up to 13 levels deep.
+A curated map of practitioner vocabulary: 110 expert domains and 46,852 terms, nested up to 13 levels deep.
 
-Each term has a stable slug-path id, a canonical name, a one-sentence definition, optional practitioner notes, and an optional verified source URL. Domain files also carry live-verified reference lists.
+Each term has a stable slug-path id, a canonical name, a one-sentence definition, optional practitioner notes, and an optional verified source URL. Domain files also carry live-verified reference lists. Release v4 preserves all 13,360 term IDs from the previous 41-domain release.
 
 This repository is the standalone release of the dataset that powers [drewstone.github.io/atlas](https://drewstone.github.io/atlas/).
 
 ## Counts
 
-From `STATS.md` for release 1.0.0:
+From `STATS.md` and `MERGE-REPORT.md` for release v4:
 
 | Metric | Value |
 | --- | ---: |
-| Domains | 41 |
-| Terms | 13,360 |
+| Domains | 110 |
+| Terms | 46,852 |
 | Maximum depth | 13 |
-| Verified per-term sources | 3,423 (25.6%) |
-| Verified domain-level references | 291 |
+| Verified per-term sources | 34,542 (73.7%) |
+| Verified domain-level references | 397 |
 | Empty definitions | 0 |
 | Em dashes | 0 |
+| Blind audit combined | 192 / 200 (96.0%) |
 
 The remaining unsourced terms are canonical practitioner concepts without a standalone English Wikipedia article. No sources were invented.
 
@@ -29,8 +30,9 @@ The remaining unsourced terms are canonical practitioner concepts without a stan
 | `atlas.json` | Full release: domains, overviews, references, and nested terms |
 | `trees/*.tree` | Human-readable tree dump, one file per domain |
 | `schema.md` | Field definitions for `atlas.json` |
-| `STATS.md` | Curation counts before and after the public release |
-| `CHANGELOG-curation.md` | What the curation pass changed |
+| `STATS.md` | Release counts for v4 |
+| `CHANGELOG-curation.md` | What the curation passes changed |
+| `MERGE-REPORT.md` | Provenance for the v4 merge |
 | `link_cache.json` | Checked source URLs used by `verify.py` |
 | `build.py` | Rebuilds `atlas.json` from the tree files |
 | `verify.py` | Checks release invariants and the link cache |

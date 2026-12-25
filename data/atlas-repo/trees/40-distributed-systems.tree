@@ -19,6 +19,23 @@ R | Wikipedia: Log-structured file systems and logs in data systems | https://en
   - Availability | Proportion of time a system is operational. | wiki=High_availability
   - Reliability | Ability to perform correctly over time. | wiki=Reliability_engineering
   - Fault tolerance | Continuing to operate despite failures. | wiki=Fault_tolerance
+    - Active replication | State-machine replication where every replica independently executes every totally ordered client request in parallel. | src=https://www.distributed-systems.net/index.php/books/ds4/
+    - Checkpoint and rollback recovery | Backward error-recovery technique periodically saving consistent distributed process snapshots to stable storage so failed computations resume from the last checkpoint. | src=https://www.distributed-systems.net/index.php/books/ds4/
+    - Checkpointing | Flushing dirty in-memory state to persistent storage periodically and recording a safe recovery marker to bound crash-recovery log replay time. | wiki=Application_checkpointing
+    - Checkpointing and rollback recovery | Fault-tolerance technique periodically saving consistent distributed process snapshots to stable storage so failed computations resume without restarting from scratch. | src=https://www.distributed-systems.net/index.php/books/ds4/
+    - Circuit breaking | Temporarily shedding calls to an unhealthy downstream host inside a proxy or client pool to give it headroom to recover and protect upstream callers. | wiki=Circuit_breaker_design_pattern
+    - Coordinated checkpointing | Recovery protocol synchronizing all processes to write a mutually consistent global checkpoint, eliminating rollback cascades. | src=https://www.distributed-systems.net/index.php/books/ds4/
+    - Heartbeat | A periodic lightweight liveness message sent between cluster peers so failure detectors notice crashed or partitioned nodes promptly. | wiki=Heartbeat_(computing)
+    - Message logging | Fault-tolerance recovery technique recording received inter-process messages alongside periodic checkpoints so a crashed node replays exact execution deterministically. | src=https://www.distributed-systems.net/index.php/books/ds4/
+    - Omission failure | Distributed systems fault class where a node fails to receive incoming network messages or fails to send outgoing replies. | src=https://www.distributed-systems.net/index.php/books/ds4/
+    - Orphan process | Surviving distributed process whose current state depends causally on a message received from a crashed peer whose nondeterministic send event cannot be replayed after recovery. | src=https://www.distributed-systems.net/index.php/books/ds4/
+    - Primary-backup protocol | Passive replication where a single primary executes client writes and propagates resulting state updates to backup replicas. | src=https://www.distributed-systems.net/index.php/books/ds4/
+    - Primary-backup replication | Passive fault-tolerance replication model executing every client update on a designated primary server and propagating resulting state changes to backup replicas. | src=https://www.distributed-systems.net/index.php/books/ds4/
+    - Reed-Solomon erasure coding | Polynomial-based MDS erasure coding splitting storage objects into k data and m parity blocks to survive any m simultaneous disk losses. | src=https://www.distributed-systems.net/index.php/books/ds4/
+    - Reliable multicast | Group-communication protocol guaranteeing that every message sent to a process group is delivered to all non-faulty members despite packet loss or sender crashes. | src=https://www.distributed-systems.net/index.php/books/ds4/
+    - State-machine replication | Active fault-tolerance paradigm executing the exact same deterministic sequence of consensus-ordered commands across independent replica servers. | src=https://www.distributed-systems.net/index.php/books/ds4/
+    - SWIM Protocol | Scalable gossip-based cluster membership and failure-detection protocol combining randomized ping probes with indirect suspicion checks and piggybacked updates. | wiki=SWIM_Protocol
+    - Uncoordinated checkpointing | Autonomous per-process state saving that avoids runtime sync overhead at the risk of cascaded rollbacks during recovery. | src=https://www.distributed-systems.net/index.php/books/ds4/
   - Latency | Time for a request to complete. | wiki=Latency_(engineering)
   - Throughput | Requests handled per unit time. | wiki=Network_throughput
   - Load balancer | Distributes requests across servers. | wiki=Load_balancing_(computing)
@@ -66,6 +83,37 @@ R | Wikipedia: Log-structured file systems and logs in data systems | https://en
           - Hybrid Logical Clocks (HLC) and TrueTime uncertainty intervals | Bounding physical-clock skew alongside Lamport logical counters so distributed databases (CockroachDB, Spanner) order cross-shard transactions causally and enforce external consistency via commit-wait. | fail=Unsynchronized NTP step jumps backwards corrupt naive last-write-wins (LWW) timestamps and silently drop newer updates
             - Operation-based vs state-based CRDTs (CmRDT vs CvRDT) | Designing commutative or join-semilattice data types (LWW-Element-Set, RGA, YATA/Automerge) that converge deterministically without coordination, while managing tombstone metadata growth via causal-context version vectors.
     - DeferKV One-Shot KV Cache Compression Eviction Timing | Deferring token-eviction decisions until cross-layer attention patterns stabilize so distributed inference nodes maximize cache reuse without accuracy loss. | src=https://arxiv.org/abs/2610.06286 | frontier=2026
+    - Anti-entropy process | Background reconciliation between replicas that compares Merkle trees or digests to copy missing or divergent writes.
+    - Asynchronous replication | Acknowledging writes immediately on the primary and shipping log updates to followers in the background for low write latency at the risk of losing recent commits on crash. | wiki=Replication_(computing)
+    - Conflict resolution | Deterministic or semantic rules (LWW, CRDT merge, custom app handlers) reconciling divergent concurrent writes in multi-leader or leaderless databases. | wiki=Eventual_consistency
+    - Consistent prefix reads | Guarantee that if a sequence of writes happens in a causal order, any reader observes them in that same order.
+    - Death certificate | A timed deletion tombstone propagated through epidemic gossip so deleted records do not resurrect from stale replicas before expiring. | wiki=Tombstone_(data_store)
+    - Geo-replication | Asynchronously or synchronously replicating database state across distant geographic regions for disaster survival and low-latency local reads. | wiki=Geo-replication
+    - Grow-only counter | A CRDT counter maintaining a vector of per-replica monotonic increments whose total is the sum of entries and whose merge takes the element-wise maximum. | wiki=Conflict-free_replicated_data_type
+    - Last write wins | Conflict resolution policy that discards concurrent writes with lower timestamps, trading potential data loss for convergence.
+    - Last write wins conflict resolution | Simple multi-leader or leaderless conflict resolution discarding concurrent writes with lower timestamps, guaranteeing convergence at the risk of silent data loss. | src=https://dataintensive.net/chapters.html
+    - Leader-based replication | Replication topology where all writes go to a single primary replica that streams a replication log to follower replicas.
+    - Log shipping | Streaming sequential write-ahead or commit log entries from primary to backup replicas for continuous incremental synchronization. | wiki=Log_shipping
+    - Logical row-based replication | Replication log format recording affected row values independently of physical storage layout so replicas can run different engine versions. | src=https://dataintensive.net/chapters.html
+    - Master-slave replication | Single-leader replication routing all writes to one primary node that streams ordered change logs to read-only followers. | wiki=Replication_(computing)
+    - Merkle tree sync | Anti-entropy replica repair exchanging hierarchical hash trees to pinpoint differing key ranges with minimal bandwidth. | src=https://dataintensive.net/chapters.html
+    - Monotonic reads | Replication guarantee ensuring a client never sees time move backward by reading an older replica after reading a newer one.
+    - Multi-leader replication | Geo-distributed replication topology permitting multiple datacenter leaders to accept writes independently while resolving concurrent write conflicts asynchronously. | src=https://dataintensive.net/chapters.html
+    - Multi-master replication | Active-active replication topology allowing writes at multiple regional nodes concurrently with asynchronous conflict resolution. | wiki=Multi-master_replication
+    - Operational transformation | Real-time collaborative editing algorithm transforming concurrent character operations against prior remote edits to converge. | wiki=Operational_transformation
+    - Quorum intersection | Distributed replication invariant ensuring the sum of read and write quorum sizes exceeds total replicas so every read overlaps the latest write. | src=https://dataintensive.net/chapters.html
+    - Quorum system | A collection of intersecting node subsets (majorities, grids, or trees) designed to minimize per-operation load while maximizing fault resilience. | wiki=Quorum_(distributed_computing)
+    - Read repair | Background or inline repair where a client detects stale replicas during a quorum read and writes the newer value back to them.
+    - Read-after-write consistency | Session-level replication guarantee ensuring a user who submits an update always observes their own newly written data on subsequent reloads. | src=https://dataintensive.net/chapters.html
+    - Replication lag | The elapsed delay between a write committing on a primary node and becoming visible on asynchronous read replicas, driving read-after-write anomalies. | wiki=Replication_(computing)
+    - Replication log | Ordered stream of state mutations emitted by a leader database so followers can reconstruct identical data. | src=https://dataintensive.net/chapters.html
+    - Sloppy quorum | Leaderless replication strategy that accepts writes on reachable non-home nodes during a partition to preserve write availability.
+    - Split-brain syndrome | A failure state where a network partition leaves two subsets of a cluster both believing they hold primary authority and accepting divergent conflicting writes. | wiki=Split-brain_(computing)
+    - Statement-based replication | Leader-follower replication logging every executed SQL write statement for followers to replay. | src=https://dataintensive.net/chapters.html
+    - Synchronous replication | Waiting for one or more followers to durably confirm a write before acknowledging the client, guaranteeing zero data loss on primary crash at higher write latency. | wiki=Replication_(computing)
+    - Version vector | A per-replica map of monotonic logical counters attached to a replicated data item to track causal history and detect concurrent conflicting updates across replicas. | wiki=Version_vector
+    - Warm standby | Disaster-recovery replica environment kept continuously provisioned and replicated at reduced scale for fast failover promotion. | src=https://sre.google/sre-book/table-of-contents/
+    - Write-write conflict | Concurrent modifications to the same key on different replicas in multi-leader or leaderless stores requiring deterministic LWW, CRDT merge, or sibling reconciliation. | wiki=Multi-master_replication
   - Leader-follower replication | One node accepts writes and replicates to followers.
   - Multi-leader (active-active) replication | Accepting writes across multiple geographic regions locally while requiring deterministic conflict resolution (LWW, CRDTs, custom merge)
   - Leaderless replication | Any replica can accept writes, e.g. Dynamo-style.
@@ -184,6 +232,20 @@ R | Wikipedia: Log-structured file systems and logs in data systems | https://en
   - Log | Append-only sequence of records.
   - Apache Kafka | Distributed event streaming platform. | wiki=Apache_Kafka
   - Stream processing | Processing data continuously as it arrives. | wiki=Stream_processing
+    - Command Query Responsibility Segregation | Architectural separation of write-optimized command models from denormalized read-optimized query views. | wiki=Command_Query_Responsibility_Segregation
+    - Complex event processing | Stateful stream query engine detecting temporal patterns and sequences across high-volume event streams. | wiki=Complex_event_processing
+    - Consumer offset | Sequential integer cursor tracking the last processed message position within a log-broker partition so consumers resume cleanly after restarts. | src=https://dataintensive.net/chapters.html
+    - Event time | Timestamp embedded inside an event recording when it actually occurred at the source, distinct from broker arrival time. | wiki=Robert_M._Levine
+    - Event time versus processing time | Fundamental stream-processing distinction between the timestamp when an event actually occurred and the wall-clock time when a worker processes it. | src=https://dataintensive.net/chapters.html
+    - Idempotent consumer | Stream-processing consumer designed so applying the same delivered event multiple times produces the exact same final state as processing it once. | src=https://dataintensive.net/chapters.html
+    - Lambda architecture | Dual-path data architecture combining an immutable batch layer for accuracy with a low-latency speed layer for fresh views. | wiki=Lambda_architecture
+    - Log compaction | Broker background cleanup retaining only the most recent record per key in a partitioned topic for compact state snapshots. | src=https://dataintensive.net/chapters.html
+    - Log-based message broker | Durable partitioned append-only event log combining high-throughput sequential disk storage with independent consumer-group offset replay. | src=https://dataintensive.net/chapters.html
+    - Partitioned log | Durable append-only sequence of records split into independent ordered partitions where each entry is addressed by a monotonically increasing per-partition offset. | src=https://dataintensive.net/chapters.html
+    - Session window | Dynamic event-time window grouping user activity bursts separated by an inactivity timeout gap. | src=https://dataintensive.net/chapters.html
+    - Stream-table join | Stateful stream enrichment joining each incoming event against a local materialized table updated by a changelog stream. | src=https://dataintensive.net/chapters.html
+    - Tumbling window | Fixed-length, non-overlapping time window assigning every stream event to exactly one aggregation bucket. | src=https://dataintensive.net/chapters.html
+    - Watermark | Event-time heuristic threshold declaring that a stream processor expects no earlier out-of-order events so open time windows can emit final results. | src=https://dataintensive.net/chapters.html
   - Change data capture | Capturing database changes as events. | wiki=Change_data_capture
   - Event sourcing | Storing state changes as a sequence of events.
   - CQRS | Separating read and write models. | wiki=Command_Query_Responsibility_Segregation
@@ -273,3 +335,253 @@ R | Wikipedia: Log-structured file systems and logs in data systems | https://en
   - Distributed experiment assignment (hashing salt) | Computing deterministic stateless A/B bucket assignments directly from user_id + experiment_salt across microservices with zero central lookup latency.
   - Cross-service trace propagation (W3C Trace Context) | Carrying traceparent headers cleanly across gateways, async Kafka topics, and ranking microservices so tail-latency bottlenecks across 40 hops stay debuggable.
   - Graceful feature degradation under regional brownout | Automatically falling back from ML-ranked feeds to cached chronological timelines or disabling expensive real-time counts when downstream services saturate.
+- Architectures | Canonical concepts covered in Distributed Systems (van Steen & Tanenbaum) (Ch. 2: Architectures).
+  - API gateway | A centralized Layer-7 entry proxy handling authentication, routing, protocol translation, rate limiting, and telemetry across backend microservices. | wiki=API_management
+  - Chord | Consistent-hashing ring DHT using finger tables of exponentially spaced peers for O(log N) key lookup. | wiki=Chord_(peer-to-peer)
+  - Client-server model | Foundational distributed-systems architecture partitioning responsibilities between request-initiating client processes and shared resource-managing server processes across a network. | wiki=Client–server_model
+  - Distributed hash table | A decentralized key-value overlay routing lookups across nodes in logarithmic hops without central directories, exemplified by Chord and Kademlia. | wiki=Distributed_hash_table
+  - Kademlia | XOR-metric distributed hash table achieving symmetric routing and resilient O(log N) peer lookups under high node churn. | wiki=Kademlia
+  - Microservices | Distributed architectural style decomposing a large application into independently deployable, loosely coupled domain services communicating over well-defined network interfaces. | wiki=Microservices
+  - Middleware | A software infrastructure layer sitting between OS networking and distributed applications to provide RPC, messaging, naming, and transaction primitives. | wiki=Middleware
+  - Pastry | Prefix-routing distributed hash table organizing peer identifiers in a circular space with locality-aware routing tables. | wiki=Pastry_(DHT)
+  - Peer-to-peer architecture | Symmetric decentralized distributed architecture in which every participating node simultaneously acts as both client and server without a central coordinator. | src=https://www.distributed-systems.net/index.php/books/ds4/
+  - Peer-to-peer overlay network | Logical virtual topology built atop IP routing connecting symmetric decentralized nodes via structured DHT rings or unstructured gossip links. | src=https://www.distributed-systems.net/index.php/books/ds4/
+  - Publish-subscribe architecture | Event-based distributed architectural style decoupling anonymous event producers from subscribers through an intermediary broker or topic overlay. | src=https://www.distributed-systems.net/index.php/books/ds4/
+  - Service mesh | A dedicated infrastructure layer of proxies managing service-to-service discovery, mTLS encryption, traffic routing, retries, and telemetry transparently. | wiki=Service_mesh
+- Batch Processing | Canonical concepts covered in Designing Data-Intensive Applications (Kleppmann) (Ch. 10: Batch Processing).
+  - Broadcast hash join | Map-side join loading a small dimension table completely into an in-memory hash table on every worker scanning a large table. | src=https://dataintensive.net/chapters.html
+  - Bulk synchronous parallel | Distributed graph-processing computation model organized into barrier-synchronized supersteps in which vertices process incoming messages, update local state, and emit messages for the next step. | src=https://dataintensive.net/references.html
+  - Combiner function | Map-side pre-aggregation reducer summing or merging duplicate keys locally on mappers before the network shuffle phase. | src=https://dataintensive.net/chapters.html
+  - Dataflow engine | Distributed batch execution framework representing multi-stage computations as directed acyclic graphs of operators that pipeline partition streams directly without materializing intermediate results to distributed storage. | src=https://dataintensive.net/references.html
+  - Map-side join | Batch join avoiding a shuffle phase when inputs are already co-partitioned or one side fits in mapper memory. | src=https://dataintensive.net/chapters.html
+  - MapReduce | Distributed batch programming model splitting computation into parallel map transforms, key-based shuffles, and reduce aggregations. | wiki=MapReduce
+  - Partitioned hash join | Map-side join reading co-partitioned input files directly into per-partition hash tables without global network shuffling. | src=https://dataintensive.net/chapters.html
+  - Reduce-side join | Sort-merge batch join shuffling records from both inputs by join key so matching keys arrive together at reducers. | src=https://dataintensive.net/chapters.html
+  - Shuffle phase | All-to-all network repartitioning step sorting and transferring map outputs by key across cluster workers before reduce aggregation. | src=https://dataintensive.net/chapters.html
+  - Sort-merge join | Distributed reduce-side batch join partitioning both input datasets by join key and sorting mapper outputs so reducers stream matching records in one pass. | src=https://dataintensive.net/chapters.html
+- Communication | Canonical concepts covered in Distributed Systems (van Steen & Tanenbaum) (Ch. 4: Communication).
+  - Anti-entropy epidemic | Gossip dissemination protocol where nodes periodically pick a random peer and reconcile all missing updates. | src=https://www.distributed-systems.net/index.php/books/ds4/
+  - Application-level multicast | Overlay dissemination tree built between end-host processes to distribute messages without router-level IP multicast support. | src=https://www.distributed-systems.net/index.php/books/ds4/
+  - Consumer group | A coordinated set of subscriber instances sharing a topic's partitions so each partition is processed by exactly one active member at a time. | wiki=Apache_Kafka
+  - Content-based routing | Dispatching messages dynamically to different downstream queues or services by inspecting payload fields or headers rather than static topic names. | wiki=Enterprise_Integration_Patterns
+  - Exactly-once semantics | End-to-end processing guarantee combining transactional state updates or idempotent writes so each event takes effect once.
+  - Flow control | End-to-end receiver-advertised window limits preventing a fast sender from overflowing a slow receiver's socket or stream buffer. | wiki=Flow_control_(data)
+  - Idempotency key | Client-generated unique token attached to a request so servers can safely deduplicate retried operations.
+  - Message broker | An intermediary messaging server that buffers, routes, filters, and persists asynchronous events between distributed producers and consumers. | wiki=Message_broker
+  - Message-oriented middleware | Distributed communication infrastructure providing asynchronous, durable message queues and publish-subscribe topic routing to decouple communicating services. | wiki=Message-oriented_middleware
+  - Publish-subscribe pattern | Decoupled messaging architecture where producers publish events to topics and brokers deliver them to matching subscribers. | wiki=Publish–subscribe_pattern
+  - Remote procedure call | Inter-process communication abstraction letting a client invoke a function on a remote server as if it were a local call. | wiki=Remote_procedure_call
+  - Server stub | Generated RPC skeleton unpacking incoming network bytes, invoking the local service procedure, and marshaling the response. | src=https://www.distributed-systems.net/index.php/books/ds4/
+  - Transactional outbox | Pattern writing business state and outbound event records in the same local database transaction for reliable message publication.
+- Consistency and Consensus | Canonical concepts covered in Designing Data-Intensive Applications (Kleppmann) (Ch. 9: Consistency and Consensus).
+  - Atomic broadcast | Delivering the exact same total order of messages reliably to every surviving cluster replica, proven formally equivalent to consensus. | wiki=Atomic_broadcast
+  - Atomic semantics | Strongest shared-register consistency model ensuring every read and write appears to take effect at a single linearizable instant. | wiki=Atomic_semantics
+  - Bully algorithm | Coordinator election protocol where the highest-ID live process asserts leadership by overriding election messages from lower-ID nodes. | wiki=Bully_algorithm
+  - Byzantine agreement | The consensus sub-problem where all non-faulty nodes must agree on a single value proposed by a designated sender that may itself be malicious. | wiki=Byzantine_fault
+  - Byzantine fault tolerance | The ability of a distributed protocol to preserve safety and liveness even when up to f < N/3 nodes behave maliciously or arbitrarily. | wiki=Byzantine_fault
+  - Byzantine generals problem | Lamport, Shostak, and Pease's formulation of reaching agreement among loyal nodes when up to a third of participants may send arbitrary conflicting messages. | wiki=Byzantine_fault
+  - Causal order | Partial ordering of distributed events preserving cause-and-effect dependencies without requiring a single global linearizable sequence over unrelated concurrent operations. | src=https://dataintensive.net/chapters.html
+  - Chang and Roberts algorithm | Ring-based leader election algorithm forwarding candidate identifiers around a logical ring until the maximum identifier completes a full circuit. | wiki=Chang_and_Roberts_algorithm
+  - Compare-and-set operation | Linearizable atomic primitive updating a shared register to a new value only if its current value still equals an expected value. | src=https://dataintensive.net/chapters.html
+  - Epoch number | Monotonically incremented term or ballot number identifying a leader's reign to prevent split-brain decisions.
+  - FLP impossibility theorem | Foundational distributed-systems theorem proving no deterministic consensus protocol can guarantee termination in an asynchronous network with even one crash failure. | src=https://dataintensive.net/chapters.html
+  - Global serializability | Correctness property requiring concurrent transactions spanning multiple distributed databases to appear equivalent to a single serial execution. | wiki=Global_serializability
+  - In-doubt transaction | Prepared two-phase-commit participant blocked holding locks indefinitely after the coordinator crashes before sending commit or abort. | src=https://dataintensive.net/chapters.html
+  - Leader lease | Time-bounded exclusive lock renewed periodically by a leader to serve linearizable reads without a full quorum round trip. | src=https://dataintensive.net/chapters.html
+  - Linearizability | Strong single-object consistency making a replicated system appear as a single atomic copy with real-time recency. | wiki=Linearizability
+  - Liveness property | Formal correctness property asserting that a desirable event, such as message delivery, lock acquisition, or consensus termination, eventually occurs in every fair execution. | wiki=Safety_and_liveness_properties
+  - Log replication | Core Raft and Multi-Paxos mechanism appending client commands to a leader's log and committing once a majority quorum persists them. | src=https://dataintensive.net/chapters.html
+  - Multi-Paxos | Leader-amortized Paxos optimization skipping Phase 1 prepare rounds for consecutive log slots once a stable leader is elected. | src=https://dataintensive.net/chapters.html
+  - PACELC theorem | Extension of CAP stating that even without partitions, distributed systems still trade off latency against consistency. | wiki=PACELC_design_principle
+  - Paxos consensus algorithm | Classic fault-tolerant consensus protocol achieving single-value or replicated-log agreement across asynchronous crash-prone nodes via prepare and accept quorums. | src=https://dataintensive.net/chapters.html
+  - Practical Byzantine fault tolerance | A three-phase (pre-prepare, prepare, commit) consensus algorithm tolerating up to f malicious replicas out of 3f+1 total nodes in partially synchronous networks. | wiki=Byzantine_fault
+  - Quorum consensus | Majority-voting coordination rule requiring overlapping write and read node subsets so every read intersects at least one up-to-date replica. | src=https://dataintensive.net/chapters.html
+  - Raft consensus algorithm | Understandable leader-based distributed consensus protocol decomposing state-machine replication into leader election, log replication, and safety invariants. | src=https://dataintensive.net/chapters.html
+  - Register linearizability | Strong single-object consistency guaranteeing every read returns the latest completed write or a concurrent write in real time. | src=https://dataintensive.net/chapters.html
+  - Regular semantics | Shared-register consistency model guaranteeing a read returns either the most recently completed write or a value from a concurrent overlapping write. | wiki=Regular_semantics
+  - Safe semantics | Weakest shared-register consistency model guaranteeing a read returns the latest written value only when no write overlaps the read. | wiki=Safe_semantics
+  - Split vote | Raft leader-election tie (Raft §5.2) occurring when multiple candidates simultaneously request votes and none wins a majority, resolved by randomized election timeouts. | src=https://raft.github.io/raft.pdf
+  - Three-phase commit protocol | Non-blocking extension of two-phase commit inserting a pre-commit stage to reduce coordinator-failure uncertainty under bounded delays. | wiki=Three-phase_commit_protocol
+  - Total order broadcast | Messaging protocol guaranteeing reliable delivery of messages to all nodes in the exact same order, equivalent to consensus.
+  - Two generals problem | A classic impossibility result showing two parties cannot achieve certain coordinated agreement over an unreliable link that can drop arbitrary messages. | wiki=Two_Generals'_Problem
+  - Two-phase commit protocol | Atomic commitment protocol using a prepare voting round followed by a commit or abort decision across distributed participants. | wiki=Two-phase_commit_protocol
+  - Virtual synchrony | Group communication model delivering membership view changes and multicast messages in identical order to all surviving group members. | wiki=Reliable_multicast
+- Consistency and Replication | Canonical concepts covered in Distributed Systems (van Steen & Tanenbaum) (Ch. 7: Consistency and Replication).
+  - Epidemic protocol | Probabilistic gossip-based update-dissemination protocol where nodes periodically exchange recent state mutations with randomly chosen peers until the network converges. | src=https://www.distributed-systems.net/index.php/books/ds4/
+- Coordination | Canonical concepts covered in Distributed Systems (van Steen & Tanenbaum) (Ch. 6: Coordination).
+  - Berkeley algorithm | Clock synchronization protocol in which a coordinator polls peer clocks, computes their average offset excluding outliers, and sends relative adjustments. | wiki=Berkeley_algorithm
+  - Chandy-Lamport algorithm | Distributed global snapshot algorithm using FIFO channel markers to record a consistent cut without stopping execution. | wiki=Chandy–Lamport_algorithm
+  - Chandy-Lamport snapshot algorithm | Non-blocking distributed global-snapshot protocol flooding marker messages across FIFO channels to record a causally consistent system state. | src=https://www.distributed-systems.net/index.php/books/ds4/
+  - Clock drift | The rate at which a quartz oscillator runs faster or slower than true reference time, causing unsynchronized nodes to diverge continuously in parts per million. | wiki=Clock_drift
+  - Clock skew | The instantaneous offset between two nodes' local clocks at the same physical moment, which can invert event timestamps and break last-write-wins conflict resolution. | wiki=Clock_skew
+  - Cristian's algorithm | Client-server clock synchronization algorithm estimating server time by adding half the measured round-trip latency to the reply timestamp. | wiki=Cristian's_algorithm
+  - Distributed mutual exclusion | Coordination protocol ensuring at most one networked process enters a shared critical section at a time. | src=https://www.distributed-systems.net/index.php/books/ds4/
+  - Failure detector | Distributed oracle module providing possibly unreliable suspicions about which remote processes have crashed. | wiki=Failure_detector
+  - Happened-before | Irreflexive partial order defining causal precedence between events in a distributed execution from program order and message delivery. | wiki=Happened-before
+  - Logical clock | Software counter mechanism capturing causal ordering among distributed events without relying on synchronized physical time. | wiki=Logical_clock
+  - Maekawa's algorithm | Quorum-based distributed mutual exclusion reducing message complexity to O(sqrt N) by obtaining votes from an intersecting voting set. | wiki=Maekawa's_algorithm
+  - Monotonic clock | Local hardware clock guaranteed only to move forward, used for measuring elapsed durations and timeouts safely.
+  - Network Time Protocol | Hierarchical UDP clock-synchronization protocol that estimates round-trip asymmetry and disciplines host oscillators toward UTC. | wiki=Network_Time_Protocol
+  - Peer sampling service | Decentralized overlay protocol periodically exchanging partial membership views among nodes so gossip protocols continuously obtain approximately uniform random peer samples. | src=https://www.distributed-systems.net/index.php/books/ds4/
+  - Precision Time Protocol | A hardware-timestamped network clock synchronization protocol achieving sub-microsecond accuracy across datacenter racks, far tighter than millisecond-scale NTP. | wiki=Precision_Time_Protocol
+  - Ricart-Agrawala algorithm | Permission-based distributed mutual exclusion algorithm requiring timestamped OK replies from all N-1 peers before entering a critical section. | wiki=Ricart–Agrawala_algorithm
+  - Suzuki-Kasami algorithm | Token-based distributed mutual exclusion algorithm achieving O(N) messages per critical section via broadcast request numbers. | wiki=Suzuki–Kasami_algorithm
+  - Token-ring mutual exclusion | Distributed mutual exclusion circulating a single unique token message around a logical ring to grant critical-section access. | src=https://www.distributed-systems.net/index.php/books/ds4/
+- Data Models and Query Languages | Canonical concepts covered in Designing Data-Intensive Applications (Kleppmann) (Ch. 2: Data Models and Query Languages).
+  - Data locality | Storage benefit of keeping related nested fields contiguous in one document or cluster so a single disk seek fetches the whole record. | wiki=Locality_of_reference
+  - Database normalization | Relational schema design methodology decomposing tables to eliminate redundant copies of facts and prevent insertion, update, and deletion anomalies. | wiki=Database_normalization
+  - Declarative query language | Query specification describing the desired result pattern and filters while letting the database optimizer choose the execution plan. | src=https://dataintensive.net/chapters.html
+  - Denormalization | Intentionally duplicating derived fields across tables or documents to eliminate expensive runtime joins on hot read paths. | wiki=Denormalization
+  - Document data model | Schema-on-read database model storing self-contained nested JSON or BSON trees per entity for strong data locality on one-to-many hierarchies. | src=https://dataintensive.net/chapters.html
+  - Document store | A schema-flexible database persisting nested JSON or BSON records with rich secondary indexing and shard-key horizontal scaling. | wiki=Document-oriented_database
+  - Document-oriented database | Non-relational database storing self-contained nested JSON or BSON documents with strong single-record storage locality and flexible per-document schemas. | wiki=Document-oriented_database
+  - Impedance mismatch | Structural friction between nested object graphs used in application programming languages and flat normalized tables, rows, and foreign keys used in relational databases. | src=https://dataintensive.net/references.html
+  - Property graph model | Graph data model representing vertices and directed edges with typed labels and arbitrary key-value properties. | src=https://dataintensive.net/chapters.html
+  - Relational model | Codd's tabular data model organizing records into normalized relations queried via declarative relational algebra or SQL. | wiki=Relational_model
+  - Schema-on-read | Flexible data-modeling approach where structure is implicit and interpreted by application code when reading documents. | src=https://dataintensive.net/chapters.html
+  - Schema-on-write | Relational data-modeling approach enforcing an explicit schema before records are accepted into storage. | src=https://dataintensive.net/chapters.html
+  - Triple-store model | Graph storage model encoding all facts as three-part subject-predicate-object statements. | src=https://dataintensive.net/chapters.html
+- Encoding and Evolution | Canonical concepts covered in Designing Data-Intensive Applications (Kleppmann) (Ch. 4: Encoding and Evolution).
+  - Apache Avro | Compact binary schema format omitting field tags from payloads by resolving explicit writer and reader schemas at decode time. | wiki=Apache_Avro
+  - Backward compatibility | The ability of newer code to decode records produced under older schemas, allowing historical logs and stored files to remain readable after deployments. | wiki=Backward_compatibility
+  - Deserialization | Reconstructing typed in-memory objects from a serialized byte stream while defending against schema drift and malformed untrusted payloads. | wiki=Serialization
+  - Forward compatibility | The ability of older code to read data encoded by newer schemas without failing, essential for zero-downtime rolling upgrades in distributed services. | wiki=Forward_compatibility
+  - Interface definition language | A language-neutral schema specification used by RPC frameworks like gRPC and Thrift to generate typed client stubs, server skeletons, and binary serializers. | wiki=Interface_description_language
+  - Marshaling | Serializing in-memory language objects and pointers into a platform-independent byte stream for transmission across heterogeneous RPC hosts. | wiki=Marshalling_(computer_science)
+  - Protocol Buffers | Schema-driven binary serialization format using numeric field tags for compact, forward- and backward-compatible RPC payloads. | wiki=Protocol_Buffers
+  - Rolling upgrade | Phased deployment upgrading cluster nodes a few at a time, requiring forward and backward wire-format compatibility. | src=https://dataintensive.net/chapters.html
+  - Schema evolution | Disciplined rules for adding, deprecating, or widening fields in wire and storage formats while preserving both forward and backward compatibility across mixed-version fleets. | wiki=Schema_migration
+  - Schema registry | Centralized service storing versioned message schemas and enforcing forward and backward compatibility rules for producers and consumers.
+  - Serialization | Converting structured in-memory data into a compact linear byte format (Protobuf, Avro, JSON, MessagePack) for network transmission or disk persistence. | wiki=Serialization
+  - Writer's schema | Schema version used by the producer when encoding a record in Avro before schema resolution by the consumer. | src=https://dataintensive.net/chapters.html
+- Introduction | Canonical concepts covered in Compilers: Principles, Techniques, and Tools (Aho et al.) (Ch. 1: Introduction).
+  - Failure transparency | Distribution property concealing partial component failures and automated recovery from client applications. | wiki=Failure_transparency
+  - Location transparency | Distribution property allowing clients to invoke remote services by logical name without knowing their physical network address. | wiki=Location_transparency
+  - Network transparency | Distribution property allowing applications to access local and remote resources through identical interfaces regardless of physical network hops. | wiki=Network_transparency
+  - Replication transparency | Distribution property hiding the existence of multiple backend data replicas so clients interact with one logical datastore. | wiki=Transparency_(human–computer_interaction)
+- Naming | Canonical concepts covered in Distributed Systems (van Steen & Tanenbaum) (Ch. 5: Naming).
+  - Domain Name System | Globally distributed hierarchical naming service resolving human-readable domain names into IP addresses and service records. | wiki=Domain_Name_System
+  - Finger table | Logarithmic-size Chord routing table storing successor pointers at exponentially spaced ring distances for O(log N) lookup. | src=https://www.distributed-systems.net/index.php/books/ds4/
+  - Iterative name resolution | Directory lookup where the client queries each successive name server itself using referrals returned at each step. | src=https://www.distributed-systems.net/index.php/books/ds4/
+  - Pastry DHT | Prefix-routing distributed hash table routing keys in logarithmic hops using a routing table, leaf set, and proximity-aware neighborhood set. | src=https://www.distributed-systems.net/index.php/books/ds4/
+  - Recursive name resolution | Hierarchical naming lookup mode in which a contacted name server resolves remaining path components downstream on the client's behalf and caches intermediate answers along the return path. | src=https://www.distributed-systems.net/index.php/books/ds4/
+  - Service discovery | Dynamically resolving logical service names to healthy live IP-and-port endpoints using DNS SRV records, Consul, etcd, or Envoy EDS. | wiki=Service_discovery
+- Partitioning | Canonical concepts covered in Designing Data-Intensive Applications (Kleppmann) (Ch. 6: Partitioning).
+  - Database sharding | Horizontal partitioning of a large dataset across independent database servers so write throughput and storage scale linearly. | wiki=Shard_(database_architecture)
+  - Dynamic partitioning | Automatic splitting of partitions when they exceed a size threshold and merging when they shrink below a floor.
+  - Global secondary index | Term-partitioned secondary index sharded by indexed attribute value across nodes, making reads single-shard while writes span multiple partitions. | src=https://dataintensive.net/chapters.html
+  - Hash partitioning | Partitioning scheme that hashes keys to distribute records uniformly across partitions and avoid skewed key hotspots.
+  - Key-range partitioning | Partitioning scheme that assigns contiguous ranges of sorted keys to each partition, enabling efficient range scans.
+  - Local secondary index | Document-partitioned secondary index maintained independently per shard, requiring scatter-gather across partitions on query.
+  - Range partitioning | Dividing an ordered keyspace into contiguous lexicographic intervals assigned to shards to support efficient range scans and prefix queries. | wiki=Shard_(database_architecture)
+  - Rebalancing | Migrating data partitions and request routing smoothly from overloaded or retiring nodes onto newly added servers without downtime. | wiki=Shard_(database_architecture)
+  - Rendezvous hashing | Highest Random Weight hashing that selects the owning node by maximizing a deterministic hash of key plus node ID, avoiding ring imbalance without virtual nodes. | wiki=Rendezvous_hashing
+  - Secondary index | Auxiliary lookup structure indexing non-primary attributes, partitioned either locally per shard or globally by term. | src=https://dataintensive.net/chapters.html
+  - Shard | Horizontal partition of a database table or keyspace hosted on an independent server to scale storage and write throughput. | wiki=Shard_(database_architecture)
+  - Skewed workload | Uneven key-access distribution where a few hot keys receive vastly more traffic than other partitions. | src=https://dataintensive.net/chapters.html
+  - Virtual nodes | Assigning each physical server many positions on a consistent hashing ring to smooth load variance and parallelize rebalancing across the whole cluster when a node fails. | wiki=Consistent_hashing
+- Processes | Canonical concepts covered in Distributed Systems (van Steen & Tanenbaum) (Ch. 3: Processes).
+  - Actor model | A concurrency model encapsulating private state inside lightweight actors that communicate exclusively via asynchronous message passing and supervise child failures. | wiki=Actor_model
+  - Communicating sequential processes | Formal concurrency calculus modeling independent processes synchronized via typed synchronous message channels. | wiki=Communicating_sequential_processes
+  - Stateless server | Server process retaining no persistent client session state between requests so any replica can handle retries cleanly after a crash. | src=https://www.distributed-systems.net/index.php/books/ds4/
+  - Tuple space | Linda's associative shared-memory coordination model where distributed processes communicate asynchronously by writing, reading, and taking typed tuples. | wiki=Tuple_space
+  - Virtual machine migration | Live transfer of a running virtual machine's memory pages and CPU state across physical datacenter hosts via iterative pre-copying with millisecond pause. | src=https://www.distributed-systems.net/index.php/books/ds4/
+- Reliable, Scalable, and Maintainable Applications | Canonical Reliable, Scalable, and Maintainable Applications concepts.
+  - Elasticity | System property enabling automatic provisioning and deprovisioning of compute or storage nodes as workload demand fluctuates. | wiki=Elasticity_(computing)
+- Security | Canonical concepts covered in Distributed Systems (van Steen & Tanenbaum) (Ch. 9: Security).
+  - Access control list | Object-centric distributed authorization table attached to each protected resource listing which authenticated principals hold read, write, or execute permissions. | src=https://www.distributed-systems.net/index.php/books/ds4/
+  - Mutual authentication | Cryptographic handshake protocol in which both client and server prove their identities to one another via certificates or shared secrets before exchanging application data. | src=https://www.distributed-systems.net/index.php/books/ds4/
+  - Ticket-granting ticket | Encrypted time-limited Kerberos credential issued by the authentication server so a client can request individual service tickets without re-transmitting its long-term password. | src=https://www.distributed-systems.net/index.php/books/ds4/
+- Storage and Retrieval | Canonical concepts covered in Designing Data-Intensive Applications (Kleppmann) (Ch. 3: Storage and Retrieval).
+  - Append-only log | Immutable sequential file where every mutation is appended to the end, providing sequential write speed and crash recovery.
+  - B-tree page split | Disk-index rebalancing operation splitting a full B-tree leaf or branch page into two half-full pages and updating the parent pointer, protected by WAL for crash safety. | src=https://dataintensive.net/contents.html
+  - B-tree storage engine | Update-in-place balanced tree database index storing fixed-size 4-to-16-kilobyte pages on disk for predictable logarithmic point lookups and range scans. | src=https://dataintensive.net/chapters.html
+  - Bitmap encoding | Columnar storage compression representing low-cardinality column values as one bit-vector per distinct value. | src=https://dataintensive.net/chapters.html
+  - Bitmap index | Columnar analytical index storing one run-length-encoded bit array per distinct low-cardinality column value for ultra-fast bitwise AND/OR filtering. | src=https://dataintensive.net/chapters.html
+  - Branching factor | Number of child page references stored inside each internal B-tree node, governing tree depth on disk. | wiki=Branching_factor
+  - Buffer pool | A fixed-size in-memory cache of fixed-size storage pages managed directly by a database engine with page pinning and LRU/Clock eviction. | wiki=Database_engine
+  - Buffer pool manager | Database storage layer pinning hot disk pages in an in-memory frame cache with dirty-page tracking and clock/LRU-K eviction. | src=https://dataintensive.net/chapters.html
+  - Clustered index | Database storage organization storing complete table row data directly inside the leaf pages of the primary-key B-tree index. | src=https://dataintensive.net/chapters.html
+  - Column compression | Analytical storage optimization applying run-length encoding and dictionary encoding to contiguous low-cardinality columns to cut disk I/O and fit scans in CPU cache. | src=https://dataintensive.net/contents.html
+  - Column family | A logical grouping of related columns stored contiguously on disk in wide-column stores like Bigtable, HBase, and Cassandra. | wiki=Wide-column_store
+  - Column-oriented DBMS | Database storage architecture storing all values of each attribute contiguously on disk to maximize compression and analytical scan speed. | wiki=Data_orientation
+  - Column-oriented storage | Analytical storage layout storing all values of each table column contiguously on disk to maximize compression and skip unread columns. | src=https://dataintensive.net/chapters.html
+  - Compaction | Merging immutable sorted log or SSTable segments asynchronously in the background to discard overwritten keys, reclaim tombstones, and speed reads. | wiki=Log-structured_merge-tree
+  - Compaction in LSM-trees | Background storage-engine merge process combining sorted SSTable segments, discarding overwritten or deleted keys, and reclaiming disk space. | src=https://dataintensive.net/chapters.html
+  - Content-addressable storage | Indexing immutable blobs by the cryptographic hash of their contents so deduplication, integrity verification, and lock-free caching happen automatically. | wiki=Content-addressable_storage
+  - Covering index | Secondary index storing enough included column values directly inside the index to satisfy queries without table lookups. | src=https://dataintensive.net/chapters.html
+  - Cuckoo hashing | Open-addressing hash table achieving worst-case O(1) lookup by evicting colliding keys between two hash functions. | wiki=Cuckoo_hashing
+  - Data warehouse | Centralized read-optimized analytical database populated via extract-transform-load pipelines from operational databases to support large-scale business-intelligence aggregation queries. | wiki=Data_warehouse
+  - Dictionary encoding | Columnar storage compression mapping repeated string values to compact dense integer codes stored in a per-stripe dictionary. | wiki=Dictionary_coder
+  - Distributed data store | Networked storage system partitioning and replicating records across multiple independent machines for horizontal scale and fault tolerance. | wiki=Distributed_data_store
+  - Distributed file system | A networked filesystem (NFS, CephFS, HDFS, GFS) presenting a shared hierarchical namespace across clusters while managing replication and metadata consistency. | wiki=Clustered_file_system
+  - Erasure coding | Splitting data objects into k data chunks and m parity chunks so any k chunks reconstruct the object, cutting storage overhead far below triple replication. | wiki=Erasure_code
+  - Extract, transform, load | Batch data-integration pipeline extracting operational records, cleaning and reshaping schemas, and loading them into a data warehouse. | wiki=Extract,_transform,_load
+  - Hash index | In-memory hash map pointing every key directly to the byte offset of its latest record in an append-only log segment. | src=https://dataintensive.net/chapters.html
+  - In-memory database | Database engine keeping its primary dataset in main RAM rather than disk pages to eliminate storage I/O latency. | wiki=In-memory_database
+  - Journaling file system | Crash-resilient filesystem recording metadata or data changes to a circular journal before updating on-disk structures in place. | wiki=Journaling_file_system
+  - Leveled compaction | LSM-tree compaction strategy that partitions key ranges into non-overlapping fixed-size SSTables per level to bound space amplification.
+  - Log sequence number | A monotonically increasing physical byte offset tagging every WAL record and database page header to coordinate crash redo and buffer flushing. | wiki=Algorithms_for_Recovery_and_Isolation_Exploiting_Semantics
+  - Log-structured file system | Treating an entire disk or SSD as a sequential append-only log with an inode map and background segment cleaner to convert random writes into fast sequential bursts. | wiki=Log-structured_file_system
+  - Log-structured merge-tree | Write-optimized storage engine buffering mutations in memory and periodically merging sorted immutable runs on disk. | wiki=Log-structured_merge-tree
+  - Materialized view | A precomputed query result persisted on disk and updated incrementally or periodically to trade write overhead for fast analytical aggregations. | wiki=Materialized_view
+  - Memtable | In-memory balanced tree buffer that absorbs writes before flushing as an immutable SSTable to disk.
+  - Online analytical processing | Decision-support database workload scanning millions of rows across few columns for aggregate business intelligence queries. | wiki=Online_analytical_processing
+  - Online transaction processing | Interactive operational database workload characterized by high-concurrency, low-latency point lookups and small indexed read-write transactions from user applications. | wiki=Online_transaction_processing
+  - Read amplification | Extra disk or SSTable reads required to satisfy a single logical point lookup in a storage engine.
+  - Size-tiered compaction | LSM-tree compaction strategy that merges smaller SSTables into successively larger tiers to optimize write throughput.
+  - Skip list | Probabilistic layered linked list supporting O(log N) search and lock-free insertion, used in LSM-tree memtables. | wiki=Skip_list
+  - Sorted String Table | Immutable on-disk LSM-tree segment storing key-value entries sorted strictly by key for fast merge compaction and sparse indexing. | src=https://dataintensive.net/chapters.html
+  - Space amplification | Extra storage space consumed beyond logical data size due to obsolete versions, fragmentation, or uncompacted SSTables.
+  - SSTable | Sorted String Table storing immutable key-value pairs in sorted key order on disk for LSM-tree engines.
+  - Star schema | Data-warehouse dimensional modeling layout placing a central event fact table surrounded by foreign-key links to denormalized attribute dimension tables. | src=https://dataintensive.net/chapters.html
+  - Vectorized processing | Analytic query execution operating on tight loops of compressed column batches that fit inside CPU L1 cache. | src=https://dataintensive.net/chapters.html
+  - Write amplification factor | The exact multiplier comparing physical bytes written to flash or disk against logical application bytes written across compaction and WAL flushes. | wiki=Write_amplification
+  - Write amplification in storage | Storage-engine overhead where one logical application write triggers multiple physical disk writes through WAL logging, B-tree page splits, or LSM compaction. | src=https://dataintensive.net/chapters.html
+  - Write-ahead logging | Appending durability records to a sequential log on stable storage before mutating B-tree pages in place so databases survive sudden power loss. | wiki=Write-ahead_logging
+  - Write-behind | Asynchronous caching policy acknowledging writes immediately in memory while batching deferred flushes to persistent storage. | wiki=Cache_(computing)
+  - Write-through | Synchronous caching policy committing mutations to both cache and backing store before acknowledging the caller for strict durability. | wiki=Cache_(computing)
+- The Future of Data Systems | Canonical concepts covered in Designing Data-Intensive Applications (Kleppmann) (Ch. 12: The Future of Data Systems).
+  - Unbundling databases | Kleppmann's architectural thesis decomposing monolithic databases into specialized storage, search, and caching engines kept synchronized as derived views over an append-only event log. | src=https://dataintensive.net/references.html
+- The Trouble with Distributed Systems | Canonical concepts covered in Designing Data-Intensive Applications (Kleppmann) (Ch. 8: The Trouble with Distributed Systems).
+  - Asynchronous system model | Theoretical distributed model making no timing assumptions whatsoever and forbidding algorithms from relying on clocks. | src=https://dataintensive.net/chapters.html
+  - Gray failure | Subtle degraded state where a component appears healthy to standard health checks while failing real user requests.
+  - Lease | A time-bounded exclusive grant of authority (such as cache ownership or shard leadership) that automatically expires if the holder crashes. | wiki=Lease_(computer_science)
+  - Network partition | A link or switch fault dividing a cluster into isolated subsets that cannot exchange packets, forcing a trade-off between linearizability and availability. | wiki=Network_partition
+  - Partial failure | Failure mode unique to distributed systems where some components fail or become unreachable while others keep running.
+  - Partially synchronous model | System model assuming a network behaves synchronously most of the time except for occasional unbounded delay periods. | src=https://dataintensive.net/chapters.html
+  - Safety property | Distributed-system invariant asserting that nothing bad ever happens, such as never returning a stale read or double-committing. | wiki=Safety_and_liveness_properties
+- Transactions | Canonical concepts covered in Designing Data-Intensive Applications (Kleppmann) (Ch. 7: Transactions).
+  - ACID properties | Atomicity, Consistency, Isolation, and Durability - the foundational transactional safety guarantees ensuring reliable multi-statement database updates under concurrency and crashes. | wiki=ACID
+  - Cascading rollback | Chain reaction in which aborting one transaction forces the abort of other transactions that read its uncommitted writes. | wiki=Database_transaction_schedule
+  - Conflict serializability | A tractable subclass of serializability verified by checking that the transaction precedence graph of read-write, write-read, and write-write conflicts is acyclic. | wiki=Database_transaction_schedule
+  - Deadlock | A cyclic wait condition where two or more transactions each hold a lock needed by the next, halting progress until one victim is aborted. | wiki=Deadlock
+  - Deadlock prevention algorithms | Distributed concurrency schemes such as wait-die and wound-wait using transaction timestamps to break circular wait cycles before deadlock forms. | wiki=Deadlock_prevention_algorithms
+  - Dirty read | A concurrency anomaly where a transaction observes uncommitted writes from another in-flight transaction that may later roll back or overwrite them. | src=https://jepsen.io/consistency/models/read-committed
+  - Dirty write | Concurrency anomaly where a transaction overwrites an uncommitted value written by another in-flight transaction.
+  - Distributed concurrency control | Protocols coordinating concurrent read and write operations across partitioned or replicated nodes to preserve isolation guarantees. | wiki=Distributed_concurrency_control
+  - Distributed transaction | An atomic all-or-nothing transaction spanning multiple partitioned shards or independent services coordinated via 2PC, Percolator, or Spanner. | wiki=Distributed_transaction
+  - Index-range lock | Coarser approximation of a predicate lock attached to an index entry range to prevent phantoms with lower overhead.
+  - Lost update | A concurrent read-modify-write bug where one transaction overwrites another committed increment without seeing it. | wiki=Concurrency_control
+  - Lost update anomaly | Concurrency anomaly in which two transactions read the same value, modify it independently, and write back so the second silently overwrites the first. | src=https://dataintensive.net/chapters.html
+  - Materializing conflicts | Technique of turning a phantom-read absence check into an explicit lockable row in the database to serialize concurrent inserts.
+  - Multi-version concurrency control | Database concurrency mechanism retaining multiple timestamped row versions simultaneously so readers inspect consistent snapshots without blocking concurrent writers. | src=https://dataintensive.net/chapters.html
+  - Multiversion concurrency control | Storage technique maintaining multiple timestamped versions of each data item so readers observe consistent snapshots without blocking writers. | wiki=Multiversion_concurrency_control
+  - Non-repeatable read | Read-skew concurrency anomaly where a transaction reading the same row twice observes two different committed values due to an intervening update. | src=https://dataintensive.net/chapters.html
+  - Optimistic concurrency control | Allowing transactions to execute without holding read locks and validating at commit time that no concurrent writer invalidated their read set, aborting on conflict. | wiki=Optimistic_concurrency_control
+  - Predicate lock | Lock acquired on all existing and future rows matching a query search condition to prevent phantom reads.
+  - Read committed | Isolation level guaranteeing no dirty reads and no dirty writes while permitting non-repeatable reads and write skew.
+  - Read committed isolation | Baseline database isolation level guaranteeing no dirty reads and no dirty writes while still permitting non-repeatable reads and write skew. | src=https://dataintensive.net/chapters.html
+  - Read skew | Non-repeatable read anomaly where a transaction observes two related records from different points in time across a concurrent commit. | src=https://dataintensive.net/chapters.html
+  - Repeatable read | Transaction isolation level guaranteeing a transaction reads the same value if it re-reads a row, typically implemented via multi-version snapshot isolation. | src=https://dataintensive.net/chapters.html
+  - Rigorous two-phase locking | Holding both shared read locks and exclusive write locks until commit so commit order matches serialization order automatically. | wiki=Two-phase_locking
+  - Saga pattern | Coordinating long-lived multi-service workflows as a sequence of local transactions paired with compensating actions to undo prior steps on failure without distributed locks. | wiki=Compensating_transaction
+  - Serializability | The isolation property guaranteeing that concurrent execution of transactions yields the exact same database state as some serial one-at-a-time schedule. | wiki=Database_transaction_schedule
+  - Serializable isolation | Strongest ACID transaction isolation level guaranteeing that concurrent transactions produce the exact same database state as some serial execution order. | src=https://dataintensive.net/chapters.html
+  - Serializable snapshot isolation | Optimistic concurrency control that detects dangerous read-write anti-dependency cycles on top of snapshot isolation to guarantee serializability.
+  - Shadow paging | A crash-recovery technique writing modified pages to fresh disk blocks and switching a root page-table pointer atomically on commit without an undo log. | wiki=Shadow_paging
+  - Strict two-phase locking | A 2PL discipline holding all exclusive write locks until transaction commit or abort to prevent cascading aborts and dirty reads. | wiki=Two-phase_locking
+  - Thomas write rule | Timestamp-ordering optimization silently ignoring obsolete writes instead of aborting when a newer write already committed. | wiki=Thomas_write_rule
+  - Timestamp-based concurrency control | Non-locking isolation protocol assigning each transaction a unique timestamp and aborting operations that violate timestamp order. | wiki=Timestamp-based_concurrency_control
+  - Two-phase locking | A pessimistic serializable concurrency protocol where transactions acquire shared or exclusive locks during a growing phase and release them only after commit or abort. | wiki=Two-phase_locking
+  - Write skew | A subtle concurrency anomaly under snapshot isolation where two transactions read overlapping state and update disjoint rows in a way that breaks a multi-row invariant. | wiki=Snapshot_isolation

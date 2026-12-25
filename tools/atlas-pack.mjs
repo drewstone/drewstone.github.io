@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
  * Pack the vendored Expert Vocabulary Atlas into static files the site can
- * load without reading the 6 MB atlas.json on first paint.
+ * load without reading the 23 MB atlas.json on first paint.
  */
 import { mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { FAMILIES, familyFor } from '../src/lib/atlas-families.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const atlasPath = join(root, 'data/atlas/atlas.json')
@@ -178,6 +179,75 @@ const SHORT_NAMES = {
   'representation-learning': 'Representation learning',
   'distributed-systems': 'Distributed systems',
   'control-theory': 'Control theory',
+  'zk-applied-crypto': 'ZK proofs',
+  'gpu-ai-compute': 'GPU compute',
+  'rl-post-training': 'RL post-training',
+  'llm-agent-evals': 'Agent evals',
+  'agent-sandboxes': 'Agent sandboxes',
+  'compilers-ml-compilers': 'Compilers',
+  'automated-scientific-discovery': 'Scientific discovery',
+  'materials-science': 'Materials',
+  'semiconductor-fab': 'Semiconductors',
+  'synthetic-biology': 'Synthetic biology',
+  'clinical-trials': 'Clinical trials',
+  'energy-batteries': 'Energy',
+  'sound-audio-design': 'Sound design',
+  'cinematography-photography': 'Cinematography',
+  'probability-statistics': 'Probability',
+  optimization: 'Optimization',
+  'linear-algebra-numerical': 'Linear algebra',
+  'quantum-computing': 'Quantum',
+  'statistical-mechanics-complex-systems': 'Complex systems',
+  'category-type-theory': 'Type theory',
+  'physics-simulation-graphics': 'Physics sim',
+  'e1-painting': 'Painting',
+  'e10-djing': 'DJing',
+  'e11-genres-jazz-popular': 'Jazz',
+  'e12-litigation-trial-advocacy': 'Litigation',
+  'e13-contracts-transactions': 'Contracts',
+  'e14-legal-reasoning-research': 'Legal research',
+  'e15-tax-law-planning': 'Tax law',
+  'e16-criminal-procedure': 'Criminal procedure',
+  'e19-legal-style': 'Legal style',
+  'e2-drawing': 'Drawing',
+  'e20-appellate-advocacy': 'Appellate advocacy',
+  'e21-tax-procedure': 'Tax procedure',
+  'e23-estate-gift-tax-planning': 'Estate planning',
+  'e24-oil-painting-practice': 'Oil painting',
+  'e25-fresco-painting': 'Fresco',
+  'e26-pen-drawing': 'Pen drawing',
+  'e29-woodblock-printing': 'Wood-block printing',
+  'e3-photography': 'Photography',
+  'e30-etching': 'Etching',
+  'e31-lithography': 'Lithography',
+  'e32-potters-craft': 'Pottery',
+  'e34-underglaze-decoration': 'Underglaze',
+  'e35-wood-carving': 'Wood carving',
+  'e37-artists-techniques': 'Artists techniques',
+  'e38-silver-printing': 'Silver printing',
+  'e39-photographic-processes': 'Photo processes',
+  'e4-film-directing-editing': 'Film directing',
+  'e40-naturalistic-photography': 'Naturalistic photo',
+  'e41-writing-illuminating-lettering': 'Lettering',
+  'e42-embroidery-tapestry': 'Embroidery',
+  'e43-batik-pattern-dyeing': 'Batik dyeing',
+  'e44-batik-lessons': 'Batik',
+  'e45-jacquard-weaving': 'Jacquard weaving',
+  'e46-cotton-weaving': 'Cotton weaving',
+  'e47-bookbinding-care': 'Bookbinding',
+  'e48-art-of-bookbinding': 'Book finishing',
+  'e49-practical-bookbinding': 'Library binding',
+  'e5-screenwriting': 'Screenwriting',
+  'e50-art-in-needlework': 'Embroidery stitches',
+  'e51-wood-engraving': 'Wood engraving',
+  'e53-elements-of-drawing': 'Drawing principles',
+  'e54-studio-field-photography': 'Studio photography',
+  'e55-perspective': 'Perspective',
+  'e56-needlework-encyclopedia': 'Needlework',
+  'e6-vfx-compositing': 'VFX compositing',
+  'e7-simulation-world-models': 'World models',
+  'e8-music-theory-harmony': 'Music theory',
+  'e9-orchestration-instruments': 'Orchestration',
 }
 
 function shortDomainName(domain) {
@@ -191,74 +261,28 @@ mkdirSync(join(outDir, 'p'), { recursive: true })
 const domains = []
 const search = []
 const vectors = atlas.domains.map(domainVector)
-
-const seeds = atlas.domains.map((domain, i) => {
-  const radius = 118 + Math.sqrt(domain.termCount) * 18.5
-  const dist = i === 0 ? 0 : 280 + Math.sqrt(i) * 210
-  const angle = i * GOLDEN
-  return {
-    domain,
-    radius,
-    x: Math.cos(angle) * dist,
-    y: Math.sin(angle) * dist * 0.88,
-  }
-})
-
-const sims = seeds.map((_, i) => seeds.map((__, j) => (i === j ? 1 : cosine(vectors[i], vectors[j]))))
-const n = seeds.length
-const distTarget = Array.from({ length: n }, (_, i) =>
-  Array.from({ length: n }, (_, j) => (i === j ? 0 : 1 / (0.08 + sims[i][j]))),
-)
-
-// Classical MDS: embed similarity distances, then scale to cluster radii.
-const d2 = distTarget.map((row) => row.map((value) => value * value))
-const rowMean = d2.map((row) => row.reduce((a, b) => a + b, 0) / n)
-const grand = rowMean.reduce((a, b) => a + b, 0) / n
-const gram = d2.map((row, i) => row.map((value, j) => -0.5 * (value - rowMean[i] - rowMean[j] + grand)))
-
-function power(axis) {
-  let vec = seeds.map((_, i) => Math.sin((i + 1) * (axis + 1.7)))
-  for (let k = 0; k < 40; k++) {
-    const next = gram.map((row) => row.reduce((sum, value, j) => sum + value * vec[j], 0))
-    if (axis === 1) {
-      const prev = seeds.map((seed) => seed.x)
-      const dot = next.reduce((sum, value, i) => sum + value * prev[i], 0)
-      const norm = prev.reduce((sum, value) => sum + value * value, 0) || 1
-      for (let i = 0; i < n; i++) next[i] -= (dot / norm) * prev[i]
-    }
-    const norm = Math.hypot(...next) || 1
-    vec = next.map((value) => value / norm)
-  }
-  return vec
+const missingFamily = atlas.domains.filter((domain) => !familyFor(domain.id)).map((domain) => domain.id)
+if (missingFamily.length) {
+  throw new Error(`Atlas domains missing a family: ${missingFamily.join(', ')}`)
 }
 
-const ax = power(0)
-seeds.forEach((seed, i) => { seed.x = ax[i] })
-const ay = power(1)
-seeds.forEach((seed, i) => { seed.y = ay[i] })
-
-const nearest = seeds.map((seed, i) => {
-  let best = Infinity
-  for (let j = 0; j < n; j++) {
-    if (i === j) continue
-    best = Math.min(best, Math.hypot(seed.x - seeds[j].x, seed.y - seeds[j].y) || 1)
+const seeds = atlas.domains.map((domain) => {
+  const family = familyFor(domain.id)
+  return {
+    domain,
+    family: family.id,
+    radius: 26 + Math.sqrt(Math.max(domain.termCount, 4)) * 8.4,
+    x: 0,
+    y: 0,
   }
-  return best
-}).sort((a, b) => a - b)
-const medianNearest = nearest[Math.floor(nearest.length / 2)] || 1
-const radii = seeds.map((seed) => seed.radius).sort((a, b) => a - b)
-const medianRadius = radii[Math.floor(radii.length / 2)] || 280
-const scale = (medianRadius * 2.05) / medianNearest
-seeds.forEach((seed) => {
-  seed.x *= scale
-  seed.y *= scale
 })
+const n = seeds.length
 
-function separate(gap) {
-  for (let i = 0; i < n; i++) {
-    for (let j = i + 1; j < n; j++) {
-      const a = seeds[i]
-      const b = seeds[j]
+function separate(list, gap) {
+  for (let i = 0; i < list.length; i++) {
+    for (let j = i + 1; j < list.length; j++) {
+      const a = list[i]
+      const b = list[j]
       let dx = b.x - a.x
       let dy = b.y - a.y
       const dist = Math.hypot(dx, dy) || 0.01
@@ -275,19 +299,58 @@ function separate(gap) {
   }
 }
 
-for (let iter = 0; iter < 180; iter++) separate(36)
-
-// Compact the galaxy so clusters fill the overview instead of floating in empty space.
-for (let iter = 0; iter < 70; iter++) {
-  const cx = seeds.reduce((sum, seed) => sum + seed.x, 0) / n
-  const cy = seeds.reduce((sum, seed) => sum + seed.y, 0) / n
-  for (const seed of seeds) {
-    seed.x += (cx - seed.x) * 0.03
-    seed.y += (cy - seed.y) * 0.03
+const familySeeds = FAMILIES.map((family, i) => {
+  const members = seeds.filter((seed) => seed.family === family.id)
+  const area = members.reduce((sum, seed) => sum + seed.radius * seed.radius, 0)
+  return {
+    family,
+    members,
+    radius: Math.sqrt(area) * 1.08 + 48,
+    x: Math.cos(i * GOLDEN) * (420 + i * 36),
+    y: Math.sin(i * GOLDEN) * (420 + i * 36) * 0.9,
   }
-  separate(28)
+})
+
+for (const group of familySeeds) {
+  group.members.forEach((seed, i) => {
+    const angle = i * GOLDEN + hash01(seed.domain.id) * 0.4
+    const dist = 28 + Math.sqrt(i + 0.4) * (seed.radius * 1.15)
+    seed.x = group.x + Math.cos(angle) * dist
+    seed.y = group.y + Math.sin(angle) * dist
+  })
+  for (let iter = 0; iter < 90; iter++) separate(group.members, 16)
+  const cx = group.members.reduce((sum, seed) => sum + seed.x, 0) / group.members.length
+  const cy = group.members.reduce((sum, seed) => sum + seed.y, 0) / group.members.length
+  group.x = cx
+  group.y = cy
+  group.radius = Math.max(...group.members.map((seed) => Math.hypot(seed.x - cx, seed.y - cy) + seed.radius)) + 18
 }
-for (let iter = 0; iter < 80; iter++) separate(32)
+
+for (let iter = 0; iter < 180; iter++) separate(familySeeds, 36)
+for (let iter = 0; iter < 80; iter++) {
+  const cx = familySeeds.reduce((sum, group) => sum + group.x, 0) / familySeeds.length
+  const cy = familySeeds.reduce((sum, group) => sum + group.y, 0) / familySeeds.length
+  for (const group of familySeeds) {
+    const dx = (cx - group.x) * 0.045
+    const dy = (cy - group.y) * 0.045
+    group.x += dx
+    group.y += dy
+    for (const seed of group.members) {
+      seed.x += dx
+      seed.y += dy
+    }
+  }
+  separate(familySeeds, 28)
+}
+for (const group of familySeeds) {
+  const dx = group.x - group.members.reduce((sum, seed) => sum + seed.x, 0) / group.members.length
+  const dy = group.y - group.members.reduce((sum, seed) => sum + seed.y, 0) / group.members.length
+  for (const seed of group.members) {
+    seed.x += dx
+    seed.y += dy
+  }
+}
+for (let iter = 0; iter < 80; iter++) separate(seeds, 18)
 
 seeds.forEach(({ domain, radius, x: cx, y: cy }) => {
   const laid = layoutDomain(domain, cx, cy, radius)
@@ -313,6 +376,7 @@ seeds.forEach(({ domain, radius, x: cx, y: cy }) => {
     termCount: domain.termCount,
     maxDepth: domain.maxDepth,
     shortName: shortDomainName(domain),
+    family: familyFor(domain.id).id,
     x: Math.round(cx * 10) / 10,
     y: Math.round(cy * 10) / 10,
     r: Math.round(extent * 10) / 10,
@@ -326,6 +390,24 @@ seeds.forEach(({ domain, radius, x: cx, y: cy }) => {
   domain.terms.forEach(walk)
 })
 
+const families = familySeeds.map((group) => {
+  const members = domains.filter((domain) => domain.family === group.family.id)
+  const cx = members.reduce((sum, domain) => sum + domain.x, 0) / Math.max(1, members.length)
+  const cy = members.reduce((sum, domain) => sum + domain.y, 0) / Math.max(1, members.length)
+  const radius = members.reduce((best, domain) => Math.max(best, Math.hypot(domain.x - cx, domain.y - cy) + domain.r), 40)
+  return {
+    id: group.family.id,
+    name: group.family.name,
+    hue: group.family.hue,
+    x: Math.round(cx * 10) / 10,
+    y: Math.round(cy * 10) / 10,
+    r: Math.round(radius * 10) / 10,
+    domainCount: members.length,
+    termCount: members.reduce((sum, domain) => sum + domain.termCount, 0),
+    domains: members.map((domain) => domain.id),
+  }
+})
+
 writeFileSync(
   join(outDir, 'manifest.json'),
   JSON.stringify({
@@ -334,10 +416,24 @@ writeFileSync(
     domainCount: atlas.domainCount,
     termCount: atlas.termCount,
     maxDepth: atlas.maxDepth,
+    familyCount: families.length,
+    families,
     domains,
   }),
 )
-writeFileSync(join(outDir, 'search.json'), JSON.stringify(search))
+mkdirSync(join(outDir, 's'), { recursive: true })
+const shards = new Map()
+for (const row of search) {
+  const tokens = row[1].toLowerCase().match(/[a-z0-9]{1,}/g) || ['_']
+  const keys = new Set(tokens.flatMap((token) => token.length === 1 ? [token] : [token[0], token.slice(0, 2)]))
+  for (const key of keys) {
+    if (!shards.has(key)) shards.set(key, [])
+    shards.get(key).push(row)
+  }
+}
+for (const [key, rows] of shards) {
+  writeFileSync(join(outDir, 's', `${key}.json`), JSON.stringify(rows))
+}
 
 const starIds = []
 const starBuf = Buffer.alloc(8 + atlas.termCount * 10)
@@ -359,4 +455,30 @@ for (const domain of domains) {
 writeFileSync(join(outDir, 'stars.bin'), starBuf)
 writeFileSync(join(outDir, 'ids.json'), JSON.stringify(starIds))
 
-console.log(`packed ${atlas.domainCount} domains, ${search.length} terms -> public/atlas-data`)
+const overview = []
+let cursor = 0
+for (const domain of domains) {
+  const packed = JSON.parse(readFileSync(join(outDir, 'p', `${domain.id}.json`), 'utf8'))
+  const chosen = []
+  for (let i = 0; i < packed.ids.length; i++) {
+    if (packed.depth[i] <= 2) chosen.push(i)
+  }
+  if (chosen.length > 42) {
+    const step = chosen.length / 42
+    const sampled = []
+    for (let i = 0; i < 42; i++) sampled.push(chosen[Math.min(chosen.length - 1, Math.floor(i * step))])
+    chosen.length = 0
+    chosen.push(...sampled)
+  }
+  for (const i of chosen) overview.push(cursor + i)
+  cursor += packed.ids.length
+}
+const overviewBuf = Buffer.alloc(8 + overview.length * 10)
+overviewBuf.writeUInt32LE(0x41544c53, 0)
+overviewBuf.writeUInt32LE(overview.length, 4)
+overview.forEach((starIndex, i) => {
+  starBuf.copy(overviewBuf, 8 + i * 10, 8 + starIndex * 10, 18 + starIndex * 10)
+})
+writeFileSync(join(outDir, 'overview.bin'), overviewBuf)
+
+console.log(`packed ${atlas.domainCount} domains, ${families.length} families, ${search.length} terms, ${overview.length} overview stars -> public/atlas-data`)

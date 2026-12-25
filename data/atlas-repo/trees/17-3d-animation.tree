@@ -75,6 +75,25 @@ R | Alan Watt and Mark Watt, Advanced Animation and Rendering Techniques | https
   - Reverse-arc recoil | Following through slightly opposite the strike direction right after a heavy impact to sell structural resistance.
   - Micro-weight recovery on turns | Dropping the hips subtly through a pivot step before rising into the new direction so turns convey momentum.
   - Tactile hand-contact settle | Letting fingers conform slightly to a table, railing, or weapon grip after palm contact rather than freezing stiffly.
+  - Animation principles | Classical principles of anticipation, follow-through, overlapping action, arcs, slow-in/out, and secondary action. | wiki=Twelve_basic_principles_of_animation
+    - Anticipation (animation) | Preparatory opposite motion preceding a main action, such as a crouch before a jump, that telegraphs intent and builds physical weight. | wiki=Twelve_basic_principles_of_animation
+    - Arc (animation) | Curved spatial trajectory followed by natural limb swings, head turns, and thrown projectiles, avoiding robotic linear straight-line motion. | wiki=Twelve_basic_principles_of_animation
+    - Overlapping action | Staggered timing across connected body parts, cloth, and hair so secondary appendages continue moving and settle after the primary torso stops. | wiki=Follow_through_and_overlapping_action
+    - Overshoot (animation) | Brief travel slightly past a target pose before settling back into place, giving mechanical or character stops elastic weight and momentum. | wiki=Follow_through_and_overlapping_action
+    - Spacing (animation) | Spatial distribution of incremental positions between keyframes along a motion path, governing perceived acceleration, weight, and snappiness. | wiki=Twelve_basic_principles_of_animation
+  - Animation timing | Key extremes, breakdowns, walk-cycle contacts, moving holds, and frame-spacing techniques governing animation readability. | wiki=Key_frame
+    - Animating on twos | Holding each posed frame for two 24-fps film frames (12 unique poses per second) to impart crisp stylized cadence and reduce floaty interpolation. | wiki=Traditional_animation
+    - Bouncing ball | Foundational animation exercise mastering timing, parabolic arcs, spacing, gravity acceleration, squash-and-stretch, and energy decay. | wiki=Twelve_basic_principles_of_animation
+    - Breakdown pose | Intermediate storytelling pose placed between two major key extremes to specify the arc, timing bias, and drag of the transition. | wiki=Key_frame
+    - C-curve | Simple single-arc spine and limb curve giving an animated pose clear directional flow, compression, or energetic thrust. | wiki=Line_of_action
+    - Contact pose | Foundational walk-cycle extreme where the leading heel strikes the ground and the trailing toe pushes off, establishing stride length and speed. | wiki=Walk_cycle
+    - Exposure sheet | Classical hand-drawn spacing ladder mapping exact frame numbers, holds, and ease-in/ease-out tick marks between key poses. | wiki=Exposure_sheet
+    - Inbetweening | Generation of intermediate frames between major key poses to define smooth spacing, arcs, and easing across an animation shot. | wiki=Inbetweening
+    - Passing position | Mid-stride walk-cycle pose where the swinging leg passes the planted weight-bearing leg, setting stride height and hip elevation. | wiki=Walk_cycle
+    - S-curve | Graceful double-inflection spine and body curve balancing opposing directions for relaxed, elegant, or sinuous character poses. | wiki=Line_of_action
+    - Smear frame | Deliberately elongated or multi-limbed single-frame pose bridging fast extremes to convey high-speed motion blur in stylized animation. | wiki=Limited_animation
+    - Weight distribution | Visual balance of mass across a character's feet, hips, and torso communicating heaviness, exhaustion, or light-footed agility. | wiki=Center_of_mass
+  - Walks | Locomotion gait mechanics, stride parameters, contact/passing poses, and bipedal or quadrupedal walk cycles (Williams Ch. 5). | wiki=Walk_cycle
 - Keyframes and curves | Core concepts and practitioner terminology spanning Keyframe, In-between (tween), Frame rate, Timeline.
   - Keyframe | Frame defining a pose or value at a point in time. | wiki=Key_frame
     - CharacterShot Controllable 4D Character Animation | Synthesizing temporally consistent multi-view 4D character performances with explicit camera and motion trajectory control. | src=https://arxiv.org/abs/2508.07409 | frontier=2025
@@ -85,6 +104,18 @@ R | Alan Watt and Mark Watt, Advanced Animation and Rendering Techniques | https
     - Interpolation | Computing values between keyframes. | wiki=Interpolation
     - Linear interpolation | Constant-speed transition between keys. | wiki=Linear_interpolation
     - Spline interpolation | Smooth curved transition between keys. | wiki=Spline_interpolation
+      - Bezier spline | Piecewise chain of cubic Bezier segments joined at shared keyframes with matching or broken tangent handles for full curve control. | wiki=Bézier_curve
+      - Cardinal spline | Interpolating cubic spline computing keyframe tangents as a scaled difference of adjacent key values via a single tension parameter. | wiki=Cubic_Hermite_spline
+      - Chord-length parameterization | Assigning spline knot spacing proportional to Euclidean distances between control points to reduce uneven speed. | wiki=B-spline
+      - Clamped cubic spline | Global C2 interpolating cubic spline specifying explicit start and end velocity tangents at the boundary keyframes. | wiki=Spline_(mathematics)
+      - Control point | 3D spatial waypoint shaping a Bezier, B-spline, or NURBS camera rail or motion trajectory inside the convex hull of points. | wiki=Control_point
+      - Geometric continuity | Visual curve smoothness (G1 tangent direction, G2 curvature) permitting speed reparameterization across spline joins without kinks. | wiki=Smoothness
+      - Knot vector | Non-decreasing sequence of parameter values defining where B-spline and NURBS animation curve basis functions start, overlap, and end. | wiki=B-spline
+      - Parametric continuity | Derivative matching (C0 position, C1 velocity, C2 acceleration) across adjacent animation spline segments governing smoothness of motion. | wiki=Smoothness
+      - Piecewise linear interpolation | Connecting consecutive keyframes by straight segments, simple and overshoot-free but discontinuous in velocity at every key. | wiki=Linear_interpolation
+      - Smoothstep | Clamped cubic Hermite interpolation polynomial widely used in procedural animation and blend transitions for zero-velocity endpoints. | wiki=Smoothstep
+      - TCB spline | Kochanek-Bartels cubic Hermite spline with per-keyframe tension, continuity, and bias knobs for snappy impacts and smooth ease. | wiki=Kochanek–Bartels_spline
+      - Uniform B-spline | C2-smooth approximating cubic spline with evenly spaced knots that stays inside its control polygon without passing through control points. | wiki=B-spline
     - Bézier curve | Curve defined by control points and handles, used for easing. | wiki=Bézier_curve
     - Easing function | Function controlling acceleration of a transition. | wiki=Easing_function
     - Graph editor | View of animated values as curves over time. | prompt=Smooth the graph editor curves and remove tangent spikes on the hips.
@@ -140,6 +171,36 @@ R | Alan Watt and Mark Watt, Advanced Animation and Rendering Techniques | https
   - Arc-tracking on elbows and knees | Auditing mid-limb pole-vector trajectories alongside hands and feet so limbs do not pop inward mid-swing.
   - Clean spacing gradient on impacts | Placing the widest frame gap right before impact and compressing follow-through keys tightly after contact.
   - Silent-channel pruning | Removing flat unedited keys on unused translation or scale channels so curves stay fast to scrub and debug.
+  - Curves | Differential curve geometry, moving frames, arc-length parameterization, and path-speed control along 3D motion trajectories. | wiki=Frenet–Serret_formulas
+    - Ease-in ease-out curve | S-shaped distance-time function starting and ending with zero velocity to give path-following objects natural inertia. | wiki=Inbetweening
+    - Frenet-Serret frame | Moving orthonormal tangent-normal-binormal frame along a 3D space curve used to bank cameras and orient objects along paths, prone to inflection flips. | wiki=Frenet–Serret_formulas
+    - Speed control | Mapping normalized time through an ease curve into arc-length space to govern exact acceleration and deceleration along a path. | wiki=Inbetweening
+  - Interpolation-Based Animation | Keyframing, 2D image morphing, 3D shape blending, and free-form geometric deformation methods (Parent Ch. 4). | wiki=Morphing
+  - Keyframing | Authoring, editing, and layering timed pose channels across dope sheets, graph editors, and viewport motion trails. | wiki=Key_frame
+    - Animation baking | Sampling procedural constraints, IK solvers, or dynamic simulations onto explicit per-frame keyframes for deterministic export and engine playback. | wiki=Key_frame
+    - Animation layer | Non-destructive additive or override curve track stacked over base keyframe or mocap animation to tweak posture, head turns, or weapon recoil. | wiki=Key_frame
+    - Dope sheet | Timeline grid displaying keyframes across multiple character controls for rapid retiming, shifting, and offsetting of animation beats. | wiki=Exposure_sheet
+    - In-between frame | Interpolated pose generated between authored key poses to create continuous smooth character motion. | wiki=Inbetweening
+    - Key frame | Artist-defined anchor pose or channel value marking a crucial timing beat from which intermediate animation frames interpolate. | wiki=Key_frame
+    - Keyframe tangent | Incoming and outgoing slope vector controlling velocity and ease curvature at an animation curve key. | wiki=Key_frame
+    - Motion trail | Viewport 3D curve overlay plotting a control's frame-by-frame world-space path and spacing ticks so animators inspect and polish arcs directly. | wiki=Key_frame
+    - Spline tangent | Smooth cubic curve interpolation across keyframes that computes continuous first-derivative slopes automatically between neighboring keys. | wiki=Spline_(mathematics)
+    - Stepped interpolation | Piecewise-constant keyframe curve holding each pose unchanged until the next keyframe, standard during the animation blocking pass. | wiki=Computer_animation
+    - Stepped tangent | Piecewise-constant keyframe interpolation mode that holds each pose until the next keyframe, standard during blocking passes to judge timing cleanly. | wiki=Key_frame
+    - Tweening | Computerized spline interpolation generating smooth intermediate poses between key poses across a timeline. | wiki=Inbetweening
+  - Orientation representations | Rotation matrices, unit quaternions, spherical linear interpolation, and Euler filters representing 3D orientation cleanly. | wiki=Quaternions_and_spatial_rotation
+    - Axis-angle representation | 3D orientation specification pairing a unit rotation axis vector with a scalar rotation angle around that axis. | wiki=Axis–angle_representation
+    - Euler filter | Post-processing curve solver that unwraps 360-degree Euler angle discontinuities on baked or motion-captured rotation channels to eliminate sudden flips. | wiki=Gimbal_lock
+    - Logarithmic map (quaternion) | Mapping a unit quaternion to its 3D tangent-space rotation vector (theta/2)*u for linear blending and spline fitting. | wiki=Quaternions_and_spatial_rotation
+    - Quaternion conjugate | Negating the imaginary vector part (w, -x, -y, -z) of a unit quaternion to compute its exact inverse 3D joint rotation in O(1) time. | wiki=Quaternion
+    - Quaternion double cover | Topological property that unit quaternions q and -q represent the identical 3D rotation, requiring sign alignment before blending. | wiki=Quaternions_and_spatial_rotation
+    - Quaternions and spatial rotation | Four-component unit-quaternion algebra encoding 3D joint rotations without gimbal lock and supporting constant-speed Slerp blending. | wiki=Quaternions_and_spatial_rotation
+    - Rotation matrix | Orthogonal 3x3 matrix with determinant +1 representing a character joint's 3D orientation in forward kinematics and GPU skinning. | wiki=Rotation_matrix
+    - Slerp | Shoemake's spherical linear interpolation rotating unit quaternions along the shortest constant-angular-velocity great-circle arc. | wiki=Spherical_linear_interpolation
+    - Spherical linear interpolation | Constant-angular-velocity geodesic interpolation (SLERP) between two unit quaternions along the shortest great-circle arc on S^3. | wiki=Computer_animation
+    - Swing-twist decomposition | Factoring a 3D joint rotation into an axial twist around the bone followed by a perpendicular swing to enforce anatomical cone limits. | wiki=Quaternions_and_spatial_rotation
+    - Unit quaternion | Normalized four-component quaternion lying on the 3-sphere S^3 representing arbitrary 3D joint orientations without gimbal lock. | wiki=Quaternions_and_spatial_rotation
+  - Spaces and Transformations | Coordinate frames, homogeneous transformation matrices, and SQT pose transforms in 3D animation (Parent Ch. 2). | wiki=Transformation_matrix
 - Rigging for animation | Core concepts and practitioner terminology spanning Rig, FK/IK switching, Space switching, Constraint.
   - Rig | Control system for posing a character. | wiki=Rigging
   - FK/IK switching | Changing between forward and inverse kinematics during a shot. | wiki=Inverse_kinematics
@@ -154,6 +215,7 @@ R | Alan Watt and Mark Watt, Advanced Animation and Rendering Techniques | https
   - Driven key (set driven key) | Controlling one property based on another.
   - Blend shape | Morph target for expressions and corrections. | wiki=Morph_target_animation
   - Facial animation | Animating faces for speech and emotion. | wiki=Computer_facial_animation
+    - Coarticulation | Shaping mouth poses based on neighboring sounds-such as pre-rounding lips for an upcoming 'OO' during a preceding consonant-so lip sync avoids chattering. | wiki=Coarticulation
   - Lip sync | Matching mouth shapes to speech. | wiki=Lip_sync
   - Viseme | Visual mouth shape corresponding to a sound. | wiki=Viseme
   - Animatic | Rough animated storyboard with timing. | wiki=Storyboard
@@ -184,6 +246,23 @@ R | Alan Watt and Mark Watt, Advanced Animation and Rendering Techniques | https
   - Selection-mask hygiene | Locking non-animatable geometry and joint layers cleanly so animators select only intended rig controls at speed.
   - Clavicle auto-follow blend | Letting animators dial automatic shoulder-lift influence between zero and full so custom acting poses never fight the rig.
   - Gimbal-safe world-root separation | Keeping master placement transforms separate from pelvic animation controls so whole-shot repositioning never corrupts arcs.
+  - Articulated figures | Hierarchical joint chains, degrees of freedom, and Jacobian inverse-kinematics solvers driving character skeletons. | wiki=Kinematic_chain
+    - Ball-and-socket joint | Three-degree-of-freedom spherical joint permitting unconstrained swing and twist rotations, modeling human shoulder and hip articulation. | wiki=Ball_joint
+    - Damped least squares | Adding a diagonal damping term to Jacobian inversion so full-body IK stays smooth and bounded even when targets pull past full reach. | wiki=Levenberg–Marquardt_algorithm
+    - Damped least squares IK | Levenberg-Marquardt regularized Jacobian pseudoinverse IK solver preventing wild joint-velocity blowups near kinematic singularities. | wiki=Computer_animation
+    - Degrees of freedom | Number of independent translational and rotational parameters required to specify a joint or full articulated character's configuration. | wiki=Degrees_of_freedom_(mechanics)
+    - Denavit-Hartenberg parameters | Standard four-parameter link-frame convention describing joint offsets, link lengths, and twist angles in articulated chains. | wiki=Denavit–Hartenberg_parameters
+    - Hinge joint | One-DOF rotational joint constraining character knees, elbows, and finger interphalangeal bends to a single flexion plane. | wiki=Revolute_joint
+    - Jacobian matrix | Matrix of partial derivatives relating instantaneous joint-angle velocities to linear and angular end-effector velocities in differential IK. | wiki=Jacobian_matrix_and_determinant
+    - Jacobian pseudoinverse | Least-squares minimum-norm IK velocity solution computed via the Moore-Penrose pseudoinverse of the kinematic Jacobian. | wiki=Inverse_kinematics
+    - Jacobian transpose method | Iterative IK solver updating joint angles in the direction of the Jacobian transpose times end-effector error, avoiding matrix inversion. | wiki=Inverse_kinematics
+    - Joint space | Parameter space of internal joint angles and root coordinates, contrasted with 3D world task space during IK and motion planning. | wiki=Configuration_space_(physics)
+    - Kinematic chain | Connected sequence of rigid links and articulated joints forming a character's spine, arm, leg, finger, or tail. | wiki=Kinematic_chain
+    - Kinematic singularity | Fully extended or aligned joint configuration where the IK Jacobian loses rank and small target moves demand infinite joint velocity. | wiki=Inverse_kinematics
+    - Null-space projection | Secondary IK optimization projecting posture-preference or joint-limit gradients into the Jacobian null space without disturbing the end effector. | wiki=Inverse_kinematics
+    - Spacetime constraints | Witkin-Kass global trajectory optimization solving for physically plausible character motion minimizing actuation effort across an entire time interval. | wiki=Computer_animation
+    - Spherical joint | Three-DOF ball-and-socket joint modeling human shoulder and hip articulation with full swing and axial twist. | wiki=Ball_joint
+    - Universal joint | Two-degree-of-freedom biaxial joint permitting pitch and yaw without axial twist, approximating wrist and ankle articulation. | wiki=Universal_joint
 - Motion capture and pipelines | Core concepts and practitioner terminology spanning Motion capture (mocap), Marker, Optical mocap, Inertial mocap.
   - Motion capture (mocap) | Recording actor movement to drive digital characters. | wiki=Motion_capture
   - Marker | Reflective or active point tracked on a performer. | wiki=Motion_capture
@@ -221,8 +300,46 @@ R | Alan Watt and Mark Watt, Advanced Animation and Rendering Techniques | https
   - Voice-over and performance sync | Recording facial capture and body mocap alongside live actor dialogue so breath, head emphasis, and lip shapes align naturally.
   - Take-cataloging and shot-sheet metadata | Tagging recorded mocap takes with speed, turn angle, entry/exit stance, and energy level for rapid motion-matching indexing.
   - Retargeting shoulder-height compensation | Tuning clavicle and upper-arm offset rules when mapping broad-shouldered actors onto slender or bulky stylized characters.
+  - Camera tracking | Solving virtual camera trajectories and lens parameters from live-action footage for VFX integration and previsualization. | wiki=Match_moving
+    - 2D feature tracking | Following high-contrast image corners or witness markers across live-action frames to supply point correspondences for camera solving. | wiki=Match_moving
+    - 3D pose estimation | Recovering full 3D human skeletal coordinates from raw RGB or depth cameras for markerless motion capture pipelines. | wiki=3D_pose_estimation
+    - Active optical marker | Time-multiplexed LED mocap marker flashing unique ID sequences so cameras identify each joint without manual labeling. | wiki=Motion_capture
+    - Actor calibration | Range-of-motion capture take recorded at session start to solve each performer's exact bone lengths, joint centers, and marker offsets. | wiki=Motion_capture
+    - Biovision Hierarchy | Standard ASCII motion-capture file format encoding a character's joint hierarchy followed by per-frame root translations and Euler rotations. | wiki=Biovision_Hierarchy
+    - Bundle adjustment | Global nonlinear least-squares refinement jointly optimizing camera intrinsics, extrinsics, and 3D wand points during stage calibration. | wiki=Bundle_adjustment
+    - Capture volume | Calibrated 3D physical stage covered by overlapping optical motion-capture cameras where performer markers remain triangulatable. | wiki=Motion_capture
+    - Epipolar constraint | Fundamental-matrix geometric relation linking corresponding 2D tracked points across camera frames to reject outlier tracks. | wiki=Epipolar_geometry
+    - Facial motion capture | High-resolution optical, depth, or head-mounted-camera tracking capturing subtle actor facial expressions to drive digital character rigs. | wiki=Facial_motion_capture
+    - Foot skate | Artifact where a planted character foot slides visibly across the floor after motion retargeting or compression. | wiki=Motion_capture
+    - Gap filling | Interpolating missing 3D marker trajectories during temporary optical occlusion using spline fits or rigid-body neighbor constraints. | wiki=Motion_capture
+    - Head-mounted camera | Lightweight helmet-rigged camera locked in front of a performer's face to capture stable high-resolution facial mocap during full-body acting. | wiki=Facial_motion_capture
+    - Inertial motion capture | Markerless wearable suit fusing accelerometer, gyroscope, and magnetometer IMU readings to capture full-body motion outside studio volumes. | wiki=Motion_capture
+    - Lens distortion model | Radial and tangential polynomial parameters (k1, k2) undistorting live-action plates so CG renders align cleanly with footage. | wiki=Distortion_(optics)
+    - Magnetic motion capture | Six-DOF sensor-coil tracking measuring position and orientation inside a pulsed electromagnetic field without line-of-sight occlusion. | wiki=Motion_capture
+    - Marker labeling | Assigning every reconstructed 3D optical point trajectory to its corresponding anatomical landmark on the actor's template. | wiki=Motion_capture
+    - Marker occlusion | Temporary loss of optical marker visibility when a performer's limb or prop blocks camera lines of sight, requiring gap-filling during mocap cleanup. | wiki=Motion_capture
+    - Markerless motion capture | Multi-view or monocular computer-vision pose estimation extracting 3D skeletal motion from raw RGB video without body markers or suits. | wiki=Motion_capture
+    - Match moving | Tracking live-action camera motion from footage so 3D animated characters integrate seamlessly with matched perspective and parallax. | wiki=Match_moving
+    - Motion editing | Interactive modification of captured motion clips using displacement maps or spacetime constraints while keeping natural high-frequency detail. | wiki=Computer_animation
+    - Motion graph | Directed transition graph connecting similar poses across mocap clips so interactive characters synthesize continuous paths. | wiki=Motion_capture
+    - Motion warping | Smoothly editing a captured motion clip by layering low-frequency displacement curves to meet new spatial or timing constraints. | wiki=Motion_capture
+    - Optical motion capture | Multi-camera infrared tracking system triangulating retroreflective markers placed on a performer's body at high frame rates. | wiki=Motion_capture
+    - Optical triangulation | Reconstructing a 3D marker coordinate by intersecting 2D calibrated rays from two or more synchronized mocap cameras. | wiki=Triangulation_(computer_vision)
+    - Pose estimation | Computer-vision inference estimating 3D skeletal joint positions and orientations directly from monocular or multi-view video frames. | wiki=3D_pose_estimation
+    - Previsualization | Rough 3D layout pass blocking camera lenses, staging, character placement, and shot timing prior to final animation. | wiki=Previsualization
+    - Reprojection error | Root-mean-square pixel distance between observed 2D feature tracks and solved 3D points projected back through the solved camera. | wiki=Reprojection_error
+    - Retroreflective marker | Small spherical passive optical marker coated in glass beads that reflects infrared camera light back to mocap sensors. | wiki=Motion_capture
+    - Structure from motion | Reconstructing sparse 3D camera trajectories and scene geometry simultaneously from tracked 2D feature correspondences across an image sequence. | wiki=Computer_animation
+    - Timecode | SMPTE frame-accurate clock signal (hours:minutes:seconds:frames) synchronizing optical cameras, facial HMCs, and dialogue audio on mocap stages. | wiki=Timecode
+    - Virtual camera | Tracked physical tablet or shoulder rig inside a mocap volume allowing directors to frame and record live camera movement inside the 3D scene. | wiki=Virtual_cinematography
+    - Wand calibration | Waving a rigid known-length marker wand through the capture volume to solve camera intrinsics, extrinsics, and floor plane. | wiki=Motion_capture
 - Real-time, procedural and simulation | Core concepts and practitioner terminology spanning Animation blending, Blend tree (blend space), State machine, Additive animation.
   - Animation blending | Mixing multiple animations by weight.
+    - Animation state machine | Directed runtime graph of animation states and transition blend rules governing discrete character behaviors such as idle, run, jump, and land. | wiki=Finite-state_machine
+    - Blend tree | Hierarchical real-time animation graph blending multiple locomotion clips continuously by runtime parameters such as character speed and turn angle. | wiki=Skeletal_animation
+    - Cross-fade | Linear or smoothstep time-window blend interpolating joint transforms between an outgoing animation state and an incoming state. | wiki=Skeletal_animation
+    - Foot locking | Runtime inverse-kinematics constraint pinning a character's planted foot to world ground coordinates during stance frames to eliminate foot sliding. | wiki=Inverse_kinematics
+    - Inertialization | Lightweight pose-transition technique replacing two-clip cross-fades by decaying the initial position and velocity offset to zero with a smooth polynomial. | wiki=Skeletal_animation
   - Blend tree (blend space) | Structure blending animations based on parameters like speed and direction. | prompt=Set up a 2D blend space for locomotion with speed and strafe direction.
   - State machine | Set of animation states and transitions. | wiki=Finite-state_machine
   - Additive animation | Animation applied as an offset on top of another.
@@ -251,6 +368,9 @@ R | Alan Watt and Mark Watt, Advanced Animation and Rendering Techniques | https
   - Ragdoll, physical animation and secondary dynamics | Combining authored skeletal motors with real-time rigid-body physics for reactive hits, stumbling, and trailing gear.
     - Active-ragdoll hit reactions | Blending localized physics impulse onto struck limbs while springs pull the character back toward their animated stance.
     - Spring-bone hair, cape and chain solvers | Driving lightweight runtime pendulum chains with angular limits and body-capsule colliders so accessories swing naturally.
+    - Cosserat rod | Elastic centerline-plus-material-frame continuum model accurately capturing bending, stretching, and twisting of animated hair strands, ropes, and cables. | wiki=Computer_animation
+    - Projective dynamics | Implicit elastic simulation solver alternating fast local constraint projections with a pre-factored global Cholesky linear solve. | wiki=Computer_animation
+    - Shape matching (deformable bodies) | Meshless polar-decomposition soft-body method pulling deformed particle clouds back toward their best-fit rigid rest configuration. | wiki=Computer_animation
   - Animation compression and runtime budgets | Reducing curve memory footprints via quaternion quantization, keyframe culling, and LOD bone pruning without introducing foot jitter.
     - Root-bone and end-effector error tolerance | Tightening compression thresholds on hips and feet while allowing looser compression on distant torso or finger tracks.
   - Additive animation layers | Authoring delta poses (breathing, flinch hits, weapon recoil, uphill lean) that stack cleanly atop arbitrary base locomotion clips.
@@ -277,3 +397,43 @@ R | Alan Watt and Mark Watt, Advanced Animation and Rendering Techniques | https
   - Skeletal LOD bone-pruning masks | Progressively stripping toe, finger, and facial bones at distant LODs while keeping core spine and limb silhouettes intact.
   - Blend-out curve tuning on attacks | Matching animation cancel blend times to weapon weight so light daggers exit briskly while heavy greatswords carry follow-through.
   - Predictive stop-distance matching | Selecting the exact decelerating stop clip whose authored root displacement matches remaining braking distance to a wall or cover point.
+  - Animation Post-Processing | Runtime skeletal post-processing passes including foot-locking IK, look-at IK, root-motion extraction, and skeletal LOD (Gregory §12.6). | wiki=Inverse_kinematics
+  - Behavioral Animation | Autonomous flocking, steering behaviors, crowd collision avoidance, and emergent multi-agent locomotion (Parent Ch. 11). | wiki=Boids
+    - Reciprocal velocity obstacles (RVO) | Multi-agent crowd navigation formulation where colliding agents split avoidance responsibility symmetrically to eliminate oscillatory deadlock. | wiki=Velocity_obstacle
+  - Fluids | Eulerian grid, Lagrangian particle, and hybrid FLIP/PIC fluid and smoke simulation methods in animation (Parent Ch. 8). | wiki=Fluid_animation
+  - Interpolating Values | Parametric spline curves, arc-length reparameterization, and quaternion orientation interpolation methods for animation. | wiki=Spline_interpolation
+    - Local control (splines) | Property of B-splines and Hermite curves whereby moving one control point alters only a bounded neighborhood of curve segments. | wiki=B-spline
+  - Kinematic Linkages | Hierarchical articulated skeletons, forward kinematics, and inverse kinematics solvers for linked character joints. | wiki=Inverse_kinematics
+    - Chebychev-Grübler-Kutzbach criterion | Mobility formula calculating a linkage's net degrees of freedom from its link count, joint count, and individual joint constraints. | wiki=Chebychev–Grübler–Kutzbach_criterion
+    - Joint angle limits | Minimum and maximum anatomical rotation bounds enforced on each joint axis to prevent unnatural bending. | wiki=Inverse_kinematics
+    - Manipulability ellipsoid | Geometric ellipsoid derived from the singular values of a kinematic Jacobian visualizing directional end-effector velocity capacity. | wiki=Manipulability_ellipsoid
+  - Motion Capture | Optical, inertial, and electromagnetic performance capture pipelines, marker cleanup, and skeletal motion retargeting. | wiki=Motion_capture
+  - Physically based animation | Numerical time integration, rigid- and soft-body mechanics, collision handling, and cloth or hair simulation. | wiki=Physics_engine
+    - Baumgarte stabilization | Position-drift correction term feeding fractional constraint violation back into velocity constraints to stop joints from separating. | wiki=Constraint_(classical_mechanics)
+    - Bending constraint | Dihedral-angle or cross-spring cloth stiffness term resisting sharp folds so denim, leather, and silk drape distinctly. | wiki=Cloth_modeling
+    - Cloth modeling | Physical simulation of woven character garments using mass-spring, continuum FEM, or position-based bending and stretch constraints. | wiki=Cloth_modeling
+    - Collision detection | Geometric broad-phase and narrow-phase intersection testing preventing simulated character limbs, props, and cloth from interpenetrating. | wiki=Collision_detection
+      - Broad-phase collision | Fast spatial culling stage using sweep-and-prune or BVH trees to discard distant non-overlapping object pairs before narrow tests. | wiki=Collision_detection
+      - Expanding polytope algorithm | Companion algorithm to GJK expanding the final Minkowski-difference simplex to compute exact penetration depth and contact normal. | wiki=Gilbert–Johnson–Keerthi_distance_algorithm
+      - Penalty force | Spring-damper repulsive force proportional to penetration depth pushing colliding bodies or cloth vertices apart. | wiki=Collision_detection
+      - Self-collision | Cloth and hair collision resolution preventing a deformable surface from passing through its own folds during rapid motion. | wiki=Cloth_modeling
+    - Collision response | Impulse, penalty, or constraint-projection update resolving detected penetrations with realistic bounce, friction, and momentum transfer. | wiki=Collision_response
+    - Corotated linear FEM | Finite-element soft-body solver factoring out per-tetrahedron local rotation before evaluating linear elastic strain to prevent inflation. | wiki=Finite_element_method
+    - Featherstone's algorithm | Reduced-coordinate O(n) articulated-body dynamics algorithm powering physically accurate active ragdolls without joint separation drift. | wiki=Featherstone's_algorithm
+    - Finite element method (animation) | Continuum mechanics tetrahedral simulation modeling realistic nonlinear flesh, muscle, and elastic solid deformation. | wiki=Finite_element_method
+    - FLIP fluid simulation | Hybrid particle-grid fluid solver transferring only grid velocity changes back to particles to minimize numerical dissipation in splashes. | wiki=Computer_animation
+    - Hair simulation | Dynamic curve or Cosserat-rod simulation animating flowing character hair, ponytails, and fur under gravity, wind, and head inertia. | wiki=Fiber_simulation
+    - Implicit Euler integration | Unconditionally stable backward-difference integrator solving a linear system per step to simulate stiff cloth springs without tiny time steps. | wiki=Computer_animation
+    - Implicit Euler method | Unconditionally stable backward time integrator enabling stiff cloth and hair simulations to take large steps without numerical blowup. | wiki=Backward_Euler_method
+    - Inertia tensor | Symmetric 3x3 mass-distribution matrix quantifying a rigid body limb's resistance to angular acceleration about arbitrary 3D axes. | wiki=Moment_of_inertia
+    - Inverse dynamics | Biomechanical calculation computing the exact joint torques and ground-reaction forces required to produce a given animated motion trajectory. | wiki=Inverse_dynamics
+    - Mass-spring system | Deformable network of point masses linked by structural, shear, and bending damped springs used to animate cloth and jelly. | wiki=Cloth_modeling
+    - Newmark-beta method | Second-order implicit structural-dynamics integrator balancing numerical damping and accuracy in high-end FEM flesh and cloth simulation. | wiki=Newmark-beta_method
+    - Newton-Euler equations | Coupled translational and rotational rigid-body equations governing forces, torques, and accelerations on every bone link of a simulated character. | wiki=Newton–Euler_equations
+    - Physics engine | Real-time numerical simulation library computing rigid-body collisions, ragdolls, articulated joints, and cloth dynamics per frame. | wiki=Physics_engine
+    - Position-based dynamics | Unconditionally stable iterative constraint solver updating particle positions directly for real-time cloth, hair, ropes, and deformable props. | wiki=Soft-body_dynamics
+    - Rigid-body dynamics | Physical simulation of non-deforming solid objects under gravity, inertia tensors, collisions, friction, and articulated joint constraints. | wiki=Rigid_body_dynamics
+    - Runge-Kutta method | Fourth-order explicit numerical integrator (RK4) achieving high trajectory accuracy for smooth non-stiff physics animations and particle systems. | wiki=Runge–Kutta_methods
+    - Soft-body dynamics | Continuum or mass-spring physical simulation of deformable organic tissues, rubbery props, and character flesh under strain and impact. | wiki=Soft-body_dynamics
+    - Symplectic Euler integration | Semi-implicit first-order time integrator updating velocity before position, preserving phase-space volume and stability for spring systems. | wiki=Computer_animation
+  - Technical Background | Coordinate spaces, orientation representations, and homogeneous transformation matrices in animation (Parent 3e, Ch. 2). | wiki=Transformation_matrix

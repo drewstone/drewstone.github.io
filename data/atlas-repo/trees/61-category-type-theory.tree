@@ -1,0 +1,650 @@
+# category-type-theory | Category theory and type theory
+O | Category theory and type theory provide the structural and logical foundations of modern mathematics, programming languages, and formal verification. Drawn from Mac Lane, Riehl's Category Theory in Context, Pierce's Types and Programming Languages, and the HoTT Book, this domain covers categories, functors, universal properties, monads, toposes, lambda calculus, dependent types, homotopy type theory, and proof theory.
+R | nLab: Category Theory and Mathematics | https://ncatlab.org/nlab/show/HomePage
+R | Wikipedia: Category theory | https://en.wikipedia.org/wiki/Category_theory
+R | Wikipedia: Type theory | https://en.wikipedia.org/wiki/Type_theory
+
+- Adjunctions | Chapter or baseline topic used as the parent for retained leaves.
+  - Closed symmetric monoidal category | Symmetric monoidal category in which tensoring with any object has a right adjoint given by an internal hom.
+  - Internal hom | Object of a category that represents morphisms between two objects, adjoint to the tensor or product.
+  - Left exact functor | Functor that preserves finite limits.
+  - Locally cartesian closed category | Category in which every slice category is cartesian closed.
+  - Mates | Paired natural transformations that correspond under transposition across two adjunctions.
+  - Representability theorem | Criterion guaranteeing that a functor into sets is isomorphic to a hom-functor, typically by continuity plus a solution-set hypothesis. | wiki=Representability_theorem
+  - Right exact functor | Functor that preserves finite colimits.
+  - Slice category | Category whose objects are arrows into a fixed object, with morphisms the commuting triangles over that object. | wiki=Overcategory
+- All Concepts are Kan Extensions | Chapter or baseline topic used as the parent for retained leaves.
+  - 2-of-6 property | Closure rule for a class of arrows: whenever two successive composites in a composable triple lie in the class, every arrow of that triple does too.
+  - Codensity monad | Monad formed by extending a functor along itself on the right, using the Kan construction. | wiki=Codensity_monad
+  - Coskeleton | Right adjoint to a skeleton or truncation functor, extending a truncated simplicial object.
+  - CoYoneda lemma | Expression of a functor as a colimit of representables weighted by its values, dual to the Yoneda lemma.
+  - Density theorem | Statement that every set-valued functor on a small category is a colimit of representable functors.
+  - Homotopical category | Category together with a distinguished class of weak equivalences that contains all identities and obeys the two-out-of-six rule.
+  - Homotopy category | Category obtained by identifying arrows that are homotopic, or more generally by localizing at a class of weak equivalences.
+  - Left Kan extension | Best approximation extending a functor along another functor, characterized by a universal natural transformation and often computed as a colimit. | wiki=Kan_extension
+  - Localization functor | Universal functor that sends a chosen class of arrows to isomorphisms.
+  - Right Kan extension | Best approximation extending a functor along another functor from the other side, characterized dually and often computed as a limit. | wiki=Kan_extension
+- Basic category theory | Objects, morphisms, functoriality, Yoneda's lemma, equivalences, and structural invariants unifying algebraic and topological constructions. | wiki=Category_theory
+  - Adjoints | Adjoint functor pairs, unit-counit triangles, monadicity theorems, Kleisli and Eilenberg-Moore categories, and Lawvere theories. | wiki=Adjoint_functors
+    - Adjoint functors | A pair of functors running in opposite directions between two categories, matched so that maps out of the image of the first correspond naturally to maps into the image of the second. | wiki=Adjoint_functors
+    - Coreflective subcategory | Full subcategory for which the inclusion admits a right adjoint, dual to a reflective subcategory.
+    - Equivalence of categories | Pair of functors whose composites are naturally isomorphic to identity functors, the right notion of sameness for categories. | wiki=Equivalence_of_categories
+    - Essentially surjective functor | Functor whose image hits every object of the target category up to isomorphism, combining with full and faithful to characterize equivalence. | wiki=Essentially_surjective_functor
+    - Formal criteria for adjoint functors | Freyd's General and Special Adjoint Functor Theorems characterizing when a continuous functor admits a left adjoint via solution-set or cogenerator conditions.
+    - Free object | Object F(X) produced by the left adjoint of a forgetful functor, characterized by the property that maps from the generating set X extend uniquely to morphisms out of F(X). | wiki=Free_object
+    - Frobenius reciprocity | Adjunction between induction and restriction functors relating representations of a group and its subgroups. | wiki=Frobenius_reciprocity
+    - Full subcategory | Subcategory that keeps every morphism of the ambient category between the objects it retains. | wiki=Subcategory
+    - Galois connection | Order-theoretic specialization of an adjoint functor pair between two posets, powering abstract interpretation and closure operators. | wiki=Galois_connection
+    - Reflective subcategory | Full subcategory whose inclusion has a left adjoint, as for sheafification or abelianization. | wiki=Reflective_subcategory
+    - Tensor-hom adjunction | Fundamental closed-monoidal adjunction establishing a natural isomorphism Hom(A tensor B, C) ~ Hom(A, Hom(B, C)). | wiki=Tensor–hom_adjunction
+    - Triangular identities | Pair of triangle-shaped compatibility equations that an adjunction imposes on its unit together with its counit.
+  - Categories, functors and natural transformations | Basic examples of categories, morphisms, subobjects, and epimorphisms/monomorphisms (Mac Lane Ch. I).
+    - Automorphism | Invertible endomorphism of an object in a category, forming the object's symmetry group Aut(X). | wiki=Automorphism
+    - Category of abelian groups | Canonical Grothendieck abelian category of commutative groups and homomorphisms serving as the enrichment base for additive categories. | wiki=Category_of_abelian_groups
+    - Category of chain complexes | Abelian category whose objects are graded modules equipped with square-zero differentials and whose morphisms are degree-preserving chain maps.
+    - Category of groups | Algebraic category of groups and group homomorphisms, complete and cocomplete with free-forgetful adjunction to sets. | wiki=Category_of_groups
+    - Category of modules | Prototypical Grothendieck abelian category of left modules over a fixed ring and module homomorphisms. | wiki=Category_of_modules
+    - Category of rings | Category of unital associative rings and unit-preserving ring homomorphisms, possessing initial object Z and free polynomial rings. | wiki=Category_of_rings
+    - Category of simplicial sets | Presheaf topos Set^(Delta^op) of contravariant functors from the simplex category to Set, serving as a combinatorial model for homotopy types.
+    - Element (category theory) | In category theory, the concept of an element, or a point, generalizes the more usual set theoretic concept of an element of a set to an object of any category.
+    - Endomorphism | Morphism whose domain and codomain are the same object, forming a monoid under composition inside any category. | wiki=Endomorphism
+    - Isomorphism | Invertible morphism with a two-sided inverse establishing structural sameness of two objects inside a category. | wiki=Isomorphism
+    - Preorder | Thin category with at most one morphism between any ordered pair of objects, modeling reflexive transitive relations. | wiki=Preorder
+  - Categories, Functors, and Natural Transformations | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Concrete category | Category equipped with a faithful forgetful functor to Set, modeling mathematical structures defined as sets with extra operations or axioms. | wiki=Concrete_category
+    - Discrete category | Category whose only morphisms are identity arrows on its objects, used to index products and coproducts as limits and colimits. | wiki=Discrete_category
+    - Epimorphism | Right-cancellable morphism generalizing surjective functions purely in terms of arrow composition without referencing elements. | wiki=Epimorphism
+    - Forgetful functor | Functor that strips away algebraic operations or topological structure to map structured objects to underlying sets or weaker structures. | wiki=Forgetful_functor
+    - Grothendieck universe | Transitive set closed under pairing, unions, and power sets, used to separate small collections from large ones. | wiki=Grothendieck_universe
+    - Groupoid | A category in which each morphism can be reversed: composing a morphism with its reverse yields the identity at either end, generalizing groups to many objects. | wiki=Groupoid
+    - Large category | Category whose collection of objects, or of arrows, is a proper class and not a set.
+    - Metacategory | Metagraph equipped with identity arrows and an associative composition, described without assuming a set of objects or arrows.
+    - Metagraph | Collection of objects and arrows with domain and codomain assignments, before identities and composition are imposed.
+    - Monomorphism | Left-cancellable morphism generalizing injective functions purely through arrow composition across any category. | wiki=Monomorphism
+    - Natural transformation | Family of component morphisms translating one functor into another coherently across every morphism via commuting naturality squares. | wiki=Natural_transformation
+    - Subcategory | Subcollection of objects and morphisms closed under identities and composition, called full when it retains all morphisms between its objects. | wiki=Subcategory
+  - Category (mathematics) | Algebraic structure of objects and associative composable morphisms with identities, unifying mathematical domains by maps rather than internals. | wiki=Category_(mathematics)
+    - Skeleton of a category | Minimal full subcategory retaining exactly one representative object from each isomorphism class without losing categorical equivalence. | wiki=Equivalence_of_categories
+  - Chain complexes | Graded algebraic complexes with boundary differentials, mapping cones, and differential graded structures.
+    - Differential graded algebra | Graded algebra equipped with a degree-one square-zero derivation obeying the graded Leibniz rule, modeling cochain algebras. | wiki=Differential_graded_algebra
+    - Differential graded category | Category enriched over chain complexes of modules providing an enhanced homotopy-coherent model for triangulated derived categories. | wiki=Differential_graded_category
+    - Mapping cone (homological algebra) | Canonical chain complex built from a morphism f: A -> B whose homology fits into a long exact sequence and forms distinguished triangles. | wiki=Mapping_cone_(homological_algebra)
+  - Derived categories | Localization of chain-complex homotopy categories at quasi-isomorphisms and triangulated structure.
+    - Quasi-isomorphism | Morphism of chain complexes inducing isomorphisms on all homology groups, formally inverted to construct the derived category. | wiki=Quasi-isomorphism
+    - T-structure | Pair of subcategories in a triangulated category generalizing truncation of complexes and cutting out an abelian heart like perverse sheaves. | wiki=T-structure
+  - Derived functors | Left and right derived functors computed via projective and injective resolutions.
+    - Acyclic object | Object of an abelian category whose higher derived functors vanish for a given additive functor, enabling resolution-based computation of cohomology.
+    - Cartan–Eilenberg resolution | Double complex of projective or injective resolutions of a chain complex that resolves objects, cycles, boundaries, and cohomology simultaneously to build hypercohomology spectral sequences.
+    - Double complex | In mathematics, specifically Homological algebra, a double complex is a generalization of a chain complex where instead of having a ℤ-grading, the objects in the bicomplex have a ℤ×ℤ-grading.
+    - Ext functor | Right derived functor of Hom classifying extensions of modules and measuring obstructions to lifting morphisms in homological algebra. | wiki=Ext_functor
+    - Horseshoe lemma | Homological lemma building a projective resolution of the middle term of a short exact sequence from projective resolutions of its outer terms. | wiki=Horseshoe_lemma
+    - Injective object | Dual of a projective object where Hom(-, I) preserves monomorphisms, enabling injective resolutions to compute right derived functors like sheaf cohomology. | wiki=Injective_object
+    - Projective object | Object P for which Hom(P, -) preserves epimorphisms, generalizing free modules and enabling projective resolutions for left derived functors. | wiki=Projective_object
+  - Full functor | Functor surjective on every hom-set so every target arrow between image objects lifts to a source arrow. | wiki=Full_and_faithful_functors
+    - Whiskering (category theory) | Composing a natural transformation horizontally with a functor on the left or right, fundamental to 2-categorical interchange laws. | wiki=Natural_transformation
+  - Functor | Structure-preserving map between categories sending objects to objects and morphisms to morphisms while respecting identities and composition. | wiki=Functor
+  - Functors | Covariant and contravariant functors, full and faithful embeddings, representability, presheaves, and natural transformations. | wiki=Functor
+    - Analytic functor | Endofunctor on sets or species expressible as a formal power series of symmetric-group quotients, equivalently preserving weak pullbacks and filtered colimits.
+    - Conservative functor | Functor that reflects isomorphisms, meaning any arrow mapped to an isomorphism was already an isomorphism in the domain category. | wiki=Conservative_functor
+    - Contravariant functor | Arrow-reversing functor from the opposite of a source category, naturally capturing dual spaces, presheaves, and cohomology. | wiki=Functor
+    - Effaceable functor | In mathematics, an effaceable functor is an additive functor F between abelian categories C and D such that, for each object A in C, there exists a monomorphism u:A→M, for some M, for which F(u)=0.
+    - Exact functor | Functor between abelian or exact categories that preserves short exact sequences or finite limits and colimits. | wiki=Exact_functor
+    - Faithful functor | Functor injective on every hom-set, preserving distinctness of parallel morphisms while allowing extra morphisms in the target. | wiki=Full_and_faithful_functors
+    - Fiber functor | Fiber functors in category theory, topology and algebraic geometry refer to several loosely related functors that generalise the functors taking a covering space π:X→S to the fiber π−1(s) over a point s∈S.
+    - Free functor | Left adjoint to a forgetful functor from a category of algebraic structures to Set, assigning to each set the free algebra generated by it.
+    - Hom functor | Bifunctor sending a pair of objects (A, B) to the set of morphisms Hom(A, B), contravariant in its first argument and covariant in its second. | wiki=Hom_functor
+    - Mackey functor | In mathematics, particularly in representation theory and algebraic topology, a Mackey functor is a type of functor that generalizes various constructions in group theory and equivariant homotopy theory.
+    - Natural isomorphism | Natural transformation whose every component arrow is an isomorphism, formalizing coordinate-free canonical identifications. | wiki=Natural_transformation
+    - Polynomial functor | Endofunctor built from sums and products of representables encoding containers, W-types, and indexed algebraic data types. | wiki=Polynomial_functor_(type_theory)
+    - Schur functor | Polynomial endofunctor S_lambda on module categories indexed by a Young diagram lambda that generalizes symmetric and exterior powers by projecting tensor powers V^(tensor n) onto irreducible S_n representations.
+  - Initial object | Object admitting a unique morphism to every object in the category, generalizing the empty set and zero ring. | wiki=Initial_and_terminal_objects
+  - Monads and algebras | Endofunctors equipped with unit and multiplication natural transformations encoding algebraic structure.
+    - Absolute coequalizer | Coequalizer preserved by every functor out of its category. | wiki=Coequalizer
+    - Comparison functor | Functor sending an object to the algebra that an adjunction induces on its image, used to decide monadicity.
+    - Distributive law between monads | Natural transformation enabling the composition of two monads on the same category into a combined monad. | wiki=Distributive_law_between_monads
+    - Eilenberg-Moore category | Category of all algebras over a monad, yielding the terminal adjunction that recovers the monad. | wiki=Monad_(category_theory)
+    - Free algebra | Universal algebra generated by a set X inside a variety V such that every set map from X into an algebra in V extends uniquely to a homomorphism.
+    - Giry monad | Probability-measure monad on measurable spaces whose Kleisli morphisms are Markov kernels for categorical probability theory. | wiki=Giry_monad
+    - Kleisli category | Category of free monad algebras whose morphisms A -> T(B) compose effectful computations cleanly in functional programming. | wiki=Kleisli_category
+    - Split fork | Fork equipped with extra arrows satisfying splitting identities, which forces the fork to be a coequalizer.
+  - Morphism | Structure-preserving arrow between two objects in a category, abstracting homomorphisms, continuous maps, and proof derivations. | wiki=Morphism
+    - Retraction and section | Left- and right-inverse morphism pair splitting an identity arrow, generalizing surjection sections and subspace retracts. | wiki=Section_(category_theory)
+  - Objects, morphisms, and functors | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - 3-category | Higher category possessing objects, 1-morphisms, 2-morphisms, and 3-morphisms with associative vertical, horizontal, and whiskered compositions.
+    - Accessible category | Category admitting lambda-directed colimits and generated under them by a small set of lambda-presentable objects.
+    - Autonomous category | Monoidal category in which every object admits left and right duals with evaluation and coevaluation morphisms satisfying triangle identities.
+    - Beck–Chevalley condition | Base-change natural isomorphism equating pullback followed by left/right Kan extension across a pullback square in indexed categories and hyperdoctrines.
+    - Category of preordered sets | Concrete locally presentable Cartesian closed category Preord of preordered sets and monotone maps containing Poset as a reflective subcategory.
+    - Derived category | Category obtained from chain complexes over an abelian category by formally inverting all quasi-isomorphisms so derived functors compose cleanly.
+    - Distributive category | Category with finite products and coproducts in which the canonical map (A x B) + (A x C) -> A x (B + C) is an isomorphism.
+    - Elementary theory of abstract categories | First-order axiomatization of categories formulated directly in terms of objects and morphisms without relying on underlying set-theoretic membership.
+    - Factorization system | Pair of morphism classes (E, M) in a category factoring every morphism uniquely up to isomorphism with orthogonal diagonal lifting.
+    - Fibred category | Functor p: E -> B admitting Cartesian lifts of all morphisms in B, formalizing indexed families of categories and descent data over a base category.
+    - Filtered colimit | Colimit indexed by a filtered category, characterized in Set by commuting with all finite limits.
+    - Grothendieck construction | Equivalence turning a pseudofunctor C^op -> Cat into a Grothendieck fibration over C by assembling fibers and reindexing morphisms.
+    - Grothendieck spectral sequence | Spectral sequence E_2^{p,q} = (R^p G)(R^q F)(A) => R^{p+q}(G o F)(A) computing the right derived functors of a composite of two left-exact functors.
+    - Hopfian object | Object A in a category such that every epimorphism A -> A is necessarily an isomorphism, generalizing finitely generated residually finite groups.
+    - Hyperdoctrine | Lawvere's categorical model of first-order logic organized as an indexed category of Heyting algebras with pullback reindexing admitting left and right adjoints.
+    - Initial and terminal objects | Objects admitting a unique morphism to (initial) or from (terminal) every object in a category, dual to each other and unique up to unique isomorphism.
+    - Isbell duality | Contravariant adjunction between presheaves [C^op, Set] and copresheaves [C, Set]^op generated by the Yoneda hom-functor, generalizing polar duality.
+    - Joyal's theta category | In mathematics, especially category theory, Joyal's theta category Θ is an alternative to the simplex category Δ.
+    - Kan fibration | Morphism of simplicial sets satisfying the right lifting property against all horn inclusions, serving as the fibrations of the Quillen model structure on sSet.
+    - Lawvere theory | Category with finite products generated by a single object whose product-preserving functors into Set model varieties of finitary universal algebras.
+    - Locally presentable category | Cocomplete category generated under filtered colimits by a small set of lambda-presentable objects, automatically complete and well-powered.
+    - Maximal ideal | Proper ideal of a commutative ring not strictly contained in any larger proper ideal, equivalently an ideal whose quotient ring is a field.
+    - Minimal ideal | Nonzero two-sided or one-sided ideal of a ring or semigroup containing no strictly smaller nonzero ideal, structuring simple and semisimple decompositions.
+    - Pointed category | Category equipped with a zero object (both initial and terminal), inducing unique zero morphisms between every pair of objects.
+    - Profunctor | Bifunctor D^op x C -> Set generalizing binary relations and bimodules, serving as morphisms in the bicategory of categories.
+    - Projective cover | Superfluous epimorphism p: P -> M from a projective object P onto an object M in an abelian category, dual to an injective hull.
+    - Pseudofunctor | Weak homomorphism between bicategories preserving composition and identities up to coherent invertible 2-cells.
+    - Quotient object | Equivalence class of epimorphisms out of an object X modulo isomorphism under X, dual to a subobject.
+    - Regular epimorphism | Morphism that arises as the coequalizer of some parallel pair of morphisms, stronger than an ordinary epimorphism in non-balanced categories.
+    - Small category | Category whose collections of objects and morphisms both form sets rather than proper classes, avoiding set-theoretic size paradoxes.
+    - Syntactic category | Category constructed directly from formulas and provable functional relations of a first-order theory, forming its classifying category.
+    - Tannakian category | Rigid abelian tensor category with a faithful exact fiber functor to vector spaces, reconstructing an affine group scheme via Tannaka duality.
+    - Triangle identities | Pair of coherence equations (eps F) o (F eta) = id_F and (G eps) o (eta G) = id_G characterizing unit and counit of an adjoint functor pair.
+  - Terminal object | Object receiving a unique morphism from every object in the category, generalizing singleton sets and unit types. | wiki=Initial_and_terminal_objects
+  - Universal algebra and algebraic structures | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Clifford semigroup | A Clifford semigroup (sometimes also called "inverse Clifford semigroup") is a completely regular inverse semigroup. It is an inverse semigroup with xx−1=x−1x.
+    - Clone (algebra) | Set of finitary operations on a carrier set containing all coordinate projections and closed under arbitrary composition, dual to a Lawvere theory.
+    - Nakayama's conjecture | Homological algebra conjecture asserting that a finite-dimensional algebra with infinite dominant dimension must be self-injective.
+    - Nambooripad order | In mathematics, Nambooripad order (also called Nambooripad's partial order) is a certain natural partial order on a regular semigroup discovered by K S S Nambooripad in late seventies.
+    - Nilsemigroup | In mathematics, and more precisely in semigroup theory, a nilsemigroup or nilpotent semigroup is a semigroup whose every element is nilpotent.
+    - Opposite ring | In mathematics, specifically abstract algebra, the opposite of a ring is another ring with the same elements and addition operation, but with the multiplication performed in the reverse order.
+    - Quasivariety | Class of algebraic structures axiomatized by universal Horn quasi-identities, closed under isomorphisms, subalgebras, direct products, and ultraproducts.
+  - Universal property | Defining a mathematical construction uniquely up to unique isomorphism by an initial or terminal arrow condition rather than coordinates. | wiki=Universal_property
+- Basic proof theory | Subdomain grouping organizing canonical practitioner concepts and methods.
+  - Abelian categories | Chain complexes, projective/injective resolutions, Ext/Tor, triangulated categories, and spectral sequences (Weibel Ch. 1-6).
+    - Additive category | Preadditive category enriched in abelian groups that possesses a zero object and all finite biproducts, setting the stage for homological algebra. | wiki=Additive_category
+    - Additive functor | Functor between preadditive categories that preserves addition of parallel arrows.
+    - Biproduct | Object serving simultaneously as both product and coproduct in an additive category, generalizing finite direct sums of modules and vector spaces. | wiki=Biproduct
+    - Coimage | Dual of the categorical image defined as the maximal quotient object through which a morphism factors. | wiki=Coimage
+    - Exact category | Additive category equipped with a distinguished class of short exact sequences satisfying Quillen's axioms. | wiki=Exact_category
+    - Five lemma | Homological diagram-chasing theorem certifying the middle vertical arrow between two five-term exact sequences is an isomorphism. | wiki=Five_lemma
+    - Grothendieck category | Abelian category with exact filtered colimits and a generator, guaranteed to have enough injectives and injective hulls. | wiki=Grothendieck_category
+    - Image (category theory) | Minimal subobject through which a given morphism factors, generalizing the set-theoretic image of a map. | wiki=Image_(category_theory)
+    - Nine lemma | Diagram lemma deducing exactness of the third row or column in a 3x3 commutative grid with exact remaining rows and columns. | wiki=Nine_lemma
+    - Short five lemma | Diagram lemma for a map of short exact sequences: if the outer vertical arrows are isomorphisms, so is the middle one. | wiki=Short_five_lemma
+    - Snake lemma | Fundamental diagram-chasing construction producing a connecting homomorphism linking kernels and cokernels in an exact sequence. | wiki=Snake_lemma
+    - Subobject | Equivalence class of monomorphisms into a given object generalizing subsets and subgroups categorically. | wiki=Subobject
+    - Zero morphism | Unique morphism factoring through a zero object in a pointed category, generalizing the trivial zero homomorphism of groups and vector spaces. | wiki=Zero_morphism
+    - Zero object (algebra) | Object that is simultaneously initial and terminal, inducing canonical zero morphisms between every pair of objects. | wiki=Zero_object_(algebra)
+  - Computability and recursion theory | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Analytical hierarchy | Classification of sets of natural numbers definable by second-order arithmetic formulas with alternating function quantifiers (Sigma^1_n, Pi^1_n), extending the arithmetical hierarchy.
+    - Arden's rule | Fixed-point theorem for formal languages stating that the unique solution to X = A X union B when epsilon is not in A is X = A* B.
+    - Co-NP | In computational complexity theory, co-NP is a complexity class. A decision problem X is a member of co-NP if and only if its complement X is in the complexity class NP.
+    - Complete numbering | Numbering v: N -> S with a special element s0 such that every partial computable f extends to a total computable g with v(g(n)) = v(f(n)) when defined.
+    - Dyck language | Context-free language of balanced parentheses serving as the universal generator of all context-free languages by the Chomsky-Schützenberger theorem.
+    - Equivalence (formal languages) | In formal language theory, weak equivalence of two grammars means they generate the same set of strings, i.e. that the formal language they generate is the same.
+    - Forcing (computability) | Computability-theoretic technique constructing generic reals and Turing degrees via finite binary string conditions forcing arithmetic formulas to hold or fail.
+    - Formal grammar | A formal grammar is a set of symbols and the production rules for rewriting some of them into every possible string of a formal language over an alphabet.
+    - Generalized context-free grammar | Generalized context-free grammar (GCFG) is a grammar formalism that expands on context-free grammars by adding potentially non-context-free composition functions to rewrite rules.
+    - NP-intermediate | In computational complexity, problems that are in the complexity class NP but are neither in the class P nor NP-complete are called NP-intermediate, and the class of such problems is called NPI.
+    - NP/poly | In computational complexity theory, NP/poly is a complexity class, a non-uniform analogue of the class NP of problems solvable in polynomial time by a non-deterministic Turing machine.
+    - NSPACE | In computational complexity theory, non-deterministic space or NSPACE is the computational resource describing the memory space for a non-deterministic Turing machine.
+    - PPA (complexity) | Polynomial Parity Argument complexity class of total search problems grounded in the handshaking lemma that every undirected graph has an even number of odd-degree vertices.
+    - S-attributed grammar | In formal language S-attributed grammars are a class of attribute grammars characterized by having no inherited attributes, but only synthesized attributes.
+    - SLR grammar | SLR grammars are the class of formal grammars accepted by a Simple LR parser. SLR grammars are a superset of all LR(0) grammars and a subset of all LALR(1) and LR(1) grammars.
+  - First-order and non-classical logic | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Analytic tableau | Semantic tree-refutation proof procedure systematically decomposing negated formulas into branches to test satisfiability or construct countermodels.
+    - Bernays–Schönfinkel class | Decidable EPR fragment of first-order logic consisting of prenex formulas with quantifier prefix exists* forall* and no function symbols.
+    - BL (logic) | Hájek's Basic Fuzzy Logic capturing the common tautologies of all continuous t-norm residuated lattices on the real unit interval.
+    - Bunched logic | O'Hearn-Pym substructural logic combining additive and multiplicative contexts in tree-structured bunches, underlying separation logic.
+    - Contraction (logic) | Structural proof-theory rule merging two identical occurrences of a formula on the same side of a sequent into one, omitted in linear and affine logic.
+    - Cut rule | Gentzen sequent-calculus inference rule eliminating an intermediate lemma formula A appearing on the right of one premise and the left of another.
+    - Cylindrical algebraic decomposition | Collins's algorithmic real quantifier-elimination procedure partitioning R^n into sign-invariant semialgebraic cells.
+    - Equational logic | Fragment of first-order logic restricted to universally quantified identities s = t, complete via Birkhoff's HSP variety theorem.
+    - Fixed-point logic | In mathematical logic, fixed-point logics are extensions of classical predicate logic that have been introduced to express recursion.
+    - Formation rule | In mathematical logic, formation rules are rules for describing well-formed words over the alphabet of a formal language.
+    - Four-valued logic | Belnap-Dunn bilattice logic with truth values True, False, Both, and Neither supporting paraconsistent reasoning with incomplete or conflicting data.
+    - Gödel's completeness theorem | Foundational first-order logic theorem proving that every semantically valid sentence in all structures is provable in a finitary deductive calculus.
+    - Gödel–Dummett logic | Linear-Kripke intermediate logic obtained by adding the linearity axiom (A -> B) v (B -> A) to intuitionistic propositional logic.
+    - Heyting arithmetic | Intuitionistic first-order theory of arithmetic sharing Peano arithmetic's axioms over intuitionistic logic, equiconsistent with PA via double-negation translation.
+    - Hilbert system | Axiomatic deductive proof system with many logical axiom schemes and minimal inference rules (typically modus ponens and generalization).
+    - Infinitary logic | An infinitary logic is a logic that allows infinitely long statements and/or infinitely long proofs. The concept was introduced by Zermelo in the 1930s.
+    - Informal logic | Informal logic encompasses the principles of logic and logical thought outside of a formal setting (characterized by the usage of particular statements).
+    - Institution (computer science) | Goguen-Burstall category-theoretic abstract model theory formalizing signatures, sentences, models, and satisfaction invariance across logics.
+    - Intermediate logic | Superintuitionistic propositional logic sitting strictly between intuitionistic logic and classical logic, such as Gödel-Dummett logic.
+    - Lambek calculus | Non-commutative substructural logic omitting exchange, weakening, and contraction, foundational to categorial grammar and residuated monoids.
+    - Linear implication | Resource-sensitive linear-logic connective A -o B representing a process that consumes exactly one copy of resource A to produce one copy of B.
+    - Löb's theorem | Provability-logic theorem proving that if Peano arithmetic proves that provability of P implies P, then Peano arithmetic already proves P.
+    - Many-valued logic | Non-classical propositional logic admitting more than two truth values, encompassing Łukasiewicz, Kleene, and Gödel-Dummett logics.
+    - Omitting types theorem | Model-theoretic theorem guaranteeing a countable model of a complete theory omitting any countable family of non-isolated types.
+    - Prime model | Model of a complete first-order theory that embeds elementarily into every other model of the theory, characterized by omitting all non-isolated types.
+    - Reverse mathematics | Foundational program calibrating ordinary mathematical theorems by the exact minimal subsystem of second-order arithmetic required to prove them over RCA_0.
+    - Sequent | Formal entailment judgment Gamma |- Delta asserting that the conjunction of antecedent formulas Gamma entails the disjunction of succedent formulas Delta.
+    - Tarski's undefinability theorem | Metamathematical theorem proving that arithmetic truth for a sufficiently expressive formal language cannot be defined by any formula within that language itself.
+    - Tarski–Seidenberg theorem | Real algebraic geometry theorem proving that the projection of any semialgebraic set in R^n is again semialgebraic, yielding quantifier elimination for RCF.
+    - Type (model theory) | Consistent maximal set of first-order formulas with free variables over a parameter subset A, forming points of the compact Stone space S_n(A).
+    - Ultraproduct | Model-theoretic quotient of a Cartesian product of structures modulo an ultrafilter satisfying Łoś's theorem that first-order truth transfers cleanly.
+    - Łoś's theorem | Fundamental theorem of ultraproducts proving that a first-order formula holds in an ultraproduct iff it holds on an ultrafilter-large set of factor structures.
+  - Homological algebra | Chain complexes, projective/injective resolutions, Ext/Tor, triangulated categories, and spectral sequences (Weibel Ch. 1-6).
+    - A-infinity algebra | Stasheff homotopy-associative algebra equipped with higher n-ary multilinear operations satisfying quadratic Stasheff associativity identities.
+    - Atiyah–Segal completion theorem | Equivariant K-theory theorem identifying the completion of the representation ring R(G) at its augmentation ideal with the topological K-theory of BG.
+    - Bar construction | Canonical simplicial or chain resolution computing Tor, classifying spaces BG, and operadic Koszul duality via iterated tensor products.
+    - Cohomological dimension | Homological invariant cd(G) = sup { n : H^n(G, M) != 0 for some ZG-module M } measuring the minimal length of a projective resolution of the trivial module Z.
+    - Derived functor | Sequence of functors L_i F or R^i F measuring failure of exactness of a right- or left-exact additive functor by evaluating it on projective or injective resolutions and taking homology.
+    - Global dimension | Supremum of the projective dimensions over all modules of a ring A, measuring the longest minimal projective resolution required in homological algebra.
+    - KK-theory | Kasparov's bivariant operator-algebraic K-theory unifying K-theory and K-homology via Fredholm modules and an associative intersection product.
+    - Koszul complex | Canonical free differential graded exterior-algebra resolution of a regular sequence used to compute Ext, Tor, and local depth in commutative algebra.
+    - Koszul–Tate resolution | In mathematics, a Koszul–Tate resolution or Koszul–Tate complex of the quotient ring R/M is a projective resolution of it as an R-module which also has a structure of a dg-algebra over R, where R is a commutative ring and M ⊂ R is an ideal.
+    - KR-theory | Atiyah's Real K-theory classifying complex vector bundles equipped with an antilinear involution over spaces with involution.
+    - Lie algebra cohomology | Chevalley-Eilenberg cohomology Ext^*_{U(g)}(k, M) of a Lie algebra classifying central extensions and infinitesimal deformations of Lie algebras.
+    - Schanuel's lemma | Module-theory isomorphism proving that any two projective presentations of the same module have stably isomorphic syzygy kernels up to projective summands.
+    - Short exact sequence | Exact sequence 0 -> A -> B -> C -> 0 exhibiting A as a subobject of B with quotient C, inducing long exact sequences under derived functors.
+    - Triangulated category | Additive category with a shift automorphism and distinguished triangles abstracting long exact sequences in derived and stable homotopy categories. | wiki=Triangulated_category
+    - Verdier duality | Sheaf-theoretic generalization of Poincaré duality to locally compact spaces and singular varieties via the right adjoint f^! of proper pushforward Rf_!.
+    - Zig-zag lemma | In mathematics, particularly homological algebra, the zig-zag lemma asserts the existence of a particular long exact sequence in the homology groups of certain chain complexes.
+  - Lattice theory and Boolean algebras | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Algebraic lattice | Complete lattice in which every element equals the join of all compact elements lying below it, characterizing congruence and subalgebra lattices.
+    - Birkhoff's representation theorem | Structure theorem proving every finite distributive lattice is isomorphic to the lattice of downward-closed order ideals of its poset of join-irreducible elements.
+    - Boolean ring | Associative ring in which every element is idempotent (x^2 = x), automatically commutative of characteristic two and categorically equivalent to Boolean algebras.
+    - Brouwerian lattice | Lattice with a relative pseudocomplement operation a -> b dual to a co-Heyting algebra, modeling intuitionistic implication without requiring a bottom element.
+    - De Morgan algebra | Bounded distributive lattice equipped with an order-reversing involutive negation satisfying De Morgan's laws without requiring the law of excluded middle.
+    - De Morgan's laws | Pair of Boolean-algebra and propositional-logic duality identities stating that the negation of a disjunction is the conjunction of negations and vice versa: ~(A v B) = (~A) ^ (~B).
+    - Distributive lattice | Lattice in which meet distributes over join and join distributes over meet, representable as a ring of sets by Birkhoff's representation theorem.
+    - Karnaugh map | Grid diagram arranging Boolean function truth values in Gray-code order so adjacent cells group directly into minimal sum-of-products prime implicants.
+    - Kleene algebra (with involution) | De Morgan algebra satisfying the regularity inequality x ^ ~x <= y v ~y modeling Kleene's strong three-valued logic.
+    - Modular lattice | Lattice satisfying the modular identity x <= z => x v (y ^ z) = (x v y) ^ z, generalizing lattices of normal subgroups and vector-space subspaces.
+    - Sperner's theorem | Extremal set-theory bound proving that the largest antichain in the Boolean power-set lattice of an n-element set has size C(n, floor(n/2)).
+    - Stone algebra | Pseudocomplemented distributive lattice satisfying Stone's identity x* v x** = 1, generalizing Boolean algebras.
+    - Ultrafilter | Maximal proper filter on a Boolean algebra or power set deciding every element by containing either A or its complement, foundational to ultraproducts and Stone duality.
+    - Unate function | Boolean function that is monotone increasing or monotone decreasing in each individual input variable, so every variable appears either exclusively unnegated or negated.
+  - Modal logic | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Canonical model | Kripke model built from maximal consistent sets of a normal modal logic used to prove Henkin-style strong completeness with respect to frame classes.
+    - Dynamic logic (modal logic) | Multimodal logic pairing each program action alpha with box [alpha]P and diamond <alpha>P modalities asserting that P holds after all or some terminating executions of alpha.
+    - Finite model property | Property of a modal or non-classical logic ensuring every non-theorem is falsified in a finite Kripke model, implying decidability when finitely axiomatizable.
+    - General frame | Kripke frame equipped with an admissible Boolean algebra of subsets closed under modal operators, restoring completeness for all normal modal logics.
+    - Kripke frame | Relational structure (W, R) consisting of a nonempty set of possible worlds W and a binary accessibility relation R validating modal axiom schemas.
+    - Provability logic | Normal modal logic GL (Gödel-Löb) interpreting the necessity box as formal provability in Peano arithmetic, proved arithmetically complete by Solovay.
+    - Sahlqvist formula | Syntactically defined class of modal axioms guaranteed by Sahlqvist's correspondence theorem to define first-order frame conditions and be canonical.
+  - Model theory | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Abstract model theory | Study of general logics beyond first-order logic via Lindström's theorem characterizing first-order logic by compactness and Löwenheim-Skolem.
+    - Algebraic semantics (mathematical logic) | In mathematical logic, algebraic semantics is a formal semantics based on algebras studied as part of algebraic logic.
+    - Extension by definition | Conservative expansion of a first-order theory obtained by adjoining new predicate or function symbols accompanied by explicit defining axioms.
+  - Natural deduction | Introduction-elimination proof systems, Curry-Howard correspondence, and constructive interpretations (Troelstra & Schwichtenberg Ch. 2).
+    - Curry-Howard correspondence | Exact structural isomorphism identifying logical propositions with types, formal proofs with well-typed programs, and proof normalization with evaluation. | wiki=Curry–Howard_correspondence
+  - Order theory and lattices | Posets, complete lattices, Galois connections, fixed-point theorems, and Heyting/Boolean algebras (Davey & Priestley).
+    - Better-quasi-ordering | Quasi-ordering Q with no bad array indexed by a Nash-Williams barrier, i.e., every continuous map from a barrier into Q has s < t with f(s) <= f(t).
+    - Cofinal (mathematics) | In mathematics, a subset B⊆A of a preordered set (A,≤) is said to be cofinal or frequent in A if for every a∈A, it is possible to find an element b in B that dominates a (formally, a≤b).
+    - Compact element | In the mathematical area of order theory, the compact elements or finite elements of a partially ordered set are those elements that cannot be subsumed by a supremum of any non-empty directed set that does not already contain members above the compact element.
+    - Complete Boolean algebra | In mathematics, a complete Boolean algebra is a Boolean algebra in which every subset has a supremum (least upper bound).
+    - Completely distributive lattice | In the mathematical area of order theory, a completely distributive lattice is a complete lattice in which arbitrary joins distribute over arbitrary meets.
+    - Countable chain condition | In order theory, a partially ordered set X is said to satisfy the countable chain condition, or to be ccc, if every strong antichain in X is countable.
+    - Critical pair (order theory) | In order theory, a discipline within mathematics, a critical pair is a pair of elements in a partially ordered set that are incomparable but that could be made comparable without requiring any other changes to the partial order.
+    - Cyclic order | Ternary relation [a, b, c] arranging elements of a set around a circle, satisfying cyclicity, asymmetry, transitivity, and totality rather than a binary linear order.
+    - Directed set | Preorder in which any two elements, and hence any finite set, have a common upper bound.
+    - Graded poset | In mathematics, in the branch of combinatorics, a graded poset is a partially-ordered set (poset) P equipped with a rank function ρ from P to the set N of all natural numbers.
+    - Hausdorff maximal principle | In mathematics, the Hausdorff maximal principle is an alternate and earlier formulation of Zorn's lemma proved by Felix Hausdorff in 1914.
+    - Ideal (order theory) | Nonempty subset I of a partially ordered set that is downward closed (x <= y and y in I imply x in I) and directed (every two elements x, y in I have a common upper bound z in I).
+    - Laver's theorem | Laver's theorem, in order theory, states that order embeddability of countable total orders is a well-quasi-ordering.
+    - Locally finite poset | In mathematics, a locally finite poset is a partially ordered set P such that for all x, y ∈ P, the interval [x, y] consists of finitely many elements.
+    - Nucleus (order theory) | Closure operator F on a meet-semilattice A satisfying p <= F(p), F(F(p)) = F(p), and F(p /\ q) = F(p) /\ F(q) for all elements p, q in A in practice.
+  - Proof theory | Cut elimination, ordinal analysis, structural proof systems, and normalization theorems (Troelstra & Schwichtenberg).
+    - Cirquent calculus | Cirquent calculus (circuit sequent calculus) is a proof calculus that combines aspects of sequent calculus and boolean circuits.
+    - Gödel's speed-up theorem | In mathematics, Gödel's speed-up theorem, proved by Gödel (1936), shows that there are theorems whose proofs can be drastically shortened by working in more powerful axiomatic systems.
+    - Hypersequent | Finite multiset of ordinary sequents G1 |- D1 / ... / Gn |- Dn generalizing Gentzen's sequent calculus to yield analytic cut-free proof systems.
+    - Takeuti's conjecture | In mathematics, Takeuti's conjecture is the conjecture of Gaisi Takeuti that a sequent formalisation of second-order logic has cut-elimination (Takeuti 1953).
+  - Sequent calculus | Gentzen sequent systems, cut elimination, and linear proof nets (Troelstra & Schwichtenberg Ch. 3-4).
+    - Cut-elimination theorem | Gentzen's Hauptsatz proving every sequent-calculus proof can be transformed into a direct subformula-respecting proof without intermediate lemmas. | wiki=Cut-elimination_theorem
+    - Linear logic | Girard's resource-sensitive logic decomposing intuitionistic implication into linear arrows and explicit exponential duplication modalities. | wiki=Linear_logic
+      - Proof net | Graph-theoretic canonical representation of linear logic proofs that eliminates bureaucratic rule-reordering redundancies of sequent calculus. | wiki=Proof_net
+  - Universal algebra | Varieties of algebras, Birkhoff's HSP theorem, congruences, free algebras, and clones (Burris & Sankappanavar).
+    - Subalgebra | In mathematics, a subalgebra is a subset of an algebra, closed under all its operations, and carrying the induced operations.
+    - Subdirect product | In mathematics, especially in the areas of abstract algebra known as universal algebra, group theory, ring theory, and module theory, a subdirect product is a subalgebra of a direct product that depends fully on all its factors without however necessarily being the whole direct product.
+    - Term algebra | In universal algebra and mathematical logic, a term algebra is a freely generated algebraic structure over a given signature.
+  - Universals and limits | Mac Lane, Ch. III Universals and Limits.
+    - Coequalizer | Universal quotient collapsing the images of two parallel morphisms, categorizing equivalence-relation quotients and colimit gluing. | wiki=Coequalizer
+    - Cokernel | Coequalizer of a morphism and the zero morphism, dual to the kernel and measuring the obstruction to surjectivity. | wiki=Cokernel
+    - Cokernel pair | Pushout of an arrow along itself.
+    - Copower | Coproduct of copies of one object indexed by a set.
+    - Coproduct | Dual universal object equipped with injections unifying disjoint unions in Set, direct sums in Ab, and sum types in programming. | wiki=Coproduct
+    - Diagonal functor | Functor sending each object X to the constant diagram at X, whose left and right adjoints are colimits and limits respectively. | wiki=Diagonal_functor
+    - Direct limit | Colimit taken along a directed poset, recovering sequential colimits and filtered constructions used for completions. | wiki=Direct_limit
+    - Limiting cone | Universal cone from an object to a diagram, exhibiting that object as the limit.
+    - Pushout (category theory) | Colimit of a span of two arrows sharing a domain, modeling topological gluing and amalgamated free products. | wiki=Pushout_(category_theory)
+    - Representable functor | Set-valued functor naturally isomorphic to a covariant or contravariant Hom functor, encoding universal properties via representing objects. | wiki=Representable_functor
+    - Universal arrow | Arrow from an object to a functor, or from a functor to an object, through which every similar arrow factors uniquely. | wiki=Universal_property
+    - Yoneda lemma | Foundational result identifying natural transformations from a hom-functor into any presheaf F with elements of F(A). | wiki=Yoneda_lemma
+- Categories for the working mathematician | Universal constructions, Kan extensions, adjoint pairs, monadic algebraic effects, and tensor-product string-diagram calculus. | wiki=Adjoint_functors
+  - Cartesian closed categories | Categories with finite products and right-adjoint exponential objects modeling internal function spaces.
+    - Currying | Natural isomorphism Hom(A x B, C) ~= Hom(A, C^B) defining Cartesian closed categories and converting multi-argument functions into higher-order ones. | wiki=Currying
+    - Exponential object | Internal hom-object B^A representing curried morphisms A x X -> B, enabling higher-order functions inside Cartesian closed categories. | wiki=Exponential_object
+  - Cartesian closed category | Category with finite products and all exponential objects, providing the exact categorical semantics of simply typed lambda calculus. | wiki=Cartesian_closed_category
+  - Colimit | Dual universal cocone under a diagram unifying disjoint unions, pushouts, quotients, and gluing constructions. | wiki=Limit_(category_theory)
+  - Colimits | Universal cocones dual to limits, including coproducts, coequalizers, pushouts, and filtered colimits.
+    - Ind-completion | Free completion of a small category under filtered colimits, dual to pro-objects and ubiquitous in algebraic geometry and homotopy theory. | wiki=Ind-completion
+  - Comonad | Dual of a monad with counit extraction and comultiplication, modeling context-dependent computations, streams, and cellular automata. | wiki=Monad_(category_theory)
+    - Coherence theorem (monoidal) | Mac Lane's theorem proving every monoidal category is equivalent to a strict one so all associator and unitor diagrams commute automatically. | wiki=Monoidal_category
+  - Enriched categories | Categories whose hom-objects live in a base monoidal category V rather than bare sets (Kelly; Riehl).
+    - Enriched category | Generalized category whose hom-collections are objects in a monoidal category rather than bare sets, covering metric spaces and dg-categories. | wiki=Enriched_category
+    - Preadditive category | Category enriched over abelian groups so that hom-sets are abelian groups and composition is bilinear. | wiki=Preadditive_category
+  - Higher category theory | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Cartesian fibration | Inner fibration of quasi-categories admitting sufficient Cartesian lifts of edges, providing the higher-categorical analogue of Grothendieck fibrations.
+    - Dendroidal set | Moerdijk-Weiss tree-indexed generalization of simplicial sets modeling symmetric infinity-operads via inner-horn filling conditions.
+    - Homotopy coherent nerve | Cordier's right Quillen equivalence functor mapping fibrant simplicially enriched categories to quasi-categories.
+    - Infinity-groupoid | Higher category in which all k-morphisms for every k >= 1 are weakly invertible, modeling topological homotopy types by Grothendieck's homotopy hypothesis.
+    - Infinity-topos | Lurie's higher-categorical generalization of a Grothendieck topos defined as an accessible left-exact localization of infinity-presheaves on a small infinity-category.
+    - Joyal model structure | Model structure on simplicial sets whose fibrant objects are quasi-categories and weak equivalences are categorical equivalences of (infinity, 1)-categories.
+    - Segal space | Bisimplicial set satisfying the Segal spine-filling condition up to weak homotopy equivalence, serving as Rezk's complete model of (infinity, 1)-categories.
+    - Tricategory | Gordon-Power-Street weak 3-category with coherent 3-cell associators and pentagonators, every instance of which is triequivalent to a Gray-category.
+  - Limit (category theory) | Universal cone over a diagram generalizing products, pullbacks, kernels, and inverse limits within a single definition. | wiki=Limit_(category_theory)
+  - Limits | Universal cones and cocones including products, pullbacks, equalizers, ends, coends, and left and right Kan extensions. | wiki=Limit_(category_theory)
+    - Adjoint functor theorem | Criterion giving a left adjoint to a limit-preserving functor under a solution-set condition.
+    - Co-well-powered category | Category in which the quotient objects of any object, taken up to isomorphism, form a set.
+    - Cogenerator | Object or set of objects that separates arrows into every target, dual to a generator. | wiki=Cogenerator
+    - Complete category | Category containing all small limits, ensuring arbitrary products, equalizers, and inverse limits always exist internally. | wiki=Complete_category
+    - Cone (category theory) | Apex object with compatible morphisms to every vertex of a diagram, whose universal instance defines a categorical limit. | wiki=Cone_(category_theory)
+    - Diagonal morphism | Canonical arrow from an object into its binary product with itself, characterizing separated schemes and Hausdorff spaces. | wiki=Diagonal_morphism
+    - Equalizer (mathematics) | Universal subobject on which two parallel morphisms agree, generalizing solution sets of equations and kernels. | wiki=Equaliser_(mathematics)
+    - Generator (category theory) | Object or set of objects such that any two distinct parallel arrows differ after precomposition with some arrow out of the generator. | wiki=Generator_(category_theory)
+    - Inverse limit | Limit over a cofiltered or inverse system of objects and transition maps, constructing completions like the p-adic integers. | wiki=Inverse_limit
+    - Kernel (category theory) | Equalizer of a morphism and the zero morphism in a pointed category, generalizing group and module kernels universally. | wiki=Kernel_(category_theory)
+    - Preservation of limits | Property of a functor that sends limiting cones to limiting cones.
+    - Product (category theory) | Universal object equipped with projections through which every pair of incoming maps factors uniquely. | wiki=Product_(category_theory)
+    - Pullback (category theory) | Limit of a cospan of two arrows sharing a codomain, generalizing fiber products, intersections, and preimages. | wiki=Pullback_(category_theory)
+    - Solution set condition | Condition that a small set of candidate objects witnesses the universal arrows needed for an adjoint. | wiki=Formal_criteria_for_adjoint_functors
+    - Well-powered category | Category in which each object has only a set of subobjects. | wiki=Subobject
+  - Monad (category theory) | Monoid object in the category of endofunctors with unit and associative multiplication, structuring algebraic theories and computational effects. | wiki=Monad_(category_theory)
+    - Distributive law (monads) | Natural transformation ST -> TS satisfying four coherence axioms that allows two monads to compose into a combined monad. | wiki=Monad_(category_theory)
+  - Monoidal categories | Tensor categories, braiding and rigidity, string diagrams, enriched hom-objects, operads, and categorical coherence. | wiki=Monoidal_category
+    - Braided monoidal category | Monoidal category equipped with a natural braiding isomorphism satisfying the two hexagon identities; symmetric when the braiding is involutory. | wiki=Braided_monoidal_category
+    - Closed category | Category equipped with an internal hom-functor and unit object satisfying coherence axioms without requiring a tensor product. | wiki=Closed_category
+    - Closed monoidal category | Monoidal category possessing an internal hom-object right adjoint to the tensor product functor. | wiki=Closed_monoidal_category
+    - Compact closed category | Symmetric monoidal category where every object has a dual with cup and cap morphisms, formalizing finite-dimensional quantum teleportation. | wiki=Compact_closed_category
+    - Dagger compact category | Dagger symmetric monoidal category whose objects have duals compatible with the dagger involution. | wiki=Dagger_compact_category
+    - Dagger symmetric monoidal category | Symmetric monoidal category with an involutive identity-on-objects contravariant dagger functor modeling quantum processes. | wiki=Dagger_symmetric_monoidal_category
+    - Day convolution | Monoidal product on a presheaf category induced from a monoidal structure on the base category via a coend formula. | wiki=Day_convolution
+    - Dual object | In category theory, a dual object is an analogue of a dual vector space from linear algebra for objects in arbitrary monoidal categories.
+    - Monoid (category theory) | Object M in a monoidal category (C, tensor, I) equipped with multiplication mu: M tensor M -> M and unit eta: I -> M such that the associativity and left/right unit diagrams commute.
+    - Monoidal functor | Functor between monoidal categories preserving tensor products and unit objects up to coherent natural morphisms. | wiki=Monoidal_functor
+    - Monoidal natural transformation | Natural transformation tau: F => G between lax monoidal functors (F, m) and (G, n) that commutes with both the tensor product structure maps and the unit morphisms.
+    - Operad | Multi-input algebraic structure encoding n-ary operations and their substitution trees, classifying associative, commutative, and E_n algebras. | wiki=Operad
+    - PROP (category theory) | Symmetric monoidal category whose objects are natural numbers encoding multi-input multi-output operations such as bialgebras. | wiki=PROP_(category_theory)
+    - Ribbon category | Rigid braided monoidal category equipped with a compatible twist automorphism theta_X yielding invariants of framed links and 3-manifolds.
+    - Rig category | In category theory, a rig category (also known as bimonoidal category or 2-rig) is a category equipped with two monoidal structures, one distributing over the other.
+    - Rigid category | Monoidal category in which every object has left and right duals connected by evaluation and coevaluation maps. | wiki=Rigid_category
+    - Symmetric monoidal category | Monoidal category equipped with an involutory braiding swap, forming the compositional algebra of quantum circuits and resource theories. | wiki=Symmetric_monoidal_category
+    - Traced monoidal category | Symmetric or balanced monoidal category equipped with a natural family of trace operators satisfying vanishing, superposing, and yanking axioms.
+    - Yetter–Drinfeld category | Braided monoidal category of modules and comodules over a Hopf algebra H satisfying a compatibility condition, equivalent to the Drinfeld center of H-Mod.
+  - String diagram | Graphical calculus representing objects as wires and morphisms as boxes in monoidal categories so topological isotopy proves algebraic laws. | wiki=String_diagram
+  - Structures in categories | Internal algebraic and categorical structures defined inside ambient categories.
+    - 2-functor | Morphism of 2-categories that preserves objects, 1-cells, 2-cells, and their compositions. | wiki=2-category
+    - Bicategory | Structure like a 2-category in which composition of 1-cells is associative and unital only up to coherent isomorphism.
+    - Bimodule | Module with compatible left and right actions by two rings, used as a 1-cell in the bicategory of rings. | wiki=Bimodule
+    - Coherent category | Regular category with pullback-stable finite unions of subobjects, providing the categorical semantics of coherent first-order logic. | wiki=Coherent_category
+    - Dagger category | Category equipped with an involutive identity-on-objects contravariant endofunctor modeling adjoints of linear operators in Hilbert spaces. | wiki=Dagger_category
+    - Extensive category | Category with well-behaved pullback-stable disjoint coproducts, capturing topological spaces, schemes, and toposes cleanly. | wiki=Extensive_category
+    - Group object | Internal generalization of a group inside any category with finite products defined by multiplication, unit, and inverse morphisms. | wiki=Group_object
+    - Interchange law | Compatibility identity (beta' . alpha') * (beta . alpha) = (beta' * beta) . (alpha' * alpha) linking vertical and horizontal composition of natural transformations in the 2-category Cat.
+    - Internal category | Category object internal to another category, with objects and arrows represented by objects of the ambient category. | wiki=Internal_category
+    - Modification | Morphism between natural transformations of 2-functors, assigning a 2-cell to each object and satisfying compatibility with 2-cells.
+    - Regular category | Finitely complete category with pullback-stable regular epimorphisms and image factorizations, interpreting regular logic and relations. | wiki=Regular_category
+  - Unit and counit of an adjunction | Pair of natural transformations eta and epsilon satisfying triangle identities that completely encode an adjoint functor pair. | wiki=Adjoint_functors
+- Categories, Functors, Natural Transformations | Chapter or baseline topic used as the parent for retained leaves.
+  - Action groupoid | Groupoid whose objects are elements of a set acted on by a group and whose arrows are the group actions.
+  - Categorification | Replacement of a set-level structure by a category in which equations hold up to coherent isomorphism. | wiki=Categorification
+  - Contractible groupoid | Nonempty groupoid in which each ordered pair of objects has exactly one arrow, hence equivalent to the one-object one-arrow category.
+  - Essential image | Full subcategory of objects in the codomain that are isomorphic to the image of some object under a given functor.
+  - Essentially small category | Category equivalent to one whose objects and arrows form sets.
+  - Horizontal composition | Composition of natural transformations along functors, combining transformations between successive functors. | wiki=Natural_transformation
+  - Indexing category | Domain category of a diagram, also called the shape of that diagram.
+  - Locally small category | Category in which the morphisms between any two objects form a set. | wiki=Category_(mathematics)
+  - Naturality square | Commuting square expressing that a natural transformation intertwines the action of a morphism under two functors.
+  - Orbit category | Category attached to a group, with subgroups as objects and equivariant maps between the corresponding coset actions as arrows.
+  - Pasting diagram | Diagrammatic notation that composes natural transformations by gluing cells along shared boundaries.
+  - Skeletal category | Category having exactly one object in each isomorphism class.
+  - Split epimorphism | Epimorphism that has a section, meaning a right inverse. | wiki=Section_(category_theory)
+  - Vertical composition | Composition of natural transformations between parallel functors by composing their components. | wiki=Natural_transformation
+  - Walking arrow | Category with two objects and a single non-identity arrow between them.
+  - Walking isomorphism | The free category generated by an isomorphism, having two objects and exactly one arrow in each direction.
+- Limits and Colimits | Chapter or baseline topic used as the parent for retained leaves.
+  - Cocomplete category | Category admitting a colimit for every diagram indexed by a small category.
+  - Cospan | Diagram of two arrows with a common codomain, whose limit is a pullback.
+  - Creation of limits | Property of a functor such that a diagram has a limit whenever its image does, with a cone being a limit cone exactly when its image is in practice. | wiki=Limit_(category_theory)
+  - Finite colimit | Colimit of a diagram whose indexing category has only finitely many arrows.
+  - Finite limit | Limit of a diagram whose indexing category has only finitely many arrows.
+  - Generalized element | Arrow into an object, used to probe that object by maps from a test object.
+  - Wide pullback | Limit of a family of arrows that share one codomain.
+  - Wide pushout | Colimit of a family of arrows that share one domain.
+- Monads and their Algebras | Chapter or baseline topic used as the parent for retained leaves.
+  - Absolute colimit | Colimit preserved by every functor, with split coequalizers as the standard example.
+  - Algebraic theory | Presentation of finitary algebraic structure by operations and equations, with categories of models recovered as algebras. | wiki=Algebraic_theory
+  - Endofunctor | Functor from a category to itself. | wiki=Functor
+  - Finitary monad | Monad whose underlying endofunctor preserves filtered colimits.
+  - Idempotent monad | Monad whose multiplication is a natural isomorphism, equivalently one arising from a reflective subcategory. | wiki=Idempotent_monad
+  - Reflexive pair | Parallel pair of arrows that admit a common section, a hypothesis used in criteria for monadicity.
+  - Split coequalizer | Coequalizer that admits splitting maps satisfying the coequalizer identities, and that is preserved by every functor. | wiki=Coequalizer
+- Monoids | Chapter or baseline topic used as the parent for retained leaves.
+  - Augmented simplicial object | Functor from the opposite of the augmented simplex category, adjoining a degree minus one object to a simplicial object.
+  - Face operator | Arrow in the simplicial category that omits one index, dual to a degeneracy operator.
+  - Monoidal category | Category equipped with an associative tensor product and a unit object, up to coherent associator and unitor isomorphisms. | wiki=Monoidal_category
+  - Strict monoidal category | Monoidal category in which the associator and unitors are identity arrows. | wiki=Monoidal_category
+  - Unit object | Distinguished object that acts as the unit for the tensor product of a monoidal category.
+- Sheaves in geometry and logic | Generalized spaces with internal intuitionistic logic, homological derived categories, operads, and infinity-categorical coherence. | wiki=Topos
+  - 2-category | Higher category possessing objects, 1-morphisms, and 2-morphisms between 1-morphisms, exemplified by Cat with functors and natural transformations. | wiki=2-category
+  - Abelian category | Additive category with kernels and cokernels where every monic is a kernel and every epic is a cokernel, enabling homological algebra. | wiki=Abelian_category
+  - Basic constructions of topoi | Lawvere-Tierney topologies, slice topoi, and internal constructions of elementary topoi (Mac Lane-Moerdijk Ch. V).
+    - Elementary topos | Cartesian closed category with finite limits and a subobject classifier, supporting an internal higher-order intuitionistic logic. | wiki=Topos
+    - Fundamental theorem of topos theory | In mathematics, the fundamental theorem of topos theory states that the slice 𝐄/X of an elementary topos 𝐄 over any one of its objects X is itself a topos.
+    - Lawvere-Tierney topology | Endomorphism j on the subobject classifier of an elementary topos generalizing Grothendieck topologies, modal operators, and forcing. | wiki=Lawvere–Tierney_topology
+    - Natural numbers object | Object N with zero and successor morphisms satisfying the universal recursion property in a Cartesian category or topos. | wiki=Natural_numbers_object
+    - Subobject classifier | Distinguished truth-value object Omega classifying subobjects via characteristic morphisms, generalizing Boolean {0,1} to intuitionistic logic. | wiki=Subobject_classifier
+  - Descent (mathematics) | Condition that objects or sheaves over a base can be reconstructed canonically from compatible local data over a cover and its overlaps. | wiki=Descent_(mathematics)
+  - Geometric morphisms | Adjoint pairs between topoi with left-exact inverse image functor and classifying topoi (Mac Lane-Moerdijk Ch. VII).
+    - Classifying topos | Grothendieck topos containing a universal model of a geometric theory so that geometric morphisms into it correspond to models in any topos. | wiki=Classifying_topos
+    - Coherent topos | Grothendieck topos of sheaves on a finitary site classifying models of geometric first-order coherent theories. | wiki=Coherent_topos
+    - Geometric morphism | Adjoint pair of functors between toposes whose left adjoint preserves finite limits, generalizing continuous maps between topological spaces. | wiki=Topos
+    - Ringed topos | In mathematics, a ringed topos is a generalization of a ringed space; that is, the notion is obtained by replacing a "topological space" by a "topos".
+  - Grothendieck topologies and sheaves | Sites, sieves, Grothendieck topologies, and geometric morphisms between sheaf toposes.
+    - Grothendieck topology | Abstract assignment of covering sieves to objects of a category, generalizing open covers to define sheaves without point-set topology. | wiki=Grothendieck_topology
+    - Sieve (category theory) | Downward-closed family of morphisms into an object X (a subfunctor of Hom(-, X)) used to define covering families in a Grothendieck topology. | wiki=Sieve_(category_theory)
+  - Higher categories | Weak n-categories, quasi-categories, Kan complexes, Quillen model structures, fibrations, stacks, and derived homotopy theory. | wiki=Higher_category_theory
+    - Crossed module | Algebraic 2-group model consisting of a group homomorphism with a compatible action encoding strict 2-groups and homotopy 2-types. | wiki=Crossed_module
+    - Double category | Internal category in Cat having horizontal and vertical 1-morphisms linked by 2-dimensional squares, ideal for profunctors and spans. | wiki=Double_category
+    - Higher stack | Contravariant functor from a Grothendieck site to infinity-groupoids (or simplicial sets) satisfying homotopical descent along all hypercovers, generalizing sheaves and 1-stacks.
+    - Homotopy hypothesis | Grothendieck's guiding principle asserting that infinity-groupoids are canonically equivalent to topological spaces up to weak homotopy equivalence. | wiki=Homotopy_hypothesis
+    - Localization of an ∞-category | In mathematics, specifically in higher category theory, a localization of an ∞-category is an ∞-category obtained by inverting some maps.
+    - Nerve (category theory) | Simplicial set encoding composable chains of morphisms of a category, embedding categories into simplicial sets. | wiki=Nerve_(category_theory)
+    - Pseudomonad (category theory) | Categorification of a monad on a 2-category whose unit and multiplication laws hold up to coherent invertible 2-cells.
+    - Span (category theory) | Diagram A <- S -> B representing a generalized relation or correspondence, composed via pullbacks in a bicategory of spans. | wiki=Span_(category_theory)
+  - Infinity-category | Weak higher category with invertible k-morphisms for all k > 1, modeled by quasi-categories to handle coherent homotopy limits. | wiki=Quasi-category
+  - Model categories | Quillen model structures, weak equivalences, cofibrations, and Bousfield localizations.
+    - Bousfield localization | Universal modification of a model category or infinity-category enlarging its class of weak equivalences while preserving cofibrations. | wiki=Bousfield_localization
+    - Cofibration | Morphism class in a model category having the left lifting property against acyclic fibrations, generalizing CW-complex inclusions. | wiki=Cofibration
+    - Quillen adjunction | Adjoint pair between model categories preserving cofibrations and fibrations so it descends to derived functors on homotopy categories. | wiki=Model_category
+    - Reedy category | Degree-graded index category supporting inductive Reedy model structures on functor categories such as simplicial objects. | wiki=Reedy_category
+    - Small object argument | Transfinite pushout construction factoring any morphism into a relative cell complex followed by a fibration with right lifting against generators. | wiki=Small_object_argument
+    - Weak equivalence | Distinguished class of morphisms in a model category or homotopical category meant to become isomorphisms in the homotopy category. | wiki=Weak_equivalence_(homotopy_theory)
+  - Presheaves and functors | Contravariant Set-valued functors on a category prior to sheafification (Mac Lane-Moerdijk Ch. I).
+    - Presheaf | Contravariant functor from a category into Set, modeling locally varying data before imposing gluing axioms. | wiki=Presheaf_(category_theory)
+  - Sheaf (mathematics) | Presheaf satisfying locality and gluing axioms so compatible local sections patch uniquely into a global section. | wiki=Sheaf_(mathematics)
+  - Sheaves | Presheaves satisfying locality and gluing axioms, together with stalks, germs, stacks, and sheaf functors.
+    - Coherent sheaf cohomology | Right derived functors H^i(X, F) of the global sections functor on coherent sheaves over a scheme or complex manifold, encoding geometric obstructions and invariants.
+    - Constant sheaf | Sheafification of a constant presheaf consisting of locally constant functions on a topological space, computing singular cohomology on manifolds. | wiki=Constant_sheaf
+    - Direct image functor | Pushforward functor transporting sheaves along a continuous map by evaluating sections over preimages of open sets. | wiki=Direct_image_functor
+    - Exponential sheaf sequence | Short exact sequence 0 -> Z -> O_X -> O_X^* -> 1 of sheaves on a complex manifold X whose long exact cohomology sequence relates line bundles Pic(X) to H^2(X, Z).
+    - Germ (mathematics) | Equivalence class of local functions or sheaf sections agreeing on some sufficiently small open neighborhood of a chosen point. | wiki=Germ_(mathematics)
+    - Inverse image functor | Left adjoint to the direct image functor pulling sheaves back along a continuous map via sheafification of colimits. | wiki=Inverse_image_functor
+    - Leray's theorem | Sheaf-cohomology theorem stating that if an open cover U has vanishing higher cohomology H^p(U_i, F) = 0 on all finite intersections (a Leray cover), then Cech cohomology H^*(U, F) is isomorphic to sheaf cohomology H^*(X, F).
+    - Perverse sheaf | Object in the heart of the middle-perversity t-structure on the constructible derived category, restoring Poincare duality on singular spaces. | wiki=Perverse_sheaf
+    - Reflexive sheaf | In algebraic geometry, a reflexive sheaf is a coherent sheaf that is isomorphic to its second dual (as a sheaf of modules) via the canonical map.
+    - Sheaf of algebras | In algebraic geometry, a sheaf of algebras on a ringed space X is a sheaf of commutative rings on X that is also a sheaf of 𝒪X-modules.
+    - Stalk (sheaf) | Filtered colimit of sections over all open neighborhoods shrinking to a point, capturing local germ behavior of functions and bundles. | wiki=Stalk_(sheaf)
+  - Simplicial methods | Simplicial sets, cubical sets, and the Dold-Kan correspondence (Weibel Ch. 8).
+    - Cubical set | Presheaf on a cube category providing a constructive, degeneracy-friendly model of homotopy types and cubical type theory. | wiki=Cubical_set
+    - Delta set | Graded sequence of sets X_n equipped with face maps d_i: X_n -> X_{n-1} satisfying the simplicial identities d_i d_j = d_{j-1} d_i for i < j, omitting degeneracy maps.
+    - Dold-Kan correspondence | Exact equivalence between simplicial abelian groups and non-negatively graded chain complexes via normalized chains and Moore complexes. | wiki=Dold–Kan_correspondence
+    - Simplex category | Category Delta of finite non-empty totally ordered sets and order-preserving maps, whose contravariant Set-valued functors are simplicial sets. | wiki=Simplex_category
+    - Simplicial localization | Dwyer-Kan construction enriching a localized category over simplicial sets to retain higher homotopy information of weak equivalences. | wiki=Simplicial_localization
+    - Simplicial set | Combinatorial presheaf on the simplex category serving as the standard model for both topological homotopy types and quasi-categories. | wiki=Simplicial_set
+  - Site (category theory) | Small category equipped with a Grothendieck topology serving as the base over which sheaves and Grothendieck toposes are built. | wiki=Grothendieck_topology
+  - Stacks | Fibered categories satisfying descent, including stacks of groupoids and gerbes.
+    - Gerbe | Locally non-empty and locally connected stack of groupoids realizing degree-two non-abelian cohomology classes geometrically. | wiki=Gerbe
+  - Topoi and logic | Subobject classifiers, Heyting algebras, and the internal intuitionistic logic of elementary toposes.
+    - Deligne's completeness theorem | Topos-theoretic theorem asserting that every coherent topos admits a conservative family of geometric-morphism points, ensuring first-order coherent logic is complete for Set-valued models.
+    - Diaconescu's theorem | Proof that the axiom of choice inside an elementary topos implies the law of excluded middle, making the topos Boolean. | wiki=Diaconescu's_theorem
+    - Heyting algebra | Bounded distributive lattice with a relative pseudocomplement implication operator providing algebraic semantics for intuitionistic logic. | wiki=Heyting_algebra
+    - Internal logic | Intuitionistic higher-order type theory interpreted directly inside any elementary topos via subobjects and exponentials. | wiki=Internal_logic
+    - Lawvere's fixed-point theorem | Categorical generalization of Cantor's diagonal argument proving every point-surjective map into an exponential yields fixed points. | wiki=Lawvere's_fixed-point_theorem
+    - Quasitopos | Locally Cartesian closed category with finite colimits and a classifier for strong subobjects, relaxing elementary toposes to encompass convergence spaces and diffeological spaces.
+    - ∞-topos | In mathematics, an ∞-topos (infinity-topos) is, roughly, an ∞-category such that its objects behave like sheaves of spaces with some choice of Grothendieck topology; in other words, it gives an intrinsic notion of sheaves without reference to an external space.
+- Types and programming languages | Untyped and simply typed lambda calculi, parametric polymorphism, subtyping, Hindley-Milner inference, and operational type soundness. | wiki=Lambda_calculus
+  - Affine type system | Substructural type system enforcing each value is used at most once, underpinning Rust's ownership and move semantics. | wiki=Substructural_type_system
+  - Alpha equivalence | Syntactic congruence identifying lambda terms that differ solely by consistent renaming of bound variable names. | wiki=Lambda_calculus
+  - Beta reduction | Fundamental computation step of lambda calculus substituting an argument expression for a bound variable inside a function abstraction. | wiki=Lambda_calculus
+  - Church encoding | Representing booleans, natural numbers, pairs, and lists purely as higher-order functions inside the untyped or polymorphic lambda calculus. | wiki=Church_encoding
+  - Coinduction and coalgebras | Greatest fixed points, F-coalgebras, bisimulation, and corecursive behavioural types such as streams and automata.
+    - Coinduction | Dual proof and definition principle for greatest fixed points used to reason about infinite streams and bisimulations. | wiki=Coinduction
+    - Corecursion | Dual of recursion constructing potentially infinite codata structures such as streams and trees productively from seed states. | wiki=Corecursion
+    - F-coalgebra | Dual of an F-algebra consisting of a carrier object and transition map A -> F(A), unifying automata, streams, and transition systems. | wiki=F-coalgebra
+  - Covariance and contravariance | Variance rules dictating that function types are contravariant in parameter positions and covariant in return positions to preserve soundness. | wiki=Type_variance
+  - De Bruijn index | Nameless positional encoding replacing bound variables with binder-nesting distances to eliminate variable capture during substitution. | wiki=De_Bruijn_index
+  - Eta conversion | Extensionality rule equating a wrapper function lambda x. f x directly with f when x is not free in f. | wiki=Lambda_calculus
+  - Formal semantics | Operational, denotational, and game semantics, domain theory, linear-logic proof nets, CPS, and lambda abstract machines. | wiki=Denotational_semantics
+    - Complete partial order | Partially ordered set with least upper bounds of all directed subsets (and often a bottom element) modeling partial and nonterminating computations. | wiki=Complete_partial_order
+    - Continuation | Reified representation of the remainder of a computation after a given expression evaluates, manipulated explicitly in CPS and call/cc. | wiki=Continuation
+    - Denotational semantics | Compositional mathematical semantics interpreting programs as continuous functions on Scott domains or morphisms in a category. | wiki=Denotational_semantics
+    - Game semantics | Interactive denotational semantics modeling types as two-player arenas and programs as strategies, achieving full abstraction for PCF and state. | wiki=Game_semantics
+    - Kleene fixed-point theorem | Theorem constructing the least fixed point of any Scott-continuous function on a pointed CPO as the supremum of iterated applications to bottom. | wiki=Kleene_fixed-point_theorem
+    - Scott continuity | Monotonicity plus preservation of directed suprema, characterizing computable functions between semantic domains in denotational semantics. | wiki=Scott_continuity
+    - Scott domain | Directed-complete partial order with compact basis elements providing fixpoint semantics for general recursion via Kleene's theorem. | wiki=Domain_theory
+  - Hindley-Milner type system | Let-polymorphic type discipline admitting complete, decidable principal type inference via Robinson unification without annotations. | wiki=Hindley–Milner_type_system
+    - Robinson's unification algorithm | First-order syntactic equation solver computing the most general unifier of type terms during Hindley-Milner type inference. | wiki=Unification_(computer_science)
+  - Lambda calculus | Alpha-beta-eta reduction, Church-Rosser confluence, combinatory logic, Bohm trees, and abstract term-rewriting systems. | wiki=Lambda_calculus
+    - Church-Rosser theorem | Confluence proof guaranteeing that if a lambda term reduces to a normal form, that normal form is unique regardless of reduction order. | wiki=Church–Rosser_theorem
+    - Combinatory logic | Variable-free formal system of S and K combinators equivalent in expressive power to untyped lambda calculus via bracket abstraction. | wiki=Combinatory_logic
+    - Explicit substitution | Extension of the lambda calculus incorporating substitution operators directly into object-level term syntax with explicit rewrite rules for propagating substitutions.
+    - Fixed-point combinator | Higher-order lambda term such as Y enabling general recursion in untyped lambda calculus without primitive recursive declarations. | wiki=Fixed-point_combinator
+    - Kleene–Rosser paradox | In mathematics, the Kleene–Rosser paradox shows that certain systems of formal logic are inconsistent, in particular the version of Haskell Curry's combinatory logic introduced in 1930, and Alonzo Church's original lambda calculus, introduced in 1932–1933, both originally intended as systems of formal logic.
+    - Lambda-mu calculus | Extension of the lambda calculus by Parigot adding mu-abstractions and named bracket operators [alpha]t to capture continuations and give a Curry-Howard correspondence for classical natural deduction.
+    - Strong normalization | Property guaranteeing every reduction sequence from any well-typed term terminates in finitely many steps. | wiki=Normal_form_(abstract_rewriting)
+  - Linear type system | Substructural type discipline enforcing that every linear resource is consumed exactly once, preventing use-after-free and memory leaks statically. | wiki=Substructural_type_system
+  - Operational semantics | Formal definition of program execution via small-step transition rules or big-step evaluation judgments over abstract syntax. | wiki=Operational_semantics
+  - Parametric polymorphism | Generic typing allowing functions to operate uniformly across arbitrary types without inspecting runtime representations. | wiki=Parametric_polymorphism
+  - Progress and preservation | Wright-Felleisen syntactic proof technique establishing type soundness by showing well-typed terms never get stuck and preserve types across steps. | wiki=Type_safety
+  - Recursive types | Pierce TAPL Ch. 20 iso-recursive and equi-recursive types, initial F-algebras, final coalgebras, and coinduction. | wiki=Recursive_data_type
+    - Initial algebra | Least fixed point of an endofunctor modeling inductive algebraic data types and providing unique structural-recursion catamorphisms. | wiki=Initial_algebra
+    - Recursive data type | Algebraic data type defined in terms of itself via least or greatest fixed points, modeling lists, trees, and streams. | wiki=Recursive_data_type
+  - SKI combinator calculus | Variable-free Turing-complete rewriting system built purely from three combinators S, K, and I, eliminating bound-variable substitution. | wiki=SKI_combinator_calculus
+  - Subtyping | Preorder relation S <: T permitting values of a more specific subtype to substitute safely wherever a supertype is expected. | wiki=Subtyping
+  - Term rewriting | Abstract reduction systems, confluence, Newman's lemma, Knuth-Bendix completion, and unification in rewriting theory. | wiki=Rewriting
+    - Confluence (abstract rewriting) | Rewriting property ensuring divergent reduction paths from the same term can always be rejoined, guaranteeing uniqueness of normal forms. | wiki=Confluence_(abstract_rewriting)
+    - Critical pair (logic) | Pair of divergent terms arising from overlapping left-hand sides of rewrite rules, testing local confluence via Knuth-Bendix completion. | wiki=Critical_pair_(term_rewriting)
+    - Newman's lemma | Abstract rewriting theorem proving that every terminating locally confluent reduction system is globally confluent. | wiki=Newman's_lemma
+  - Type systems | Pierce TAPL hierarchy of simply typed, polymorphic, subtyped, substructural, session, effect, and refinement type disciplines. | wiki=Type_system
+    - Algebraic data type | Composite type built from tagged sum variants and record products enabling exhaustive pattern matching in statically typed languages. | wiki=Algebraic_data_type
+    - Bottom type | Empty subtype of every type in a type system representing non-terminating computations or unreachable code. | wiki=Bottom_type
+    - Bounded quantification | Polymorphic abstraction restricting a type parameter to subtypes of an upper bound, enabling generic operations that preserve subtype precision. | wiki=Bounded_quantification
+    - Effect system | Static type-system extension tracking side effects such as exceptions, IO, or mutation alongside return values. | wiki=Effect_system
+    - F-algebra | Pair of a carrier object A and an evaluation morphism F(A) -> A for an endofunctor F, whose initial object gives inductive data types. | wiki=F-algebra
+    - Function type | Arrow type A -> B classifying functions taking inputs of type A to outputs of type B, corresponding to logical implication. | wiki=Function_type
+    - Generalized algebraic data type | Constructor-indexed sum type allowing each data constructor to specialize return type parameters for type-safe AST evaluators. | wiki=Generalized_algebraic_data_type
+    - Intersection type | Type A & B inhabited by values simultaneously belonging to both A and B, enabling finitary overloading and characterizing strong normalization. | wiki=Intersection_type
+    - Kind (type theory) | Type of a type constructor classifying proper types versus higher-order constructors like List or State in System F-omega and Haskell. | wiki=Kind_(type_theory)
+    - Parametricity | Reynolds' relational semantics proving polymorphic functions obey free theorems solely from their type signatures. | wiki=Parametricity
+    - Pattern matching | Structural elimination construct decomposing algebraic data values against constructor patterns while checking exhaustiveness and redundancy. | wiki=Pattern_matching
+    - Polymorphism (computer science) | Type-system capability allowing a single function or data structure to operate uniformly across multiple distinct types. | wiki=Polymorphism_(computer_science)
+    - Principal type | Most general polymorphic type assignable to an expression from which every other valid type arises by substitution. | wiki=Principal_type
+    - Product type | Ordered pair or tuple type A x B introduced by pairing and eliminated by first and second projections, corresponding to logical conjunction. | wiki=Product_type
+    - Refinement type | Base type constrained by a decidable logical predicate checked via SMT solvers to enforce bounds like non-empty arrays statically. | wiki=Refinement_type
+    - Row polymorphism | Polymorphism over extensible record or variant field sets allowing functions to operate uniformly on any record containing required fields. | wiki=Row_polymorphism
+    - Session type | Behavioral type system specifying structured message-passing protocols on concurrent channels to statically rule out deadlocks and protocol mismatches. | wiki=Session_type
+    - Simply typed lambda calculus | Base typed functional calculus assigning arrow types to functions, guaranteeing strong normalization and absence of stuck states. | wiki=Simply_typed_lambda_calculus
+    - Subject reduction | Preservation property asserting that if a well-typed term takes an evaluation step, the resulting term retains the same type. | wiki=Subject_reduction
+    - System F | Girard-Reynolds second-order polymorphic lambda calculus adding universal type quantification and impredicative Church encodings. | wiki=System_F
+    - Type constructor | Type-level operator taking one or more types to build a new compound type such as lists, pairs, or function spaces. | wiki=Type_constructor
+    - Typed lambda calculus | Formal calculus restricting lambda abstraction and application by syntactic type assignments to enforce normalization and safety. | wiki=Typed_lambda_calculus
+    - Uniqueness type | Clean-language static type discipline guaranteeing a value has at most one live reference so pure functions can mutate arrays in place. | wiki=Uniqueness_type
+    - Unit type | Singleton type inhabited by a single trivial value (), corresponding to logical truth and the terminal object in Cartesian closed categories. | wiki=Unit_type
+    - Value restriction | Soundness safeguard restricting Hindley-Milner let-polymorphism generalization to syntactic values when mutable references exist. | wiki=Value_restriction
+  - Type systems and polymorphism | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Ad hoc polymorphism | Function or operator overloading providing distinct type-specific implementations via type classes or method dispatch.
+    - Arrow (computer science) | Type-class abstraction generalizing monads to typed computation arrows a b c supporting function lifting (arr), sequential composition, and parallel product (first).
+    - Gradual typing | Type system smoothly combining static and dynamic typing via a consistency relation and runtime casts at typed-untyped boundaries.
+    - Higher-kinded type | Type constructor abstracted over other type constructors (kind (* -> *) -> *), enabling generic abstractions like Functor and Monad.
+    - Option type | Parametric sum type Maybe A = None / Some A encoding potentially absent values safely without null-pointer dereferences.
+    - Subtype polymorphism | Inclusion polymorphism allowing expressions of a subtype S <: T to be supplied wherever a supertype T is expected.
+    - Sum type | Tagged disjoint union type A + B holding a value of either type A or type B along with a discriminant tag.
+    - Type safety | Guarantee that well-typed programs never trigger untrapped runtime type errors, established syntactically via progress and preservation.
+  - Type theory | Subdomain grouping organizing canonical practitioner concepts and methods.
+    - Abstract machine | State-transition operational model such as the SECD or Krivine machine executing lambda terms using explicit environments, stacks, and closures.
+    - Algebraic effect | Modular structuring of computational effects via algebraic operation signatures and delimited effect handlers interpreting them.
+    - Algorithm W | Classic unification-based type-inference algorithm computing principal polymorphic type schemes for the Hindley-Milner type system.
+    - Axiom K | Streicher's uniqueness-of-identity-proofs axiom asserting every loop p: a = a is equal to reflexivity, incompatible with univalence.
+    - Bisimulation | Coinductive state-transition relation capturing behavioral equivalence of concurrent processes and coalgebras by matching every observable step.
+    - Call-by-name | Evaluation strategy substituting unevaluated argument expressions directly into function bodies, corresponding to normal-order lambda reduction.
+    - Call-by-push-value | Levy's fine-grained typed lambda calculus distinguishing values from computations to subsume both call-by-value and call-by-name cleanly.
+    - Call-by-value | Strict evaluation strategy reducing function arguments to values before substituting them into the function body.
+    - Deduction theorem | Metatheorem proving that A |- B holds in a Hilbert or natural-deduction system iff |- A -> B is provable from the remaining assumptions.
+    - Existential type | Type abstraction exists X. T(X) hiding a concrete representation type behind an abstract interface, modeling modules and abstract data types.
+    - F-bounded quantification | Recursive bounded polymorphism allowing a type parameter X <: F(X) to appear inside its own upper bound for binary methods in object-oriented type systems.
+    - Full abstraction | Property of a denotational semantics stating that two program phrases have equal denotations iff they are contextually equivalent in all program contexts.
+    - Function extensionality | Principle asserting that two functions yielding equal outputs on every input are propositionally equal, derivable from the univalence axiom.
+    - Girard's paradox | Type-theoretic analogue of the Burali-Forti paradox showing that an impredicative Type : Type axiom makes every type inhabited and renders logic inconsistent.
+    - Gödel–McKinsey–Tarski translation | Faithful embedding translating intuitionistic propositional logic into the modal logic S4 by prefixing subformulas with necessity.
+    - Inductive type | Type generated freely by a finite list of constructors and equipped with an elimination principle (recursor or induction rule) for structural recursion.
+    - Morley's categoricity theorem | Model-theoretic theorem proving that a countable first-order theory categorical in one uncountable cardinal is categorical in every uncountable cardinal.
+    - O-minimality | Model-theoretic tameness condition on ordered structures requiring every definable subset of the line to be a finite union of points and intervals.
+    - Recursive type | Type satisfying an equation T ~= F(T), realized either iso-recursively via explicit fold/unfold coercions or equi-recursively via type equality.
+    - Structural operational semantics | Plotkin's rule-based specification of programming-language execution defining single-step transitions inductively over abstract syntax trees.
+    - Subformula property | Proof-theoretic property of cut-free analytic derivations guaranteeing every formula appearing in a proof is a subformula of its end-sequent.
+    - System F-omega | Higher-order polymorphic lambda calculus combining System F's universal type quantification with type-level operators and kinds.
+    - Type erasure | Compilation semantics discarding static type annotations after type checking so runtime evaluation operates purely on untyped terms.
+- Universal Properties, Representability, and the Yoneda Lemma | Chapter or baseline topic used as the parent for retained leaves.
+  - Discrete left fibration | Functor for which each arrow in the base has a unique lift once a lift of its domain is chosen.
+  - Discrete right fibration | Functor for which each arrow in the base has a unique lift once a lift of its codomain is chosen.
+  - Lifting diagram | Square in which a diagonal arrow is sought that makes both triangles commute, used to define fibrations.
+  - Universal element | Element of a set-valued functor that represents a universal property through the Yoneda correspondence. | wiki=Representable_functor
+- Homotopy type theory | Subdomain grouping within Category theory and type theory covering Homotopy type theory concepts and methods.
+  - Axiom of choice | Constructive Pi-Sigma distributivity theorem provable automatically in MLTT, distinct from the stronger univalent mere-proposition axiom of choice. | wiki=Axiom_of_choice
+  - Dependent product type | Pi-type generalizing function arrows so the codomain type may depend on the input argument value, corresponding to universal quantification. | wiki=Dependent_type
+  - Dependent sum type | Sigma-type of dependent pairs (a, b) where b's type depends on a, corresponding to constructive existential quantification. | wiki=Dependent_type
+  - Dependent type theory | Martin-Lof dependent types, Calculus of Constructions, pure type systems, inductive-coinductive families, and type universes. | wiki=Dependent_type
+    - Calculus of constructions | Higher-order impredicative dependent type theory sitting at the apex of the lambda cube and powering Rocq and Lean. | wiki=Calculus_of_constructions
+    - Induction-recursion | Dybjer-Setzer schema simultaneously defining an inductive type U together with a recursive decoding function T : U -> Type to build universes internally. | wiki=Induction-recursion
+    - Lambda cube | Barendregt's three-axis taxonomy organizing polymorphism, type operators, and dependent types from STLC up to the Calculus of Constructions. | wiki=Lambda_cube
+    - Logical framework | Meta-language based on dependent type theory such as LF used to encode object logics, syntax, and proof rules uniformly. | wiki=Logical_framework
+    - Pure type system | Barendregt's parametric framework unifying all eight systems of the lambda cube via a specification of sorts, axioms, and typing rules. | wiki=Pure_type_system
+    - Quotient type | Type obtained by identifying elements of a base type under an equivalence relation while preserving operations that respect it. | wiki=Quotient_type
+    - Setoid | Pair consisting of a type and an explicit equivalence relation used in intensional type theory to emulate quotient sets. | wiki=Setoid
+    - System U | Inconsistent pure type system demonstrating Girard's paradox when a type of all types is admitted. | wiki=System_U
+    - Universe (mathematics) | Hierarchy of type universes stratifying types of types to prevent Russell-style Girard paradoxes in dependent type theory. | wiki=Universe_(mathematics)
+  - Godel's incompleteness theorems | Metamathematical theorems proving no consistent recursively enumerable axiomatic system strong enough for arithmetic can be complete or prove its own consistency. | wiki=Gödel's_incompleteness_theorems
+  - Identity type | Propositional equality type Id_A(x, y) interpreted in HoTT as the space of continuous paths connecting points x and y. | wiki=Homotopy_type_theory
+    - Curry-Howard for linear logic | Resource-aware proof interpretation linking linear logic propositions directly to session-typed concurrent message-passing processes. | wiki=Linear_logic
+    - Structural rules | Weakening, contraction, and exchange rules governing hypothesis reuse; restricting them yields linear, affine, and relevant substructural logics. | wiki=Structural_rule
+  - Intuitionistic logic | Constructive logic rejecting unconstrained law of excluded middle so every existence proof must exhibit an explicit witness. | wiki=Intuitionistic_logic
+    - Brouwer-Heyting-Kolmogorov interpretation | Constructive semantics defining truth of logical connectives in terms of explicit proof constructions, directly motivating the Curry-Howard correspondence. | wiki=Brouwer–Heyting–Kolmogorov_interpretation
+    - Double-negation translation | Godel-Gentzen embedding interpreting classical logic inside intuitionistic logic by inserting double negations, corresponding to CPS translation. | wiki=Double-negation_translation
+    - Kripke semantics | Possible-worlds monotone forcing semantics providing soundness and completeness for intuitionistic and modal logics. | wiki=Kripke_semantics
+    - Realizability | Kleene's computational semantics interpreting constructive proofs as concrete programs or Turing machine indices that witness existential and functional claims. | wiki=Realizability
+  - Martin-Lof type theory | Constructive intensional dependent type theory serving as the foundation of Agda, Lean, and homotopy type theory. | wiki=Intuitionistic_type_theory
+  - Cubical type theory | Constructive computational model of HoTT using interval variables so univalence computes canonically without stuck axioms. | wiki=Homotopy_type_theory
+  - Higher inductive type | Inductive type generated by both point constructors and higher path constructors, natively defining spheres, quotients, and suspensions. | wiki=Homotopy_type_theory
+  - Univalence axiom | Voevodsky's HoTT axiom equating type equivalence with identity in a universe, guaranteeing every construction respects isomorphism automatically. | wiki=Homotopy_type_theory
+  - Univalent foundations | Voevodsky's constructive foundational program for mathematics built on Martin-Lof dependent type theory and the univalence axiom. | wiki=Univalent_foundations
+- Constructions on Categories | Subdomain grouping within Category theory and type theory covering Constructions on Categories concepts and methods.
+  - Bifunctor | Functor whose domain is a product of two categories, equivalently a functor of two variables. | wiki=Product_category
+  - Category of elements | Grothendieck construction turning a set-valued functor into a discrete fibration whose objects are pairs of objects and elements. | wiki=Category_of_elements
+  - Category of small categories | Cartesian closed 2-category whose objects are small categories, 1-morphisms are functors, and 2-morphisms are natural transformations. | wiki=Category_of_small_categories
+  - Comma category | Auxiliary category whose objects are arrows linking two functors, unifying slice categories and universal arrow constructions. | wiki=Comma_category
+  - Dual (category theory) | Principle reversing all arrows to obtain dual definitions and theorems from any categorical statement. | wiki=Dual_(category_theory)
+  - Free category | Category generated from a directed quiver by taking vertices as objects and finite directed paths as morphisms under concatenation. | wiki=Free_category
+  - Functor category | Category of functors between two categories, with natural transformations as morphisms. | wiki=Functor_category
+  - Isomorphism of categories | Strict invertible functor between categories, far stronger than equivalence of categories and rarely preserved by natural constructions. | wiki=Isomorphism_of_categories
+  - Localization of a category | Universal category obtained by formally inverting a chosen class of morphisms, generalizing ring localization and derived categories. | wiki=Localization_of_a_category
+  - Opposite category | Dual category obtained by reversing every morphism's direction, turning every categorical theorem into its dual automatically. | wiki=Opposite_category
+  - Product category | Category C x D whose objects and morphisms are ordered pairs from C and D composed componentwise, enabling bifunctors. | wiki=Product_category
+  - Quotient category | Category obtained by identifying parallel morphisms modulo a congruence relation compatible with composition, such as homotopy categories. | wiki=Quotient_category
+  - Skeleton (category theory) | Equivalent full subcategory containing exactly one object from each isomorphism class of the ambient category. | wiki=Skeleton_(category_theory)
+- Kan Extensions | Subdomain grouping within Category theory and type theory covering Kan Extensions concepts and methods.
+  - Codense functor | Functor whose pointwise right Kan extension along itself is the identity, dual to a dense functor.
+  - Coend | Colimit-like object for a functor of mixed variance, dual to an end and computed from dinatural wedges. | wiki=End_(category_theory)
+  - Pointwise Kan extension | Kan extension computed by a limit or colimit formula and preserved by representable functors.
+  - Kan extension | Universal best approximation extending a functor along another functor, unifying limits, colimits, and adjunctions as special cases. | wiki=Kan_extension
+- Special Limits | Subdomain grouping within Category theory and type theory covering Special Limits concepts and methods.
+  - Diagonal naturality | Naturality condition for functors of mixed variance, imposed on the diagonal components and underlying dinatural transformations.
+  - Dinatural transformation | Transformation between functors of mixed variance that assigns to each object an arrow and satisfies a diagonal naturality condition rather than the usual square. | wiki=Dinatural_transformation
+  - Extranatural transformation | Family of arrows natural in variables of one variance and extranatural in a repeated variable, also called a wedge. | wiki=Extranatural_transformation
+  - Final functor | Functor along which restriction leaves all colimits unchanged, generalizing cofinal subsets of directed posets. | wiki=Final_functor

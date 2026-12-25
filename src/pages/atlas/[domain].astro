@@ -44,7 +44,7 @@ const next = atlas.domains[index + 1]
     )}
     <section>
       <h2>Terms</h2>
-      <AtlasTree terms={domain.terms} />
+      {domain.terms.length ? <AtlasTree terms={domain.terms} /> : <p>This domain is reserved in the release and currently has no terms.</p>}
     </section>
     <nav class="atlas-domain-nav" aria-label="Adjacent domains">
       {prev ? <a href={`/atlas/${prev.id}`}>{shortDomainName(prev.name, prev.id)}</a> : <span></span>}

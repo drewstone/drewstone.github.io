@@ -416,3 +416,352 @@ R | Wikipedia: Bandwagon effect | https://en.wikipedia.org/wiki/Bandwagon_effect
   - Negative-feedback half-life & undo grace | Letting a single accidental "Not interested" tap decay or be undone cleanly instead of permanently banning an entire topic forever.
   - Creator-controlled moderation tools | Word filters, hidden replies, verified-only comments, and community-moderator delegation that scale civility better than centralized ops teams alone.
   - Authentic-engagement vs vanity-engagement ratio | Comparing private high-signal actions (Bookmarks + DM Shares + Meaningful Replies) against cheap low-signal actions (reflexive double-tap Likes)
+- Advanced Topics in Recommender Systems | Canonical concepts covered in Recommender Systems (Aggarwal) (Ch. 13: Advanced Topics in Recommender Systems).
+  - Exploration-exploitation dilemma | The core trade-off between serving posts already known to score well versus allocating impressions to uncertain fresh items to learn their true quality. | wiki=Multi-armed_bandit
+  - Group recommendation | Recommender formulation aggregating individual member preferences via least-misery or average-satisfaction strategies to select items enjoyed jointly by a group. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+- An Introduction to Recommender Systems | Core goals, rating matrices, cold-start challenges, and taxonomy of recommender systems (Aggarwal Ch. 1).
+  - Algorithmic curation | Automated ranking and selection of posts, videos, and recommendations tailored to each user's predicted engagement and relevance. | wiki=Algorithmic_curation
+  - Learning to rank | Supervised machine learning methods (pointwise, pairwise, listwise) trained specifically to order candidate items by relevance rather than classifying them independently. | wiki=Learning_to_rank
+  - Maximal marginal relevance | Greedy re-ranking objective balancing item relevance against similarity to already selected items to promote feed diversity.
+  - Pairwise ranking | Learning-to-rank formulation optimizing the relative ordering of item pairs for the same query or user.
+  - Pointwise ranking | Learning-to-rank formulation predicting an absolute relevance or click probability score for each item independently.
+- Attack-Resistant Recommender Systems | Canonical concepts covered in Recommender Systems (Aggarwal) (Ch. 12: Attack-Resistant Recommender Systems).
+  - Astroturfing | Orchestrated fake grassroots campaigns disguising centrally funded or bot-driven amplification as spontaneous organic public sentiment. | wiki=Astroturfing
+  - Bandwagon attack | Profile-injection attack pairing maximum ratings on universally popular filler items with a high rating on a target item to maximize neighbor overlap. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - Click farm | A coordinated commercial operation using banks of devices or low-wage workers to sell artificial likes, follows, and video views to game ranking signals. | wiki=Click_farm
+  - Clickbait | Sensationalized headlines or thumbnails engineered to maximize initial click-through rate while delivering poor post-click dwell time and user satisfaction. | wiki=Clickbait
+  - Coordinated inauthentic behavior | Networks of linked accounts acting in concert to artificially inflate narratives, manipulate trends, or harass targets while concealing their common operator. | wiki=Astroturfing
+  - Disinformation | False or misleading information fabricated and spread deliberately across social graphs to deceive audiences or manipulate public discourse. | wiki=Disinformation
+  - Downranking | Demoting borderline or low-quality content in algorithmic feeds without removing it outright.
+  - Engagement farming | Posting intentionally polarizing, repetitive, or reply-prompting content solely to exploit algorithmic engagement multipliers for reach or payouts. | wiki=Attention_economy
+  - Link farm | Cluster of densely cross-linked web pages or accounts created solely to artificially inflate link-analysis rankings. | wiki=Link_farm
+  - Misinformation | Inaccurate information shared across feeds without malicious intent to deceive, often requiring context notes rather than punitive bans. | wiki=Misinformation
+  - Perceptual hashing | Media fingerprinting method mapping visually or acoustically similar images and videos to nearby hashes for rapid abuse matching. | wiki=Perceptual_hashing
+  - Reputation system | Aggregated trust-scoring framework tracking historical peer feedback and abuse signals to weight account privileges and ranking. | wiki=Reputation_system
+  - Review bombing | Coordinated flood of low ratings or negative comments orchestrated to manipulate public scores and ranking algorithms. | wiki=Review_bomb
+  - Shadow banning | Stealth visibility reduction that hides a user's posts or replies from other feeds without notifying the restricted account. | wiki=Shadow_banning
+  - Shilling attack | Adversarial injection of fake user profiles submitting coordinated biased ratings to artificially promote or demote target items in collaborative filtering. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - Sockpuppet account | A deceptive secondary account operated by the same person to manufacture fake agreement, evade bans, or harass targets anonymously. | wiki=Sock_puppet_account
+  - Spam filtering | Automated multi-signal classification combining text, URL reputation, graph topology, and posting velocity to suppress unsolicited bulk abuse. | wiki=Spamming
+  - Sybil attack | Creating thousands of fake accounts to game upvotes, polls, or reputation systems, countered via graph-conductance checks, proof-of-work, and identity friction. | wiki=Sybil_attack
+- Auctions | Canonical concepts covered in Networks, Crowds, and Markets (Easley & Kleinberg) (Ch. 9: Auctions).
+  - Dutch auction | Descending-price auction in which an auctioneer lowers the asking price continuously until the first bidder accepts and wins at that posted price. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - Reserve price | Minimum acceptable bid threshold set by an auctioneer or ad exchange below which inventory is not sold. | wiki=Reservation_price
+- Bargaining and Power in Networks | Subdomain grouping within Feeds, social graphs and attention systems organizing practitioner methods, mechanisms, and design trade-offs for this topic area.
+  - Nash bargaining solution | Cooperative bargaining outcome giving each party its fallback outside-option payoff plus an equal half share of the remaining joint surplus. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+- Boolean Retrieval | Canonical concepts covered in Introduction to Information Retrieval (Manning et al.) (Ch. 1: Boolean Retrieval).
+  - Boolean query | Exact-match search expression combining dictionary terms with logical AND, OR, and NOT operators evaluated via linear posting-list merges. | src=https://nlp.stanford.edu/IR-book/information-retrieval-book.html
+  - Document frequency | Total count of distinct documents in an indexed collection containing a given vocabulary term, used to order postings intersections and compute IDF. | src=https://nlp.stanford.edu/IR-book/
+  - Incidence matrix | Binary term-document table recording which vocabulary words occur in each document, replaced at scale by sparse inverted postings lists. | src=https://nlp.stanford.edu/IR-book/
+  - Inverted file | On-disk inverted index storing sorted postings lists of document IDs for fast Boolean and ranked term lookup. | wiki=Inverted_index
+  - Postings list | Sorted sequence of document identifiers and optional term frequencies or positions associated with a single vocabulary term in an inverted index. | src=https://nlp.stanford.edu/IR-book/
+  - Postings list intersection | Linear-time merge algorithm scanning two sorted postings lists simultaneously to evaluate Boolean AND queries. | src=https://nlp.stanford.edu/IR-book/
+  - Query optimization | Ordering Boolean postings intersections from shortest to longest list to minimize intermediate candidate set sizes. | wiki=Query_optimization
+- Cascading Behavior in Networks | Canonical concepts covered in Networks, Crowds, and Markets (Easley & Kleinberg) (Ch. 19: Cascading Behavior in Networks).
+  - Complex contagion | Behavioral diffusion requiring social reinforcement from multiple distinct friends before adoption, unlike simple viral diseases that spread on a single contact. | wiki=Complex_contagion
+  - Social contagion | The spread of behaviors, emotions, hashtags, or product adoption across interpersonal ties in a social network. | wiki=Social_contagion
+  - Threshold model | Diffusion model where a node adopts a behavior once the fraction of adopting neighbors exceeds its adoption threshold.
+- Computing Scores in a Complete Search System | Canonical concepts covered in Introduction to Information Retrieval (Manning et al.) (Ch. 7: Computing Scores in a Complete Search System).
+  - Document-at-a-time scoring | Query execution advancing all query-term postings lists in parallel to compute complete scores one document at a time. | src=https://nlp.stanford.edu/IR-book/
+  - Term-at-a-time scoring | Query execution scanning each query term's postings list sequentially and accumulating partial document scores in a hash table. | src=https://nlp.stanford.edu/IR-book/
+  - Vocabulary mismatch | Lexical retrieval failure occurring when users search using synonyms or phrasings absent from relevant documents. | wiki=Vocabulary_mismatch
+  - WAND algorithm | Weak AND dynamic pruning skipping documents whose upper-bound sum of term weights cannot enter the current top-K heap. | src=https://nlp.stanford.edu/IR-book/
+- Content-Based Recommender Systems | Canonical concepts covered in Recommender Systems (Aggarwal) (Ch. 4: Content-Based Recommender Systems).
+  - Item profile | Structured feature vector describing an item's attributes, metadata, or extracted keywords for content-based matching. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - Overspecialization | Content-based recommendation failure mode repeatedly surfacing items nearly identical to a user's past clicks. | wiki=Overspecialization
+  - TF-IDF user profile | Weighted term-vector representation summarizing a user's historical item preferences for direct cosine matching against unseen content items. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - User profile vector | Aggregated feature representation summarizing a user's historical item preferences so new unseen catalog items can be scored by content similarity. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+- Context-Sensitive Recommender Systems | Contextual pre-filtering, post-filtering, and multidimensional context modeling in recommenders (Aggarwal Ch. 8).
+  - Contextual modeling | Context-aware recommendation paradigm incorporating time, location, or device context directly inside a multidimensional tensor or factorization scoring function. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - Contextual pre-filtering | Context-aware recommendation strategy filtering historical interaction logs to match the active time, location, or device context before fitting a standard recommender. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - Factorization machine | General supervised predictor modeling all pairwise feature interactions via low-rank factorized dot products to handle sparse contextual recommender features. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+- Dictionaries and Tolerant Retrieval | Canonical concepts covered in Introduction to Information Retrieval (Manning et al.) (Ch. 3: Dictionaries and Tolerant Retrieval).
+  - Jaccard coefficient | Set-overlap similarity dividing the cardinality of the intersection of two k-gram sets by the cardinality of their union for spelling correction. | src=https://nlp.stanford.edu/IR-book/
+  - Jaccard index | Set similarity ratio equal to intersection size divided by union size, used for k-gram and near-duplicate matching. | wiki=Jaccard_index
+  - Permuterm index | Rotated-term dictionary mapping every cyclic rotation of a vocabulary word to its canonical form so general wildcard queries reduce to prefix lookups. | src=https://nlp.stanford.edu/IR-book/
+  - Soundex algorithm | Classic phonetic hashing algorithm mapping similarly pronounced English names to identical four-character equivalence codes for tolerant search. | src=https://nlp.stanford.edu/IR-book/
+  - Trie | Prefix tree dictionary storing vocabulary strings along shared root-to-leaf character paths for fast prefix and wildcard lookup. | wiki=Trie
+  - Wildcard query | Search query containing asterisk pattern operators matched against dictionary terms using B-trees, permuterm indexes, or k-gram indexes. | src=https://nlp.stanford.edu/IR-book/
+- Ensemble-Based and Hybrid Recommender Systems | Weighted, switching, cascade, feature-combination, and meta-level hybrid recommender architectures (Aggarwal Ch. 6).
+  - Cascade hybrid recommender | Staged hybrid architecture where a secondary recommender refines or breaks ties among candidates ranked by a primary recommender. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - Switching hybrid recommender | Hybrid architecture dynamically selecting among distinct recommender algorithms per user or context based on data density or confidence criteria. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - Weighted hybrid recommender | Hybrid architecture combining numerical relevance scores from multiple independent recommenders via learned linear weights. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+- Epidemics | Canonical concepts covered in Networks, Crowds, and Markets (Easley & Kleinberg) (Ch. 21: Epidemics).
+  - Basic reproduction number | Expected number of secondary infections or reshares generated by a single source node in a fully susceptible network. | wiki=Basic_reproduction_number
+- Evaluating Recommender Systems | Canonical concepts covered in Recommender Systems (Aggarwal) (Ch. 7: Evaluating Recommender Systems).
+  - A/B testing | Randomizing users across control and treatment ranker cohorts to measure causal lifts in retention, engagement, and guardrail metrics online. | wiki=A/B_testing
+  - Catalog coverage | Fraction of distinct items in the full inventory that a recommender actually surfaces to users over an evaluation window. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - Cluster randomization | Experiment design assigning tightly connected graph clusters to the same treatment arm to reduce network spillover.
+  - Exposure bias | Skew in interaction logs caused by users only being able to engage with items the previous ranker chose to show.
+  - Guardrail metric | Health metric such as latency, crash rate, or unfollow rate monitored in experiments to prevent harmful ranking launches.
+  - Holdout group | Long-term unexposed user cohort maintained to measure cumulative ranking or product lift over months.
+  - Interleaving | Combining results from two competing rankers inside one live feed list to detect ranking wins far faster than traditional user-split A/B tests. | wiki=A/B_testing
+  - Intra-list diversity | Average pairwise dissimilarity among items presented together in a single recommended list or feed. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - Inverse propensity scoring | Unbiased offline evaluation estimator reweighting logged clicks by the inverse probability that the logging policy displayed the item. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - Multivariate testing | Controlled online experimentation method that evaluates multiple simultaneous UI or ranking factor combinations and their interactions. | wiki=Hotelling's_T-squared_distribution
+  - Network interference | Violation of SUTVA in social-network A/B tests when treatment effects spill over across connected friends.
+  - Novelty | Measuring the degree to which recommended items are unfamiliar or previously unseen by the user, inversely related to global item popularity. | wiki=Recommender_system
+  - Novelty in recommendations | Evaluation metric measuring a recommender's ability to surface unfamiliar items that a user would not have discovered independently. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - Popularity bias | Systematic tendency of collaborative filtering recommenders to over-promote frequently interacted blockbuster items while under-exposing relevant long-tail catalog inventory. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - Position bias | Tendency of users to click higher-ranked feed items disproportionately regardless of true underlying relevance.
+  - Sample ratio mismatch | A diagnostic alarm firing when observed treatment vs control user counts deviate statistically from the configured split, signaling logging loss, bot bias, or broken randomization. | wiki=A/B_testing
+  - Serendipity | A beyond-accuracy evaluation dimension measuring how often a recommender surfaces unexpected, non-obvious items that the user genuinely values. | wiki=Recommender_system
+  - Switchback experiment | Time-based experimentation design alternating treatment and control across time blocks when unit-level randomization leaks.
+- Evaluation in Information Retrieval | Canonical concepts covered in Introduction to Information Retrieval (Manning et al.) (Ch. 8: Evaluation in Information Retrieval).
+  - Click-through rate | The empirical ratio of clicks to impressions for a post, slot, or ad, serving as a foundational engagement label and calibration baseline. | wiki=Click-through_rate
+  - Cranfield paradigm | Classic controlled IR evaluation methodology using fixed document collections, information needs, and binary relevance judgments. | src=https://nlp.stanford.edu/IR-book/
+  - Discounted cumulative gain | A graded ranking metric summing item relevance scores divided by the logarithm of their rank position so top slots carry far more weight. | wiki=Discounted_cumulative_gain
+  - Dwell time | The active elapsed seconds a user spends viewing, reading, or watching a feed item, serving as a stronger post-click satisfaction signal than raw clicks. | wiki=Recommender_system
+  - Eleven-point interpolated average precision | Standard IR evaluation summary averaging maximum precision values interpolated at eleven fixed recall levels. | src=https://nlp.stanford.edu/IR-book/
+  - F-measure | Weighted harmonic mean combining information-retrieval precision and recall into a single scalar effectiveness score balancing false positives and missed results. | src=https://nlp.stanford.edu/IR-book/
+  - Kappa measure | Chance-corrected inter-annotator agreement statistic evaluating how consistently human relevance assessors agree on binary document judgments. | src=https://nlp.stanford.edu/IR-book/
+  - Kappa statistic | Chance-corrected inter-annotator agreement score assessing reliability of human relevance judgments in IR benchmarks. | wiki=Cohen's_kappa
+  - Mean average precision | Averaging precision computed at each relevant item's rank position across queries to reward putting all relevant posts near the top. | wiki=Evaluation_measures_(information_retrieval)
+  - Mean reciprocal rank | Averaging 1 / rank of the first relevant result across queries to evaluate navigational or single-target retrieval quality. | wiki=Mean_reciprocal_rank
+  - Normalized discounted cumulative gain | A graded ranking metric weighting relevant items near the top of a feed logarithmically more than lower positions, normalized against the ideal ordering. | wiki=Discounted_cumulative_gain
+  - Pooling in IR evaluation | Scalable benchmark relevance-judgment protocol merging top-ranked results from diverse participating search systems so human assessors judge a tractable subset. | src=https://nlp.stanford.edu/IR-book/
+  - Pooling in test collections | Scalable TREC relevance-judging protocol combining only the top-ranked results from multiple diverse retrieval systems for human annotation. | src=https://nlp.stanford.edu/IR-book/
+  - Precision and recall | Paired retrieval effectiveness metrics measuring fraction of returned items that are relevant and fraction of relevant items returned. | wiki=Precision_and_recall
+  - Precision at K | Top-heavy retrieval metric measuring the fraction of the top K ranked results that are relevant. | src=https://nlp.stanford.edu/IR-book/
+  - R-precision | Single-point IR metric evaluating precision at rank R, where R is the total number of known relevant documents for the query. | src=https://nlp.stanford.edu/IR-book/
+  - Relevance judgment | Human assessor binary or graded annotation deciding whether a retrieved document truly satisfies a benchmark query's underlying information need. | src=https://nlp.stanford.edu/IR-book/information-retrieval-book.html
+  - Snippet generation | Query-biased search-result summarization selecting short contiguous document passages containing matched query terms to help users judge relevance quickly. | src=https://nlp.stanford.edu/IR-book/information-retrieval-book.html
+  - Test collection | Standardized IR benchmark triple consisting of a document corpus, a set of information-need topics, and relevance judgments. | src=https://nlp.stanford.edu/IR-book/
+- Flat Clustering | Canonical concepts covered in Introduction to Information Retrieval (Manning et al.) (Ch. 16: Flat Clustering).
+  - Expectation-maximization clustering | Soft probabilistic document clustering fitting a mixture of multinomials by alternating posterior cluster-membership estimation with parameter maximization. | src=https://nlp.stanford.edu/IR-book/
+  - Purity and normalized mutual information | External document-clustering evaluation metrics quantifying how cleanly discovered clusters align with ground-truth topical classes while penalizing over-fragmentation. | src=https://nlp.stanford.edu/IR-book/
+  - Purity of clustering | External clustering evaluation metric assigning each cluster to its most frequent ground-truth class and summing correctly matched documents. | src=https://nlp.stanford.edu/IR-book/
+  - Rand index | Pairwise clustering evaluation metric measuring the fraction of document pairs placed consistently in the same or different clusters relative to ground truth. | src=https://nlp.stanford.edu/IR-book/
+- Games | Canonical concepts covered in Networks, Crowds, and Markets (Easley & Kleinberg) (Ch. 6: Games).
+  - Matching pennies | Zero-sum two-player game with no pure-strategy Nash equilibrium whose unique solution requires both players to randomize uniformly fifty-fifty. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - Prisoner's dilemma | Canonical two-player non-cooperative game in which mutual defection is the unique dominant-strategy equilibrium even though mutual cooperation pays both players strictly more in practice. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - Stag hunt | Two-player coordination game pitting a mutually profitable cooperative equilibrium against a safer, lower-payoff solitary equilibrium when partner reliability is uncertain. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+- Graphs | Canonical concepts covered in Networks, Crowds, and Markets (Easley & Kleinberg) (Ch. 2: Graphs).
+  - Assortativity | Tendency of nodes in a network to attach preferentially to other nodes with similar degree or attributes. | wiki=Assortativity
+  - Betweenness centrality | Quantifying how often a node lies on shortest paths between other pairs in a social graph, identifying cross-community information brokers and moderation chokepoints. | wiki=Betweenness_centrality
+  - Bipartite graph | Graph whose vertices split into two disjoint sets such as users and items with edges only between sets. | wiki=Bipartite_graph
+  - Breadth-first search | Level-by-level graph traversal algorithm discovering all vertices at distance d from a source before exploring any vertex at distance d plus one. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - Closeness centrality | Scoring a node by the inverse of its average shortest-path distance to all other nodes, measuring how rapidly information originating from that user reaches the whole graph. | wiki=Closeness_centrality
+  - Degree centrality | Counting a node's direct incoming or outgoing ties to measure immediate local broadcast reach in a social graph. | wiki=Centrality
+  - Eigenvector centrality | Recursive influence score weighting each node's connections by the centrality of its neighbors via the principal eigenvector of the adjacency matrix. | wiki=Eigenvector_centrality
+  - Graph path | Ordered sequence of distinct vertices in a network where every consecutive pair is joined by an edge, measuring reachability and social distance. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/networks-book.pdf
+  - HITS algorithm | Kleinberg's mutually reinforcing link-analysis algorithm distinguishing strong topic aggregators (hubs) from primary expert sources (authorities). | wiki=HITS_algorithm
+  - Link prediction | Graph inference task scoring unconnected node pairs by the likelihood they will form a follow or interaction edge in the future. | wiki=Link_prediction
+  - Neighborhood overlap | Ratio of common neighbors shared by two connected nodes to the total number of neighbors of either node. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - Network diameter | Maximum shortest-path distance between any pair of connected vertices in a graph, bounding worst-case information propagation hops. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - PageRank | Stationary random-walk eigenvector centrality algorithm that propagates authority across directed follow, citation, or hyperlink graphs. | wiki=PageRank
+  - Preferential attachment | Growth mechanism in which newly arriving nodes connect to existing nodes with probability proportional to their current degree. | wiki=Preferential_attachment
+  - Shortest path | Path between two vertices in a network containing the minimum possible number of edges or smallest cumulative edge weight. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - Strongly connected component | Maximal subset of vertices in a directed graph where directed paths connect any ordered pair of members bidirectionally. | wiki=Strongly_connected_component
+- Hierarchical Clustering | Canonical concepts covered in Introduction to Information Retrieval (Manning et al.) (Ch. 17: Hierarchical Clustering).
+  - Agglomerative clustering | Bottom-up hierarchical clustering algorithm starting with singleton documents and recursively merging the two most similar clusters into a dendrogram. | src=https://nlp.stanford.edu/IR-book/
+  - Complete-link clustering | Agglomerative hierarchical clustering merging clusters by maximum pairwise distance between members to produce compact, bounded-diameter clusters. | src=https://nlp.stanford.edu/IR-book/
+  - Divisive clustering | Top-down hierarchical clustering starting with all documents in one root cluster and recursively splitting clusters using flat partitioning. | src=https://nlp.stanford.edu/IR-book/
+  - Group-average agglomerative clustering | Hierarchical clustering criterion merging clusters with the highest average pairwise cosine similarity across all member document pairs. | src=https://nlp.stanford.edu/IR-book/
+  - Single-link clustering | Agglomerative hierarchical clustering merging clusters by minimum pairwise distance between any two member documents, prone to chaining. | src=https://nlp.stanford.edu/IR-book/
+- Index Compression | Canonical concepts covered in Introduction to Information Retrieval (Manning et al.) (Ch. 5: Index Compression).
+  - Front coding | Dictionary compression method sharing common prefixes across adjacent lexicographically sorted terms in a block. | src=https://nlp.stanford.edu/IR-book/
+  - Gap encoding | Postings compression technique storing differences between consecutive sorted document IDs instead of absolute IDs. | src=https://nlp.stanford.edu/IR-book/
+  - Heaps' law | Empirical power law predicting vocabulary size growth as a sublinear function of total indexed token count. | wiki=Heaps's_law
+  - Variable-byte encoding | Byte-aligned integer compression using seven payload bits and one continuation bit per byte for fast postings decoding. | src=https://nlp.stanford.edu/IR-book/
+- Index Construction | Canonical concepts covered in Introduction to Information Retrieval (Manning et al.) (Ch. 4: Index Construction).
+  - Blocked sort-based indexing | External-memory index construction algorithm sorting fixed-size blocks of termID-docID pairs on disk before multiway merging. | src=https://nlp.stanford.edu/IR-book/
+  - Dynamic indexing | Maintaining live search freshness across document insertions, updates, and deletions via auxiliary indexes and invalidation bitvectors. | src=https://nlp.stanford.edu/IR-book/
+  - Inverted index | Core search-engine data structure mapping each vocabulary term to the sorted list of documents containing it. | wiki=Inverted_index
+  - Posting list | Sorted list of document IDs and term frequencies associated with a single term in an inverted index.
+- Information Cascades | Canonical concepts covered in Networks, Crowds, and Markets (Easley & Kleinberg) (Ch. 16: Information Cascades).
+  - Rational herding | Sequential Bayesian decision phenomenon in which agents rationally disregard their own private signal and imitate observed predecessors once public consensus outweighs individual evidence. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+- Knowledge-Based Recommender Systems | Canonical concepts covered in Recommender Systems (Aggarwal) (Ch. 5: Knowledge-Based Recommender Systems).
+  - Constraint-based recommender | Knowledge-based system matching explicit user requirements against structured product catalogs using domain compatibility rules rather than historical ratings. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - Critiquing-based recommender | Conversational recommender allowing users to iteratively refine a displayed candidate item with directional feedback such as cheaper, lighter, or faster. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+- Language Models for Information Retrieval | Canonical concepts covered in Introduction to Information Retrieval (Manning et al.) (Ch. 12: Language Models for Information Retrieval).
+  - Collection language model | Maximum-likelihood unigram distribution estimated across the entire corpus for smoothing sparse document models. | src=https://nlp.stanford.edu/IR-book/
+  - Dirichlet prior smoothing | Bayesian smoothing adding pseudocounts from the collection language model scaled by a Dirichlet parameter mu. | src=https://nlp.stanford.edu/IR-book/
+  - Dirichlet smoothing | Bayesian language-model smoothing adding pseudo-counts proportional to collection term probability so shorter documents receive stronger smoothing. | src=https://nlp.stanford.edu/IR-book/
+  - Jelinek-Mercer smoothing | Linear interpolation smoothing a document language model with the background collection language model. | src=https://nlp.stanford.edu/IR-book/
+  - Kullback-Leibler divergence retrieval | Information-theoretic retrieval model ranking documents by negative KL divergence between an estimated query language model and each smoothed document language model. | src=https://nlp.stanford.edu/IR-book/
+  - Query likelihood model | Statistical language-modeling retrieval approach ranking documents by the smoothed probability that a document's unigram model generated the query. | wiki=Query_likelihood_model
+  - Unigram language model | Probabilistic text model treating each document as an independent multinomial draw of individual words without conditioning on prior word order. | src=https://nlp.stanford.edu/IR-book/
+- Link Analysis | Canonical concepts covered in Introduction to Information Retrieval (Manning et al.) (Ch. 21: Link Analysis).
+  - Anchor text | Clickable hyperlink text on a source page used as a high-precision descriptor of the target page's topic during web search. | wiki=Anchor_text
+  - Authority score | HITS centrality measure rating a node by the sum of hub scores of the pages pointing to it. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - Damping factor | PageRank random-surfer continuation probability, typically set near 0.85, controlling how far hyperlink authority propagates along edges before random teleportation. | wiki=Damping_factor
+  - Dangling node | Web-graph page with zero outgoing hyperlinks whose PageRank mass is redistributed uniformly across all pages. | src=https://nlp.stanford.edu/IR-book/
+  - Hub score | HITS link-analysis metric scoring a directory page by summing the authority weights of its outbound targets. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - Hubs and authorities | Mutually reinforcing HITS link-analysis model scoring pages as high authorities if linked by good hubs and high hubs if linking to good authorities. | src=https://nlp.stanford.edu/IR-book/
+  - Katz-Bonacich centrality | Network centrality weighting walks of all lengths from a node by a geometric attenuation factor. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - Link spam | Adversarial manipulation of hyperlink graphs via link farms or comment spam to artificially boost search rankings. | wiki=Spamdexing
+  - Rank sink | Strongly connected subgraph with no outgoing links that traps all PageRank mass without teleportation. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - Spider trap | Malicious or accidental cycle of web pages with no out-links outside the cycle that inflates raw PageRank. | wiki=Spider_trap
+  - Teleportation parameter | Damping probability controlling how often a random surfer jumps to a uniform random node rather than following an out-link. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - Teleportation probability | Random-surfer damping parameter resetting PageRank walks to a uniform random page so the Markov chain stays irreducible and ergodic. | src=https://nlp.stanford.edu/IR-book/
+  - Topic-sensitive PageRank | Personalized PageRank variant biasing the teleportation vector toward authoritative seed pages in a specific topic. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+- Markets and Information | Canonical concepts covered in Networks, Crowds, and Markets (Easley & Kleinberg) (Ch. 22: Markets and Information).
+  - Adverse selection | Asymmetric-information market failure in which sellers know true product quality better than buyers, depressing average prices until high-quality sellers exit the market. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - Moral hazard | Post-contract asymmetric-information failure in which an agent shielded from the full consequences of risky behavior exerts less care than agreed. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+- Matrix Decompositions and Latent Semantic Indexing | Canonical concepts covered in Introduction to Information Retrieval (Manning et al.) (Ch. 18: Matrix Decompositions and Latent Semantic Indexing).
+  - Latent semantic indexing | Low-rank truncated singular-value decomposition of the term-document matrix projecting queries and documents into a shared semantic subspace to handle synonymy. | src=https://nlp.stanford.edu/IR-book/
+  - Truncated singular value decomposition | Best rank-k Frobenius-norm matrix approximation retaining only the k largest singular values and singular vectors of a term-document matrix. | src=https://nlp.stanford.edu/IR-book/
+- Model-Based Collaborative Filtering | Canonical concepts covered in Recommender Systems (Aggarwal) (Ch. 3: Model-Based Collaborative Filtering).
+  - Stochastic gradient descent for matrix factorization | Iterative latent-factor optimization stepping user and item embeddings along per-rating squared-error gradients over observed sparse entries. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - SVD++ | Matrix factorization model incorporating both explicit ratings and implicit feedback history vectors into user latent representations. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+- Modeling Network Traffic Using Game Theory | Subdomain grouping within Feeds, social graphs and attention systems organizing practitioner methods, mechanisms, and design trade-offs for this topic area.
+  - Braess's paradox | Network-routing anomaly in which adding a new high-capacity edge to a congested traffic network shifts selfish equilibrium flows so every traveler suffers longer travel time. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - Selfish routing | Traffic-network game model in which each traveler independently picks the lowest-latency route, producing equilibrium congestion that can exceed socially optimal routing cost. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+- Neighborhood-Based Collaborative Filtering | Canonical concepts covered in Recommender Systems (Aggarwal) (Ch. 2: Neighborhood-Based Collaborative Filtering).
+  - Adjusted cosine similarity | Item-item similarity metric subtracting each user's mean rating before computing cosine angle to remove rating scale bias. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - Alternating least squares | Iterative matrix-factorization optimizer holding user factors fixed while solving closed-form least squares for item factors and vice versa. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - Association rule learning | Co-occurrence mining discovering frequent itemsets and support-confidence rules for basket recommendations. | wiki=Association_rule_learning
+  - Bayesian personalized ranking | Pairwise learning objective optimizing implicit-feedback embeddings so observed items rank above unobserved items. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - Biased matrix factorization | Factorization model adding explicit global mean, user bias, and item bias terms alongside latent inner products. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - Cold start | Degraded recommendation accuracy for brand-new users or newly published content lacking historical interaction logs. | wiki=Cold_start_(recommender_systems)
+  - Implicit alternating least squares | Scalable matrix factorization decomposing binary preference and confidence matrices for click and view logs. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - Implicit feedback | Indirect behavioral signals such as views, dwell time, skips, and completions that are abundant in feeds but lack explicit negative ratings. | wiki=Recommender_system
+  - Item-based collaborative filtering | Neighborhood recommender computing offline item-item similarities to score candidates from a user's recent interactions in real time. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - Item-item collaborative filtering | Neighborhood recommendation method computing offline similarity between items based on co-rating vectors to score candidates in constant online time. | wiki=Item-item_collaborative_filtering
+  - Jaccard similarity | Computing the intersection over union of two users' interacted item sets or follow lists to measure binary behavioral overlap. | wiki=Jaccard_index
+  - Matrix completion | Low-rank reconstruction of missing entries in sparse user-item interaction matrices to predict unseen ratings and feed preferences. | wiki=Matrix_completion
+  - Matrix factorization | Decomposing a sparse user-item interaction matrix into low-rank latent user and item vectors whose dot product predicts unobserved affinity. | wiki=Matrix_factorization_(recommender_systems)
+  - Pearson correlation similarity | Mean-centered user-user collaborative-filtering similarity metric that adjusts for individual rating-scale bias when selecting nearest neighbor peer profiles. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - Rating matrix sparsity | Structural property of real-world recommender datasets where over ninety-nine percent of user-item entries are unobserved, challenging similarity estimation. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - Rating normalization | Mean-centering or z-score preprocessing removing individual users' generous or harsh rating-scale biases before computing collaborative predictions. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - Regularized matrix factorization | Latent-factor collaborative filtering minimizing squared rating error plus L2 penalties on user and item vectors. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - User-based collaborative filtering | Neighborhood recommender predicting a target user's item ratings as a similarity-weighted average of ratings from peer users with matching tastes. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - Weighted regularized matrix factorization | Implicit-feedback matrix factorization assigning confidence weights proportional to observed interaction counts. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - Z-score normalization | Rating standardization subtracting a user's mean and dividing by their rating standard deviation to align variance. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+- Network Effects | Canonical concepts covered in Networks, Crowds, and Markets (Easley & Kleinberg) (Ch. 17: Network Effects).
+  - Direct network effect | Value increase of a social or communication platform as more users join the same network.
+  - Tipping point | Critical adoption threshold past which network effects drive rapid self-reinforcing growth or collapse.
+  - Two-sided network effect | Cross-side value growth where more creators attract more consumers and vice versa on a feed platform.
+- Network Models of Markets with Intermediaries | Subdomain grouping within Feeds, social graphs and attention systems organizing practitioner methods, mechanisms, and design trade-offs for this topic area.
+  - Market intermediary | Broker or trader node situated between disconnected buyers and sellers in a trading network that sets bid and ask prices to capture spread surplus. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+- Networks in Their Surrounding Contexts | Subdomain grouping within Feeds, social graphs and attention systems organizing practitioner methods, mechanisms, and design trade-offs for this topic area.
+  - Affiliation network | Bipartite graph connecting people to the organizations, events, or communities they participate in to model shared-context tie formation. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - Degree assortativity | Pearson correlation of degrees across connected node pairs distinguishing assortative social networks from disassortative web graphs. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - Focal closure | Bipartite social-affiliation mechanism in which two unconnected individuals who participate in the same activity focus or organization form a direct social tie over time. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - Homophily | Tendency of individuals in social networks to associate and bond preferentially with similar peers. | wiki=Homophily
+  - Selection versus social influence | Causal distinction in social network dynamics between forming ties because two people share traits and adopting traits because existing friends already exhibit them. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - Social influence | Dynamic network process in which connected peers gradually adopt one another's behaviors, opinions, or product choices over time. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+- Positive and Negative Relationships | Canonical concepts covered in Networks, Crowds, and Markets (Easley & Kleinberg) (Ch. 5: Positive and Negative Relationships).
+  - Balanced triangle | Three-node cycle in a signed social network with either three positive edges or one positive and two negative edges. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - Signed network | Graph representation labeling each social edge as positive or negative to model friendship, trust, endorsement, or antagonism. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - Structural balance | Signed-graph property describing how triangles of friend and enemy ties tend toward stable all-positive or two-negative configurations.
+  - Weak structural balance | Relaxation of signed-network balance permitting triangles with three negative edges, characterizing networks that decompose into two or more mutually antagonistic cliques. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+- Power Laws and Rich-Get-Richer Phenomena | Subdomain grouping within Feeds, social graphs and attention systems organizing practitioner methods, mechanisms, and design trade-offs for this topic area.
+  - Power-law distribution | Heavy-tailed degree or popularity distribution whose frequency decays polynomially with rank, emerging naturally from preferential attachment. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+- Probabilistic Information Retrieval | Canonical Probabilistic Information Retrieval concepts.
+  - Binary independence model | Classical probabilistic IR model assuming binary term occurrence and conditional term independence given document relevance. | wiki=Binary_independence_model
+  - Okapi BM25 | Probabilistic bag-of-words ranking function combining saturating term frequency, inverse document frequency, and length normalization. | wiki=Okapi_BM25
+  - Probabilistic relevance model | Information retrieval framework ranking candidate items in decreasing order of their estimated probability of user relevance. | wiki=Probabilistic_relevance_model
+  - Probability ranking principle | Foundational IR principle stating that optimal retrieval ranks documents in descending order of estimated relevance probability. | src=https://nlp.stanford.edu/IR-book/
+  - Robertson-Sparck Jones weight | Log-odds probabilistic term weight estimating relevance odds from term presence in relevant versus non-relevant documents. | src=https://nlp.stanford.edu/IR-book/
+- Relevance Feedback and Query Expansion | Canonical concepts covered in Introduction to Information Retrieval (Manning et al.) (Ch. 9: Relevance Feedback and Query Expansion).
+  - Implicit relevance feedback | Query refinement inferred automatically from user clicks, dwell time, and skips without explicit ratings. | src=https://nlp.stanford.edu/IR-book/
+  - Pseudo-relevance feedback | Automated feedback loop assuming the top-K initially retrieved documents are relevant to expand the query without user input. | wiki=Relevance_feedback
+  - Query expansion | Augmenting a user query with synonyms, related terms, or pseudo-relevance feedback terms to improve recall.
+  - Query rewriting | Automated search-engine query reformulation applying spelling correction, synonym expansion, or entity canonicalization before inverted-index postings lookup. | wiki=Query_rewriting
+  - Relevance feedback | Interactive search refinement loop using explicit user judgments on initial results to reweight and expand the query representation. | src=https://nlp.stanford.edu/IR-book/
+  - Rocchio algorithm | Classic vector-space relevance feedback method shifting a query vector toward relevant document centroids and away from non-relevant ones. | wiki=Rocchio_algorithm
+  - Thesaurus-based query expansion | Automated expansion appending synonyms from a hand-built or distributional thesaurus to broaden recall. | src=https://nlp.stanford.edu/IR-book/
+- Scoring, Term Weighting and the Vector Space Model | Canonical concepts covered in Introduction to Information Retrieval (Manning et al.) (Ch. 6: Scoring, Term Weighting and the Vector Space Model).
+  - Bag of words model | Vector-space document representation ignoring exact word order and representing each document solely by its multiset of weighted term occurrences. | src=https://nlp.stanford.edu/IR-book/information-retrieval-book.html
+  - Champion list | Precomputed short list of the highest-weighted documents per term used for fast inexact top-K scoring. | wiki=Algorithmic_bias
+  - Cosine normalization | Dividing each document term-weight vector by its Euclidean L2 norm so similarity depends on angle rather than length. | src=https://nlp.stanford.edu/IR-book/
+  - Euclidean length normalization | Dividing a document's TF-IDF vector by its L2 norm so long documents do not dominate short documents in inner-product scoring. | src=https://nlp.stanford.edu/IR-book/
+  - Inverse document frequency | Logarithmic term-specificity weight inversely proportional to document frequency, penalizing ubiquitous words and boosting rare informative query terms. | wiki=Tf–idf
+  - Pivoted document length normalization | Length normalization adjusting cosine weights around an average pivot length to prevent unfair bias toward short documents. | src=https://nlp.stanford.edu/IR-book/
+  - Reciprocal rank fusion | Rank aggregation method summing 1/(k + rank) across multiple retrievers to merge lexical and semantic result lists.
+  - SMART notation | Standard three-letter-pair vector-space shorthand encoding term-frequency scaling, inverse document frequency, and length normalization separately for document and query vectors. | src=https://nlp.stanford.edu/IR-book/
+  - Sublinear term frequency scaling | Logarithmic TF weighting dampener replacing raw word counts with one plus log of term frequency so repeated occurrences yield diminishing score gains. | src=https://nlp.stanford.edu/IR-book/
+  - Sublinear tf scaling | Logarithmic term-frequency weighting (1 + log tf) preventing a single repeated word from dominating document relevance. | src=https://nlp.stanford.edu/IR-book/
+  - Term frequency | Raw count or sublinearly scaled occurrence weight measuring how frequently a query term appears inside a single candidate document during retrieval scoring. | wiki=Tf–idf
+  - Tf-idf | Classic term-weighting statistic scoring lexical relevance by multiplying in-document term frequency against inverse corpus frequency. | wiki=Tf–idf
+  - Vector space model | Algebraic retrieval model representing documents and queries as high-dimensional term-weight vectors scored by cosine similarity. | wiki=Vector_space_model
+- Social and Trust-Centric Recommender Systems | Canonical concepts covered in Recommender Systems (Aggarwal) (Ch. 11: Social and Trust-Centric Recommender Systems).
+  - Web of trust | Directed signed user graph recording explicit trust and distrust statements to weight peer recommendations and resist Sybil attacks. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+- Sponsored Search Markets | Canonical concepts covered in Networks, Crowds, and Markets (Easley & Kleinberg) (Ch. 15: Sponsored Search Markets).
+  - Generalized second-price auction | Sponsored-search ad auction ranking advertisers by bid times click-through rate and charging each the minimum bid needed to hold their slot. | wiki=Generalized_second-price_auction
+- Strong and Weak Ties | Canonical concepts covered in Networks, Crowds, and Markets (Easley & Kleinberg) (Ch. 3: Strong and Weak Ties).
+  - Betweenness measure | Edge or node flow metric counting the fraction of all-pairs shortest paths passing through a social bridge. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - Embeddedness | Count of mutual neighbors shared by a linked pair of nodes, quantifying local structural reinforcement around a tie.
+  - Friendship paradox | Degree-bias sampling phenomenon in social graphs where a randomly chosen neighbor exhibits higher average degree than a randomly chosen individual, skewing viral seeding. | wiki=Friendship_paradox
+  - Girvan-Newman algorithm | Divisive community detection method that iteratively removes highest edge-betweenness bridges to expose modular social clusters. | wiki=Girvan–Newman_algorithm
+  - Label propagation algorithm | Near-linear-time community detection method where each node iteratively adopts the most frequent community label among its neighbors. | wiki=Label_propagation_algorithm
+  - Local bridge | Edge connecting two nodes that have no common neighbors, often acting as a conduit for novel information across communities.
+  - Louvain method | Greedy hierarchical community detection algorithm optimizing graph modularity in near-linear time on massive social networks. | wiki=Louvain_method
+  - Modularity maximization | Community-detection optimization method partitioning graph vertices into clusters that maximize the Newman-Girvan modularity quality score relative to a random null model. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - Reciprocity | Fraction of directed follow or mention edges in a social network that have a corresponding reverse edge. | wiki=Reciprocity
+  - Social capital | Network advantage gained from brokerage across structural holes or high-trust closure within dense communities.
+  - Spectral clustering | Graph partitioning technique that uses eigenvectors of the normalized graph Laplacian matrix to embed vertices in low-dimensional space and cluster communities. | wiki=Spectral_clustering
+  - Strong tie | A frequent, reciprocal, high-trust relationship with close friends or family characterized by high mutual-friend overlap. | wiki=Interpersonal_ties
+  - Strong triadic closure | Graph property stating that if node A has strong ties to B and C, then B and C should share at least a weak tie.
+  - Structural holes | Gaps between non-redundant social clusters that give brokerage nodes spanning them asymmetric access to diverse ideas and early trend visibility. | wiki=Structural_holes
+  - Transitivity | Global ratio of three times the number of closed triangles to the number of connected triples in a social graph. | wiki=Transitivity
+  - Triadic closure | The tendency for two people who share a mutual friend to form a direct link over time, driving clustering and friend-of-friend recommendation signals. | wiki=Triadic_closure
+  - Triadic closure property | Principle stating that two people sharing a strong mutual friend have an elevated likelihood of forming a tie. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - Weak tie | An infrequent acquaintance relationship that often bridges otherwise disconnected social clusters and introduces novel information. | wiki=Interpersonal_ties
+- Support Vector Machines and Machine Learning on Documents | Canonical concepts covered in Introduction to Information Retrieval (Manning et al.) (Ch. 15: Support Vector Machines and Machine Learning on Documents).
+  - Dense retrieval | Neural search paradigm encoding queries and documents into dense vector embeddings retrieved via approximate nearest neighbor search.
+  - Hybrid search | Combining lexical BM25 scoring with dense vector similarity (often via reciprocal rank fusion) for higher recall and precision.
+  - Maximum-margin hyperplane | Linear text-classification decision boundary maximizing the perpendicular geometric distance to the nearest positive and negative support-vector documents. | src=https://nlp.stanford.edu/IR-book/
+  - Ranking SVM | Pairwise learning-to-rank formulation training a linear support vector machine on preference-ordered document feature differences for each query. | src=https://nlp.stanford.edu/IR-book/
+  - Soft-margin classification | Regularized SVM formulation introducing per-document slack variables to tolerate noisy misclassified training documents in non-separable text corpora. | src=https://nlp.stanford.edu/IR-book/
+  - Support vector | Boundary training document lying directly on the margin hyperplane that solely determines the orientation and offset of an SVM text classifier. | src=https://nlp.stanford.edu/IR-book/
+- Text Classification and Naive Bayes | Canonical concepts covered in Introduction to Information Retrieval (Manning et al.) (Ch. 13: Text Classification and Naive Bayes).
+  - Bernoulli Naive Bayes | Generative text-classification model representing each document as a binary vector of vocabulary-term presence or absence, explicitly scoring absent terms. | src=https://nlp.stanford.edu/IR-book/
+  - Chi-square feature selection | Statistical vocabulary-pruning test ranking terms by the chi-squared independence statistic between term occurrence and document class label. | src=https://nlp.stanford.edu/IR-book/
+  - Laplace smoothing | Add-one probability smoothing preventing zero conditional likelihoods for unseen vocabulary words during Naive Bayes text classification. | src=https://nlp.stanford.edu/IR-book/
+  - Macroaveraging | Multi-class text-classification evaluation averaging precision, recall, or F1 equally across all classes so rare categories carry equal weight. | src=https://nlp.stanford.edu/IR-book/
+  - Microaveraging | Multi-class text-classification evaluation pooling all individual document decisions globally before computing precision and recall, weighted by class frequency. | src=https://nlp.stanford.edu/IR-book/
+  - Multinomial Naive Bayes | Generative text-classification model representing each document as a bag of word-occurrence events drawn from class-conditional unigram distributions. | src=https://nlp.stanford.edu/IR-book/
+  - Mutual information feature selection | Supervised vocabulary pruning ranking terms by how much knowing a word's presence reduces uncertainty about a document's class label. | src=https://nlp.stanford.edu/IR-book/
+- The Small-World Phenomenon | Canonical concepts covered in Networks, Crowds, and Markets (Easley & Kleinberg) (Ch. 20: The Small-World Phenomenon).
+  - Decentralized search | Myopic greedy routing in a small-world network where each node forwards messages to the neighbor closest to the target without global topology knowledge. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/networks-book.pdf
+- The Structure of the Web | Subdomain grouping within Feeds, social graphs and attention systems organizing practitioner methods, mechanisms, and design trade-offs for this topic area.
+  - Bow-tie structure | Macroscopic directed-graph topology of the Web comprising a strongly connected core, IN/OUT components, and tendrils. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - Bow-tie structure of the Web | Macroscopic directed-graph decomposition of the Web into a giant strongly connected core flanked by IN, OUT, tendrils, and disconnected components. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - Tendrils | Web-graph regions reachable from IN-component pages or reaching OUT-component pages without touching the core. | wiki=Tendril
+  - Web graph | Massive directed network whose vertices are HTML web pages and whose directed edges are hyperlinks connecting them. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/networks-book.pdf
+- The Term Vocabulary and Postings Lists | Canonical concepts covered in Introduction to Information Retrieval (Manning et al.) (Ch. 2: The Term Vocabulary and Postings Lists).
+  - Biword index | Phrase-search inverted index indexing consecutive two-word pairs as composite dictionary terms to answer exact phrase queries without positional intersections. | src=https://nlp.stanford.edu/IR-book/
+  - Case folding | Vocabulary normalization converting all characters to lowercase so capitalized variants map to the same index term. | wiki=Letter_case
+  - Character n-gram | Contiguous substring of consecutive characters extracted from index terms to support language identification, spelling correction, and wildcard tolerant retrieval. | src=https://nlp.stanford.edu/IR-book/
+  - Lemmatization | Dictionary- and morphology-aware normalization reducing inflected words to their canonical dictionary lemma. | wiki=Lemmatization
+  - Phrase query | Search query requiring multiple terms to appear consecutively in exact order within a document. | src=https://nlp.stanford.edu/IR-book/
+  - Porter stemmer | Rule-based five-phase suffix-stripping algorithm reducing English inflected words to a shared morphological stem. | wiki=Stemming
+  - Positional index | Inverted index storing token offset positions within each document to answer phrase and proximity queries. | src=https://nlp.stanford.edu/IR-book/
+  - Proximity operator | Query operator requiring two search terms to appear within at most k word positions of each other. | wiki=Proximal_operator
+  - Skip pointer | Forward jump offset embedded periodically inside a sorted inverted-index postings list so conjunctive intersections bypass long runs of non-matching document IDs. | src=https://nlp.stanford.edu/IR-book/
+  - Stemming | Heuristic morphological normalization stripping inflected suffixes to map word variants to a common root. | wiki=Stemming
+  - Stop word removal | Indexing preprocessing step filtering out extremely frequent function words that carry little topical discrimination for keyword retrieval. | src=https://nlp.stanford.edu/IR-book/
+  - Stop words | Extremely high-frequency function words carrying little topical discrimination that search indexes may filter or downweight. | src=https://nlp.stanford.edu/IR-book/
+  - Tokenization | Text-preprocessing stage segmenting raw character streams into discrete indexable word tokens while handling punctuation, hyphens, and clitics. | src=https://nlp.stanford.edu/IR-book/
+  - Word segmentation | Splitting unspaced text streams in languages such as Chinese or Japanese into discrete indexable vocabulary tokens. | wiki=Text_segmentation
+- Time- and Location-Sensitive Recommender Systems | Canonical concepts covered in Recommender Systems (Aggarwal) (Ch. 9: Time- and Location-Sensitive Recommender Systems).
+  - Session-based recommendation | Short-horizon sequential recommender predicting a user's next item interactions purely from the chronological action sequence inside the current anonymous session. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+  - TimeSVD++ | Temporal matrix-factorization recommender extending SVD++ with time-varying user biases, item biases, and drifting latent factors to capture evolving preferences and seasonal spikes. | src=https://link.springer.com/book/10.1007/978-3-319-29659-3
+- Vector Space Classification | Canonical concepts covered in Introduction to Information Retrieval (Manning et al.) (Ch. 14: Vector Space Classification).
+  - K-nearest neighbor classification | Non-parametric vector-space text classifier assigning a document the majority or similarity-weighted class among its k closest training documents. | src=https://nlp.stanford.edu/IR-book/information-retrieval-book.html
+  - Linear classifier | Text classifier separating topical classes by a single hyperplane dot-product threshold over high-dimensional TF-IDF document vectors. | src=https://nlp.stanford.edu/IR-book/information-retrieval-book.html
+  - Rocchio classification | Prototype-based text classifier representing each category by the vector centroid of its training documents and assigning documents to the nearest centroid. | src=https://nlp.stanford.edu/IR-book/
+- Voting | Canonical concepts covered in Networks, Crowds, and Markets (Easley & Kleinberg) (Ch. 23: Voting).
+  - Arrow's impossibility theorem | Foundational social-choice theorem proving no ranked voting system over three or more candidates can simultaneously satisfy unanimity, independence of irrelevant alternatives, and non-dictatorship. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - Borda count | Positional ranked-voting rule awarding linearly decreasing point weights to candidates by rank position and summing points across all ballots. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - Condorcet paradox | Social-choice cycle in which pairwise majority voting over three or more alternatives produces intransitive collective preferences despite transitive individual rankings. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+  - Median voter theorem | Social-choice theorem proving that when all voters hold single-peaked preferences along a one-dimensional spectrum, the median voter's ideal point beats every rival in pairwise majority votes. | src=https://www.cs.cornell.edu/home/kleinber/networks-book/
+- Web Crawling and Indexes | Canonical concepts covered in Introduction to Information Retrieval (Manning et al.) (Ch. 20: Web Crawling and Indexes).
+  - Crawl frontier | Priority-and-politeness URL queue inside a web crawler governing which discovered links are fetched next and at what per-host rate. | src=https://nlp.stanford.edu/IR-book/
+  - Crawl politeness policy | Web-crawler scheduling constraint enforcing minimum inter-request delays per destination host so automated harvesting never overwhelms target web servers. | src=https://nlp.stanford.edu/IR-book/
+  - Focused crawler | Topic-directed web crawler prioritizing frontier URLs predicted to lead to pages relevant to a target domain. | wiki=Focused_crawler
+  - Politeness policy | Crawler scheduling rule limiting request frequency to any single host to avoid overloading target servers. | src=https://nlp.stanford.edu/IR-book/
+  - Robots exclusion standard | Website robots.txt convention declaring which URL path prefixes automated web crawlers are permitted or disallowed to fetch. | wiki=Robots.txt
+  - URL frontier | Priority-and-politeness-scheduled crawler queue managing discovered web addresses to enforce per-host crawl delays and freshness policies. | src=https://nlp.stanford.edu/IR-book/
+  - URL normalization | Canonicalizing equivalent URLs by lowercasing hosts, removing default ports, and resolving dot segments to prevent duplicate crawling. | wiki=URI_normalization
+- Web Search Basics | Canonical concepts covered in Introduction to Information Retrieval (Manning et al.) (Ch. 19: Web Search Basics).
+  - Cloaking | Search-engine spam technique serving keyword-stuffed HTML to web-crawler user agents while displaying completely different content to human browsers. | src=https://nlp.stanford.edu/IR-book/
+  - Locality-sensitive hashing | Randomized indexing family projecting nearby high-dimensional vectors onto colliding hash buckets so approximate nearest-neighbor retrieval runs in sublinear time. | wiki=Locality-sensitive_hashing
+  - Near-duplicate detection | Fingerprinting method using shingling and MinHash to suppress near-identical web pages or reposts in an index. | src=https://nlp.stanford.edu/IR-book/
+  - Search engine optimization | Practice of structuring web page content, metadata, and link topology to improve organic visibility and ranking in web search engines. | src=https://nlp.stanford.edu/IR-book/
+  - Shingling | Representing a document as the set of all contiguous k-word sequences for Jaccard similarity estimation. | wiki=Shingling
+- XML Retrieval | Canonical concepts covered in Introduction to Information Retrieval (Manning et al.) (Ch. 10: XML Retrieval).
+  - Structural term | Semi-structured XML search indexing unit pairing an enclosing element path with a content token so ranked queries evaluate structural context alongside lexical matches. | src=https://nlp.stanford.edu/IR-book/

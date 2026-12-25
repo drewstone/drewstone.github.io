@@ -1,4 +1,13 @@
-# Curation Changelog (v3 to Public Release 1.0.0)
+# Curation Changelog
+
+## Release v4 (2026-12-25)
+
+- Expanded the atlas from 41 domains and 13,360 terms to 110 domains and 46,852 terms.
+- Preserved all 13,360 baseline term IDs.
+- verify.py passed with 0 invariant errors. Blind audit combined score: 192/200 (96.0%).
+- Provenance is in MERGE-REPORT.md.
+
+## v3 to Public Release 1.0.0
 
 ## Summary of Structural and Content Changes
 

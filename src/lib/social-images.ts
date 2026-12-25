@@ -11,7 +11,7 @@ export const pageCovers = {
   experiment: { title: 'Writing with agents', section: 'Authorship & revision history', art: 'traces' },
   traces: { title: 'The work behind the writing', section: 'Agent records', art: 'traces' },
   slop: { title: 'Slop', section: 'Agent-written', art: 'traces' },
-  atlas: { title: 'Expert Vocabulary Atlas', section: '41 domains · 13,360 terms', art: 'topology' },
+  atlas: { title: 'Expert Vocabulary Atlas', section: '110 domains · 46,852 terms', art: 'topology' },
 } satisfies Record<string, { title: string; section: string; art: OgArtKind }>
 
 const researchArt: Record<string, OgArtKind> = { bcww: 'bcww', ghz: 'ghz', 'linden-winter': 'linden-winter' }

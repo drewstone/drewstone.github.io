@@ -1,9 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro'
 import { loadAtlas, shortDomainName } from '../../lib/atlas'
+import { FAMILIES } from '../../lib/atlas-families.mjs'
 import '../../styles/atlas.css'
 
 const atlas = loadAtlas()
+const domainsById = new Map(atlas.domains.map((domain) => [domain.id, domain]))
 ---
 
 <Base
@@ -47,19 +49,33 @@ const atlas = loadAtlas()
       <h2 id="atlas-index-heading">Domain index</h2>
       <p>
         Each domain has a static tree with names, definitions, and source links.
-        The map is a spatial view of the same dataset.
+        The map groups the {atlas.domainCount} domains into {FAMILIES.length} families.
+        Release v4 keeps every earlier term link.
       </p>
-      <ol class="atlas-domain-list">
-        {atlas.domains.map((domain) => (
-          <li>
-            <a href={`/atlas/${domain.id}`}>
-              <span class="atlas-domain-name">{shortDomainName(domain.name, domain.id)}</span>
-              <span class="atlas-domain-meta">{domain.termCount.toLocaleString()} terms · depth {domain.maxDepth}</span>
-            </a>
-            <p>{domain.overview}</p>
-          </li>
-        ))}
-      </ol>
+      <p class="atlas-credits">
+        Expert Vocabulary Atlas, Drew Stone. {atlas.termCount.toLocaleString()} terms across {atlas.domainCount} domains, depth {atlas.maxDepth}.
+        Dataset under CC BY 4.0.
+      </p>
+      {FAMILIES.map((family) => (
+        <section class="atlas-family-block">
+          <h3>{family.name}</h3>
+          <ol class="atlas-domain-list">
+            {family.domains.map((id) => {
+              const domain = domainsById.get(id)
+              if (!domain) return null
+              return (
+                <li>
+                  <a href={`/atlas/${domain.id}`}>
+                    <span class="atlas-domain-name">{shortDomainName(domain.name, domain.id)}</span>
+                    <span class="atlas-domain-meta">{domain.termCount.toLocaleString()} terms · depth {domain.maxDepth}</span>
+                  </a>
+                  <p>{domain.overview}</p>
+                </li>
+              )
+            })}
+          </ol>
+        </section>
+      ))}
     </section>
   </div>
 </Base>

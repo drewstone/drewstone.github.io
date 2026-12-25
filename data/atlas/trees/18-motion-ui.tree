@@ -23,6 +23,9 @@ R | web.dev: Animations guide | https://web.dev/articles/animations-guide
   - Frame rate | Number of distinct animation frames rendered per second, typically 60 or 120 fps for smooth UI motion. | wiki=Frame_rate
   - Micro-interactions (toggles, checkboxes, likes) | Immediate, tight local feedback confirming direct manipulation on a single control.
   - Feedback | Visual response confirming an action. | wiki=Feedback
+    - Hover intent delay | Waiting 150 to 300 ms before opening hover menus so accidental pointer crossings never trigger flicker (UX Interaction Craft). | wiki=Animation
+    - Optimistic UI feedback | Animating a like, toggle, or reorder immediately on input before network confirmation returns (Apple HIG; Saffer). | wiki=User_interface
+    - Pointer lift effect | Morphing the cursor into a translucent highlight that gently lifts and tilts a hovered control (Apple HIG Pointer Interactions). | wiki=Direct_manipulation_interface
   - Purposeful functional motion | Using animation strictly to clarify spatial relationships, state changes, and system feedback rather than decorative delay.
     - Spatial continuity orientation | Showing where a new panel, modal, or item came from and where it returns so users maintain a stable mental map.
     - Causality signaling | Connecting a user's click, drag, or keyboard command directly to the resulting layout change with zero ambiguity.
@@ -81,6 +84,17 @@ R | web.dev: Animations guide | https://web.dev/articles/animations-guide
   - Momentum scrolling | Scrolling that continues with inertia after release.
   - Tween | Animation interpolating between values over a duration. | wiki=Inbetweening
   - Interpolation | Computing intermediate values. | wiki=Interpolation
+    - C1 continuity | Matching first derivatives across joined animation segments so chained keyframes change direction gracefully without abrupt speed kinks. | wiki=Smoothness
+    - C2 continuity | Matching second derivatives across motion splines so camera dollies and sweeping UI transitions never exhibit perceptible jerk at segment joins. | wiki=Smoothness
+    - Catmull–Rom spline | Interpolating cubic spline that passes directly through every control point, computing tangents from each point's immediate neighbors (Penner, Programming Macromedia Flash MX, Ch. 7). | wiki=Catmull–Rom_spline
+    - Centripetal Catmull–Rom spline | Parameterization of the Catmull-Rom spline using square-root chord lengths to prevent cusps and self-intersections along uneven control points (Penner, Programming Macromedia Flash MX, Ch. 7). | wiki=Centripetal_Catmull–Rom_spline
+    - Composite Bézier curve | Piecewise curve formed by joining multiple Bézier segments end to end with shared anchor points and controlled tangent continuity (Penner, Programming Macromedia Flash MX, Ch. 7). | wiki=Composite_Bézier_curve
+    - Cubic Bezier curve | Parametric four-point curve defined by two control handles governing UI animation timing (CSS Easing; Material Motion). | wiki=Bézier_curve
+    - Hermite spline | Polynomial motion curve specified directly by endpoint values and explicit velocity tangents for exact gesture-to-timeline continuity. | wiki=Cubic_Hermite_spline
+    - Kochanek-Bartels spline | TCB cubic spline adding explicit tension, continuity, and bias knobs to sculpt overshoot and snappy keyframe arrivals. | wiki=Kochanek–Bartels_spline
+    - Quadratic Bezier curve | Three-point parabolic curve used for lightweight curved UI flight paths and morphing strokes (SVG; CSS Motion Path). | wiki=Bézier_curve
+    - Spatial interpolation | Curve mode controlling the geometric path an animated object traces between position keyframes (Meyer, Creating Motion Graphics). | wiki=Interpolation
+    - Temporal interpolation | Timing mode governing velocity changes between keyframes independently of the spatial path (Meyer, Creating Motion Graphics). | wiki=Interpolation
   - Lerp | Linear interpolation between two values. | wiki=Linear_interpolation
   - Spring physics vs duration-based curves | Modeling UI motion with physical mass, stiffness, and damping rather than fixed time-and-Bezier tables.
     - Underdamped vs critically damped vs overdamped | Choosing slight playful bounce (underdamped), crisp zero-overshoot snap (critically damped), or heavy deliberate glide (overdamped)
@@ -113,12 +127,79 @@ R | web.dev: Animations guide | https://web.dev/articles/animations-guide
   - Gravity-assisted drop settle | Accelerating dropped cards gently toward their resting slot before a crisp critically damped landing.
   - Continuous gesture scrubbing | Allowing users to pause, reverse, or hold a transition at any fractional progress point while their finger stays on the glass.
   - Compound multi-axis easing | Pairing ease-out on horizontal translation with a steeper vertical ease-in curve to trace natural ballistic arcs.
+  - Easing curves | Duration-based acceleration, deceleration, step, and parametric easing functions shaping motion velocity. | wiki=Inbetweening
+    - Back ease-out | Overshooting deceleration curve that travels briefly past 1.0 before settling back cleanly to add playful tactile pop (Penner, Programming Macromedia Flash MX, Ch. 7). | src=http://robertpenner.com/easing/
+    - Back easing | Overshooting curve that anticipates slightly backward or rebounds past the target before settling (Penner Easing Equations). | wiki=Ease
+    - Bounce easing | Sequential decaying impact arcs mimicking a dropped ball settling onto a hard surface (Penner Easing Equations). | wiki=Ease
+    - Circ easing | Quarter-circle easing curve sqrt(1 - t^2) featuring an extremely abrupt velocity cliff at one boundary (Penner, Programming Macromedia Flash MX, Ch. 7). | src=http://robertpenner.com/easing/
+    - Circular easing | Quarter-circle easing function featuring an abrupt near-vertical velocity spike at one end and a flat plateau at the other (Penner, Programming Macromedia Flash MX, Ch. 7). | src=http://robertpenner.com/easing/
+    - Circular easing curve | Quarter-circle arc timing function producing steep acceleration into rapid off-screen dismissals (Penner Easing Equations). | wiki=Circle
+    - Cubic ease-in | Third-degree polynomial easing (t^3) starting from a gentle flat plateau and accelerating steeply into exit (Penner, Programming Macromedia Flash MX, Ch. 7). | src=http://robertpenner.com/easing/
+    - Cubic ease-out | Third-degree polynomial easing (1 - (1-t)^3) launching crisply at peak speed and settling softly to rest (Penner, Programming Macromedia Flash MX, Ch. 7). | src=http://robertpenner.com/easing/
+    - Cubic easing | Third-degree polynomial easing curve offering sharper velocity contrast than quadratic motion (Penner, Programming Macromedia Flash MX, Ch. 7). | wiki=Inbetweening
+    - Ease-in curve | Timing curve starting slowly from zero velocity and accelerating smoothly toward exit (CSS Easing; Material Motion). | wiki=Ease
+    - Ease-in-out curve | Symmetric S-shaped curve accelerating smoothly from rest and decelerating into the destination (CSS Easing; Material Motion). | wiki=Ease
+    - Ease-out curve | Timing curve entering at high velocity and decelerating gently to a calm resting position (CSS Easing; Material Motion). | wiki=Ease
+    - Elastic ease-out | Oscillating spring-like easing curve ringing around the target value with exponentially decaying sinusoidal waves (Penner, Programming Macromedia Flash MX, Ch. 7). | src=http://robertpenner.com/easing/
+    - Elastic easing | High-energy oscillating curve mimicking a plucked rubber band for playful UI confirmations (Penner Easing Equations). | wiki=Ease
+    - Emphasized easing | Expressive asymmetric cubic curve with quick acceleration and long graceful deceleration (Material Design 3 Motion). | wiki=Ease
+    - Exponential ease-out | Rapidly decaying 2^(-10t) deceleration curve mimicking high-drag air resistance for responsive UI drawers (Penner, Programming Macromedia Flash MX, Ch. 7). | src=http://robertpenner.com/easing/
+    - Exponential easing | Rapidly steepening exponential velocity curve suited to snappy entrances and abrupt settled exits (Penner, Programming Macromedia Flash MX, Ch. 7). | wiki=Inbetweening
+    - Fast out, linear in | Acceleration curve for exiting elements departing the viewport cleanly without lingering (Material Design Motion). | wiki=Ease
+    - Fast out, slow in | Asymmetric easing curve accelerating rapidly on departure and decelerating gently into rest (Material Design Motion). | wiki=Ease
+    - Linear easing | Constant-velocity timing function with zero acceleration, suited only for continuous progress bars, color fades, and looping spinners (Penner, Programming Macromedia Flash MX, Ch. 7). | src=http://robertpenner.com/easing/
+    - Linear out, slow in | Deceleration curve for incoming elements entering the viewport at peak velocity and settling (Material Design Motion). | wiki=Ease
+    - Penner easing equations | Canonical family of polynomial, sinusoidal, exponential, circular, back, elastic, and bounce time-mapping functions (Penner, Programming Macromedia Flash MX, Ch. 7). | wiki=Inbetweening
+    - Piecewise linear easing | Multi-stop linear() timing function approximating complex springs and bounce curves in CSS (CSS Easing Level 2). | wiki=Linear_interpolation
+    - Quadratic easing | Second-degree polynomial time curve producing gentle acceleration or deceleration over short UI transitions (Penner, Programming Macromedia Flash MX, Ch. 7). | wiki=Inbetweening
+    - Quartic ease-out | Fourth-degree polynomial deceleration curve delivering a snappier initial launch and longer glide tail than cubic ease-out (Penner, Programming Macromedia Flash MX, Ch. 7). | src=http://robertpenner.com/easing/
+    - Quartic easing | Fourth-degree polynomial easing curve producing steeper acceleration and smoother late settle than cubic curves (Penner, Programming Macromedia Flash MX, Ch. 7). | wiki=Inbetweening
+    - Quartic easing curve | Fourth-degree easing curve balancing decisive responsiveness with smooth deceleration on modal entrances (Penner Easing Equations). | wiki=Polynomial
+    - Quintic ease-out | Fifth-degree polynomial deceleration curve favored for dramatic full-screen hero entrances with extended calm settle (Penner, Programming Macromedia Flash MX, Ch. 7). | src=http://robertpenner.com/easing/
+    - Quintic easing | Fifth-degree polynomial time curve yielding dramatic initial acceleration with a long, calm arrival (Penner, Programming Macromedia Flash MX, Ch. 7). | wiki=Inbetweening
+    - Quintic easing curve | Fifth-degree power curve delivering dramatic high-contrast launch speed and ultra-soft final settle (Penner Easing Equations). | wiki=Polynomial
+    - Sigmoid easing | Smooth logistic S-curve offering gentle inflection transitions for continuous scrubbing and zooms (UI Motion Curves). | wiki=Sigmoid_function
+    - Sine ease-in-out | Subtlest symmetric S-curve easing using -(cos(pi*t) - 1)/2 for calm ambient loops and gentle opacity pulses (Penner, Programming Macromedia Flash MX, Ch. 7). | src=http://robertpenner.com/easing/
+    - Sine easing | Gentle trigonometric easing curve based on a quarter-period cosine or sine wave producing very subtle acceleration (Penner, Programming Macromedia Flash MX, Ch. 7). | src=http://robertpenner.com/easing/
+    - Sine easing curve | Gentle sinusoidal timing curve ideal for subtle ambient breathing pulses and calm opacity crossfades (Penner Easing Equations). | wiki=Sine_wave
+    - Sinusoidal easing | Trigonometric easing derived from a quarter sine wave yielding the gentlest possible acceleration and deceleration (Penner, Programming Macromedia Flash MX, Ch. 7). | src=http://robertpenner.com/easing/
+    - Smootherstep | Ken Perlin's quintic easing polynomial 6t^5 - 15t^4 + 10t^3 with zero first and second derivatives at both endpoints (Penner, Programming Macromedia Flash MX, Ch. 7). | src=http://robertpenner.com/easing/
+    - Spring easing | Physics-derived easing curve simulating a damped harmonic oscillator rather than a fixed-duration Bezier (Penner, Programming Macromedia Flash MX, Ch. 7). | src=http://robertpenner.com/easing/
+    - Standard easing | Balanced default motion curve for on-screen layout shifts and utility state transitions (Material Design 3 Motion). | wiki=Ease
+    - Step easing | Discrete quantized timing function jumping between frames for sprite sheets and blinking cursors (CSS Animations). | wiki=Step_function
+  - Motion physics | Spring-damper, inertia, friction, and momentum laws governing physically driven interface motion. | wiki=Harmonic_oscillator
+    - Angular velocity | Rate of rotational change governing dials, steering gestures, and tilted card animations (Kinematics; UI Motion). | wiki=Angular_velocity
+    - Critical damping | Exact damping coefficient c = 2 * sqrt(k * m) yielding the fastest non-oscillating return to equilibrium (Penner, Programming Macromedia Flash MX, Ch. 8). | src=http://robertpenner.com/easing/
+    - Critically damped spring | Spring with damping ratio equal to 1 that reaches its target in the shortest possible time without any overshoot (Penner, Programming Macromedia Flash MX, Ch. 8). | src=http://robertpenner.com/easing/
+    - Damped sine wave | Decaying sinusoidal oscillation produced by underdamped spring transitions during settle (Physics; UI Motion). | wiki=Damping
+    - Deceleration rate | Coefficient controlling how rapidly kinetic scroll velocity decays after finger release (Apple HIG Scroll Views). | wiki=Acceleration
+    - Exponential decay | Velocity-attenuating deceleration curve multiplying speed by a constant decay factor each millisecond to simulate authentic inertial scrolling. | wiki=Exponential_decay
+    - Exponential smoothing | Blending current state toward target each frame via frame-rate-independent factor 1 - exp(-lambda * dt) for silky camera pans and trailing cursors. | wiki=Exponential_smoothing
+    - Friction decay | Exponential velocity reduction slowing flung scroll views and dragged cards naturally to rest (Apple HIG; UI Physics). | wiki=Friction
+    - Gravity | Constant downward acceleration vector applied to falling particles, bouncing droplets, and ballistic UI elements (Penner, Programming Macromedia Flash MX, Ch. 8). | src=http://robertpenner.com/easing/
+    - Harmonic damping | Velocity-proportional resistive force dissipating oscillation energy smoothly to rest (Shiffman, The Nature of Code, Ch. 3). | wiki=Harmonic_oscillator
+    - Hooke's law | Linear elasticity law F = -k * x governing the restoring pull of UI springs proportional to displacement from rest (Penner, Programming Macromedia Flash MX, Ch. 8). | src=http://robertpenner.com/easing/
+    - Impulse | Instantaneous velocity kick applied to a physics body or UI element upon tap, flick, or collision (Penner, Programming Macromedia Flash MX, Ch. 8). | src=http://robertpenner.com/easing/
+    - Jerkiness | Perceptible visual choppiness caused by abrupt discontinuities in acceleration along poorly eased motion curves. | wiki=Jerk_(physics)
+    - Overdamped spring | Spring with damping ratio above 1 that creeps sluggishly toward its target without oscillating (Penner, Programming Macromedia Flash MX, Ch. 8). | src=http://robertpenner.com/easing/
+    - Overdamping | High-friction spring regime creeping slowly toward target without overshoot, suited for heavy mechanical or restrained transitions. | wiki=Damping
+    - Restitution | Bounce elasticity ratio controlling how much kinetic energy rebounds when a physics-driven UI badge strikes a viewport wall. | wiki=Coefficient_of_restitution
+    - Runge-Kutta integration | Fourth-order numerical integration method (RK4) sampling intermediate slopes for high-accuracy spring and orbital physics (Penner, Programming Macromedia Flash MX, Ch. 8). | src=http://robertpenner.com/easing/
+    - Semi-implicit Euler integration | Symplectic velocity-then-position update step preserving energy stability in interactive UI spring loops (Shiffman, The Nature of Code, Ch. 2). | wiki=Semi-implicit_Euler_method
+    - Snap point | Discrete rest detent along a scroll axis or draggable sheet to which a released gesture gravitates automatically (Penner, Programming Macromedia Flash MX, Ch. 8). | src=http://robertpenner.com/easing/
+    - Spring stiffness | Hooke's law constant k determining how strongly a UI spring pulls toward its target rest value; higher stiffness produces snappier motion (Penner, Programming Macromedia Flash MX, Ch. 8). | src=http://robertpenner.com/easing/
+    - Stiffness | Hooke's-law spring tension constant k governing how aggressively a displaced UI element accelerates back toward its target equilibrium. | wiki=Stiffness
+    - Underdamped spring | Spring with damping ratio below 1 that overshoots its target and oscillates with exponentially decaying amplitude before settling (Penner, Programming Macromedia Flash MX, Ch. 8). | src=http://robertpenner.com/easing/
+    - Underdamping | Low-friction spring regime producing lively decaying bounce around the target, prized for playful badges and tactile snaps. | wiki=Damping
+    - Viscous damping | Velocity-proportional resistive force F = -c * v dissipating spring energy smoothly until the animated element settles (Penner, Programming Macromedia Flash MX, Ch. 8). | src=http://robertpenner.com/easing/
 - Choreography and continuity | Core concepts and practitioner terminology spanning Choreography, Stagger, Sequencing, Orchestration.
   - Choreography | Coordinating multiple animated elements as a whole. | wiki=Choreography
   - Stagger | Offsetting start times of similar elements. | prompt=Stagger the list item entrances by 30 ms each.
   - Sequencing | Ordering animations one after another.
   - Orchestration | Planning timing relationships across elements.
   - Continuity | Preserving context as the interface changes.
+    - Persistent element | Keeping shared chrome such as navigation bars or headers stationary while content transitions (Material Design Motion). | wiki=Material_Design
+    - Spatial continuity | Preserving consistent directional geometry across transitions so users build a clear mental map (Apple HIG Fluid Interfaces). | wiki=User_interface
   - Shared element transition | Morphing a thumbnail, avatar, or card smoothly from its list slot into its expanded detail header so the eye never loses the object. | prompt=Use a shared element transition so the thumbnail expands into the detail header.
     - View Transitions API (web) | Browser-native snapshot cross-fade and geometry morphing across DOM updates and multi-page navigations.
     - Aspect-ratio and scale-distortion avoidance | Cross-fading inner content smoothly while animating container bounds so text and images never stretch like rubber.
@@ -143,6 +224,10 @@ R | web.dev: Animations guide | https://web.dev/articles/animations-guide
   - Scroll-driven animations | Linking element opacity, sticky-header compaction, or parallax progress directly to scroll offset rather than wall-clock time.
     - Scroll-timeline vs view-timeline (CSS) | Binding animation progress natively to container scroll range or an element's entry/exit across the viewport.
     - Subtlety discipline in scroll-linked motion | Avoiding scroll-jacking that fights native OS momentum and keeping parallax restrained to prevent motion sickness.
+    - Parallax scrolling | Layered depth effect translating background planes slower than foreground content during scroll to create atmospheric spatial separation. | wiki=Parallax_scrolling
+    - Scroll-linked animation | Binding animation progress directly to scroll offset so elements scrub smoothly with the viewport (CSS Scroll-Driven Animations). | wiki=Scrolling
+    - Sticky header collapse | Continuously shrinking a large title bar into a compact pinned header as content scrolls up (Material Design; Apple HIG). | wiki=Scrolling
+    - View-timeline animation | Triggering continuous reveal or parallax progress as an element enters and crosses the viewport (CSS Scroll-Driven Animations). | wiki=Scrolling
   - Drag-and-drop tactile choreography | Lifting grabbed items subtly with shadow elevation, displacing target slots smoothly, and settling cleanly into the drop position.
     - Auto-scroll near container edges | Scrolling long sortable lists smoothly when a dragged item hovers near the top or bottom viewport boundary.
     - Drop-zone preview placeholder | Reserving clear spatial room where the dragged card will land so reordering feels predictable before release.
@@ -171,6 +256,17 @@ R | web.dev: Animations guide | https://web.dev/articles/animations-guide
   - Progress-bar optimistic creep | Advancing indeterminate progress indicators smoothly with decelerating asymptotic curves before snapping cleanly to completion on response.
   - Skeleton shimmer synchronization | Aligning background gradient sweeps across sibling placeholder cards so the page reads as one unified loading wave.
   - Collapsible sidebar rail morph | Sliding labels gently out via opacity before narrowing the rail width so icons never wrap or clip awkwardly.
+  - Transitions | Visual reveal, dissolve, wipe, morph, and layout state transitions between UI views. | wiki=Dissolve_(filmmaking)
+    - Dissolve transition | Gradual opacity blend linking two visual states without abrupt spatial displacement (Motion Design). | wiki=Dissolve_(filmmaking)
+    - Fade transition | Simple opacity-and-subtle-scale pattern reserved for elements entering or exiting strictly within the bounds of the current screen (Material Design 3, Motion). | src=https://m3.material.io/styles/motion/overview
+    - Layout animation | Automatic smooth interpolation of sibling element positions whenever an item is inserted, deleted, or reordered in a list (Material Design 3, Motion). | src=https://m3.material.io/styles/motion/overview
+    - Mask reveal | Animating an overflow clip or SVG mask boundary to unveil text or media cleanly (Motion Graphics; UI). | wiki=Masking_(comics)
+    - Morphing transition | Interpolating matching vector path vertices between two icon shapes such as menu to close (Motion Design; SVG). | wiki=Morphing
+    - Predictive back gesture | System edge-swipe transition that scales down and previews the destination screen live under the user's finger before release (Material Design 3, Motion). | src=https://m3.material.io/styles/motion/overview
+    - Sheet detent | Predefined resting height fraction (such as 40 percent or 90 percent) to which a draggable bottom sheet settles cleanly (Material Design 3, Motion). | src=https://m3.material.io/styles/motion/overview
+    - Staggered entrance | Offsetting start times across list items by 20 to 50 ms so groups flow in smoothly (Material Design Motion). | wiki=Material_Design
+    - Sticky section header | List category label that pins to the top viewport edge until pushed upward smoothly by the next incoming section header (Material Design 3, Motion). | src=https://m3.material.io/styles/motion/overview
+    - Wipe transition | Directional clip-path sweep revealing incoming content across a moving edge (Motion Design). | wiki=Wipe_(transition)
 - Implementation and performance | Core concepts and practitioner terminology spanning CSS transition, CSS animation and @keyframes, transform, Opacity.
   - CSS transition | Animating property changes between states.
   - CSS animation and @keyframes | Declarative keyframe animations in CSS.
@@ -225,6 +321,19 @@ R | web.dev: Animations guide | https://web.dev/articles/animations-guide
   - Frame-budget profiling under CPU throttling | Testing UI transitions under simulated 4x–6x CPU slowdown in DevTools to catch hidden main-thread stalls early.
   - Animation cancellation on navigation | Aborting pending enter staggers cleanly when the user clicks away mid-load so old views never flash over new routes.
   - Shared spring-config modules | Exporting centralized physics constants from the design system package so every surface shares one tactile feel.
+  - Rendering performance | GPU compositor layers, frame budgets, refresh synchronization, and jank-free UI motion engineering (Apple HIG; Web Perf). | wiki=Frame_rate
+    - Double buffering | Drawing the next procedural frame onto an off-screen buffer before swapping to display so complex UI visualizations never flicker or tear mid-paint. | wiki=Multiple_buffering
+    - Frame budget | Maximum compute window per frame, 16.6 ms at 60 Hz or 8.3 ms at 120 Hz, to avoid drops (Web Performance; Apple HIG). | wiki=Frame_rate
+    - Frame drop | Skipped display refresh cycle resulting in a perceptible hitch during scrolling or transitions (UI Performance). | wiki=Frame_rate
+    - Frame-rate independent lerp | Using 1 - exp(-lambda * dt) exponential damping so smoothing speed stays identical at 60 Hz and 120 Hz (Real-Time UI Motion). | wiki=Exponential_smoothing
+    - Paint flashing | Diagnostic overlay highlighting repainted screen regions to catch costly non-composited motion (Browser DevTools). | wiki=Web_browser
+    - Reflow | Expensive browser layout recalculation triggered when animations mutate geometry properties like width, top, or height instead of transforms. | wiki=Reflow_soldering
+    - Refresh rate | Physical display redraw frequency such as 60 Hz or 120 Hz ProMotion constraining frame cadence (Display Hardware; Apple HIG). | wiki=Refresh_rate
+    - Sprite sheet | Single packed texture atlas containing sequential animation frames stepped cleanly via CSS or GPU offsets to avoid heavy video decoding. | wiki=Sprite_(computer_graphics)
+    - Triple buffering | Three-buffer swap chain smoothing frame pacing and reducing stalls under variable GPU load (GPU Rendering). | wiki=Multiple_buffering
+    - Variable refresh rate | Dynamic display cadence scaling down to 10 Hz when static and up to 120 Hz during motion (Apple ProMotion; Displays). | wiki=Variable_refresh_rate
+  - Responsiveness | End-to-end input-to-paint latency and interactive frame-response metrics across input, OS, and compositor. | wiki=Input_lag
+    - Input latency | End-to-end delay from hardware touch-digitizer scan through OS compositor to photon emission, minimized by predictive touch extrapolation and low-overhead handlers. | wiki=Latency_(engineering)
 - Accessibility and perception | Core concepts and practitioner terminology spanning Reduced motion, Vestibular disorder, Perceived performance, Prefers-reduced-motion media query.
   - Reduced motion | User preference to minimize animation, exposed as prefers-reduced-motion. | prompt=Respect prefers-reduced-motion by replacing slides with fades.
   - Vestibular disorder | Inner-ear condition where motion can cause discomfort. | wiki=Vestibular_system
@@ -263,3 +372,251 @@ R | web.dev: Animations guide | https://web.dev/articles/animations-guide
   - Battery-saver graceful fallback | Simplifying heavy blur and multi-layer parallax effects cleanly when devices enter low-power mode.
   - Cognitive predictability in enterprise UI | Prioritizing immediate spatial clarity over theatrical flourishes in dense operational dashboards and financial tools.
   - Cross-browser compositor parity | Verifying transform-origin, backdrop-filter, and View Transitions fallbacks across Safari, Chrome, and Firefox.
+  - Motion accessibility | Vestibular comfort, motion-sickness mitigation, flash thresholds, and user motion controls. | wiki=Motion_sickness
+    - Motion sickness | Discomfort induced by conflicting visual motion cues and stationary physical equilibrium (Human Factors; Apple HIG). | wiki=Motion_sickness
+    - Seizure flash threshold | Strict limit prohibiting more than three high-contrast luminance flashes per second in UI motion (WCAG 2.3.1). | wiki=Photosensitive_epilepsy
+    - Vestibular motion sensitivity | Inner-ear balance conflict triggered by large-area parallax, spinning, or multi-axis UI zooms (WCAG 2.3.3; Apple HIG). | wiki=Vestibular_system
+  - Motion perception | Visual psychophysics of apparent motion, flicker fusion, eye tracking, and perceived latency. | wiki=Motion_perception
+    - Apparent motion | Perceptual illusion of continuous movement generated by presenting a sequence of discrete static images in rapid succession (such as beta movement and the phi phenomenon). | wiki=Apparent_motion
+    - Flicker fusion | Refresh-rate threshold above which discrete frames merge into continuous flicker-free motion, explaining why 120 Hz scrolling looks crisply fluid. | wiki=Flicker_fusion_threshold
+    - Perceived latency | Subjective wait duration reduced by immediate microinteractions, skeletons, and smooth motion (UX Performance; Material). | wiki=Latency_(engineering)
+    - Peripheral motion sensitivity | Heightened human detection of movement outside central foveal vision, demanding restrained motion (Vision Science; UI Design). | wiki=Peripheral_vision
+    - Phi phenomenon | Perceptual illusion of continuous motion from rapid sequential frames, foundational to UI animation timing (Wertheimer 1912; Material Motion). | wiki=Phi_phenomenon
+    - Visual spatial attention | Selective cognitive spotlight prioritizing rapid processing of motion cues and changes within a targeted screen region. | wiki=Visual_spatial_attention
+- Acting | Character performance beats, comic takes, facial expression timing, and dialogue lip-sync in animation (Williams, The Animator's Survival Kit, Ch. 8). | wiki=Character_animation
+  - Caricature | Selective exaggeration of defining physical proportions and behavioral quirks to amplify character personality (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+  - Double take | Two-stage delayed reaction in which a character glances neutrally, looks away, and then snaps back in sudden realization (Williams, The Animator's Survival Kit, Ch. 8). | wiki=The_Animator's_Survival_Kit
+  - Eye blink | Natural involuntary eyelid closure used in animation to punctuate thoughts, bridge head turns, and break dead stares (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+  - Pantomime | Silent physical acting communicating clear thought, emotion, and subtext purely through silhouette, posture, and timing without dialogue (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+  - Phrasing | Grouping dialogue actions and gestures into clear rhythmic clauses separated by breathing beats rather than constant motion (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+  - Subtext | Underlying unspoken emotion or intention that colors how an animated character delivers a line or gesture (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+  - Tex Avery take | Hyper-exaggerated comic reaction stretching eyeballs, jaw, and limbs far beyond anatomical limits for a single peak frame (Williams, The Animator's Survival Kit, Ch. 8). | wiki=The_Animator's_Survival_Kit
+- Animation principles | Classic animation principles, pose-to-pose timing, arcs, anticipation, and secondary action applied to interface motion. | wiki=Twelve_basic_principles_of_animation
+  - Arc motion | Curved spatial path between origin and destination that avoids mechanical diagonal UI movement (Thomas & Johnston, Ch. 3; Material Motion). | wiki=Twelve_basic_principles_of_animation
+  - Arcs of motion | Curved elliptical trajectories followed by natural limbs and thrown objects, avoiding stiff mechanical straight-line paths (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Disney_Animation:_The_Illusion_of_Life
+  - Cushioning | Clustering progressively tighter frames as a moving element settles into a resting pose so arrival feels soft and physical. | wiki=Inbetweening
+  - Flexibility | Apparent suppleness of an animated body communicated via successive joint breaking, drag, and wave-like overlap (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Disney_Animation:_The_Illusion_of_Life
+  - Persistence of vision | Classic optical concept describing how brief retinal afterimages bridge discrete sequential frames into continuous motion. | wiki=Persistence_of_vision
+  - Pop | Abrupt unintended visual jump caused by misaligned arcs, sudden spacing breaks, or mismatched proportions between consecutive frames (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Disney_Animation:_The_Illusion_of_Life
+  - Pose-to-pose | Structured animation workflow drawing key storytelling poses first, followed by breakdowns and inbetweens for tight compositional control (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Disney_Animation:_The_Illusion_of_Life
+  - Reverse curve | Smooth S-shaped flow line reversing curvature across a character's torso or gesture arc to create grace and rhythmic momentum (Thomas & Johnston, The Illusion of Life, Ch. 4). | wiki=Disney_Animation:_The_Illusion_of_Life
+  - Silhouette clarity | Keeping animated icons and shapes immediately legible in outline during rapid state transitions (Thomas & Johnston, Ch. 3). | wiki=Silhouette
+  - Silhouetting | Staging every key pose so its solid black outer contour reads the exact action clearly without relying on interior line detail (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Disney_Animation:_The_Illusion_of_Life
+  - Slow in and slow out | Clustering intermediate frames near the start and end of a motion path so objects accelerate and decelerate organically rather than snapping linearly. | wiki=Twelve_basic_principles_of_animation
+  - Slow-in | Gradual deceleration spacing drawings progressively closer together as a motion settles into a key pose (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Disney_Animation:_The_Illusion_of_Life
+  - Slow-out | Gradual acceleration spacing drawings progressively farther apart as a motion launches out of a resting pose (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Disney_Animation:_The_Illusion_of_Life
+  - Straight-ahead | Spontaneous frame-by-frame animation workflow drawing sequentially from frame 1 onward, ideal for flames, splashes, and wild dust clouds (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Disney_Animation:_The_Illusion_of_Life
+  - Straight-ahead action | Animation method drawing frame after frame sequentially from start to finish, yielding spontaneous organic motion for fire, water, and cloth (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Disney_Animation:_The_Illusion_of_Life
+  - Strobing | Unpleasant juddering double-image artifact produced when a high-contrast element moves too far per frame across the screen (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Disney_Animation:_The_Illusion_of_Life
+  - Timing and spacing | Control of both total frame count (timing) and per-frame spatial intervals (spacing) to express an object's mass, speed, and mood (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Disney_Animation:_The_Illusion_of_Life
+  - Timing beat | Perceived rhythmic interval structuring entry, hold, and exit phases of an interface sequence (Thomas & Johnston, Ch. 3). | wiki=Twelve_basic_principles_of_animation
+  - Weight and mass | Tuning duration, inertia, and easing to reflect the visual size and importance of a UI surface (Thomas & Johnston, Ch. 3). | wiki=Mass
+- Animation staging | Camera depth mechanics, pre-production boards, model sheets, and visual presentation in animated filmmaking (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Multiplane_camera
+  - Action-safe area | Inner 90 percent framing rectangle ensuring critical animated movement is never cropped by display overscan (Williams, The Animator's Survival Kit, Ch. 5). | wiki=The_Animator's_Survival_Kit
+  - Bar sheet | Master musical and dialogue breakdown chart translating every beat and syllable into exact frame numbers (Williams, The Animator's Survival Kit, Ch. 5). | wiki=The_Animator's_Survival_Kit
+  - Cross-dissolve | Gradual overlapping fade-out of one shot into the fade-in of the next to indicate a gentle passage of time (Williams, The Animator's Survival Kit, Ch. 5). | wiki=The_Animator's_Survival_Kit
+  - Expression sheet | Curated collection of key facial poses defining how a character conveys joy, anger, surprise, and doubt (Williams, The Animator's Survival Kit, Ch. 5). | wiki=The_Animator's_Survival_Kit
+  - Model sheet | Reference turnaround chart displaying a character's proportions, construction geometry, and key expressions for team consistency (Williams, The Animator's Survival Kit, Ch. 5). | wiki=The_Animator's_Survival_Kit
+  - Multiplane parallax | Layering foreground, midground, and sky artwork on separate depth planes moving at proportional speeds to create 3D depth (Williams, The Animator's Survival Kit, Ch. 5). | wiki=The_Animator's_Survival_Kit
+- Animation styles | Production styles, frame-rate conventions, and visual idioms in 2D, typographic, and motion-graphics animation. | wiki=Limited_animation
+  - Animating on ones | Updating every playback frame for high-velocity UI gestures and smooth direct manipulation (Williams, Animator's Survival Kit, p. 38). | wiki=Frame_rate
+  - Brickfilm | Stop-motion animation genre photographed frame by frame using interlocking plastic construction bricks and minifigures (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Disney_Animation:_The_Illusion_of_Life
+  - Cinemagraph | Still photograph containing a single subtle, smoothly looping region of motion to create a living-image effect (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Cinemagraph
+  - Cutout animation | Stop-motion animation technique using flat characters, props, and scenery cut from paper, card, or digital layers moved frame by frame (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Cutout_animation
+  - Drawn-on-film animation | Cameraless animation technique in which images are painted, scratched, or etched directly onto clear or black motion-picture film stock (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Drawn-on-film_animation
+  - Experimental animation | Non-narrative or formally exploratory animation emphasizing abstract rhythm, texture, and visual movement over conventional storytelling (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Experimental_animation
+  - Full animation | High-frame-rate richly detailed hand-drawn animation animating fluidly on ones and twos with full volume and overlapping action (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Disney_Animation:_The_Illusion_of_Life
+  - Go motion | Stop-motion puppet filming technique using computer-controlled stepper motors to nudge models while the shutter stays open, producing authentic optical motion blur (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Go_motion
+  - Kinetic typography | Animating letterforms, weights, tracking, or baselines dynamically to convey tone, emphasis, and reading hierarchy in motion graphics and hero screens. | wiki=Kinetic_typography
+  - Limited animation | Economical stepped frame timing holding static elements while animating only focal layers (Williams, Animator's Survival Kit, p. 40). | wiki=Limited_animation
+  - Machinima | Real-time animated filmmaking recorded directly inside 3D video-game engines using in-engine cameras and character rigs (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Disney_Animation:_The_Illusion_of_Life
+  - Model animation | Variant of stop motion animation designed to merge with live-action footage to create the illusion for a real-world fantasy sequence (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Model_animation
+  - Motion graphics | Graphic-design-driven animation choreographing typography, logos, data charts, and geometric shapes for title sequences and UI (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Disney_Animation:_The_Illusion_of_Life
+  - Object animation | Stop-motion technique animating everyday rigid non-malleable objects such as tools, coins, or furniture rather than puppets (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Disney_Animation:_The_Illusion_of_Life
+  - Paint-on-glass animation | Direct camera-underneath animation craft brushing and smudging slow-drying oil or glycerine-gouache pigments across backlit glass plates between frames (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Paint-on-glass_animation
+  - Pinscreen animation | Animation technique using a perforated board holding thousands of sliding pins pressed to different depths and side-lit to cast shaded reliefs (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Pinscreen_animation
+  - Puppet animation | Stop-motion filmmaking using articulated wire- or ball-and-socket armature puppets dressed in fabric or silicone on miniature sets (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Disney_Animation:_The_Illusion_of_Life
+  - Replacement animation | Stop-motion technique swapping out pre-sculpted or 3D-printed rigid facial expressions or body phases between individual frames (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Disney_Animation:_The_Illusion_of_Life
+  - Rotoscoping | Tracing live-action film frames onto animation paper or digital layers to anchor complex human anatomy, fabric folds, or realistic movement (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Rotoscoping
+  - Rubber hose animation | Early 1920s-1930s cartoon aesthetic giving characters bendy, jointless limbs that flex like garden hoses for bouncy musical staging (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Rubber_hose_animation
+  - Sand animation | Variant of stop motion which manipulates pictures formed with sand under a imaging to create animation (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Sand_animation
+  - Silhouette animation | Backlit cutout animation style in which flat dark figures are filmed against a glowing translucent background to emphasize bold graphic poses (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Silhouette_animation
+  - Squigglevision | Line-boiling animation style that cycles multiple hand-traced outlines per drawing so stationary contours constantly shimmer with energy (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Squigglevision
+  - Stop motion | Frame-by-frame filmmaking technique in which physical objects are incremented slightly between individual exposures to create the illusion of autonomous motion (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Stop_motion
+  - Strata-cut animation | Stop-motion technique in which a loaf of patterned clay is sliced thin between exposures so its internal cross-sections animate across frames (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Strata-cut_animation
+  - Traditional animation | Hand-drawn frame-by-frame animation workflow in which each pose is drawn on paper or cels and photographed in sequence (Thomas & Johnston, The Illusion of Life, Ch. 1). | wiki=Traditional_animation
+  - Whiteboard animation | Explanatory animation style showing an illustrator's hand sketching sequential diagrams and text on a white surface in sped-up motion (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Whiteboard_animation
+- Animation timing | Animation timing charts, speed/value graphs, time remapping, and frame-stepping cadence. | wiki=Timing_(animation)
+  - Animating on threes | Holding each drawing for three frames (8 drawings per second), used for slow subtle movements or stylized limited animation (Williams, The Animator's Survival Kit, Ch. 2). | wiki=The_Animator's_Survival_Kit
+  - Bouncing ball exercise | Classic introductory animation drill teaching timing, spacing, squash-and-stretch, volume conservation, and energy decay (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+  - Ease-in | Progressively tightening frame spacing as an object decelerates into a resting key pose (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+  - Extreme pose | Primary storytelling key drawing marking the farthest reach or reversal point of an animated action (Williams, The Animator's Survival Kit, Ch. 4). | wiki=Key_frame
+  - Extremes | Drawings marking the farthest points of change in direction, reach, or contact within an action (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+  - Held frame | Repeated stationary drawing sustained over several frames so the audience can register a beat, expression, or reaction (Williams, The Animator's Survival Kit, Ch. 2). | wiki=The_Animator's_Survival_Kit
+  - Hold | Maintaining a single pose stationary across multiple frames so viewers can absorb an expression or gag (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+  - Hook-up | Matching the exact pose, momentum, and screen position across the cut from the last frame of one shot to the first frame of the next (Williams, The Animator's Survival Kit, Ch. 2). | wiki=The_Animator's_Survival_Kit
+  - Inbetweens | Secondary drawings filling the remaining frame intervals between keys and breakdowns according to the timing chart (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+  - Kinetic text stagger | Splitting headlines by word or character to stagger vertical mask reveals and opacity entrances cleanly (Motion Graphics). | wiki=Kinetic_typography
+  - Line boil | Subtle organic quiver of hand-drawn outlines caused by re-tracing a held drawing across three cycling frames (Williams, The Animator's Survival Kit, Ch. 2). | wiki=The_Animator's_Survival_Kit
+  - Overshoot and settle | Traveling slightly past a final resting pose before rebounding gently into stillness to convey momentum (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+  - Pencil test | Rough line-art playback captured before ink and paint so animators can judge timing, weight, and readability early (Williams, The Animator's Survival Kit, Ch. 2). | wiki=The_Animator's_Survival_Kit
+  - Smear | Deliberate single-frame elongated distortion bridging two distant poses to convey blistering speed without strobing (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+  - Spacing chart | Tick-mark timing diagram mapping frame intervals between extremes to control perceived speed (Williams, Animator's Survival Kit, p. 46). | wiki=Animation
+  - Speed graph | Velocity-versus-time curve editor tuning acceleration peaks between animation keyframes (Meyer, Creating Motion Graphics). | wiki=Key_frame
+  - Time remapping | Keyframing playback time non-linearly to create speed ramps, freezes, and reverse motion (Meyer, Creating Motion Graphics). | wiki=Time_stretching
+  - Timing chart | Annotated tick-mark diagram drawn on a keyframe sheet specifying exact fractional spacing for every in-between between two keys (Williams, The Animator's Survival Kit, Ch. 2). | wiki=The_Animator's_Survival_Kit
+  - Value graph | Property-versus-time curve editor visualizing exact spatial easing and overshoot trajectories (Meyer, Creating Motion Graphics). | wiki=Key_frame
+  - Wave principle | Traveling sinusoidal undulation propagating from an anchor point to a free tip in flags, capes, tails, and ribbons (Williams, The Animator's Survival Kit, Ch. 2). | wiki=The_Animator's_Survival_Kit
+  - Whip action | High-energy snap produced when a leading joint halts abruptly and transfers momentum sequentially down a trailing limb (Williams, The Animator's Survival Kit, Ch. 2). | wiki=The_Animator's_Survival_Kit
+  - X-sheet | Vertical frame-by-frame exposure sheet synchronizing dialogue phonemes, camera moves, animation levels, and hold counts (Williams, The Animator's Survival Kit, Ch. 2). | wiki=The_Animator's_Survival_Kit
+- Character rigging | Skeletal deformation, blendshapes, corrective sculpts, and skin weighting systems driving animated character geometry (Williams, The Animator's Survival Kit). | wiki=Skeletal_animation
+  - Skin weighting | Per-vertex influence values binding mesh polygons smoothly across adjacent skeletal joints during deformation (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+- Compositing | Alpha channels, blend modes, track mattes, masks, motion blur, and layered visual effects. | wiki=Compositing
+  - 3D perspective transform | Applying perspective foreshortening and rotateX/Y matrices for card flips and spatial sheets (CSS Transforms; UI Motion). | wiki=3D_projection
+  - Additive blending | Summing foreground and background RGB values directly to composite fire, laser beams, sparks, and light blooms (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+  - Alpha channel | Per-pixel transparency plane governing soft edges, fades, and layered UI compositing (Porter & Duff 1984; UI). | wiki=Alpha_compositing
+  - Alpha mapping | Compositing technique that uses a grayscale mask channel to control per-pixel transparency when layering foreground elements over a background (Thomas & Johnston, The Illusion of Life, Ch. 11). | wiki=Alpha_mapping
+  - Blend modes | Mathematical pixel-combining formulas such as multiply and screen for layered motion effects (CSS Compositing; Motion). | wiki=Blend_modes
+  - Chroma key | Color-difference matting technique isolating a subject filmed against a uniform green or blue screen for background replacement (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+  - Clip-path polygon morph | Interpolating matching polygon vertices on clip-path to create angular diagonal wipes and card reveals (CSS Motion Craft). | wiki=Clipping_path
+  - Clipping path | Vector silhouette restricting visible rendering of an animated layer to a defined region (CSS; SVG Motion). | wiki=Clipping_path
+  - Color cycling | Shifting palette indices over time to animate gradients, glows, or ambient backgrounds cheaply (Digital Motion Graphics). | wiki=Color_cycling
+  - Cryptomatte | Automated ID-matte standard generating anti-aliased, motion-blurred object masks directly from 3D renderers without manual rotoscoping (Williams, The Animator's Survival Kit, Ch. 12). | wiki=The_Animator's_Survival_Kit
+  - Deep image compositing | Compositing workflow storing multiple depth-ordered color and opacity samples per pixel so volumetric and overlapping layers merge accurately without holdout mattes (Thomas & Johnston, The Illusion of Life, Ch. 11). | wiki=Deep_image_compositing
+  - Despill | Color-correction pass removing green or blue chroma-key bounce contamination from foreground edges and semi-transparent hair (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+  - Difference matte | Matting technique subtracting a clean empty background plate from a live shot to isolate moving foreground subjects (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+  - Edge feathering | Applying a narrow Gaussian blur to a matte boundary so composited foregrounds blend organically without hard cutout edges (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+  - Garbage matte | Rough hand-drawn animated polygon mask excluding booms, rigging, and studio edges outside the primary green-screen key region (Williams, The Animator's Survival Kit, Ch. 12). | wiki=The_Animator's_Survival_Kit
+  - Holdout matte | Black-and-white silhouette mask cutting an exact transparent hole in a foreground layer so background elements pass cleanly in front (Williams, The Animator's Survival Kit, Ch. 12). | wiki=The_Animator's_Survival_Kit
+  - Luma key | Luminance-threshold matting technique knocking out pure black or white backgrounds from fire, smoke, or ink elements (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+  - Matte | Grayscale silhouette mask defining which pixels of a foreground layer are revealed or hidden during compositing (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+  - Motion blur | Directional streaking along a velocity vector simulating camera shutter integration on fast motion (Meyer, Creating Motion Graphics). | wiki=Motion_blur
+  - Multiply blend mode | Compositing blend multiplying normalized RGB values together to darken images and integrate drop shadows cleanly (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+  - Over compositing operator | Standard Porter-Duff alpha-blending equation C_out = C_src + C_dst * (1 - alpha_src) placing a premultiplied foreground cleanly over a background (Williams, The Animator's Survival Kit, Ch. 12). | wiki=The_Animator's_Survival_Kit
+  - Overlay blend mode | Contrast-enhancing compositing blend applying Multiply to dark pixels and Screen to light pixels (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+  - Porter-Duff compositing | Algebraic set of twelve source-and-destination alpha-blending operators governing layered graphic composition (Williams, Ch. 11). | wiki=Alpha_compositing
+  - Precomposition | Nesting a group of animated layers into one reusable sub-timeline for unified effects (Meyer, Creating Motion Graphics). | wiki=Compositing
+  - Rotoscope | Frame-by-frame manual spline tracing used to isolate moving live-action subjects when chroma keying is unavailable (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+  - Screen blend mode | Compositing blend inverting, multiplying, and re-inverting RGB channels to brighten highlights and layer lens flares or glows (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+  - Spill suppression | Chroma-key color correction neutralizing green or blue screen reflection halos bouncing onto an actor's hair and wardrobe edges (Williams, The Animator's Survival Kit, Ch. 12). | wiki=The_Animator's_Survival_Kit
+  - Straight alpha | Unpremultiplied RGBA representation storing full RGB color independently of transparency, requiring multiplication before blending (Williams, The Animator's Survival Kit, Ch. 12). | wiki=The_Animator's_Survival_Kit
+  - Track matte | Using one layer's alpha or luminance channel to dynamically mask another moving layer (Meyer, Creating Motion Graphics). | wiki=Matte_(filmmaking)
+  - Z-depth pass | Grayscale distance channel rendered from 3D scenes enabling post-compositing depth-of-field blur, atmospheric fog, and occlusion masks (Williams, The Animator's Survival Kit, Ch. 12). | wiki=The_Animator's_Survival_Kit
+- Dialogue | Lip-sync timing, phonetic mouth shapes, and facial acting beats synchronizing animation with spoken voice tracks (Williams, The Animator's Survival Kit). | wiki=Lip_sync
+  - Bilabial closure | Holding a pressed-lips M, B, or P mouth shape for at least two frames so the consonant reads crisply on screen (Williams, The Animator's Survival Kit). | wiki=Lip_sync
+- Discovery 1934–1936 | Disney studio story, acting, and sweatbox review discoveries during the formative 1934–1936 period (Thomas & Johnston, Ch. 4). | src=https://archive.org/details/TheIllusionOfLifeDisneyAnimation
+  - Sweatbox | Small studio screening room where animators and directors critique pencil tests frame by frame to refine timing and acting (Thomas & Johnston, Ch. 4). | src=https://archive.org/details/TheIllusionOfLifeDisneyAnimation
+- How to Get It on the Screen | Animation camera stands, peg registration, effects animation, and composited optical levels (Thomas & Johnston, The Illusion of Life, Ch. 10). | wiki=Traditional_animation
+  - Background painting | Full-color gouache, watercolor, or digital environment art painted to match layout perspective beneath animated cels (Thomas & Johnston, The Illusion of Life, Ch. 10). | wiki=Traditional_animation
+  - Diffusion glass | Etched or frosted glass plate placed over the animation camera lens to bloom bright backlit effects and highlights (Thomas & Johnston, The Illusion of Life, Ch. 10). | wiki=Traditional_animation
+  - Double exposure | Rewinding film in the animation camera to expose a semi-transparent ghost, reflection, or shadow cel at partial opacity (Thomas & Johnston, The Illusion of Life, Ch. 10). | wiki=Traditional_animation
+  - Ink and paint | Production department tracing cleaned pencil drawings onto clear acetate cels in ink and filling the reverse side with opaque gouache paint (Thomas & Johnston, The Illusion of Life, Ch. 10). | src=https://archive.org/details/TheIllusionOfLifeDisneyAnimation
+  - Multiplane camera | Tall vertical animation camera photographing stacked painted glass layers spaced apart to create true optical parallax depth (Thomas & Johnston, The Illusion of Life, Ch. 10). | src=https://archive.org/details/TheIllusionOfLifeDisneyAnimation
+  - Peg bar | Standardized metal strip with round and elongated pins keeping stacked animation paper and cels in exact registration (Thomas & Johnston, The Illusion of Life, Ch. 10). | wiki=Traditional_animation
+  - Ripple glass | Textured undulating glass sheet slid frame by frame over painted cels to create shimmering underwater reflections (Thomas & Johnston, The Illusion of Life, Ch. 10). | wiki=Traditional_animation
+  - Xerography | Electrostatic transfer process copying an animator's graphite pencil lines directly onto acetate cels without manual hand-inking (Thomas & Johnston, The Illusion of Life, Ch. 10). | src=https://archive.org/details/TheIllusionOfLifeDisneyAnimation
+- Keyframing | Keyframe authoring, tangents, inverse kinematics, rigging hierarchies, and vector/CSS keyframe workflows. | wiki=Key_frame
+  - Additive animation blending | Summing multiple overlapping spring transforms on one layer so rapid taps compound without resetting (Apple Core Animation). | wiki=Animation
+  - Anchor point | Local origin coordinate around which an animated layer rotates, scales, and skews (Meyer, Creating Motion Graphics). | wiki=Pivot_point
+  - FCurve | Function curve plotting how a single animated property, such as position, rotation, or opacity, changes over time between keyframes (Penner, Programming Macromedia Flash MX, Ch. 7). | wiki=FCurve
+  - Ghosting | 3D viewport equivalent of onion skinning rendering semi-transparent wireframe silhouettes of nearby animation frames (Williams, The Animator's Survival Kit, Ch. 4). | wiki=The_Animator's_Survival_Kit
+  - Hold keyframe | Stepped keyframe freezing a property value until the next keyframe without interpolation (Meyer, Creating Motion Graphics). | wiki=Key_frame
+  - IK-FK blending | smooth switching mechanism allowing an animator to pin feet with IK during ground contact and swing freely with FK in air (Williams, The Animator's Survival Kit, Ch. 4). | wiki=The_Animator's_Survival_Kit
+  - Keyframe fill mode | Controlling whether an animated element retains its first or final keyframe styles before and after playback (W3C CSS Animations). | wiki=CSS_animations
+  - Motion path | Visible 3D or 2D trajectory spline drawn in the viewport with per-frame spacing ticks so animators can inspect arcs directly (Williams, The Animator's Survival Kit, Ch. 4). | wiki=The_Animator's_Survival_Kit
+  - Motion path auto-orient | Rotating a moving icon automatically along the tangent angle of its curved flight trajectory (CSS Motion Path). | wiki=CSS_animations
+  - Onion skinning | Translucent overlay displaying adjacent previous and next animation frames simultaneously so animators verify smooth spacing arcs and prevent pops. | wiki=Onion_skinning
+  - Pose-to-pose animation | Animation workflow in which key storytelling poses are blocked out first and breakdowns and in-betweens are filled in afterward (Thomas & Johnston, The Illusion of Life, Ch. 3). | wiki=Pose-to-pose_animation
+  - Quaternion slerp | Spherical linear interpolation between unit quaternions producing smooth shortest-arc 3D rotations free of gimbal lock (Williams, The Animator's Survival Kit, Ch. 4). | wiki=The_Animator's_Survival_Kit
+  - Roving keyframe | Automatically re-timed intermediate keyframe maintaining uniform velocity along a multi-point path (Meyer, Creating Motion Graphics). | wiki=Key_frame
+  - Trim paths animation | Animating start and end percentages of a vector stroke to write lines, logos, and chart series dynamically (Meyer, Creating Motion Graphics). | wiki=SVG
+- Our Procedures | Production artwork levels, cels, registration pegs, field charts, and background pans establishing depth and camera framing before animation (Thomas & Johnston, The Illusion of Life, Ch. 9). | wiki=Traditional_animation
+  - Clean-up animation | Final line-art pass refining rough animator drawings into consistent, model-accurate contours ready for ink and paint (Thomas & Johnston, The Illusion of Life, Ch. 9). | wiki=Traditional_animation
+  - Inbetween drawing | Intermediate transition drawing inserted between keys and breakdowns according to the animator's timing chart (Thomas & Johnston, The Illusion of Life, Ch. 9). | wiki=Traditional_animation
+  - Key drawing | Primary storytelling pose drawn by the lead animator to define the emotional essence of an action (Thomas & Johnston, The Illusion of Life, Ch. 9). | wiki=Traditional_animation
+  - Layout drawing | Detailed staging blueprint combining background perspective, camera field guides, and character scale placement for each shot (Thomas & Johnston, The Illusion of Life, Ch. 9). | wiki=Disney_Animation:_The_Illusion_of_Life
+  - Light table | Backlit translucent animation drawing disc allowing animators to see multiple stacked paper drawings simultaneously (Thomas & Johnston, The Illusion of Life, Ch. 9). | wiki=Disney_Animation:_The_Illusion_of_Life
+  - Overlay cel | Foreground artwork layer placed on top of the character cel so the character passes naturally behind trees, desks, or doorways (Thomas & Johnston, The Illusion of Life, Ch. 9). | wiki=Disney_Animation:_The_Illusion_of_Life
+  - Rough animation | Loose volumetric key drawings establishing acting, timing, and weight before final line clean-up (Thomas & Johnston, The Illusion of Life, Ch. 9). | wiki=Traditional_animation
+  - Story sketch | Loose pinned charcoal or pencil drawing visualizing a single dramatic beat or visual gag during early story development (Thomas & Johnston, The Illusion of Life, Ch. 9). | src=https://archive.org/details/TheIllusionOfLifeDisneyAnimation
+  - Tie-down drawing | Tightened animator rough resolving exact volume, anatomy, and folds so clean-up artists need not guess forms (Thomas & Johnston, The Illusion of Life, Ch. 9). | wiki=Traditional_animation
+- Screen transitions | Navigation-level view transitions, shared-axis motion, modals, accordions, and stateful control transitions. | wiki=Interaction_design
+  - Cover transition | Layered modal transition sliding a new sheet directly over a stationary dimmed underlying screen (Material Design 3, Motion). | src=https://m3.material.io/styles/motion/overview
+  - Dissolve | Gradual overlapping crossfade blending outgoing and incoming frames smoothly across 12 to 48 frames (Material Design 3, Motion). | src=https://m3.material.io/styles/motion/overview
+  - Fade from black | Gradual luminance rise from pure black opening a new act, sequence, or cold-boot UI launch (Material Design 3, Motion). | src=https://m3.material.io/styles/motion/overview
+  - Fade through transition | Fading out an unrelated view and scaling in a new destination when views share no spatial link (Material Design 3 Motion). | wiki=Material_Design
+  - Fade to black | Screen transition that smoothly reduces outgoing interface opacity to a black frame before revealing the incoming destination view (Material Design 3, Motion). | src=https://m3.material.io/styles/motion/overview
+  - Flip transition | 3D perspective rotation around the Y or X axis turning a card over to expose its back-face settings or details (Material Design 3, Motion). | src=https://m3.material.io/styles/motion/overview
+  - Hero animation | Flying a focal media element from a list item into its expanded header position on navigation (Material Design Motion). | wiki=Animation
+  - Iris transition | Circular aperture wipe expanding outward from or contracting inward onto a focal point, classic in silent cinema and cartoons (Material Design 3, Motion). | src=https://m3.material.io/styles/motion/overview
+  - Modal transition | Layered presentation sliding or fading a focused task surface over a dimmed background (Apple HIG Modality). | wiki=Modal_window
+  - Push transition | Directional slide transition where the incoming screen pushes the outgoing screen off-frame along a shared X or Y axis (Material Design 3, Motion). | src=https://m3.material.io/styles/motion/overview
+  - Reveal transition | Inverse of a cover transition sliding the top sheet away to uncover the stationary screen waiting beneath (Material Design 3, Motion). | src=https://m3.material.io/styles/motion/overview
+  - Reversible transition | Designing every entrance animation so its inverse plays naturally when the user cancels or navigates back (Apple HIG Motion; Material 3). | wiki=Material_Design
+  - Shared axis transition | Sliding outgoing and incoming screens along a shared X, Y, or Z axis to reinforce hierarchy (Material Design 3 Motion). | wiki=Material_Design
+  - View Transitions API | Native browser API snapshotting outgoing and incoming DOM states and interpolating shared view-transition-name elements on the compositor (Material Design 3, Motion). | src=https://m3.material.io/styles/motion/overview
+  - Zoom transition | Scale-and-fade Z-axis transition diving directly into a nested folder or pulling back out to a parent grid (Material Design 3, Motion). | src=https://m3.material.io/styles/motion/overview
+- Story | Sequential visual story development using pinned panels, beat boards, and timed reels to plan narrative pacing before animation (Thomas & Johnston, The Illusion of Life, Ch. 12). | wiki=Storyboard
+  - Beat board | Series of key story sketches illustrating the major emotional turning points of a sequence before full storyboarding (Williams, The Animator's Survival Kit, Ch. 5). | wiki=The_Animator's_Survival_Kit
+  - Character turnaround | Orthographic front, three-quarter, side, and back model drawings guaranteeing consistent 3D character volume across animators (Thomas & Johnston, The Illusion of Life, Ch. 12). | wiki=Disney_Animation:_The_Illusion_of_Life
+  - Color script | Complete sequential palette map of small painted thumbnails charting mood, lighting, and color arc across every scene (Thomas & Johnston, The Illusion of Life, Ch. 12). | wiki=Disney_Animation:_The_Illusion_of_Life
+  - Pitch board | Curated storyboard sequence presented aloud by a story artist to directors and writers to sell emotional beats (Thomas & Johnston, The Illusion of Life, Ch. 12). | wiki=Disney_Animation:_The_Illusion_of_Life
+  - Plussing | Disney iterative story practice of elevating an already working gag or emotional beat with a sharper visual payoff (Thomas & Johnston, The Illusion of Life, Ch. 12). | wiki=Storyboard
+  - Story reel | Edited video assembly of storyboard panels cut against scratch voices, sound effects, and music to evaluate story pacing (Thomas & Johnston, The Illusion of Life, Ch. 12). | wiki=Disney_Animation:_The_Illusion_of_Life
+  - Visual development | Pre-production exploration phase establishing world architecture, character design language, surface style, and lighting mood (Thomas & Johnston, The Illusion of Life, Ch. 12). | wiki=Disney_Animation:_The_Illusion_of_Life
+  - Visual gag | Self-explanatory comedic action communicated purely through staging, timing, and silhouette without dialogue (Thomas & Johnston, The Illusion of Life, Ch. 12). | wiki=Storyboard
+- The Follow-up Functions | Post-animation studio departments including checking, ink and paint coordination, camera readiness, and film assembly (Thomas & Johnston, The Illusion of Life, Ch. 12). | src=https://archive.org/details/TheIllusionOfLifeDisneyAnimation
+  - Optical printer | Special-effects re-photography machine combining separately filmed animation elements, mattes, dissolves, and glow passes onto one negative (Thomas & Johnston, The Illusion of Life, Ch. 12). | src=https://archive.org/details/TheIllusionOfLifeDisneyAnimation
+  - Rostrum camera | Vertical stop-motion animation camera mounted on twin columns above a backlit platen that photographs stacked cels frame by frame (Thomas & Johnston, The Illusion of Life, Ch. 12). | src=https://archive.org/details/TheIllusionOfLifeDisneyAnimation
+- Touch gestures | Direct-manipulation touch, swipe, pinch, scroll-snap, and gesture-recognition mechanics. | wiki=Multi-touch
+  - Double-tap to zoom | Rapid dual-tap shortcut animating a viewport smoothly between fit-to-screen and magnified scale (Apple HIG Gestures). | wiki=Multi-touch
+  - Fling velocity | Instantaneous pointer speed at release used to project landing position and spring energy (Apple HIG; Material Design). | wiki=Touchscreen
+  - Gesture threshold | Minimum drag distance or velocity required to commit a swipe action instead of cancelling back (Material Design Gestures). | wiki=Touchscreen
+  - Kinetic scrolling | Inertial momentum scrolling that coasts smoothly after finger lift and decelerates via friction (Apple HIG Gestures). | wiki=Scrolling
+  - Pinch-to-zoom | Two-finger spread or pinch gesture continuously scaling a canvas around the midpoint anchor (Apple HIG Gestures). | wiki=Multi-touch
+  - Rubber-banding | Elastic resistance curve when dragging past a scroll boundary before springing back to the edge (Apple HIG Gestures). | wiki=Animation
+  - Scroll snapping | Locking scroll rest positions cleanly onto card or page boundaries after momentum decay (CSS Scroll Snap; Apple HIG). | wiki=Scrolling
+  - Swipe gesture | Directional horizontal or vertical touch drag triggering dismissal, reveal actions, or paging (Apple HIG Gestures). | wiki=Touchscreen
+  - Swipe to dismiss | Dragging a notification or sheet past a velocity or distance threshold to animate it off-screen (Material Design Gestures). | wiki=Touchscreen
+  - Swipe to go back | Edge-initiated interactive horizontal drag scrubbing the previous screen into view in real time (Apple HIG Navigation). | wiki=Touchscreen
+  - Two-finger rotation gesture | Continuous angular tracking rotating a canvas or photo around the midpoint between two touch points (Apple HIG Gestures). | wiki=Multi-touch
+- UI feedback components | Animated interface feedback widgets, overlays, loaders, and stateful controls in product UI. | wiki=Graphical_widget
+  - Activity indicator | Minimal rotating spoke or arc spinner communicating brief asynchronous wait states without cluttering compact controls (Material Design 3, Motion). | src=https://m3.material.io/styles/motion/overview
+  - Backdrop scrim | Translucent dimming overlay fading behind dialogs and drawers to isolate foreground focus (Material Design 3). | wiki=Modal_window
+  - Checkbox checkmark draw | Animated stroke-dashoffset path drawing a checkmark inside a scaling box on selection (Material Design 3). | wiki=Checkbox
+  - Confetti burst | Brief celebratory particle flourish rewarding milestone completion without blocking interaction (Saffer, Microinteractions). | wiki=Animation
+  - Context menu preview | Press-and-hold peek animation expanding a scaled content preview beside contextual actions (Apple HIG Context Menus). | wiki=Context_menu
+  - Error shake | Short damped horizontal oscillation signaling invalid input such as a rejected passcode (Apple HIG; Saffer). | wiki=Animation
+  - Indeterminate progress indicator | Continuously looping linear or circular spinner signaling active background work when total completion time is unknown (Material Design 3, Motion). | src=https://m3.material.io/styles/motion/overview
+  - Micro-interaction | Single-purpose contained UI animation, such as a heart-like burst or toggle thumb morph, rewarding a discrete user action (Material Design 3, Motion). | src=https://m3.material.io/styles/motion/overview
+  - Pressed state | Immediate tactile scale-down or ripple feedback confirming pointer or touch contact (Material Design States). | wiki=Button_(computing)
+  - Ripple effect | Radial ink wave expanding from the exact touch origin across a button or list surface (Material Design States). | wiki=Material_Design
+  - Shimmer animation | Soft horizontal luminance sweep across skeleton placeholders indicating active loading (Material Design). | wiki=Animation
+  - Shimmer effect | Gentle moving luminance highlight sweeping across skeleton placeholders to signify live background loading (Material Design 3, Motion). | src=https://m3.material.io/styles/motion/overview
+  - State layer | Semi-transparent foreground tint overlay (hover 8%, focus 10%, press 10%, drag 16%) communicating interactive state on any surface (Material Design 3, Motion). | src=https://m3.material.io/styles/motion/overview
+  - Throbber | Compact looping spinner signaling active background work when total duration is unknown (Apple HIG Progress Indicators). | wiki=Throbber
+  - Toast notification | Transient non-blocking status banner sliding in briefly and auto-dismissing after feedback (Material Design; Apple HIG). | wiki=Pop-up_notification
+  - Toggle animation | Thumb translation, stretch, and track color crossfade confirming binary switch state changes (Apple HIG; Material Design). | wiki=Switch
+  - Tooltip reveal | Delayed micro-fade presenting contextual label text on hover or keyboard focus without clutter (Apple HIG; Material Design). | wiki=Tooltip
+- Walks | Bipedal and quadrupedal locomotion cycles, contact-down-passing-up mechanics, and weight-shift gaits in character animation (Williams, The Animator's Survival Kit, Ch. 4). | wiki=Walk_cycle
+  - Arm swing | Pendular opposing sweep of the arms balancing leg momentum with elbow drag and wrist follow-through (Williams, The Animator's Survival Kit). | wiki=Walk_cycle
+  - Cadence | Number of steps per second in a walk or run cycle, setting the rhythmic tempo of character locomotion (Williams, The Animator's Survival Kit, Ch. 4). | wiki=The_Animator's_Survival_Kit
+  - Canter gait | Asymmetric three-beat quadruped gait with a brief suspension phase between a leading front leg and trailing hind push (Williams, The Animator's Survival Kit, Ch. 4). | wiki=The_Animator's_Survival_Kit
+  - Contact position | Walk-cycle keyframe where the forward heel strikes the floor at maximum leg extension while the trailing toe pushes off (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+  - Contra-body movement | Opposing counter-rotation of the ribcage against the pelvis during walking and running to maintain directional balance (Williams, The Animator's Survival Kit, Ch. 4). | wiki=The_Animator's_Survival_Kit
+  - Counteraction | Opposing horizontal twist of hips and shoulders during a walk cycle maintaining natural angular balance (Williams, The Animator's Survival Kit). | wiki=Walk_cycle
+  - Cycle stagger | Offsetting the starting frame of identical background walk cycles so crowds move independently without robotic unison (Williams, The Animator's Survival Kit, Ch. 4). | wiki=The_Animator's_Survival_Kit
+  - Foot plant | Pinning a supporting foot strictly stationary on the ground plane across consecutive frames to prevent skating (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+  - Gallop gait | High-speed four-beat quadruped gait featuring extended airborne suspension and dramatic spine flexion and extension (Williams, The Animator's Survival Kit, Ch. 4). | wiki=The_Animator's_Survival_Kit
+  - Heavy walk | Slow-cadence walk cycle characterized by wide stance, deep recoil squash, long contact holds, and weighty arm drag (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+  - Heel strike | Contact frame where the leading foot's heel touches the ground first while the trailing toe pushes off behind (Williams, The Animator's Survival Kit). | wiki=Walk_cycle
+  - Limp walk | Asymmetric walk cycle favoring one injured leg with shortened stride, quick transfer, and pronounced shoulder drop (Williams, The Animator's Survival Kit). | wiki=The_Animator's_Survival_Kit
+  - Pelvic tilt | Side-to-side hip drop toward the unsupported swinging leg during the passing phase of a human stride (Williams, The Animator's Survival Kit). | wiki=Walk_cycle
+  - Pelvis tilt | Lateral rocking of the hips as weight shifts onto the planted leg during a walk cycle, counter-tilted by the shoulders (Williams, The Animator's Survival Kit, Ch. 4). | wiki=The_Animator's_Survival_Kit
+  - Shuffle walk | Low-energy dragged-foot walk cycle with minimal vertical head bob and short timid stride intervals (Williams, The Animator's Survival Kit). | wiki=Walk_cycle
+  - Sneak cycle | Exaggerated tiptoe walk cycle with high-lifted knees, delayed foot placement, and leaning torso conveying stealth (Williams, The Animator's Survival Kit). | wiki=Walk_cycle
+  - Stomp walk | Heavy angry walk cycle slamming flat feet straight down on contact with sharp body recoil and clenched fists (Williams, The Animator's Survival Kit). | wiki=Walk_cycle
+  - Stride length | Horizontal distance covered between successive heel strikes of opposite feet, governing perceived speed and energy (Williams, The Animator's Survival Kit). | wiki=Walk_cycle
+  - Strut walk | Cocky chest-forward walk cycle with pronounced backward spine lean, snapping knees, and exaggerated arm swagger (Williams, The Animator's Survival Kit). | wiki=Walk_cycle
+  - Tiptoe walk | Delicate high-arch stealth walk balancing weight exclusively on the balls of the feet with lifted knees (Williams, The Animator's Survival Kit). | wiki=Walk_cycle
+  - Trot gait | Two-beat diagonal quadruped gait in which opposite front and back legs strike the ground together (Williams, The Animator's Survival Kit, Ch. 4). | wiki=The_Animator's_Survival_Kit
