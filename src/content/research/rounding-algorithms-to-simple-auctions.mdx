@@ -1,0 +1,169 @@
+---
+title: 'Bring a rule for settling conflicts, get a simple auction with the same guarantee'
+description: 'Computer science has good rules for dividing many items among people whose wishes collide, as long as everybody is honest. A whole family of these rules can be turned into auctions with short bids that keep the same share of the best outcome at every equilibrium, minus a loss as small as you like. The seller does not need to know how values are distributed. With the paper and the programs that check its numbers.'
+published: '2027-01-01'
+assessed: '2027-01-01'
+claim: 'Let bidders have independent private valuations in $[0,1]$. Suppose a randomized rounding uses only the realised requests, the table of average requests and its own coins, and leaves each bidder at least a share $b$ of the value of its request. Then for every $0 < d \le 1$ there is a randomized one-shot auction with $2^{\mathrm{poly}(n,m,1/d)}$ bids per bidder, voluntary participation and at most $d/3$ of outside money, which does not depend on the prior and whose expected welfare is at least $b\,\mathrm{OPT} - d$ at every $\varepsilon$-approximate Bayes-Nash equilibrium, for an explicit $\varepsilon = 1/\mathrm{poly}(n,m,1/d)$. For bidders with MPH-2 valuations this gives $(1-e^{-2})/2 = 0.4323\ldots$, and no larger constant is possible for all numbers of bidders at once, unless payoffs are exponentially large compared with $\varepsilon$.'
+limitation: 'AI agents found and checked the proofs. No person has reviewed them and nothing here is peer reviewed. The tolerance $\varepsilon$ is tiny: about $2\cdot10^{-36}$ for two bidders, ten items and $d = 0.1$. The auctions are randomized, lose an additive $d$ and may need a little outside money. The bidders must know how the values of the others are distributed, and types must be independent. This shows what is possible in principle and is no auction to run tomorrow.'
+area: 'Mechanism design'
+figure:
+  src: '/research/rounding-algorithms-to-simple-auctions/shares.svg'
+  alt: 'Bars for bidders who value groups of up to two, three, four and five items more than the single items. First-price auctions are proved to guarantee 30.7, 18.9, 13.7 and 10.7 percent of the optimum. The new auction is proved to guarantee 43.2, 31.1, 23.7 and 19.1 percent. The limit for simple auctions is 43.2, 31.7, 24.5 and 19.9 percent.'
+  caption: 'Bidders for whom items can be worth more together. Blue: what the new auction guarantees at every equilibrium, up to an additive loss as small as you like. Dashed: no simple auction can promise more to every number of bidders. Grey: the best proof so far for first-price auctions, which may really do better.'
+order: 14
+---
+import Figure from '../../components/Figure.astro'
+import PaperViewer from '../../components/PaperViewer.astro'
+import ResearchBibliography from '../../components/ResearchBibliography.astro'
+
+Say you have to divide a hundred items among ten people, and everybody tells you honestly what every bundle is worth to them.
+There is a standard way to do it well.
+Let each person ask for a random bundle, chosen so that no item is asked for more than once on average.
+Some requests will still collide, so you need a rule that settles the conflicts.
+Good rules leave everybody, on average, at least a fixed share of what they asked for: three quarters, say.
+This second step is called rounding, and a lot is known about how large the share can be.
+
+In an auction nobody is obliged to be honest.
+The paper below shows that for a whole family of rounding rules this costs nothing.
+Each of them turns into an auction with short bids that keeps the same share of the best possible outcome, at every equilibrium, minus a loss you can make as small as you like.
+The seller does not need to know how the values are distributed, only how large they can get.
+
+AI agents in my lab found the proofs and other AI agents tried to break them.
+No person has checked the mathematics yet, so read this as a claim with its complete proof attached.
+
+## Which rules qualify
+
+The rule may look at three things: what people ask for, a table that says how often each person asks for each item on average, and its own coin flips.
+It may not look at what the items are worth to people, because nobody in an auction can check that.
+And it has to promise something to each person, not only to the group as a whole.
+
+That last condition excludes many algorithms, and so does the one about averages.
+But some of the best known rules pass, among them one by Uriel Feige and Jan Vondrák from 2010 [[3]](#ref-3).
+
+## How you get honest averages out of bidders
+
+The seller does not know the table of averages.
+The bidders do, and they have reasons to lie about it.
+The auction uses three devices.
+
+- **One bidder sets the prices.** It is paid for raising the price of an item that too many people ask for. So at these prices demand fits supply.
+- **A neighbour guesses and bets.** Everybody announces their averages. A neighbour guesses them too, pays a small fine for a wrong guess, and may place a bet that the requests do not match the announcement. The best bet wins exactly the probability with which a request would have to be changed to match. So stakes a little larger than the values are enough to keep everybody close to what they announced.
+- **The announcements are rounded at random.** Otherwise somebody could hide a message in the last digits.
+
+The guess never changes what the guesser wins, so there is nothing to gain from a wrong one.
+
+## What comes out
+
+**Two people who know each other's values.**
+If extra items lose value as you collect more, the auction reaches $13/17 \approx 76.5\%$ of the best outcome, and bidders may stay out.
+In the same setting first-price auctions can get stuck at $75\%$ [[4]](#ref-4).
+
+**Many people, few rivals.**
+Suppose there may be a thousand bidders, but for each item at most two of them could ever want it.
+Then the auction reaches $75\%$, for the large class of values called XOS.
+It does not need to know who the two are.
+A small fee for every requested item does the work: it keeps the others from asking for things they don't want.
+For honest bidders, and with the two known, this number was already published [[5]](#ref-5).
+First-price auctions can fall below $73.35\%$ here.
+
+**Items that are worth more together.**
+A left shoe is worth little without the right one.
+For such values the known guarantees are much weaker.
+When the extra value comes from pairs, the auction reaches $43.2\%$ for any number of bidders.
+No simple auction can promise a larger share to crowds of every size, unless its payments may become exponentially large.
+
+<Figure src="/research/rounding-algorithms-to-simple-auctions/shares.svg" alt="Bars for bidders who value groups of up to two, three, four and five items more than the single items. First-price auctions are proved to guarantee 30.7, 18.9, 13.7 and 10.7 percent; the new auction 43.2, 31.1, 23.7 and 19.1 percent; the limit is 43.2, 31.7, 24.5 and 19.9 percent." caption="Blue: what the new auction guarantees at every equilibrium, up to an additive loss. Dashed: no simple auction can promise more to every number of bidders. Grey: the best proof so far for first-price auctions. They may do better, so the gap between grey and blue is a gap between proofs." />
+
+The values for groups of three and more rest on a computation in ordinary double precision.
+The one for pairs was confirmed with interval arithmetic, which keeps track of every rounding error.
+
+## What was known before
+
+The idea of carrying a rounding rule into an auction belongs to Paul Dütting, Thomas Kesselheim and Éva Tardos [[1]](#ref-1).
+In their auctions bidders report all their values, and the guarantee loses a further constant factor.
+Their result also covers more problems and more kinds of equilibrium than this one.
+
+A design that works without knowing the distribution is not new either.
+In 1999 Jaewon Choi and Taesung Kim described a mechanism for public projects that uses only what the participants report, and that decides efficiently at all undominated Bayesian equilibria [[2]](#ref-2).
+And the number $(1-e^{-2})/2$ is known from matchings in random graphs [[6]](#ref-6).
+
+What seems to be new is the combination: short bids, no knowledge of the distribution, every approximate equilibrium, and no constant factor lost.
+The search for earlier work cannot exclude that somebody in economics has done this under another name.
+If you know of one, please say so.
+
+## Why you would not run it
+
+"Every equilibrium" here includes approximate ones, where nobody can gain more than a tiny amount by changing their bid.
+For two bidders, ten items and a loss of $0.1$, that amount is about $2\cdot10^{-36}$.
+No real bidder notices such a sum.
+Somebody has to be ready to put in a little money, and bidders sometimes pay for requests that are not served.
+The theorem says what short bids can do in principle.
+
+## What you can build on it
+
+If you design algorithms, you can now ignore incentives for this kind of problem.
+Find a rule that sees only averages and gives everybody a share $b$, for any kind of values, and the theorem hands you the auction.
+The programs that checked the numbers are in [the repository](https://github.com/tangle-discovery/auctions-and-mediators), and two of them compute the share of one such rule.
+
+These questions are open:
+
+- **New rules.** Which other kinds of values have a good rule that sees only averages?
+- **Exactly two bidders.** When pairs of items are worth more together, the best share for two bidders lies between $1/2$ and $7/12$. Where?
+- **Larger groups.** For groups of three the auction reaches $31.1\%$ and the limit is $31.7\%$. Close the gap.
+- **First-price auctions.** What do they really guarantee when pairs are worth more? The published bounds are $30.7\%$ and $63.2\%$.
+- **More than averages.** Feige's rule for subadditive values [[7]](#ref-7) needs more than the table. Which other facts about a request can a neighbour police with a short bid?
+- **Few rivals, on average.** If two people want an item only on average, this auction can fall to $73.1\%$. Can another one do better?
+- **Money.** Can it work with no outside money, and can bidders pay only for what they receive?
+- **Tolerance.** How much larger can that $10^{-36}$ become?
+
+The paper lists nine.
+
+## What to attack first
+
+Start with the bets, Lemma 18, and with Step 7 of the proof, which uses them from both sides: everything else leans on these two.
+Then try Theorem 7, where a fee keeps bidders from asking for things they do not want.
+The comparison with first-price auctions is between worst cases.
+On many instances a first-price auction does better.
+
+## How it was found
+
+My lab runs AI agents on open research questions.
+The agents that looked for mistakes had written none of what they read.
+
+Eight of them read this work, one after another or side by side.
+The first three read versions in which everybody had to take part and fines were large.
+They found no gap in the main proofs, but a sketched extension did not work and was dropped.
+Another agent then found the auctions in which bidders may stay out.
+The fourth referee found one false sentence next to the proofs.
+The fifth pointed out that the rule for few rivals had been published before, and proposed the limits.
+The sixth repaired one of them, and found how to do without knowing who wants what.
+The seventh showed that the fee is needed: without it, the same auction can fall to about $68\%$.
+The eighth read the whole paper, found no gap in a proof and two false sentences outside them, and asked for four credits that were missing.
+All of this is corrected.
+Nobody has refereed the text after these last changes.
+
+The complete records of these agents will follow in [the repository](https://github.com/tangle-discovery/auctions-and-mediators/tree/main/conversations/rounding).
+
+## The paper
+
+The main result is Theorem 2.
+Two bidders who know each other's values are Corollary 6, few rivals Theorem 7, items worth more together Corollary 11, and the limit for all simple auctions Theorem 16.
+
+<PaperViewer
+  src="/research/rounding-algorithms-to-simple-auctions/paper.pdf"
+  tex="/research/rounding-algorithms-to-simple-auctions/paper-src.tar.gz"
+  title="From Rounding Algorithms to Simple Auctions at Every Equilibrium"
+  pages={29}
+/>
+
+It follows [a first paper on simple auctions](/research/simple-auctions-every-equilibrium/), which has the exact limit for XOS bidders and the bad equilibria of first-price auctions.
+
+<ResearchBibliography entries={[
+  { authors: 'P. Dütting, T. Kesselheim and É. Tardos', title: 'Algorithms as Mechanisms: The Price of Anarchy of Relax and Round', publication: 'Mathematics of Operations Research 46(1), 2021, pages 317-335. Oblivious rounding keeps price-of-anarchy bounds up to a constant factor.', url: 'https://doi.org/10.1287/moor.2020.1058', doi: '10.1287/moor.2020.1058' },
+  { authors: 'J. Choi and T. Kim', title: 'A Nonparametric, Efficient Public Good Decision Mechanism: Undominated Bayesian Implementation', publication: 'Games and Economic Behavior 27(1), 1999, pages 64-85. Described here from its abstract.', url: 'https://doi.org/10.1006/game.1998.0663', doi: '10.1006/game.1998.0663' },
+  { authors: 'U. Feige and J. Vondrák', title: 'The Submodular Welfare Problem with Demand Queries', publication: 'Theory of Computing 6(11), 2010, pages 247-290. The rules behind 13/17 and 3/4.', url: 'https://theoryofcomputing.org/articles/v006a011/' },
+  { authors: 'G. Christodoulou, A. Kovács, A. Sgouritsa and B. Tang', title: 'Tight Bounds for the Price of Anarchy of Simultaneous First Price Auctions', publication: 'arXiv:1312.2371, 2013. Theorem 3.4.', url: 'https://arxiv.org/abs/1312.2371' },
+  { authors: 'G. Christodoulou, E. Koutsoupias, A. Kovács and I. Vlachos', title: 'The Communication Complexity of Combinatorial Auctions in Graphs', publication: 'STACS 2026, LIPIcs 364, pages 27:1-27:20. Theorems 26 and 27: the same number for honest bidders when it is known who wants what.', url: 'https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.STACS.2026.27', doi: '10.4230/LIPIcs.STACS.2026.27' },
+  { authors: 'G. Guruganesh and E. Lee', title: 'Understanding the Correlation Gap for Matchings', publication: 'FSTTCS 2017, LIPIcs 93, pages 32:1-32:15.', url: 'https://arxiv.org/abs/1710.06339', doi: '10.4230/LIPIcs.FSTTCS.2017.32' },
+  { authors: 'U. Feige', title: 'On Maximizing Welfare When Utility Functions Are Subadditive', publication: 'SIAM Journal on Computing 39(1), 2009, pages 122-142.', url: 'https://doi.org/10.1137/070680977', doi: '10.1137/070680977' },
+]} />
