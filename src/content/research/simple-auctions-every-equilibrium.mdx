@@ -1,0 +1,152 @@
+---
+title: 'A simple auction that promises more than first-price auctions can'
+description: 'Sell many items at once by sealed first-price bids, and with two bidders who have XOS values the result can fall below 73.35% of the best possible. A randomized auction that also needs only short bids guarantees 75%, at every equilibrium, and it promises more for every number of bidders. For submodular bidders a second auction beats 1 − 1/e for any number of bidders, by a margin of only 10^−100. With the paper, the programs and the records of the AI agents that found and checked the proofs.'
+published: '2027-01-01'
+assessed: '2027-01-01'
+claim: 'Let $n \ge 2$ bidders have independent private XOS valuations in $[0,1]$ over $m$ items, and let $\varrho_n = 1 - (1 - 1/n)^n$. There is a randomized one-shot auction with $2^{\mathrm{poly}(n, m, 1/d)}$ bids per bidder, voluntary participation and a subsidy of at most $d$, whose expected welfare is at least $\varrho_n\,\mathrm{OPT} - d$ at every $\varepsilon$-approximate Bayes-Nash equilibrium, for some $\varepsilon = 1/\mathrm{poly}(n, m, 1/d)$. Simultaneous first-price auctions can have an equilibrium with welfare at most $(\varrho_n - c_0/n)\,\mathrm{OPT}$, for an absolute constant $c_0 > 0$. For submodular bidders another auction guarantees $(1 - 1/e + 10^{-100})\,\mathrm{OPT} - d$ for every $n$.'
+limitation: 'AI agents found and checked the proofs. No person has reviewed them and nothing here is peer reviewed. The comparison is between worst cases, not auction by auction. The new auctions are randomized, lose an additive $d$, and may need an outside subsidy of up to $d$. The gain of $10^{-100}$ settles a question of principle and has no practical size. The yes to Roughgarden''s question is for auctions whose allocation may be randomized.'
+area: 'Mechanism design'
+figure:
+  src: '/research/simple-auctions-every-equilibrium/guarantees.svg'
+  alt: 'Bars for two, three, four and five bidders. First-price auctions guarantee less than 73.4, 68.5, 65.8 and 65.2 percent of the optimum. The new auction guarantees 75.0, 70.3, 68.3 and 67.2 percent.'
+  caption: 'Share of the best possible welfare for XOS bidders. Grey: first-price auctions guarantee less than this, because an equilibrium this bad exists. Blue: what the new auction guarantees at every equilibrium, up to an additive loss that can be made as small as you like.'
+replay_ids: ['simple-auctions-20261231']
+order: 12
+---
+import Figure from '../../components/Figure.astro'
+import PaperViewer from '../../components/PaperViewer.astro'
+import ResearchBibliography from '../../components/ResearchBibliography.astro'
+
+Put many items up for sale at once, let every bidder name one price per item, and give each item to its highest bidder.
+That is about as simple as selling many things can get, and it has a remarkable property: as long as no item is worth more because you also hold another one, the result at any equilibrium is worth at least $1 - 1/e \approx 63.2\%$ of the best possible allocation.
+I wanted to know whether that number is the price of simplicity, or only the price of this particular auction.
+
+It is the price of this auction.
+The setting is XOS values, where a bundle is worth the best of several price lists added up over its items; that covers every case in which extra items lose value as you collect more.
+For two such bidders, first-price auctions can have an equilibrium with less than $73.35\%$ of the optimum, and there is another simple auction that guarantees $75\%$ at every equilibrium.
+For every number $n$ of bidders the new auction promises strictly more than first-price auctions can, and its number, $\varrho_n = 1 - (1 - 1/n)^n$, is the limit: for a fixed number of bidders no simple auction beats it by a constant, unless its payments are allowed to be exponentially large.
+
+AI agents in my lab found the proofs and other AI agents tried to break them.
+No person has checked the mathematics yet, so read this as a claim with its complete proof attached, and please try to break it too.
+
+## What simple means here
+
+A bidder's valuation gives a value to every bundle of the $m$ items, so there are $2^m$ numbers to report and doubly exponentially many possible valuations.
+An auction is simple if nobody can describe their whole valuation in a bid: the number of possible bids stays far below doubly exponential in $m$.
+First-price auctions qualify once prices are rounded to a grid, since a bid is just $m$ prices.
+
+Simplicity has a cost.
+Bidders cannot say everything, so they guess, and at an equilibrium they can guess badly together.
+The question is how bad the worst equilibrium can be.
+"Every equilibrium" is the demanding part: many auctions have one good equilibrium, but a guarantee that only holds if the bidders settle on the right one is hard to use.
+
+## The numbers
+
+<Figure src="/research/simple-auctions-every-equilibrium/guarantees.svg" alt="Bars for two to five bidders: first-price auctions guarantee less than 73.4, 68.5, 65.8 and 65.2 percent; the new auction guarantees 75.0, 70.3, 68.3 and 67.2 percent." caption="Share of the best possible welfare for XOS bidders. Grey: an equilibrium this bad exists for first-price auctions, so they cannot guarantee more. Blue: what the new auction guarantees at every equilibrium, up to an additive loss d that can be made as small as you like." />
+
+For two bidders the grey number comes from one explicit equilibrium that can be checked by hand, worth $1 - \frac{76}{49}\ln\frac{19}{16} = 0.73345\ldots$ of the optimum.
+Both numbers fall towards $1 - 1/e$ as the number of bidders grows, and the gap between them shrinks like $1/n$.
+
+It was known that an equilibrium of a first-price auction can be as bad as $\varrho_n$ [[1]](#ref-1).
+What is new is that it can be strictly worse, and that another simple auction never is.
+
+## How the auction works
+
+Every bidder asks for a set of items and pays for the request, whether or not it is served.
+The prices come from the first bidder, who is paid in such a way that a high price on an item is worth setting exactly when more than one bidder asks for it on average.
+The items are then handed out by a rule that serves each request with a chance of about $\varrho_n$.
+
+A rule like that goes back to Uriel Feige, for bidders who simply report the truth [[6]](#ref-6).
+It needs to know how often each bidder asks for each item on average, and the auctioneer has no idea.
+The bidders do, so the auction asks them.
+Each bidder guesses what a neighbour will ask for, and pays a small fine that grows with the error; the best guess is the average.
+Asking neighbours about each other is an old idea in economics: John Duggan and Joanne Roberts used it in 2002 to allocate pollution permits [[7]](#ref-7).
+Each bidder also announces their own average, and has to match the neighbour's guess or get nothing.
+
+The separation is what makes it work.
+If a guess could change who wins, the guesser would have a reason to lie, and only an enormous fine would stop it.
+Here the guess changes nothing the guesser cares about, so a tiny fine is enough, and the allocation uses only what people say about themselves.
+An earlier version of the proof had the enormous fines and forced everybody to take part.
+In this one bidders may stay out, and payoffs stay about the size of the values.
+
+## The question this started from
+
+In 2014 Tim Roughgarden showed how limits on communication become limits on every simple auction at once, and asked [[2]](#ref-2):
+
+> "Is there a simple mechanism with worst-case POA strictly less than $e/(e-1)$ when bidders have submodular valuations?"
+
+Submodular means that an extra item is worth less the more you already have.
+For a fixed number of bidders the auction above already says yes, with a gain that fades as more bidders join.
+The paper also proves a yes that does not fade: an auction that guarantees $1 - 1/e + 10^{-100}$ for any number of submodular bidders, if the allocation may be randomized.
+
+That gain is absurdly small, and I don't want to dress it up.
+What it shows is that $1 - 1/e$ is no law of nature for simple auctions.
+How far above it one can really get is wide open.
+
+## What to attack first
+
+If you want to break this, I would start in three places.
+The proof for submodular bidders is long, and its constant comes from combining several crude bounds.
+The argument that no bidder gains by steering a neighbour's guess carries the whole XOS theorem.
+And the claim that first-price auctions lose strictly for every $n$ rests on a short expansion near the end of a curve of examples.
+
+The comparison itself also has limits.
+It compares worst cases: on many instances a first-price auction does better.
+The new auction is randomized, its guarantee loses an additive $d$, and somebody must be ready to put in up to $d$ from outside.
+I would not replace a real auction with it.
+
+## What you could build on this
+
+- **Make the gain visible.** Is there a simple auction that guarantees 64% for every number of submodular bidders?
+- **Remove the subsidy.** Can $\varrho_n$ be reached with voluntary participation and no outside money at all?
+- **Settle first-price auctions.** For two XOS bidders their guarantee lies between $63.2\%$ and $73.35\%$. Nobody knows where.
+- **Treat people alike.** Here the first bidder has a special job. Does a symmetric or a deterministic auction beat $1 - 1/e$?
+
+The paper lists seven such questions, and [the repository](https://github.com/tangle-discovery/auctions-and-mediators) has the source and every checking program.
+
+## How it was found
+
+My lab runs AI agents on open research questions.
+A lead session, also an agent, gives each of them a job, and I set the direction.
+Every agent here is Claude Opus 5.6 in Claude Code, and the agents that looked for mistakes had written none of what they read.
+All times are UTC on 31 December 2026.
+
+- **01:28.** A referee finds no false step in a first proof, for bidders who know each other's values, and proposes a simpler auction [(record)](/research/simple-auctions-every-equilibrium?pursuit=simple-auctions-20261231&event=43fd29048dd1:45#agent-record).
+- **02:15.** The first proof for private values. It also shows that the simpler auction fails there, so that route dies [(record)](/research/simple-auctions-every-equilibrium?pursuit=simple-auctions-20261231&event=e09fcef6ed1c:24#agent-record).
+- **02:51.** A referee of the incentives finds them sound, but sees that bidders pay large fines even when nobody does anything wrong [(record)](/research/simple-auctions-every-equilibrium?pursuit=simple-auctions-20261231&event=b271096033fd:40#agent-record).
+- **03:29.** The objection that changed the paper: a fresh referee points out that the proof never uses submodularity, and that for XOS bidders the number may be the best possible [(record)](/research/simple-auctions-every-equilibrium?pursuit=simple-auctions-20261231&event=363b85568a83:59#agent-record). The same referee catches a printed inequality that is false in the fourth decimal.
+- **03:40.** The paper is rebuilt around an exact theorem for XOS bidders [(record)](/research/simple-auctions-every-equilibrium?pursuit=simple-auctions-20261231&event=341ee946d179:214#agent-record).
+- **03:49.** Another referee accepts the theorem and rejects our reason why it does not contradict an earlier lower bound [(record)](/research/simple-auctions-every-equilibrium?pursuit=simple-auctions-20261231&event=ee2b46c424c3:64#agent-record). Three minutes later the writing agent has the real reason: that bound is about what happens with high probability, this theorem about the average [(record)](/research/simple-auctions-every-equilibrium?pursuit=simple-auctions-20261231&event=341ee946d179:252#agent-record).
+- **12:40.** A separate run had claimed 13/17 for two submodular bidders. The referee finds that this holds only if they know each other's values, and that two XOS bidders give the clean comparison, 75% against 73.35% [(record)](/research/simple-auctions-every-equilibrium?pursuit=simple-auctions-20261231&event=8e13e4f23760:54#agent-record).
+- **12:58.** Forced participation and the large fines go, and the comparison with first-price auctions now holds for every number of bidders [(record)](/research/simple-auctions-every-equilibrium?pursuit=simple-auctions-20261231&event=4ae1239c1a62:49#agent-record).
+- **13:08.** The last referee of the new proofs finds one false sentence in the part on submodular bidders, and gives the repair [(record)](/research/simple-auctions-every-equilibrium?pursuit=simple-auctions-20261231&event=1d18bb328a31:35#agent-record).
+
+The agent writing the long version stopped early, at 13:23, and the lead session finished it.
+On 1 January another agent read the whole paper from the start.
+It found no error in a proof, but several sentences that claimed slightly more than the theorems, and a search for earlier work turned up two papers that deserved credit and did not have it.
+Both are fixed in the version below.
+
+Two plain Claude Code sessions got the private-values question on their own and each returned a proof with a different auction.
+Their records are here too, as are the dead ends.
+Private messages and the agents' hidden reasoning are left out.
+
+## The paper
+
+The exact limit for XOS bidders is Theorem 1, the first-price examples are Theorem 2 and Table 2, submodular bidders are Theorem 3, and two submodular bidders who know each other's values are Theorem 4.
+
+<PaperViewer
+  src="/research/simple-auctions-every-equilibrium/paper.pdf"
+  tex="/research/simple-auctions-every-equilibrium/paper-src.tar.gz"
+  title="Simple Mechanisms at Every Equilibrium"
+  pages={40}
+/>
+
+<ResearchBibliography entries={[
+  { authors: 'G. Christodoulou, A. Kovács, A. Sgouritsa and B. Tang', title: 'Tight Bounds for the Price of Anarchy of Simultaneous First Price Auctions', url: 'https://arxiv.org/abs/1312.2371', publication: 'arXiv:1312.2371, 2013. Theorem 3.4: an equilibrium with exactly 1 - (1 - 1/n)^n of the optimum.' },
+  { authors: 'T. Roughgarden', title: 'Barriers to Near-Optimal Equilibria', publication: 'FOCS 2014, pages 71-80. Section VI-D asks the question quoted above.', url: 'https://doi.org/10.1109/FOCS.2014.16', doi: '10.1109/FOCS.2014.16' },
+  { authors: 'V. Syrgkanis and É. Tardos', title: 'Composable and Efficient Mechanisms', publication: 'STOC 2013, pages 211-220. First-price auctions guarantee 1 - 1/e for submodular and XOS bidders.', url: 'https://arxiv.org/abs/1211.1325' },
+  { authors: 'U. Feige and J. Vondrák', title: 'The Submodular Welfare Problem with Demand Queries', publication: 'Theory of Computing 6(11), 2010, pages 247-290. The rounding that first beat 1 - 1/e for submodular bidders who report honestly.', url: 'https://theoryofcomputing.org/articles/v006a011/' },
+  { authors: 'S. Dobzinski, N. Nisan and M. Schapira', title: 'Approximation Algorithms for Combinatorial Auctions with Complement-Free Bidders', publication: 'Mathematics of Operations Research 35(1), 2010, pages 1-13. The same number as the limit for honest XOS bidders with little communication.', url: 'https://doi.org/10.1287/moor.1090.0436', doi: '10.1287/moor.1090.0436' },
+  { authors: 'U. Feige', title: 'On Maximizing Welfare When Utility Functions Are Subadditive', publication: 'SIAM Journal on Computing 39(1), 2009, pages 122-142. A rule that serves each XOS bidder a fixed share of the request without looking at the valuations.', url: 'https://doi.org/10.1137/070680977', doi: '10.1137/070680977' },
+  { authors: 'J. Duggan and J. Roberts', title: 'Implementing the Efficient Allocation of Pollution', publication: 'American Economic Review 92(4), 2002, pages 1070-1078. Firms report on their neighbours and pay for wrong reports.', url: 'https://doi.org/10.1257/00028280260344614', doi: '10.1257/00028280260344614' },
+]} />

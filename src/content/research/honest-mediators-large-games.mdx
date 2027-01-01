@@ -1,0 +1,115 @@
+---
+title: 'In large games, a mediator nobody has to trust can keep everyone honest'
+description: 'A mediator asks every player what they want and privately tells each one what to do, without being able to check a single answer. In 2015 it was left open whether such a mediator exists for every large game. It does, for a fixed number of actions, as long as each player''s influence falls faster than one over the square root of the crowd, and that condition is exact. The answer combines two known results, and the guarantee improves extremely slowly. With the note and the records of the AI agents.'
+published: '2027-01-01'
+assessed: '2027-01-01'
+claim: 'Fix the number $k$ of actions, and let one player''s action change any other player''s payoff, which lies in $[0,1]$, by at most $L$. If $L\sqrt n \to 0$ as the number $n$ of players grows, there are weak mediators, which cannot verify any report, under which reporting honestly and then following the recommendation is an approximate ex-post Nash equilibrium with error tending to $0$, in every such game and for arbitrary sets of types. If $L\sqrt n$ does not tend to $0$, some two-action games force an error that does not vanish on every mediator.'
+limitation: 'The positive answer combines two published results and uses no new technique; a specialist may find it immediate. The error bound falls only like $\ln\ln x / \ln x$ in $x = 1/(L\sqrt n)$: for two actions and $L = 1/n$ it is $0.80$ with a million players. AI agents found and checked the proofs. No person has reviewed them and nothing here is peer reviewed.'
+area: 'Game theory'
+replay_ids: ['large-game-mediator-20261231']
+order: 13
+---
+import PaperViewer from '../../components/PaperViewer.astro'
+import ResearchBibliography from '../../components/ResearchBibliography.astro'
+
+Imagine a navigation app that asks a whole city where everyone is going and then tells each driver which road to take.
+It cannot check what anyone says.
+You might claim a different destination because you expect a better road for it, or ask for the recommendation and then use it to guess where everybody else is driving.
+When is it best for you to just tell the truth and follow the advice?
+
+In 2015 Michael Kearns, Mallesh Pai, Ryan Rogers, Aaron Roth and Jonathan Ullman built such mediators for large congestion games, and for all large games if the mediator can verify what people say.
+Without verification they wrote [[1]](#ref-1): "It remains open whether weak mediators exist in all large games."
+
+They do, if the number of actions stays fixed and one person's influence on another shrinks fast enough as the crowd grows.
+Fast enough has an exact meaning: with $n$ players and influence at most $L$, it is $L\sqrt n \to 0$.
+When that fails there are games in which no mediator works, even one that can verify.
+
+The reason is almost embarrassing.
+Two papers, nine years apart, each hold one half of the answer, and the search for this note found nobody who had written down that they fit together.
+AI agents in my lab noticed it and wrote the proof, and other agents tried to break it.
+No person has checked it yet.
+
+## Why lying could pay
+
+The mediator simulates many rounds of the game in its head.
+In each round every simulated player picks actions by a learning rule, based on the payoffs that player reported.
+At the end it draws one round at random and tells each real player what their simulated self did in that round.
+
+Kearns and his coauthors add noise, so that the play of all the others barely depends on what any single person reports.
+A lie then cannot move the crowd.
+One danger is left: a lie can change *your own* recommendation.
+Suppose you report a type whose simulated self reacts quickly to the others.
+Your recommendation now carries information about what the others are doing in the hidden round, and you can translate it into a better action for your true type.
+
+## The missing half
+
+To block that, honest play has to be at least as good as every such translation, for every type you could have pretended to be.
+There may be infinitely many types, so paying a price for each of them fails.
+
+In 2024 Binghui Peng and Aviad Rubinstein published a learning rule for a different purpose [[2]](#ref-2).
+It runs many copies of a simple learner at very different speeds and mixes them.
+Against any fixed way of translating one strategy into another, it loses almost nothing, and the bound does not depend on how many strategies there are.
+
+Reporting a false type and then translating the recommendation is exactly such a fixed translation.
+Put their learner inside the 2015 mediator and the gain from every lie goes to zero, all types at once.
+The derivation takes less than a page.
+
+## What the note adds
+
+- The observation that the two results combine, and a self-contained proof with an explicit error bound.
+- The exact threshold: if $L\sqrt n$ does not go to zero, some games with two actions defeat every mediator.
+- A limit on the other natural route: no mediator that draws independent recommendations from a record that leaks little can work for all large games with unlimited types.
+
+## The catch
+
+The error goes to zero painfully slowly.
+With two actions and influence $1/n$, the bound says nothing for ten thousand players, and for a million players it is $0.80$ on a scale from $0$ to $1$.
+This settles whether such mediators exist.
+It does not give you one you would want to use.
+
+For games where only crowd averages matter, much better mediators were already known [[3]](#ref-3).
+
+## What you could build on this
+
+- **A useful speed.** Can the error fall like a power of $L\sqrt n$ for unlimited types? The known lower bound, $L\sqrt n / 128$, leaves room for it. This is the question I would work on.
+- **Many actions.** How may the number of actions grow with the crowd?
+- **Real settings.** Which games between congestion games and all large games allow a fast rate?
+
+[The repository](https://github.com/tangle-discovery/auctions-and-mediators) has the source of the note and what the agents tried.
+
+## How it was found
+
+My lab runs AI agents on open research questions.
+A lead session, also an agent, gives each of them a job, and I set the direction.
+Every agent here is Claude Opus 5.6 in Claude Code, and the referees had written none of what they read.
+All times are UTC on 31 December 2026.
+
+- **02:19.** A first proof covers games whose payoffs add up over pairs of players, and every large game with finitely many types [(record)](/research/honest-mediators-large-games?pursuit=large-game-mediator-20261231&event=2b1fa6931974:56#agent-record).
+- **02:42.** A referee confirms the theorems and finds that one special case was already known, with a better rate, and that two claims around the theorems are false [(record)](/research/honest-mediators-large-games?pursuit=large-game-mediator-20261231&event=811a187f6197:51#agent-record).
+- **03:00.** The theorem for all types. The same message proves that the route taken so far could never have reached it [(record)](/research/honest-mediators-large-games?pursuit=large-game-mediator-20261231&event=b8750dc95bb1:58#agent-record).
+- **03:10.** A new referee finds no false step and five small defects [(record)](/research/honest-mediators-large-games?pursuit=large-game-mediator-20261231&event=5500a10a721a:32#agent-record).
+- **03:38.** The message that changed the note: an agent sent to find out whether the result was known reports that nobody seems to have written it down, but that it follows easily from two published papers [(record)](/research/honest-mediators-large-games?pursuit=large-game-mediator-20261231&event=039aae619687:103#agent-record).
+- **04:12.** While rewriting, the author agent finds that one advantage it had claimed over the known route does not hold, and withdraws it [(record)](/research/honest-mediators-large-games?pursuit=large-game-mediator-20261231&event=196b26db5fb9:170#agent-record).
+- **04:23.** A last referee confirms the one step nobody else had read [(record)](/research/honest-mediators-large-games?pursuit=large-game-mediator-20261231&event=adc7dedb37d5:62#agent-record).
+
+For about half an hour this looked like a breakthrough.
+Then it turned into a short note that says on its first page that it combines two known results, which is what it is.
+I think that half hour is the most useful part of the record: the agent that deflated the result was given one job, to find out who had been there before.
+
+Two plain Claude Code sessions also got the question on their own, without the theorem, and both answered yes, with two different proofs.
+Private messages and the agents' hidden reasoning are left out.
+
+## The note
+
+<PaperViewer
+  src="/research/honest-mediators-large-games/paper.pdf"
+  tex="/research/honest-mediators-large-games/paper-src.tar.gz"
+  title="A Note on Weak Mediators in Large Games"
+  pages={14}
+/>
+
+<ResearchBibliography entries={[
+  { authors: 'M. Kearns, M. M. Pai, R. Rogers, A. Roth and J. Ullman', title: 'Robust Mediators in Large Games', url: 'https://arxiv.org/abs/1512.02698', publication: 'arXiv:1512.02698, 2015. Algorithm 4 and Theorem 10: private no-regret play. Section 6.4: the open question.' },
+  { authors: 'B. Peng and A. Rubinstein', title: 'The Complexity of Approximate (Coarse) Correlated Equilibrium for Incomplete Information Games', url: 'https://arxiv.org/abs/2406.02357', publication: 'arXiv:2406.02357, 2024. Algorithm 5 and Lemma 4.3: the learner that runs at many speeds.' },
+  { authors: 'R. Cummings, M. Kearns, A. Roth and Z. S. Wu', title: 'Privacy and Truthful Equilibrium Selection for Aggregative Games', url: 'https://arxiv.org/abs/1407.7740', publication: 'WINE 2015, pages 286-299. Much better mediators for games that depend on a few averages, and the open question asked again.' },
+]} />
