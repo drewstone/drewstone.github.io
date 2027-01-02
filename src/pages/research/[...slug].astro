@@ -7,6 +7,7 @@ import { getCollection, render } from 'astro:content'
 import { readFile } from 'node:fs/promises'
 import { parseRecord } from '@drewstone/agent-record/record'
 import { readFileSync, existsSync } from 'node:fs'
+import '../../styles/research.css'
 export async function getStaticPaths() {
   return (await getCollection('research')).map((entry) => ({
     params: { slug: entry.id },
@@ -64,9 +65,7 @@ const sectionLinks = [
     </section>
     <p class="date">
       Evidence assessed {entry.data.assessed.toISOString().slice(0, 10)} ·{' '}
-      <a href="https://github.com/drewstone/drewstone.github.io/commits/main/src/content/research">
-        Page history
-      </a>
+      <a href="https://github.com/drewstone/drewstone.github.io/commits/main/src/content/research">Page history</a>
       {' · '}<a href="#agent-record">Explore the agent record</a>
     </p>
   </header>
@@ -112,149 +111,10 @@ const sectionLinks = [
       <h2 id="agent-record-title">Agent record</h2>
       {replays.length > 0 && (
         <p class="record-status">
-          These replays use the original run logs. Each published excerpt carries its source digest. The evidence store has yet to sign an independent rebuild.
+          Each published excerpt names its source file, the line and the SHA-256. Where private parts were cut, the record says so and the SHA-256 is that of the published file. The evidence store has yet to sign an independent rebuild.
         </p>
       )}
       <EvidenceExplorer records={shown} idmap={idmap} behaviors={behaviorReports} downloads={downloads} />
     </section>
   )}
 </Base>
-<style>
-  .breadcrumb,
-  .date {
-    font: 0.7rem var(--font-mono);
-    color: var(--fg-muted);
-  }
-  .research-header,
-  .article-feed {
-    max-width: var(--max-width);
-    margin-left: auto;
-    margin-right: auto;
-  }
-  .research-header {
-    margin-top: 0.7rem;
-    margin-bottom: 1.1rem;
-  }
-  h1 {
-    font-size: clamp(1.55rem, 4vw, 1.9rem);
-  }
-  /* The statement reads as a theorem: a metadata label, then the claim in the reading face, set off by space alone. */
-  .result {
-    margin: 1.15rem 0 0.9rem;
-  }
-  .result-label {
-    margin: 0 0 0.3rem;
-    font: 0.68rem var(--font-mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--fg-faint);
-  }
-  .claim {
-    margin: 0;
-    font-size: 1rem;
-    line-height: 1.55;
-  }
-  .claim :global(.katex-display) {
-    margin: 0.55rem 0;
-  }
-  /* Sticky across the column's full width with the page background, so body text scrolls under it, not beside it. */
-  .page-contents {
-    position: sticky;
-    top: 0;
-    z-index: 4;
-    margin: 0 0 1.25rem;
-    padding: 0.4rem 0 0.3rem;
-    background: var(--bg);
-    font: 0.72rem var(--font-mono);
-  }
-  .page-contents > summary {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.55rem;
-    width: fit-content;
-    padding: 0.15rem 0;
-    color: var(--fg-muted);
-    background: var(--bg);
-    cursor: pointer;
-    list-style: none;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-  .page-contents > summary::-webkit-details-marker {
-    display: none;
-  }
-  .page-contents > summary::before {
-    content: '';
-    width: 0.4rem;
-    height: 0.4rem;
-    border-right: 1.5px solid currentColor;
-    border-bottom: 1.5px solid currentColor;
-    transform: translateY(-0.1rem) rotate(-45deg);
-  }
-  .page-contents[open] > summary::before {
-    transform: translateY(0.05rem) rotate(45deg);
-  }
-  .page-contents-count {
-    color: var(--fg-faint);
-    letter-spacing: 0;
-    text-transform: none;
-  }
-  .page-contents nav {
-    position: absolute;
-    z-index: 5;
-    left: 0;
-    right: 0;
-    max-height: min(70vh, 24rem);
-    overflow: auto;
-    margin-top: 0.2rem;
-    padding: 0.45rem 0.8rem;
-    background: var(--bg);
-    border: 1px solid var(--border);
-  }
-  .page-contents ol {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .page-contents a {
-    display: block;
-    padding: 0.28rem 0;
-    font-family: var(--font-body);
-    font-size: 0.95rem;
-    letter-spacing: 0;
-    text-transform: none;
-    text-decoration: none;
-  }
-  .page-contents a:hover {
-    text-decoration: underline;
-  }
-  .prose :global(h2:first-child) {
-    margin-top: 0;
-  }
-  /* Plots use the wide container's side margins. Text stays on the reading measure. */
-  .prose :global(.witness-explorer) {
-    margin-left: calc(-1 * var(--space-lg));
-    margin-right: calc(-1 * var(--space-lg));
-  }
-  @media (min-width: 800px) {
-    .prose :global(.witness-explorer) {
-      margin-left: -5rem;
-      margin-right: -5rem;
-    }
-  }
-  .record {
-    margin-top: clamp(3rem, 7vw, 5rem);
-    padding-top: clamp(1.25rem, 3vw, 2rem);
-    border-top: 1px solid var(--border);
-    scroll-margin-top: 1.5rem;
-  }
-  .record > h2 {
-    margin: 0 0 0.5rem;
-  }
-  .record-status {
-    max-width: var(--max-width);
-    margin: 0 0 1.5rem;
-    font-size: 0.9rem;
-    color: var(--fg-muted);
-  }
-</style>

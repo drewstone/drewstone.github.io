@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro'
 import { getCollection } from 'astro:content'
 import { byPublishedDesc } from '../../lib/ordering'
 import { texHtml } from '../../lib/tex'
+import '../../styles/research.css'
 const results = await Promise.all(
   (await getCollection('research')).sort(byPublishedDesc).map(async (item) => ({
     item,
@@ -44,55 +45,3 @@ const results = await Promise.all(
     ))}
   </ol>
 </Base>
-<style>
-  .opening {
-    margin-bottom: 1rem;
-  }
-  h1 {
-    font-size: 1.8rem;
-  }
-  .results {
-    list-style: none;
-    padding: 0;
-  }
-  .results li {
-    display: grid;
-    grid-template-columns: 1.4rem 1fr;
-    gap: 0.7rem;
-    padding: 0.65rem 0;
-    border-top: 1px solid var(--border);
-  }
-  /* A grid item does not shrink below its content by default; a displayed formula scrolls inside the column instead. */
-  .results li > div {
-    min-width: 0;
-  }
-  .number {
-    font: 0.72rem var(--font-mono);
-    color: var(--fg-faint);
-    padding-top: 0.2rem;
-  }
-  h2 {
-    margin: 0 0 0.25rem;
-    font-size: 1.12rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.25rem 1rem;
-    flex-wrap: wrap;
-  }
-  h2 time {
-    font: 0.72rem var(--font-mono);
-    color: var(--fg-faint);
-    white-space: nowrap;
-  }
-  .results p {
-    margin-bottom: 0.25rem;
-  }
-  .limit {
-    color: var(--fg-muted);
-    font-size: 0.86rem;
-  }
-  .results :global(.katex-display) {
-    margin: 0.45rem 0;
-  }
-</style>

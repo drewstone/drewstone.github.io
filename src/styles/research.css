@@ -1,0 +1,523 @@
+/* Reading styles of the research pages: type, colour, measure and page width. Imported by src/pages/research/ only.
+   Everything is scoped to those routes, so a shared CSS chunk cannot restyle another page. */
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('/fonts/source-serif-4.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+/* Names such as Stănică and Matúš; fetched only by a page that has one. */
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('/fonts/source-serif-4-ext.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+1E00-1EFF;
+}
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('/fonts/source-serif-4-italic.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Running text: 18px on a phone, 20px on a desk, 22px on a wide screen. Everything set in rem follows, the measure too. */
+html:has(> body[data-route^='/research']) {
+  color-scheme: light dark;
+  font-size: 18px;
+}
+@media (min-width: 700px) {
+  html:has(> body[data-route^='/research']) {
+    font-size: 20px;
+  }
+}
+@media (min-width: 1800px) {
+  html:has(> body[data-route^='/research']) {
+    font-size: 22px;
+  }
+}
+
+/* Every text colour reads at 7:1 or more on --bg and at 4.5:1 or more on --bg-alt. */
+body[data-route^='/research'] {
+  --font-body: 'Source Serif 4', Georgia, serif;
+  --font-heading: var(--font-body);
+  --bg: #fbfaf6;
+  --bg-alt: #f3f0e8;
+  --bg-sink: #e8e4d9;
+  --fg: #1f1d1a;
+  --fg-muted: #55504a;
+  --fg-faint: #696259;
+  --border: #d9d4c8;
+  --border-strong: #8d8678;
+  --rule: #1f1d1a;
+  --link: #17479e;
+  --c-ok: #166534;
+  --c-run: #92400e;
+  --c-fail: #b3261e;
+  --measure: 39rem;
+  --max-width: var(--measure);
+  --max-width-wide: 1560px;
+  --page-margin: clamp(20px, 3.2vw, 46px);
+  --column-gap: 72px;
+
+  background: var(--bg);
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
+}
+@media (prefers-color-scheme: dark) {
+  body[data-route^='/research'] {
+    --bg: #161616;
+    --bg-alt: #201f1d;
+    --bg-sink: #0f0f0f;
+    --fg: #e8e4db;
+    --fg-muted: #b8b2a6;
+    --fg-faint: #9f998d;
+    --border: #3a3835;
+    --border-strong: #777268;
+    --rule: #e8e4db;
+    --link: #9dbcff;
+    --c-ok: #4ade80;
+    --c-run: #fbbf24;
+    --c-fail: #ff9a8f;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  /* Chart files carry a light panel. This turns panel and ink over and keeps each hue, so no white slab glares. */
+  body[data-route^='/research'] .post-figure img[src$='.svg'] {
+    filter: invert(0.91) hue-rotate(180deg);
+  }
+}
+
+body[data-route^='/research'] {
+  & .container-wide {
+    max-width: calc(var(--max-width-wide) + 2 * var(--page-margin));
+    padding-inline: var(--page-margin);
+  }
+
+  & h1 {
+    max-width: 22em;
+    margin: 0;
+    font-size: clamp(32px, 4vw, 54px);
+    font-weight: 650;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  /* A formula must not open up the lines of a large title. */
+  & h1 .katex {
+    line-height: 1;
+  }
+  & h2 {
+    font-size: 1.25rem;
+    font-weight: 650;
+    text-wrap: balance;
+  }
+
+  & .breadcrumb,
+  & .date,
+  & .record-status {
+    font: 0.8rem/1.5 var(--font-body);
+    color: var(--fg-muted);
+  }
+  & .breadcrumb {
+    margin: 2rem 0 0.9rem;
+  }
+  & :is(.breadcrumb, .research-header, .prose, .results) a {
+    color: var(--link);
+    text-decoration-color: currentColor;
+    text-underline-offset: 0.2em;
+  }
+  & :is(.breadcrumb, .research-header, .prose, .results) a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /* The statement reads as a theorem: a small label, then the claim. */
+  & .research-header {
+    margin-bottom: 2.4rem;
+  }
+  & .result {
+    margin: 2.6rem 0 1.4rem;
+  }
+  & .result-label {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--fg-muted);
+  }
+  & .claim {
+    margin: 0;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  & .claim .katex-display {
+    margin: 0.8rem 0;
+  }
+  & .date {
+    margin: 0;
+  }
+
+  /* Sticky with the page background, so text scrolls under it, not beside it. */
+  & .page-contents {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    margin: 0 0 1.2rem;
+    padding: 0.4rem 0;
+    background: var(--bg);
+  }
+  & .page-contents > summary {
+    display: inline-flex;
+    gap: 0.5rem;
+    width: fit-content;
+    padding: 0.2rem 0;
+    font-size: 0.8rem;
+    color: var(--fg-muted);
+  }
+  & .page-contents > summary::before {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+  }
+  & .page-contents[open] > summary::before {
+    transform: translateY(-0.1rem) rotate(45deg);
+  }
+  & .page-contents-count {
+    color: var(--fg-faint);
+  }
+  & .page-contents nav {
+    position: absolute;
+    z-index: 5;
+    inset-inline: 0;
+    max-height: min(70vh, 26rem);
+    overflow: auto;
+    padding: 0.5rem 0.9rem;
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+  }
+  & .page-contents ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  & .page-contents li {
+    margin: 0;
+  }
+  & .page-contents a {
+    display: block;
+    padding: 0.35rem 0;
+    font-size: 0.9rem;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+  & .page-contents a:hover {
+    text-decoration: underline;
+  }
+
+  /* Article */
+  & .prose {
+    & > :is(p, ul, ol, blockquote, details) {
+      margin-block: 0 1.2rem;
+      text-wrap: pretty;
+    }
+    /* The record viewer's reset takes the markers off every list on the page. */
+    & > ul {
+      list-style: disc;
+    }
+    & > ol {
+      list-style: decimal;
+    }
+    & li {
+      margin-bottom: 0.4rem;
+    }
+    & li::marker {
+      color: var(--fg-muted);
+    }
+    & h2 {
+      margin: 3.2rem 0 0.8rem;
+      scroll-margin-top: 3rem;
+    }
+    & h3 {
+      margin: 1.6rem 0 0.6rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    & > :is(figure, pre, table) {
+      margin-inline: 0;
+    }
+    & .post-figure {
+      max-width: none;
+    }
+    /* Line plots keep the text's width: their labels scale with them. */
+    & :is(.loss-bounds, .markup, .gain, .corner, .kary-check) svg {
+      max-width: var(--measure);
+    }
+    & > :is(figure, pre, table) {
+      margin-block: 0.8rem 2rem;
+    }
+    & .katex-display {
+      margin-block: 0.3rem 1.5rem;
+    }
+    /* A bar may run under its own label. */
+    & .witness-explorer .label {
+      fill: var(--fg);
+      stroke: var(--bg);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+      paint-order: stroke;
+    }
+    & th {
+      font-size: 0.8rem;
+    }
+    & :is(th, td) {
+      padding: 0.45rem 1.2rem 0.45rem 0;
+    }
+    & table {
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+  }
+  /* KaTeX hides its MathML with absolute positioning; this keeps it inside the scrolling display. */
+  & .katex-display {
+    position: relative;
+  }
+  /* Computer Modern draws smaller than Source Serif at one size; this matches their x-heights. */
+  & .katex {
+    font-size: 1.09em;
+  }
+  & .bibliography ol {
+    font-size: 0.85rem;
+  }
+
+  /* The list of results */
+  & .opening {
+    margin: 1.6rem 0 2.4rem;
+  }
+  & .results {
+    padding: 0;
+    list-style: none;
+  }
+  & .results li {
+    display: grid;
+    grid-template-columns: 2.4rem minmax(0, 1fr);
+    margin: 0;
+    padding: 1.6rem 0;
+    border-top: 1px solid var(--border);
+  }
+  & .number {
+    font-size: 0.8rem;
+    line-height: 1.95;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg-muted);
+  }
+  & .results h2 {
+    margin: 0 0 0.6rem;
+  }
+  & .results h2 a {
+    color: var(--fg);
+    text-decoration-color: var(--border-strong);
+  }
+  & .results time {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.8rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--fg-muted);
+  }
+  & .results p {
+    max-width: var(--measure);
+    margin: 0 0 0.6rem;
+    text-wrap: pretty;
+  }
+  & .results .limit {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--fg-muted);
+  }
+  & .results .katex-display {
+    margin: 0.6rem 0;
+  }
+
+  /* Agent record: the whole page width and the page's own paper and ink. Its form is the viewer's. */
+  & .record {
+    margin-top: 5rem;
+    padding-top: 1.2rem;
+    border-top: 2px solid var(--rule);
+  }
+  & .record > h2 {
+    margin: 0 0 0.4rem;
+  }
+  & .record-status {
+    max-width: none;
+    margin: 0 0 1.5rem;
+  }
+  & .agent-record.rv {
+    max-width: none;
+    margin-inline: 0;
+    --rv-bg: var(--bg);
+    --rv-surface: var(--bg-alt);
+    --rv-surface-2: var(--bg-sink);
+    --rv-line: var(--border);
+    --rv-line-strong: var(--border-strong);
+    --rv-ink: var(--fg);
+    --rv-muted: var(--fg-muted);
+    --rv-faint: var(--fg-faint);
+  }
+  /* The viewer writes these gaps itself, but its list reset outweighs them and the facts collide with the result. */
+  & .rv-qa {
+    margin-top: 16px;
+  }
+  & .rv-facts {
+    margin-top: 18px;
+  }
+  & .rv-cast {
+    margin-top: 20px;
+  }
+  & .rv-cast-note {
+    margin-top: 8px;
+  }
+  /* White numerals vanish on the bright dark-mode tones; the page colour reads on both. */
+  & .rv-num {
+    color: var(--rv-bg);
+  }
+  & .rv-marker text {
+    fill: var(--rv-bg);
+  }
+}
+
+@media (max-width: 699px) {
+  body[data-route^='/research'] {
+    & .breadcrumb {
+      margin-top: 0;
+    }
+    & .research-header {
+      margin-bottom: 1rem;
+    }
+    & .claim {
+      font-size: 1rem;
+      line-height: 1.55;
+    }
+    & .results li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .katex-display > .katex {
+      font-size: 1em;
+    }
+    /* A wide formula or table scrolls by itself. The shade at an edge says there is more. */
+    & .prose > :is(table, .katex-display) {
+      --shade: color-mix(in srgb, var(--fg) 22%, transparent);
+      background:
+        linear-gradient(to right, var(--bg) 40%, transparent) left / 36px 100% no-repeat local,
+        linear-gradient(to left, var(--bg) 40%, transparent) right / 36px 100% no-repeat local,
+        linear-gradient(to right, var(--shade), transparent) left / 12px 100% no-repeat scroll,
+        linear-gradient(to left, var(--shade), transparent) right / 12px 100% no-repeat scroll;
+    }
+  }
+}
+
+/* One column of text with the page's own margins; figures, tables and displays may use all of it. */
+@media (min-width: 700px) and (max-width: 1099px) {
+  body[data-route^='/research'] .prose > :is(p, ul, ol, blockquote, details, h2, h3, .bibliography) {
+    max-width: var(--measure);
+  }
+  body[data-route^='/research'] :is(.research-header, .article-feed) {
+    max-width: none;
+  }
+  body[data-route^='/research'] .result {
+    max-width: var(--measure);
+  }
+}
+
+/* Headings hang in the left margin, the text keeps its measure, and wide things run from the text to the right edge. */
+@media (min-width: 1100px) {
+  body[data-route^='/research'] {
+    --hang: minmax(0, 1fr) minmax(0, var(--measure)) minmax(0, 1fr);
+
+    & :is(.research-header, .article-feed) {
+      max-width: none;
+    }
+    & :is(.research-header, .result, .article-feed, .prose, .bibliography) {
+      display: grid;
+      grid-template-columns: var(--hang);
+      column-gap: var(--column-gap);
+    }
+    & :is(.research-header > h1, .result, .article-feed > .prose, .prose > .bibliography) {
+      grid-column: 1 / -1;
+    }
+    & :is(.claim, .date) {
+      grid-column: 2;
+    }
+    & .result {
+      align-items: first baseline;
+    }
+    & .article-feed > .page-contents {
+      grid-area: 1 / 1;
+      align-self: start;
+      padding-block: 0.1rem 0.3rem;
+    }
+    & .article-feed > .prose {
+      grid-row: 1;
+    }
+    & .prose > * {
+      grid-column: 2;
+      min-width: 0;
+    }
+    & .prose > h2,
+    & .bibliography > h2 {
+      grid-column: 1;
+      grid-row: span 3;
+      align-self: first baseline;
+      max-width: 15em;
+      margin-bottom: 0;
+    }
+    & .prose > h2 + *,
+    & .bibliography > h2 + * {
+      align-self: first baseline;
+      margin-top: 3.2rem;
+    }
+    & .prose > :is(figure, pre, table, .katex-display) {
+      grid-column: 2 / -1;
+    }
+    /* A figure's first baseline can be its caption, so its heading aligns with its top. */
+    & .prose > h2:has(+ figure),
+    & .prose > h2 + figure {
+      align-self: start;
+    }
+    & .prose > :is(table, .katex-display) {
+      justify-self: start;
+      width: auto;
+      min-width: min(100%, var(--measure));
+      max-width: 100%;
+    }
+    & .bibliography > ol {
+      grid-column: 2;
+    }
+
+    /* Names of agents fit on one or two lines. */
+    & .rv-cast li {
+      grid-template-columns: 300px minmax(0, 1fr) auto;
+    }
+
+    /* The list hangs its titles too: number and title left, claim and limit in the text column. */
+    & .results li {
+      grid-template-columns: 2.4rem minmax(0, 1fr);
+    }
+    & .results li > div {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure));
+      column-gap: var(--column-gap);
+    }
+    & .results h2 {
+      grid-row: span 2;
+      margin: 0;
+    }
+    & .results p {
+      grid-column: 2;
+    }
+  }
+}

@@ -5,7 +5,7 @@ Read this file for layouts, components, or visual examples inside posts.
 
 ## Visual language
 
-Keep prose, headings, and page structure monochrome.
+Keep prose, headings, and page structure monochrome; links in research pages are blue.
 Use semantic color for meaning: success, failure, running state, actions, changed artifacts, and human authorship.
 Read the existing CSS tokens and their background/border variants instead of copying color values.
 Preserve the distinct treatment of human originals and revisions.
@@ -18,9 +18,11 @@ Full-width hover states make list items and click targets clear.
 
 Post lists follow a vertical reading path.
 Use a grid only when the content benefits from comparison and fills it well.
-Research articles are a single reading column inside the wide container.
-Section links sit in a collapsed control at the top of that column. They do not reserve a sidebar.
-Plots, tables, and code may break into the side margins.
+Research pages have their own reading styles in `src/styles/research.css`: Source Serif 4, warm paper and ink, blue links.
+Their running text keeps one measure, about 85 characters a line on a desktop, like a typeset paper, and reads at 7:1 contrast or more in both themes; all other text reads at 4.5:1 or more.
+On a wide screen, section headings hang in the left margin, and figures, tables and displayed formulas run from the text to the right edge.
+Section links sit in a collapsed control in that margin, or above the text on a narrow screen.
+The agent record takes the full page width.
 Keep the page free of ornamental marks, decorative borders, floating page frames, and template mastheads.
 Use the existing layout's reading and wide-container modes rather than introduce another width system.
 Code blocks may extend beyond the reading column on wide screens.
