@@ -112,7 +112,7 @@ const sectionLinks = [
       <h2 id="agent-record-title">Agent record</h2>
       {replays.length > 0 && (
         <p class="record-status">
-          These replays use the original run logs. Each published excerpt carries its source digest. The evidence store has yet to sign an independent rebuild.
+          Each published excerpt names its source file, the line and the SHA-256. Where private parts were cut, the record says so and the SHA-256 is that of the published file. The evidence store has yet to sign an independent rebuild.
         </p>
       )}
       <EvidenceExplorer records={shown} idmap={idmap} behaviors={behaviorReports} downloads={downloads} />
